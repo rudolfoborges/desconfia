@@ -13,8 +13,8 @@
   <circle cx="151" cy="129" r="20" fill="#1d1426"/>
   <circle cx="106" cy="129" r="17" fill="#fffaf0"/>
   <circle cx="151" cy="129" r="14" fill="#fffaf0"/>
-  <circle cx="113.5" cy="132" r="9" fill="#1d1426"/>
-  <circle cx="157" cy="132" r="8" fill="#1d1426"/>
+  <circle cx="112.5" cy="132" r="8" fill="#1d1426"/>
+  <circle cx="155.5" cy="132" r="7" fill="#1d1426"/>
   <g transform="rotate(-6 128 100)">
     <path fill="#2c5540" d="M56 108L86 86H170L200 108L166 118L128 112L90 118z"/>
     <path fill="#3f7556" d="M56 108L86 86H128V112L90 118z"/>
