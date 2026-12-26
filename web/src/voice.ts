@@ -141,6 +141,14 @@ export class Voice {
     c.ear = { src, gain, muffle, pan, meter, tag }
   }
 
+  /**
+   * Põe o microfone em uma ligação que já existe. Ninguém espera a resposta: se a ligação for refeita no meio,
+   * o navegador nunca responde, e o botão do microfone ficaria travado.
+   */
+  private lend(c: Call) {
+    c.pc.getTransceivers()[0]?.sender.replaceTrack(this.mic!).catch((e) => console.warn('voz:', e))
+  }
+
   private drop(id: number) {
     const c = this.calls.get(id)
     if (!c) return
@@ -186,7 +194,7 @@ export class Voice {
         this.ownMeter.fftSize = 512
         out.ctx.createMediaStreamSource(stream).connect(this.ownMeter)
       }
-      for (const c of this.calls.values()) await c.pc.getTransceivers()[0]?.sender.replaceTrack(this.mic)
+      for (const c of this.calls.values()) this.lend(c)
       this.status = 'on'
       localStorage.setItem(WANTED, '1')
       return
