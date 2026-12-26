@@ -8,8 +8,6 @@ import (
 
 // O que muda a cada partida no Crime à meia-noite: respostas, textos e onde cada achado aparece.
 
-func slot(f int, x, y, z float64) Object { return Object{F: f, X: x, Y: y, Z: z} }
-
 // Livros: a maior parte na biblioteca, e alguns esquecidos pela casa.
 var shelfSlots = []Object{
 	slot(0, 13.8, 1.35, 0.68), slot(0, 15.6, 1.35, 0.68), slot(0, 17.4, 1.35, 0.68),
@@ -71,40 +69,10 @@ var decoyLetters = []page{
 	{Title: "Convite para o baile", Text: "Traje de gala. Favor não convidar o senhor do machado: da última vez, ele pisou no pé de todo mundo."},
 }
 
-// deal embaralha os lugares e entrega um de cada vez.
-func deal(r *rand.Rand, slots []Object) func() Object {
-	order, next := r.Perm(len(slots)), 0
-	return func() Object {
-		next++
-		return slots[order[next-1]]
-	}
-}
-
-func crimeMystery(r *rand.Rand, people int) (Mystery, []Object) {
-	m := Mystery{pages: map[string]page{}, answers: map[string]string{}}
-	type find struct {
-		at Object
-		page
-	}
-	var finds []find
-	put := func(o Object, kind, label string, p page) {
-		o.Kind, o.Label = kind, label
-		finds = append(finds, find{o, p})
-	}
-	clue := func(puzzle, title, text string) page { return page{title, text, puzzle, true} }
-
-	safeMystery(r, &m, put, clue)
-	clockMystery(r, &m, put, clue)
-	chestMystery(r, people, &m, put, clue)
-
-	// Embaralha antes de dar nome, para o número não entregar qual achado vale.
-	r.Shuffle(len(finds), func(i, j int) { finds[i], finds[j] = finds[j], finds[i] })
-	objects := make([]Object, len(finds))
-	for i, f := range finds {
-		f.at.ID = fmt.Sprintf("achado-%d", i)
-		m.pages[f.at.ID], objects[i] = f.page, f.at
-	}
-	return m, objects
+func crimeMystery(d *draw) {
+	safeMystery(d.r, &d.m, d.put, clueFor)
+	clockMystery(d.r, &d.m, d.put, clueFor)
+	chestMystery(d.r, d.people, &d.m, d.put, clueFor)
 }
 
 type placer func(o Object, kind, label string, p page)

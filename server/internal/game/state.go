@@ -18,6 +18,7 @@ type State struct {
 	Peels   []PeelState   // cascas de banana no chão
 	Killer  *KillerState  // nil quando ele não está na casa
 	Meeting *MeetingState // nil fora da reunião do sino
+	Things  []ThingState  // as peças dos enigmas que se mexem ou mudam de cara
 }
 
 type PlayerState struct {
@@ -39,6 +40,7 @@ type PlayerState struct {
 	Item      string // o ingrediente que leva, ou vazio
 	Tray      bool   // leva a bandeja
 	Sway      float64
+	Load      bool // segura o caixão
 }
 
 // MeetingState diz quanto falta da reunião e quem já votou, sem dizer em quem.
@@ -70,10 +72,13 @@ func (g *Game) State() State {
 	}
 	for _, p := range g.players {
 		s.Players = append(s.Players, PlayerState{p.id, p.name, p.character, p.chose, p.connected, p.pos.F, round2(p.pos.X), round2(p.pos.Z),
-			round2(p.yaw), p.run, p.fall, p.hide, p.closet, p.peel, p.taste, p.bell, p.item, p.holding, round2(p.sway)})
+			round2(p.yaw), p.run, p.fall, p.hide, p.closet, p.peel, p.taste, p.bell, p.item, p.holding, round2(p.sway), p.load})
 	}
 	for _, c := range g.peels {
 		s.Peels = append(s.Peels, PeelState{c.Owner, c.At.F, round2(c.At.X), round2(c.At.Z)})
+	}
+	if g.phase == Playing {
+		s.Things = g.things()
 	}
 	if s.Dark {
 		s.Hides = append(s.Hides, g.hides...)

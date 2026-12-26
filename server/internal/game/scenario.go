@@ -15,6 +15,7 @@ type Scenario struct {
 	closetFronts map[string]Vec // o ponto livre na frente da porta de cada armário
 	bells        []Object       // os móveis em que o sino pode aparecer
 	circle       Circle         // onde todos ficam na reunião do sino
+	lift         *Shaft         // nil onde não há elevador
 }
 
 // Route é um caminho do assassino. O ID dá nome ao barulho e à fala do mordomo que avisam a chegada.
@@ -36,7 +37,7 @@ func (c Circle) seat(i, of int) Vec {
 }
 
 // Scenarios são os cenários que dá para jogar. O primeiro é o padrão.
-var Scenarios = []Scenario{mansion}
+var Scenarios = []Scenario{mansion, hotel}
 
 // FindScenario devolve o cenário pedido, ou o padrão quando ninguém escolheu.
 func FindScenario(id string) (Scenario, bool) {

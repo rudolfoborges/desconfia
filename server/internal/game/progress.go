@@ -25,12 +25,16 @@ func newProgress() progress {
 }
 
 func (g *Game) progress() Progress {
-	p := Progress{Doors: []string{}, Pot: slices.Clone(g.stew.pot)}
+	p := Progress{Doors: []string{}, Pot: slices.Concat(g.stew.pot, g.toys.Stamps.Done)}
+	if g.done.done[puzzleStamps] {
+		p.Pot = append(p.Pot, paperID)
+	}
 	for _, z := range g.plot.Puzzles {
-		p.Puzzles = append(p.Puzzles, PuzzleState{z.ID, g.done.done[z.ID], g.ready(z), len(g.done.found[z.ID]), g.mystery.clues(z.ID)})
+		found, total := g.tally(z.ID)
+		p.Puzzles = append(p.Puzzles, PuzzleState{z.ID, g.done.done[z.ID], g.ready(z), found, total})
 	}
 	for _, b := range g.scenario.house.Boxes {
-		if b.ID != "" && g.done.open[b.ID] {
+		if b.ID != "" && b.Kind != kindGate && g.done.open[b.ID] {
 			p.Doors = append(p.Doors, b.ID)
 		}
 	}
@@ -38,6 +42,22 @@ func (g *Game) progress() Progress {
 		p.Strewn = append(p.Strewn, Strewn{id, at.F, round2(at.X), round2(at.Z)})
 	}
 	return p
+}
+
+// tally é a conta que aparece ao lado do enigma: as pistas lidas ou, nos que não têm o que ler, o quanto já foi feito.
+func (g *Game) tally(puzzle string) (found, total int) {
+	t := g.toys
+	switch puzzle {
+	case puzzleCandles:
+		return len(t.Candles.Left), t.Candles.Want
+	case puzzleSocks:
+		return len(t.Socks.Paired) / 2, len(t.Socks.In) / 2
+	case puzzleWake:
+		return t.Wake.Count, t.Wake.Need
+	case puzzlePhoto:
+		return t.Photo.Shot, t.Photo.Need
+	}
+	return len(g.done.found[puzzle]), g.mystery.clues(puzzle)
 }
 
 // ready diz se tudo que o enigma exige já foi resolvido.
@@ -170,8 +190,12 @@ func (g *Game) useDoor(p *player, id string) {
 
 // rebuild refaz a planta com as portas que já abriram.
 func (g *Game) rebuild() {
-	g.house = g.scenario.house.without(g.done.open)
-	g.walks, g.toHide = newWalks(g.house), map[string]map[square]float64{}
+	g.base = g.scenario.house.without(g.done.open)
+	g.refit()
+	// Para medir caminhos, a cabine conta como aberta: quem está nela também precisa de esconderijo.
+	open := g.base
+	open.Boxes = slices.DeleteFunc(slices.Clone(open.Boxes), func(b Box) bool { return b.Kind == kindGate })
+	g.walks, g.toHide = newWalks(open), map[string]map[square]float64{}
 }
 
 // walkTo mede a distância a pé de p até um esconderijo.

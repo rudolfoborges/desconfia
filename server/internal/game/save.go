@@ -69,6 +69,7 @@ type Saved struct {
 
 	Hides  []string
 	Peels  []Peel
+	Toys   Toys
 	Killer SavedKiller
 }
 
@@ -104,7 +105,8 @@ type SavedPlayer struct {
 	Plays                        map[string]int
 	Tray                         bool
 	Sway, Rest                   float64
-	Broken, Burps                int
+	Broken, Burps, Mess          int
+	Load                         bool
 }
 
 type SavedKiller struct {
@@ -138,6 +140,7 @@ func (g *Game) Save() Saved {
 		Voting: f.voting, Marks: map[int][]int{}, Tied: slices.Clone(f.tied), Said: slices.Clone(f.said),
 		Hides: slices.Clone(g.hides),
 		Peels: slices.Clone(g.peels),
+		Toys:  clone(g.toys),
 		Killer: SavedKiller{int(k.state), k.timer, k.pass, k.cue, k.route.ID, k.pos, k.yaw, k.fall, k.gloat, k.next, k.trip,
 			slices.Clone(k.path), k.detour.next, k.nose, k.sniff, k.prey, k.visits, k.chased, k.listen},
 	}
@@ -156,7 +159,7 @@ func (g *Game) Save() Saved {
 			Bangs: p.bangs, Shocks: p.shocks, Walked: p.walked, Right: p.right,
 			Tricks: p.tricks, Toppled: p.toppled, Giggles: p.giggles, Sips: p.sips, Peel: p.peel,
 			Taste: p.taste, LastTaste: p.last, TasteLeft: p.soup.left, Hic: p.hic, Bell: p.bell, Sharp: p.sharp,
-			Item: p.item, Plays: maps.Clone(p.plays), Tray: p.holding, Sway: p.sway, Rest: p.rest, Broken: p.broken, Burps: p.burps,
+			Item: p.item, Plays: maps.Clone(p.plays), Tray: p.holding, Sway: p.sway, Rest: p.rest, Broken: p.broken, Burps: p.burps, Mess: p.mess, Load: p.load,
 		})
 	}
 	return s
@@ -193,6 +196,7 @@ func load(cfg Config, s Saved, rng *rand.Rand) (*Game, error) {
 	g.finds, g.hides, g.peels, g.lever, g.hands = s.Finds, s.Hides, s.Peels, s.Lever, s.Hands
 	g.mystery = Mystery{pages: loadPages(s.Pages), code: s.Code, hands: s.RightTime, symbols: s.Symbols, guests: s.Guests, seats: s.Seats, keys: s.Keys, recipe: s.Recipe, answers: s.Answers}
 	g.band, g.stew = band{crank: s.Crank, tune: s.Tune, played: s.Played}, stew{pot: s.Pot, strewn: filled(s.Strewn)}
+	g.toys = s.Toys.filled()
 	g.done = progress{done: filled(s.Done), open: filled(s.Doors), found: filled(s.Found), idle: s.Idle, turn: s.Turn}
 	g.saboteur, g.meeting = s.Saboteur, meeting{left: s.Meeting, votes: s.Accusations}
 	g.wires = wires{at: s.WiresAt, order: s.WiresOrder, step: s.WiresStep}
@@ -210,10 +214,10 @@ func load(cfg Config, s Saved, rng *rand.Rand) (*Game, error) {
 			id: p.ID, name: p.Name, character: p.Character, token: p.Token, chose: p.Chose, connected: p.Connected, gone: p.Gone,
 			pos: p.Pos, back: p.Back, yaw: p.Yaw, budget: p.Budget, grace: p.Grace, run: p.Run, fall: p.Fall, loose: p.Loose, hidNow: p.HidNow,
 			hide: p.Hide, closet: p.Closet, panel: p.Panel, lockedPass: p.LockedPass, knows: filled(p.Knows), memos: p.Memos,
-			peel: p.Peel, bell: p.Bell, item: p.Item, plays: p.Plays, tray: tray{holding: p.Tray, sway: p.Sway, rest: p.Rest}, soup: soup{taste: p.Taste, last: p.LastTaste, left: p.TasteLeft, hic: p.Hic},
+			peel: p.Peel, bell: p.Bell, item: p.Item, load: p.Load, plays: p.Plays, tray: tray{holding: p.Tray, sway: p.Sway, rest: p.Rest}, soup: soup{taste: p.Taste, last: p.LastTaste, left: p.TasteLeft, hic: p.Hic},
 			stats: stats{solved: p.Solved, freed: p.Freed, hid: p.Hid, escaped: p.Escaped, caught: p.Caught, cuckoo: p.Cuckoo, pages: p.Pages, falls: p.Falls,
 				bangs: p.Bangs, shocks: p.Shocks, walked: p.Walked, right: p.Right,
-				tricks: p.Tricks, toppled: p.Toppled, giggles: p.Giggles, sips: p.Sips, sharp: p.Sharp, broken: p.Broken, burps: p.Burps},
+				tricks: p.Tricks, toppled: p.Toppled, giggles: p.Giggles, sips: p.Sips, sharp: p.Sharp, broken: p.Broken, burps: p.Burps, mess: p.Mess},
 		})
 	}
 	if g.phase != Lobby {

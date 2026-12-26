@@ -41,7 +41,8 @@ type Game struct {
 	rng      *rand.Rand
 	scenario Scenario
 	plot     Plot  // o enredo da partida de agora, ou o da última
-	house    House // a planta com as portas que já abriram
+	house    House // a planta de agora, com as portas que já abriram e o elevador no andar dele
+	base     House // a mesma, com o elevador fechado em todos os andares
 	objects  map[string]Object
 	finds    []Object // livros, cartas e rabiscos desta partida
 	walks    *walks
@@ -61,6 +62,7 @@ type Game struct {
 	wires   wires
 	band    band
 	stew    stew
+	toys    Toys
 	hides   []string // os esconderijos que valem neste apagão
 	peels   []Peel   // cascas de banana no chão
 	killer  killer
@@ -73,7 +75,7 @@ type Game struct {
 }
 
 func New(cfg Config, s Scenario, rng *rand.Rand) *Game {
-	return &Game{cfg: cfg, rng: rng, scenario: s, plot: s.Plots[0], house: s.house, stew: newStew(), done: newProgress(), phase: Lobby, left: cfg.Duration}
+	return &Game{cfg: cfg, rng: rng, scenario: s, plot: s.Plots[0], house: s.house, base: s.house, stew: newStew(), toys: newToys(), done: newProgress(), phase: Lobby, left: cfg.Duration}
 }
 
 func (g *Game) Phase() Phase { return g.phase }
@@ -89,7 +91,9 @@ func (g *Game) start() {
 	g.phase = Playing
 	g.left = g.cfg.Duration
 	g.plot = g.pickPlot()
-	g.mystery, g.finds = g.plot.mystery(g.rng, len(g.players))
+	d := newDraw(g.rng, len(g.players))
+	g.plot.mystery(d)
+	g.mystery, g.finds, g.toys = d.finish()
 	g.file = newCase(g.plot.drawCrime(g.rng))
 	g.done, g.lever, g.hands, g.wires, g.hides, g.peels = newProgress(), 0, 0, wires{}, nil, nil
 	g.band, g.stew = band{}, newStew()
@@ -123,6 +127,7 @@ func (g *Game) setHouse() {
 		g.objects[o.ID] = o
 	}
 	g.layAll()
+	g.layToys()
 }
 
 func (g *Game) finish(won bool) {
@@ -131,7 +136,7 @@ func (g *Game) finish(won bool) {
 	g.killer.state = resting
 	for _, p := range g.players {
 		p.hide, p.closet, p.panel, p.peel, p.soup = "", "", "", false, soup{}
-		p.tray, p.item = tray{}, ""
+		p.tray, p.item, p.load = tray{}, "", false
 	}
 	g.result = End{Won: won, Left: g.left, Solved: len(g.done.done), Total: len(g.plot.Puzzles), Crime: g.verdicts(), Ranking: g.ranking(won), Saboteur: g.saboteur}
 	if !won {
@@ -177,6 +182,7 @@ func (g *Game) Tick(dt float64) {
 	g.help(dt)
 	g.digest(dt)
 	g.steady(dt)
+	g.tickToys(dt)
 	g.moveKiller(dt)
 	g.countVotes()
 }

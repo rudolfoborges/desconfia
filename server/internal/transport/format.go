@@ -239,6 +239,24 @@ type open struct {
 	Names []string `json:"names,omitempty"`
 }
 
+// show é o que o painel aberto mostra agora, só para quem está nele.
+type show struct {
+	T     string   `json:"t"`
+	Kind  string   `json:"k"`
+	Nums  []int    `json:"nums,omitempty"`
+	Names []string `json:"names,omitempty"`
+	Text  string   `json:"text,omitempty"`
+}
+
+type thing struct {
+	ID  string  `json:"id"`
+	F   int     `json:"f"`
+	X   float64 `json:"x"`
+	Z   float64 `json:"z"`
+	Yaw float64 `json:"yaw"`
+	N   int     `json:"n"`
+}
+
 type tune struct {
 	T     string   `json:"t"`
 	Notes []string `json:"notes"`
@@ -269,6 +287,7 @@ type event struct {
 	X    float64 `json:"x,omitempty"`
 	Y    float64 `json:"y,omitempty"`
 	Z    float64 `json:"z,omitempty"`
+	Turn int     `json:"turn,omitempty"`
 }
 
 type rank struct {
@@ -317,6 +336,7 @@ type person struct {
 	Item      string  `json:"item,omitempty"`
 	Tray      bool    `json:"tray,omitempty"`
 	Sway      float64 `json:"sway,omitempty"`
+	Load      bool    `json:"load,omitempty"`
 }
 
 type meeting struct {
@@ -358,6 +378,7 @@ type state struct {
 	Peels   []peel   `json:"peels"`
 	Killer  *killer  `json:"killer"`
 	Meeting *meeting `json:"meeting"`
+	Things  []thing  `json:"things,omitempty"`
 }
 
 func each[A, B any](list []A, convert func(A) B) []B {
@@ -400,9 +421,10 @@ func encode(msg any) ([]byte, error) {
 	case game.State:
 		return json.Marshal(state{"s", string(m.Phase), m.Left, m.Total, m.Paused, m.Dark, m.Coming, m.Hides, m.Lever, m.Hands, m.Disc,
 			each(m.Players, func(p game.PlayerState) person { return person(p) }),
-			each(m.Peels, func(c game.PeelState) peel { return peel(c) }), (*killer)(m.Killer), (*meeting)(m.Meeting)})
+			each(m.Peels, func(c game.PeelState) peel { return peel(c) }), (*killer)(m.Killer), (*meeting)(m.Meeting),
+			each(m.Things, func(t game.ThingState) thing { return thing(t) })})
 	case game.Event:
-		return json.Marshal(event{"ev", m.Kind, m.Who, m.ID, m.Text, m.F, m.X, m.Y, m.Z})
+		return json.Marshal(event{"ev", m.Kind, m.Who, m.ID, m.Text, m.F, m.X, m.Y, m.Z, m.Turn})
 	case game.Fix:
 		return json.Marshal(fix{"fix", m.At.F, m.At.X, m.At.Z})
 	case game.Note:
@@ -415,6 +437,8 @@ func encode(msg any) ([]byte, error) {
 		return json.Marshal(tally{"tally", m.Who, each(m.Votes, func(a game.Accusation) accusation { return accusation(a) })})
 	case game.Open:
 		return json.Marshal(open{"open", m.Kind, m.Size, m.Names})
+	case game.Show:
+		return json.Marshal(show{"show", m.Kind, m.Nums, m.Names, m.Text})
 	case game.Tune:
 		return json.Marshal(tune{"tune", m.Notes})
 	case game.Wires:

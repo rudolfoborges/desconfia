@@ -44,7 +44,7 @@ func (g *Game) takeTray(p *player) {
 }
 
 // busy diz se a pessoa já tem algo nas mãos. Cabe uma coisa por vez.
-func (p *player) busy() bool { return p.holding || p.item != "" || p.peel }
+func (p *player) busy() bool { return p.holding || p.item != "" || p.peel || p.load }
 
 // helper é quem está mais perto da bandeja, ao alcance do braço.
 func (g *Game) helper(p *player) *player {
@@ -107,6 +107,7 @@ func (g *Game) spill(p *player) {
 	}
 	p.tray = tray{}
 	p.broken++
+	g.remake()
 	g.all(Event{Kind: "crash", Who: p.id, F: p.pos.F, X: p.pos.X, Z: p.pos.Z})
 }
 

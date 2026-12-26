@@ -108,9 +108,9 @@ Os detalhes abaixo são proposta.
 
 ### Cenários
 
-Está decidido que o grupo escolhe em que cenário vai jogar. A primeira versão tem só a mansão, e os outros entram depois, mas o jogo já nasce preparado para mais de um. Os detalhes abaixo são proposta.
+Está decidido que o grupo escolhe em que cenário vai jogar. Hoje são dois: a mansão e o hotel na neve. Os detalhes abaixo são proposta.
 
-- **Quem cria a sala escolhe.** O link já leva todo mundo para o cenário certo. Enquanto houver um só, o jogo não pergunta nada.
+- **Quem cria a sala escolhe.** O link já leva todo mundo para o cenário certo. A pergunta fica na tela inicial, com uma foto de cada lugar.
 - **O que muda:** lugar, enigmas, mistério, decoração e música.
 - **O que fica igual:** personagens, controles, apagão, esconderijos, sabotador e ranking. Quem aprendeu a jogar em um cenário já sabe jogar nos outros.
 
@@ -139,27 +139,18 @@ No fim de cada partida, aparece o ranking de quem jogou, para dar um pouco de co
 
 ### Enredos
 
-Quem já jogou a mansão sabe onde procurar, mesmo com os códigos sorteados de novo. Por isso, cada cenário terá de 3 a 4 enredos (decidido, ainda não construído). Quem ganha segue para outro enredo, e quem perde também volta em uma história diferente, até passar por todos.
+Quem já jogou a mansão sabe onde procurar, mesmo com os códigos sorteados de novo. Por isso, cada cenário tem de 3 a 4 enredos (decidido). Quem ganha segue para outro enredo, e quem perde também volta em uma história diferente, até passar por todos.
 
 Os detalhes são proposta:
 
 - **O que muda em cada enredo:** a história, os enigmas, o lugar dos achados e a lista de vítimas, lugares e métodos. Mudar só os números não basta, porque o que se decora é onde procurar e como resolver.
 - **O que fica igual:** a casa, os móveis, os personagens, o assassino, o sabotador e a pergunta final. Assim um enredo novo quase não gasta crédito de modelo 3D e não deixa o jogo mais pesado.
 - **O jogo escolhe o enredo.** Ele prefere aquele que menos gente da sala já jogou. Cada aparelho lembra o que já viu, então vale também em uma sala nova. Quem nunca jogou começa pelo *Crime à meia-noite*, que ensina o jogo.
-- **Enredos da mansão:** *Crime à meia-noite*, o primeiro, e *O jantar do general*, em que alguém não chega à sobremesa. Ficam como ideia *O testamento da condessa*, em que todo mundo jura ser o herdeiro, e *A sessão espírita*, com um fantasma que só responde atravessado.
+- **Enredos da mansão:** *Crime à meia-noite*, o primeiro; *O jantar do general*, em que alguém não chega à sobremesa; *O testamento da condessa*, em que todo mundo jura ser o herdeiro; e *A sessão espírita*, com um fantasma que só responde atravessado.
 
 ### Segundo cenário: hotel na neve
 
-RB escolheu um hotel isolado na neve para vir depois da mansão (decidido, ainda não construído). Três ideias ficam guardadas para um terceiro cenário: um trem noturno de luxo, um museu à noite e um navio na tempestade.
-
-Os detalhes são proposta:
-
-- **Ninguém pode ir embora.** A nevasca fechou a estrada, e o telefone está mudo.
-- **O lugar:** recepção, restaurante com cozinha, corredores compridos de quartos quase iguais e um andar de serviço, com lavanderia e caldeira.
-- **O elevador é a novidade.** Ele leva mais gente de uma vez, mas é lento, faz barulho e para no apagão. A escada continua existindo, para ninguém ficar sem saída.
-- **Esconderijos de hotel:** o cesto da lavanderia, o carrinho de malas, a cama desarrumada.
-- **O assassino também é hóspede.** É o mesmo de sempre, agora reclamando do serviço.
-- **Nasce com enredos separados da casa**, para ganhar histórias novas sem refazer o hotel.
+RB escolheu um hotel isolado na neve para vir depois da mansão (decidido). As regras dele estão em [Segundo cenário: o hotel na neve](#segundo-cenário-o-hotel-na-neve). Três ideias ficam guardadas para um terceiro cenário: um trem noturno de luxo, um museu à noite e um navio na tempestade.
 
 ## Primeiro cenário: crime à meia-noite
 
@@ -260,6 +251,146 @@ O crime tem outras opções:
 | Como | Pudim envenenado, rolha de champanhe, lustre solto, torta na cara, piada mortal e espinha de peixe |
 
 As pistas, a carta e a votação funcionam como no primeiro enredo.
+
+## Terceiro enredo: o testamento da condessa
+
+A condessa bateu as botas, ou pelo menos foi o que ela mandou avisar. O testamento será lido à meia-noite, todo mundo jura ser o herdeiro, e o assassino quer encurtar a fila. A casa é a mesma. Os detalhes são proposta.
+
+```mermaid
+flowchart TD
+    retrato["<b>Retrato</b> (aberto desde o início)<br/>Um descreve o rosto do medalhão, outro monta no cavalete<br/>Pistas: quem e onde"]
+    poodle["<b>Poodle</b> (aberto desde o início)<br/>Encurralar o cachorro que fugiu com o carimbo<br/>Pistas: como e quem"]
+    caixao["<b>Caixão</b><br/>Duas pessoas levam a condessa do porão ao velório<br/>Pistas: onde e como"]
+    cartorio["<b>Cartório</b><br/>Carimbar o testamento pela casa, na ordem, sem conflito de interesse<br/>Carta: todos conferem uma pista"]
+    final["<b>Salvar a vítima antes da meia-noite</b>"]
+
+    retrato -->|chave do porão| caixao
+    poodle -->|chave do sótão| cartorio
+    caixao --> cartorio
+    cartorio -->|libera a resposta| final
+```
+
+| Enigma | Como é | O que muda a cada partida | O que dá errado |
+| --- | --- | --- | --- |
+| Retrato | Só quem segura o medalhão, no quarto da condessa, vê o rosto do herdeiro. Essa pessoa descreve, e outra monta cabelo, olhos, nariz, boca, bigode e enfeite no cavalete da biblioteca | O rosto, de 4 a 6 partes conforme o grupo | O retrato vaia e conta quantas partes acertaram. Quem larga o medalhão troca o rosto |
+| Poodle | O cachorro foge de quem chega perto, sempre pelo mesmo caminho. Alguém assusta, e outra pessoa espera na próxima parada | As paradas e a ordem delas | Ele late, passa entre as pernas e segue o caminho |
+| Caixão | Cada pessoa segura uma alça. As duas andam juntas, sem se afastar e sem parede no meio | O caminho, que depende das cascas de banana no chão | O caixão cai, e a condessa reclama lá de dentro |
+| Cartório | Os bilhetes dizem a ordem dos carimbos, espalhados do porão ao sótão. Quem carimbou não pode carimbar o próximo: o papel passa de mão em mão até a mesa do tabelião | Quais carimbos valem, a ordem e os bilhetes | O guichê indefere o papel e apaga o último carimbo |
+
+| Pergunta | Opções |
+| --- | --- |
+| Quem | A sobrinha, o cunhado, a governanta, o tabelião, o primo distante e a noiva do primo |
+| Onde | Hall, cozinha, banheiro, adega, sótão e quarto do general |
+| Como | Selo envenenado, carimbo de ferro, chá de cadeira, abraço de tia, estátua de bronze e boleto vencido |
+
+## Quarto enredo: a sessão espírita
+
+Um fantasma sabe quem é a próxima vítima, mas só responde atravessado. O grupo chama o fantasma, descobre quem ele é e convence a criatura a colaborar. Os detalhes são proposta.
+
+```mermaid
+flowchart TD
+    velas["<b>Velas</b> (aberto desde o início)<br/>Deixar todas acesas ao mesmo tempo<br/>Pistas: quem e onde"]
+    fantasma["<b>Fantasma</b> (aberto desde o início)<br/>Um pergunta na bola de cristal, outro confere no álbum<br/>Pistas: como e quem"]
+    danca["<b>Dança</b><br/>Um lê os passos, outro pisa nos desenhos do porão<br/>Pistas: onde e como"]
+    tabuleiro["<b>Tabuleiro</b><br/>Todos empurram o mesmo ponteiro para escrever a palavra<br/>Carta: todos conferem uma pista"]
+    final["<b>Salvar a vítima antes da meia-noite</b>"]
+
+    velas -->|chave do porão| danca
+    fantasma -->|chave do sótão| tabuleiro
+    danca --> tabuleiro
+    tabuleiro -->|libera a resposta| final
+```
+
+| Enigma | Como é | O que muda a cada partida | O que dá errado |
+| --- | --- | --- | --- |
+| Velas | Cada vela dura menos de um minuto. O grupo se divide pela casa para deixar todas acesas de uma vez | Quantas velas, de 4 a 6, e onde estão | O fantasma assopra. No apagão, todas se apagam |
+| Fantasma | Na bola de cristal, alguém faz perguntas de sim ou não. O fantasma às vezes responde ao contrário, e só quem está com o álbum dos falecidos vê quando ele mentiu | Os doze falecidos, os rostos e quem é o fantasma | Chamado pelo nome errado, ele se ofende e troca de identidade |
+| Dança | O tapete do porão tem oito desenhos. Só quem lê o grimório vê a ordem dos passos, e outra pessoa precisa parar em cima de cada um | O lugar dos desenhos e os passos | Quem pisa errado escorrega, e a dança muda |
+| Tabuleiro | O ponteiro vai para onde a média das mãos empurra, e escolhe a letra em que parar. Os papéis pela casa dizem a palavra, uma letra em cada | A palavra e o lugar dos papéis | O fantasma ri e apaga tudo. Se houver sabotador, ele também empurra |
+
+| Pergunta | Opções |
+| --- | --- |
+| Quem | A médium, o cético, a viúva, o coveiro, a cartomante e o vendedor de velas |
+| Onde | Corredor, sala de jantar, banheiro, galeria, sótão e biblioteca |
+| Como | Susto, mesa voadora, bola de cristal, chá de ectoplasma, vassoura desgovernada e maldição em latim |
+
+## Segundo cenário: o hotel na neve
+
+A nevasca fechou a estrada, o telefone de fora está mudo, e ninguém pode ir embora. O assassino é o mesmo de sempre, agora hospedado e reclamando do serviço. Os detalhes são proposta.
+
+| Piso | Cômodos |
+| --- | --- |
+| Segundo andar | Corredor e quartos 201 a 206 |
+| Primeiro andar | Corredor e quartos 101 a 106, quase iguais aos de cima |
+| Térreo | Recepção, restaurante, cozinha, sala de esqui e copa |
+| Serviço | Depósito de malas, lavanderia e caldeira, atrás de portas trancadas |
+
+- **O elevador é a novidade.** Ele leva até 4 pessoas; com mais gente, apita excesso de peso e não sai do lugar até alguém descer. Demora 3 segundos por andar, e a casa toda ouve a campainha. No apagão, para no andar mais perto, abre a porta e só volta com a luz.
+- **A escada continua existindo**, para ninguém ficar sem saída. O elevador só desce ao serviço depois que a porta de lá abrir.
+- **Esconderijos de hotel:** o cesto da lavanderia, o carrinho de malas, os casacos da sala de esqui, o freezer e as camas desarrumadas.
+- **Quem cria a sala escolhe o cenário** na tela inicial, e o link leva todo mundo para o lugar certo.
+- **O hotel tem quatro enredos só dele** (decidido). Quem nunca jogou no hotel começa pelo *Check-out definitivo*, em que todos os enigmas são novos. Os outros três misturam enigmas novos com alguns da mansão que mudam de cara, de lugar e de história.
+
+| Enredo | História | Enigmas, na ordem |
+| --- | --- | --- |
+| *Check-out definitivo* | Um hóspede vai encerrar a conta antes da hora | Serviço de quarto, quartos iguais, meias e caldeira |
+| *O abominável homem das neves* | O assassino quer pôr a culpa em um iéti | Foto, pinguim, picolé e fondue |
+| *O casamento na nevasca* | Os noivos chegaram, e alguém não vai jogar o arroz | Despertar, retrato, bolo e valsa |
+| *Hóspede secreto* | Um inspetor disfarçado avalia o hotel, e o assassino quer cinco estrelas | Conta, inspetor, formulário e letreiro |
+
+### Check-out definitivo
+
+```mermaid
+flowchart TD
+    servico["<b>Serviço de quarto</b> (aberto desde o início)<br/>Um atende o telefone, outro monta o pedido e entrega<br/>Pistas: quem e onde"]
+    quartos["<b>Quartos iguais</b> (aberto desde o início)<br/>Achar os quartos que não são iguais ao de baixo<br/>Pistas: como e quem"]
+    meias["<b>Meias</b><br/>Formar os pares da lavanderia, cada um com uma máquina aberta<br/>Pistas: onde e como"]
+    caldeira["<b>Caldeira</b><br/>Um olha a pressão, os outros mexem nos aquecedores<br/>Carta: todos conferem uma pista"]
+    final["<b>Salvar a vítima antes da meia-noite</b>"]
+
+    servico -->|chave do serviço| meias
+    quartos -->|chave da caldeira| caldeira
+    meias --> caldeira
+    caldeira -->|libera a resposta| final
+```
+
+| Enigma | Como é | O que muda a cada partida | O que dá errado |
+| --- | --- | --- | --- |
+| Serviço de quarto | Só quem está ao telefone da recepção ouve o pedido e o número do quarto. Outra pessoa monta a bandeja na cozinha e leva até a porta certa. A bandeja balança como a do jantar | O pedido e o quarto | Pedido errado volta com reclamação. Quem desliga o telefone faz o hóspede mudar de ideia |
+| Quartos iguais | Cada quarto do segundo andar deveria ser igual ao de baixo. Um grupo olha em cima, outro embaixo, e penduram a plaquinha nas portas dos que têm algo diferente | Os enfeites e quais quartos diferem | Todos os despertadores tocam, e as plaquinhas caem |
+| Meias | Cada máquina guarda uma meia, que só quem abre a porta vê. Duas pessoas abrem ao mesmo tempo e dizem se é par | As meias e onde está cada uma | A máquina cospe água, e as meias que sobraram trocam de lugar |
+| Caldeira | Cada aquecedor pesa diferente na pressão, e só quem está na caldeira vê o ponteiro. O grupo descobre quais abrir para acertar o alvo | O alvo, o peso de cada aquecedor e onde estão | Passou do limite, a caldeira apita e fecha todos |
+
+| Pergunta | Opções |
+| --- | --- |
+| Quem | O recepcionista, a camareira, o cozinheiro, o esquiador, a influenciadora e o hipnotizador |
+| Onde | Recepção, restaurante, lavanderia, sala de esqui, elevador e frigobar |
+| Como | Boneco de neve, toalha molhada, conta do frigobar, esqui desgovernado, fondue fervendo e avalanche de travesseiros |
+
+### Os outros enredos do hotel
+
+Nos três, o primeiro enigma abre o andar de serviço, o segundo abre a sala da caldeira, e o último libera a resposta e a carta.
+
+| Enredo | Enigma | Como é | De onde vem |
+| --- | --- | --- | --- |
+| Homem das neves | Foto | Quem está na câmera vê a pose que o folheto pede e dirige os outros: em que marca ficar e para que lado olhar | Novo |
+| | Pinguim | Fugiu da cozinha, e só para quando alguém espera na próxima parada | Poodle |
+| | Picolé | Duas pessoas levam um hóspede congelado do depósito até a lareira | Caixão |
+| | Fondue | Achar os ingredientes e jogar na panela, na ordem das charadas | Sopa |
+| Casamento | Despertar | Só quem está no quadro da recepção vê qual padrinho perdeu a hora. Os outros correm para bater na porta certa antes de ele dormir de novo | Novo |
+| | Retrato | Um descreve a noiva, outro monta o retrato | Retrato |
+| | Bolo | Levar o bolo do depósito ao restaurante sem derrubar | Brinde |
+| | Valsa | Um lê os passos, outro dança em cima dos desenhos | Dança |
+| Hóspede secreto | Conta | Cada quarto deixou um recibo do frigobar, e a tabela de preços está em outro lugar. O grupo soma tudo e digita o total no caixa | Novo |
+| | Inspetor | Um pergunta ao papagaio, que às vezes mente, e outro confere no livro de hóspedes | Fantasma |
+| | Formulário | Carimbar a reclamação pelos andares, sem a mesma pessoa carimbar duas vezes seguidas | Cartório |
+| | Letreiro | Todos empurram o mesmo ímã para escrever a nota do hotel | Tabuleiro |
+
+| Enredo | Quem | Onde | Como |
+| --- | --- | --- | --- |
+| Homem das neves | A alpinista, o guia, o fotógrafo, a bióloga, o repórter e o vendedor de picolé | Restaurante, freezer, sala de esqui, quarto 203, elevador e depósito de malas | Pegada gigante, bola de neve, gorro apertado, trenó sem freio, picolé vencido e uivo no ouvido |
+| Casamento | O noivo, a noiva, o padre, a sogra, o padrinho e a daminha | Recepção, cozinha, lavanderia, copa, quarto 105 e corredor | Buquê explosivo, arroz cru, véu comprido, discurso do tio, bolo de três dias e valsa sem fim |
+| Hóspede secreto | O gerente, a inspetora, o contador, a crítica, o encanador e o papagaio | Copa, restaurante, elevador, quarto 206, lavanderia e recepção | Travesseiro duro, chuveiro gelado, café requentado, toalha em forma de cisne, ar-condicionado assassino e pesquisa de satisfação |
 
 ## O sabotador
 

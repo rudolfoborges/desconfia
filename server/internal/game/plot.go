@@ -1,9 +1,6 @@
 package game
 
-import (
-	"math/rand/v2"
-	"slices"
-)
+import "slices"
 
 // Plot é um enredo: a história de uma partida, com os seus enigmas, as suas pistas e o seu crime.
 // A casa é do cenário, e o mesmo cenário tem vários enredos.
@@ -19,7 +16,7 @@ type Plot struct {
 
 	doors   map[string][]string // os enigmas que destrancam cada porta da casa
 	slots   []Object            // lugares onde um achado sorteado pode aparecer
-	mystery func(r *rand.Rand, people int) (Mystery, []Object)
+	mystery func(*draw)
 }
 
 // Puzzle é um enigma do enredo.

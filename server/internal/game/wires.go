@@ -101,7 +101,14 @@ func (g *Game) leavePanel(p *player) {
 		g.stopDisc()
 		return
 	}
-	if side := g.panelOf(p.panel); g.wires.at[side] == p.id {
+	side := g.panelOf(p.panel)
+	if side < 0 {
+		kind := g.objects[p.panel].Kind
+		p.panel = ""
+		g.leaveToy(kind, p.id)
+		return
+	}
+	if g.wires.at[side] == p.id {
 		g.wires.at[side] = 0
 	}
 	p.panel = ""

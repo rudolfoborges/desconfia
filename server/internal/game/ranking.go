@@ -18,6 +18,7 @@ type stats struct {
 	tricks, toppled                             int // tombos que as cascas dela causaram, e quantos foram do assassino
 	giggles, sips                               int // vezes em que o assassino a ouviu, e goles de sopa
 	broken, burps                               int // bandejas que derrubou, e ingredientes que o caldeirão cuspiu
+	mess                                        int // trapalhadas nos outros enigmas
 	walked                                      float64
 	right                                       bool // votou na resposta certa
 	sharp                                       bool // acusou o sabotador na reunião
@@ -64,6 +65,7 @@ var titles = []struct {
 	{"Para-raios da casa", func(p *player) float64 { return float64(p.shocks) }},
 	{"Inimigo da louça", func(p *player) float64 { return float64(p.broken) }},
 	{"Chef cuspido", func(p *player) float64 { return float64(p.burps) }},
+	{"Mestre da trapalhada", func(p *player) float64 { return float64(p.mess) }},
 	{"Crítico gastronômico", func(p *player) float64 { return float64(p.sips) }},
 	{"Baterista de porta", func(p *player) float64 { return float64(p.bangs) }},
 	{"Dois pés esquerdos", func(p *player) float64 { return float64(p.falls) }},
@@ -103,7 +105,7 @@ func (g *Game) ranking(won bool) []Rank {
 	for _, p := range g.players {
 		title := given[p.id]
 		if title == "" {
-			title = "Enfeite da mansão"
+			title = "Enfeite da casa"
 		}
 		ranks = append(ranks, Rank{p.id, p.name, p.character, g.score(p, won), title})
 	}

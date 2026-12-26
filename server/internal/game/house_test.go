@@ -12,7 +12,9 @@ func opened(s Scenario) House {
 	for _, b := range s.house.Boxes {
 		open[b.ID] = b.ID != ""
 	}
-	return s.house.without(open)
+	h := s.house.without(open)
+	h.Boxes = slices.DeleteFunc(h.Boxes, func(b Box) bool { return b.Kind == kindGate })
+	return h
 }
 
 func TestEveryoneHasAPlace(t *testing.T) {

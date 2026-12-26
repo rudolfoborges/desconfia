@@ -23,9 +23,6 @@ func (g *Game) useChest(p *player) {
 	case g.file.letter:
 		g.note(p, "arca-vazia", "")
 		return
-	case g.done.done[puzzleChest]:
-		g.to(p.id, Open{Kind: "carta"})
-		return
 	}
 	g.to(p.id, Open{Kind: kindChest, Size: len(g.mystery.symbols)})
 }

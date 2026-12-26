@@ -43,6 +43,8 @@ func (g *Game) takePeel(p *player) {
 func (g *Game) drop(p *player) {
 	switch {
 	case !p.free():
+	case p.load:
+		g.letGo("")
 	case p.holding:
 		g.spill(p)
 	case p.item != "":

@@ -3,12 +3,12 @@ package game
 import "slices"
 
 // A mansão: caminhos do assassino e começo da partida. A planta fica em mansion_house.go.
-// Cada enredo tem os seus arquivos: mansion_crime*.go é o Crime à meia-noite, e mansion_dinner*.go, O jantar do general.
+// Cada enredo tem os seus arquivos: mansion_crime*.go, mansion_dinner*.go, mansion_will*.go e mansion_seance*.go.
 
 var mansion = Scenario{
 	ID:     "mansao",
 	Name:   "A mansão",
-	Plots:  []Plot{crimePlot, dinnerPlot},
+	Plots:  []Plot{crimePlot, dinnerPlot, willPlot, seancePlot},
 	house:  mansionHouse(),
 	spawns: on(0, 6, 7.6, 7.4, 7.2, 4.6, 7.2, 6.8, 6.2, 5.2, 8.8, 3.4, 7.8),
 	routes: mansionRoutes,

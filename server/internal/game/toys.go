@@ -1,0 +1,293 @@
+package game
+
+import "reflect"
+
+// Toys guarda o andamento dos enigmas que têm peças próprias. Cada um tem o seu arquivo.
+// Todos os campos são exportados, porque a partida guardada leva esta estrutura inteira.
+type Toys struct {
+	Portrait Portrait
+	Pet      Pet
+	Load     Load
+	Stamps   Stamps
+	Candles  Candles
+	Ghost    Ghost
+	Dance    Dance
+	Board    Board
+	Order    Order
+	Twins    Twins
+	Socks    Socks
+	Boiler   Boiler
+	Wake     Wake
+	Photo    Photo
+	Lift     Lift
+}
+
+func newToys() Toys {
+	return Toys{
+		Candles: Candles{Left: map[string]float64{}, By: map[string]int{}},
+		Board:   Board{Push: map[int]Push{}, X: boardCols / 2, Z: boardRows / 2, Over: -1},
+		Twins:   Twins{Odd: map[string]bool{}, Signs: map[string]bool{}},
+		Socks:   Socks{In: map[string]int{}, Paired: map[string]bool{}},
+		Boiler:  Boiler{Weights: map[string]int{}, Open: map[string]bool{}},
+		Dance:   Dance{Tile: -1},
+	}
+}
+
+// filled troca os mapas que vieram vazios do banco por outros em que dá para escrever.
+func (t Toys) filled() Toys {
+	t.Candles.Left, t.Candles.By, t.Board.Push = filled(t.Candles.Left), filled(t.Candles.By), filled(t.Board.Push)
+	t.Twins.Odd, t.Twins.Signs = filled(t.Twins.Odd), filled(t.Twins.Signs)
+	t.Socks.In, t.Socks.Paired = filled(t.Socks.In), filled(t.Socks.Paired)
+	t.Boiler.Weights, t.Boiler.Open = filled(t.Boiler.Weights), filled(t.Boiler.Open)
+	return t
+}
+
+// Os objetos dos enigmas novos. O que é único tem o ID igual ao tipo.
+const (
+	kindLocket  = "medalhao"
+	kindEasel   = "cavalete"
+	kindPet     = "bicho"
+	kindLoad    = "caixao"
+	kindStand   = "velorio"
+	kindStamp   = "carimbo"
+	kindNotary  = "tabeliao"
+	kindCandle  = "vela"
+	kindBall    = "bola"
+	kindAlbum   = "album"
+	kindSteps   = "grimorio"
+	kindTile    = "ladrilho"
+	kindBoard   = "tabuleiro"
+	kindPhone   = "telefone"
+	kindCounter = "montagem"
+	kindGuest   = "hospede"
+	kindSign    = "plaquinha"
+	kindBuzzer  = "campainha"
+	kindDecor   = "enfeite"
+	kindWasher  = "lavadora"
+	kindBoiler  = "caldeira"
+	kindHeater  = "aquecedor"
+	kindKeys    = "quadro-chaves"
+	kindCamera  = "camera"
+	kindMark2   = "posicao"
+	kindTill    = "caixa"
+	kindLift    = "elevador"
+)
+
+// Show é o que o painel aberto mostra agora, só para quem está nele. O sentido de cada campo depende do painel.
+type Show struct {
+	Kind  string
+	Nums  []int
+	Names []string
+	Text  string
+}
+
+// ThingState é uma peça que se mexe ou muda de cara durante a partida, e que a casa inteira vê.
+type ThingState struct {
+	ID   string
+	F    int
+	X, Z float64
+	Yaw  float64
+	N    int // depende da peça: acesa, aberta, quantas mãos
+}
+
+// at diz quem está com o painel de um objeto aberto.
+func (g *Game) at(id string) *player {
+	for _, p := range g.players {
+		if p.panel == id {
+			return p
+		}
+	}
+	return nil
+}
+
+// sit abre o painel de um objeto em que só cabe uma pessoa. Devolve false se já houver outra.
+func (g *Game) sit(p *player, id string) bool {
+	if other := g.at(id); other != nil && other != p {
+		g.note(p, "ocupado-"+g.objects[id].Kind, other.name)
+		return false
+	}
+	p.panel = id
+	return true
+}
+
+// solvedNote avisa que o enigma já foi resolvido.
+func (g *Game) solvedNote(p *player, puzzle string) bool {
+	if g.done.done[puzzle] {
+		g.note(p, "pronto-"+puzzle, "")
+	}
+	return g.done.done[puzzle]
+}
+
+// useToy trata os objetos dos enigmas novos.
+func (g *Game) useToy(p *player, o Object) {
+	switch o.Kind {
+	case kindLocket:
+		g.useLocket(p)
+	case kindEasel:
+		g.useEasel(p)
+	case kindPet:
+		g.catchPet(p)
+	case kindLoad:
+		g.grab(p)
+	case kindStamp:
+		g.stamp(p, o.ID)
+	case kindNotary:
+		g.deliverPaper(p)
+	case kindCandle:
+		g.light(p, o.ID)
+	case kindBall:
+		g.useBall(p)
+	case kindAlbum:
+		g.useAlbum(p)
+	case kindSteps:
+		g.useSteps(p)
+	case kindBoard:
+		g.useBoard(p)
+	case kindPhone:
+		g.usePhone(p)
+	case kindCounter:
+		g.useCounter(p)
+	case kindGuest:
+		g.knock(p, o.ID)
+	case kindSign:
+		g.hangSign(p, o.ID)
+	case kindBuzzer:
+		g.compare(p)
+	case kindWasher:
+		g.useWasher(p, o.ID)
+	case kindBoiler:
+		g.useBoiler(p)
+	case kindHeater:
+		g.useHeater(p, o.ID)
+	case kindKeys:
+		g.useKeys(p)
+	case kindCamera:
+		g.useCamera(p)
+	case kindTill:
+		g.useTill(p)
+	case kindLift:
+		g.useLift(p, o.F)
+	}
+}
+
+// handleToy trata as ações dos painéis novos.
+func (g *Game) handleToy(p *player, a Action) {
+	switch a.Kind {
+	case "face":
+		g.tryFace(p, a.Code)
+	case "ask":
+		g.ask(p, a.Turn)
+	case "accuse-ghost":
+		g.nameGhost(p, a.Turn)
+	case "push":
+		g.push(p, a.X, a.Z)
+	case "dish":
+		g.assemble(p, a.Code)
+	case "pair":
+		g.pair(p)
+	case "snap":
+		g.snap(p)
+	case "ride":
+		g.ride(p, a.Turn)
+	}
+}
+
+// tickToys faz as peças andarem com o tempo.
+func (g *Game) tickToys(dt float64) {
+	g.runPet(dt)
+	g.haul(dt)
+	g.burn(dt)
+	g.followDance(dt)
+	g.slidePointer(dt)
+	g.holdPressure(dt)
+	g.waitCall(dt)
+	g.runLift(dt)
+}
+
+// leaveToy limpa o que dependia de a pessoa estar no painel.
+func (g *Game) leaveToy(kind string, id int) {
+	switch kind {
+	case kindLocket:
+		g.toys.Portrait.Face = nil
+	case kindSteps:
+		g.stopDance()
+	case kindBoard:
+		delete(g.toys.Board.Push, id)
+	case kindPhone:
+		g.hangUp()
+	case kindKeys:
+		g.toys.Wake.Room = ""
+	}
+}
+
+// things é a cara de cada peça agora. Nada aqui pode ser segredo.
+func (g *Game) things() []ThingState {
+	var list []ThingState
+	t := &g.toys
+	if len(t.Pet.Stops) > 0 && !g.done.done[puzzlePet] {
+		list = append(list, ThingState{kindPet, t.Pet.Pos.F, round2(t.Pet.Pos.X), round2(t.Pet.Pos.Z), round2(t.Pet.Yaw), t.Pet.mood()})
+	}
+	if t.Load.On {
+		list = append(list, ThingState{kindLoad, t.Load.At.F, round2(t.Load.At.X), round2(t.Load.At.Z), round2(t.Load.Yaw), int(t.Load.Shake * 100)})
+	}
+	for _, o := range g.finds {
+		if o.Kind == kindCandle && t.Candles.Left[o.ID] > 0 {
+			list = append(list, ThingState{ID: o.ID, N: 1 + int(9*t.Candles.Left[o.ID]/t.Candles.Burn)})
+		}
+	}
+	if hands := g.touching(); hands > 0 {
+		list = append(list, ThingState{ID: kindBoard, X: round2(t.Board.X), Z: round2(t.Board.Z), N: hands})
+	}
+	for _, o := range g.plot.Objects {
+		if t.Twins.Signs[o.ID] || t.Boiler.Open[o.ID] || t.Socks.Paired[o.ID] || o.Kind == kindWasher && g.at(o.ID) != nil {
+			list = append(list, ThingState{ID: o.ID, N: 1})
+		}
+	}
+	if g.scenario.lift != nil {
+		n := 1 // aberto
+		if t.Lift.Moving {
+			n = 0
+		}
+		list = append(list, ThingState{ID: kindLift, F: t.Lift.At, N: n, X: float64(t.Lift.To)})
+	}
+	return list
+}
+
+// layToys acerta o lugar das peças que andam, depois que a casa foi montada de novo.
+func (g *Game) layToys() {
+	if _, ok := g.objects[kindPet]; ok {
+		g.layPet()
+	}
+	if _, ok := g.objects[kindLoad]; ok {
+		g.layLoad()
+	}
+}
+
+// clone copia uma estrutura só de campos exportados, com os mapas e as listas dela.
+func clone[T any](v T) T { return cloned(reflect.ValueOf(v)).Interface().(T) }
+
+func cloned(v reflect.Value) reflect.Value {
+	out := reflect.New(v.Type()).Elem()
+	out.Set(v)
+	switch v.Kind() {
+	case reflect.Struct:
+		for i := range v.NumField() {
+			out.Field(i).Set(cloned(v.Field(i)))
+		}
+	case reflect.Slice:
+		if !v.IsNil() {
+			out.Set(reflect.MakeSlice(v.Type(), v.Len(), v.Len()))
+			for i := range v.Len() {
+				out.Index(i).Set(cloned(v.Index(i)))
+			}
+		}
+	case reflect.Map:
+		if !v.IsNil() {
+			out.Set(reflect.MakeMap(v.Type()))
+			for _, k := range v.MapKeys() {
+				out.SetMapIndex(k, cloned(v.MapIndex(k)))
+			}
+		}
+	}
+	return out
+}

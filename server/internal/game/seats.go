@@ -4,6 +4,7 @@ import (
 	"math/rand/v2"
 	"slices"
 	"strings"
+	"unicode/utf8"
 )
 
 // O plano da mesa: sentar os convidados todos do mesmo lado, seguindo as fofocas espalhadas pela casa.
@@ -161,7 +162,10 @@ func (m Mystery) seating() string {
 }
 
 // capital põe a primeira letra em maiúscula: "o bispo" no começo da frase.
-func capital(s string) string { return strings.ToUpper(s[:1]) + s[1:] }
+func capital(s string) string {
+	_, n := utf8.DecodeRuneInString(s)
+	return strings.ToUpper(s[:n]) + s[n:]
+}
 
 // of junta a preposição ao artigo: "do bispo", "da soprano".
 func of(name string) string { return "d" + name }

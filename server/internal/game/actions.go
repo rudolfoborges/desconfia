@@ -57,6 +57,7 @@ func (g *Game) Handle(id int, a Action) {
 		g.point(p, a)
 	case "code":
 		g.tryCode(p, a.Code)
+		g.tryBill(p, a.Code)
 	case "symbols":
 		g.trySymbols(p, a.Code)
 	case "seats":
@@ -77,6 +78,8 @@ func (g *Game) Handle(id int, a Action) {
 		g.gather(p)
 	case "leave":
 		g.leavePanel(p)
+	default:
+		g.handleToy(p, a)
 	}
 }
 
@@ -128,8 +131,16 @@ func (g *Game) use(p *player, id string) {
 	if !ok || !p.free() || !g.near(p, id) {
 		return
 	}
-	if p.holding && o.Kind != kindTable && o.Kind != kindDoor && o.Kind != kindHide {
+	if p.holding && o.Kind != kindTable && o.Kind != kindGuest && o.Kind != kindDoor && o.Kind != kindHide && o.Kind != kindLift {
 		g.note(p, "maos-cheias", "")
+		return
+	}
+	if p.load && o.Kind != kindLoad && o.Kind != kindDoor && o.Kind != kindHide && o.Kind != kindLift {
+		g.note(p, "maos-cheias", "")
+		return
+	}
+	if id == g.plot.Letter && g.file.voting && !g.file.letter {
+		g.to(p.id, Open{Kind: "carta"})
 		return
 	}
 	switch o.Kind {
@@ -171,6 +182,8 @@ func (g *Game) use(p *player, id string) {
 		g.takeItem(p, id)
 	case kindBell:
 		g.useBell(p)
+	default:
+		g.useToy(p, o)
 	}
 }
 

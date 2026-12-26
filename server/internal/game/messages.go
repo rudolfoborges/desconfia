@@ -121,6 +121,7 @@ type Event struct {
 	Text    string
 	F       int
 	X, Y, Z float64
+	Turn    int
 }
 
 // Verdict põe a verdade ao lado da resposta do grupo. Said fica vazio quando ninguém respondeu a tempo.

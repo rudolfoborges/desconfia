@@ -1,6 +1,7 @@
 package game
 
 import (
+	"fmt"
 	"math/rand/v2"
 	"slices"
 	"strings"
@@ -19,7 +20,7 @@ type stew struct {
 func newStew() stew { return stew{strewn: map[string]Vec{}} }
 
 func (g *Game) takeItem(p *player, id string) {
-	if p.holding || p.peel {
+	if p.holding || p.peel || p.load {
 		g.note(p, "maos-cheias", "")
 		return
 	}
@@ -87,8 +88,6 @@ func (g *Game) useSoup(p *player) {
 	switch {
 	case p.item != "":
 		g.throwIn(p)
-	case g.plot.Letter == "caldeirao" && g.file.voting && !g.file.letter:
-		g.to(p.id, Open{Kind: "carta"})
 	default:
 		g.drink(p)
 	}
@@ -120,6 +119,29 @@ func (g *Game) throwIn(p *player) {
 	if len(g.stew.pot) == len(g.mystery.recipe) {
 		g.solve(puzzleStew, p)
 	}
+}
+
+type ingredient struct{ id, label, riddle string }
+
+// recipe sorteia o que vai na panela e espalha uma página para cada ingrediente, com uma charada.
+func (d *draw) recipe(title string, all []ingredient, at func() Object, cellar, attic, rest []Object) {
+	size := chestSize(d.people)
+	pantry := make([]Object, len(all))
+	riddles, labels := map[string]string{}, map[string]string{}
+	for i, in := range all {
+		pantry[i] = Object{ID: in.id, Label: in.label}
+		riddles[in.id], labels[in.id] = in.riddle, in.label
+	}
+	var items []Object
+	d.m.recipe, items = drawRecipe(d.r, pantry, size, cellar, attic, rest)
+	order := make([]string, size)
+	for i, id := range d.m.recipe {
+		order[i] = labels[id]
+		d.letter(at(), clueFor(puzzleStew, title+", página "+fmt.Sprint(i+1), fmt.Sprintf(
+			"%s ingrediente: %s.\n\nMexa sem olhar para dentro.", capital(ordinals[i]), riddles[id])))
+	}
+	d.things = append(d.things, items...)
+	d.m.answers[puzzleStew] = "A panela pedia, nesta ordem, " + listed(order) + "."
 }
 
 // drawRecipe escolhe o que vai na sopa e onde cada ingrediente começa. Dos que valem, um fica no porão e outro no sótão,

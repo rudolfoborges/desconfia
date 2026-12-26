@@ -54,9 +54,11 @@ func TestPlotsFitTheHouse(t *testing.T) {
 
 // O jogo dá preferência ao que o grupo menos jogou, ganhando ou perdendo, e quem é novo começa pelo primeiro.
 func TestLeastPlayedPlotComesNext(t *testing.T) {
-	first, second := mansion.Plots[0].ID, mansion.Plots[1].ID
+	two := mansion
+	two.Plots = mansion.Plots[:2]
+	first, second := two.Plots[0].ID, two.Plots[1].ID
 	pick := func(plays ...map[string]int) string {
-		g := New(Default, mansion, rand.New(rand.NewPCG(1, 2)))
+		g := New(Default, two, rand.New(rand.NewPCG(1, 2)))
 		for i, p := range plays {
 			id, _ := g.Join("Ana", strings.Repeat(string(rune('a'+i)), 16))
 			g.Remember(id, p)
@@ -91,7 +93,7 @@ func TestPlayAgainChangesThePlot(t *testing.T) {
 	}
 	g.Handle(1, Action{Kind: "start"})
 	var seen []string
-	for range 4 {
+	for range 6 {
 		seen = append(seen, g.plot.ID)
 		if !has(g, func(_ int, s Start) bool { return s.Plot.ID == g.plot.ID }) {
 			t.Fatal("o começo da partida não disse qual é o enredo")
@@ -99,7 +101,7 @@ func TestPlayAgainChangesThePlot(t *testing.T) {
 		g.finish(len(seen)%2 == 0)
 		g.Handle(1, Action{Kind: "again"})
 	}
-	if want := []string{"crime", "jantar", "crime", "jantar"}; !slices.Equal(seen, want) {
+	if want := []string{"crime", "jantar", "testamento", "sessao", "crime", "jantar"}; !slices.Equal(seen, want) {
 		t.Fatalf("a sequência foi %v", seen)
 	}
 }

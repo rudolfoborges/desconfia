@@ -1,8 +1,6 @@
 package game
 
 import (
-	"fmt"
-	"math/rand/v2"
 	"slices"
 	"strings"
 )
@@ -34,7 +32,7 @@ func dinnerSlots() []Object {
 }
 
 // ingredients são as coisas que podem ir na sopa. O desenho de cada uma fica no navegador, com o mesmo ID.
-var ingredients = []struct{ id, label, riddle string }{
+var ingredients = []ingredient{
 	{"dentadura", "a dentadura", "quem sorri o tempo todo e não tem rosto"},
 	{"abacaxi", "o abacaxi", "quem tem coroa, espinho e nenhum súdito"},
 	{"pato", "o pato", "quem anda igual ao general e fala mais claro"},
@@ -84,9 +82,8 @@ var decoyNotes = []page{
 	{Title: "Página de outra receita", Text: "Bolo de ontem: pegue o bolo de anteontem e espere."},
 }
 
-func dinnerMystery(r *rand.Rand, people int) (Mystery, []Object) {
-	m := Mystery{pages: map[string]page{}, answers: map[string]string{}}
-	size := chestSize(people)
+func dinnerMystery(d *draw) {
+	r, m, size := d.r, &d.m, chestSize(d.people)
 
 	// Quem veio jantar, na ordem das opções do crime, que não entrega nada
 	names := dinnerQuestions[0].Options
@@ -99,15 +96,7 @@ func dinnerMystery(r *rand.Rand, people int) (Mystery, []Object) {
 	m.seats, list = drawSeats(r, size)
 	m.answers[puzzleSeats] = "Da porta para o piano, a mesa era " + m.seating() + "."
 
-	type find struct {
-		at Object
-		page
-	}
-	var finds []find
-	put := func(o Object, p page) {
-		o.Kind, o.Label = kindLetter, "um papel"
-		finds = append(finds, find{o, p})
-	}
+	put := d.letter
 	downstairs, upstairs := deal(r, gossipSlots), deal(r, recipeSlots)
 	titles, joke, used := r.Perm(len(gossipTitles)), r.Perm(len(decoyNotes)), map[string]int{}
 	for i, f := range list {
@@ -120,33 +109,11 @@ func dinnerMystery(r *rand.Rand, people int) (Mystery, []Object) {
 	put(downstairs(), decoyNotes[joke[0]])
 	put(downstairs(), decoyNotes[joke[1]])
 
-	pantry := make([]Object, len(ingredients))
-	riddles, labels := map[string]string{}, map[string]string{}
-	for i, in := range ingredients {
-		pantry[i] = Object{ID: in.id, Label: in.label}
-		riddles[in.id], labels[in.id] = in.riddle, in.label
-	}
-	var items []Object
-	m.recipe, items = drawRecipe(r, pantry, size, cellarItemSlots, atticItemSlots, itemSlots)
-	order := make([]string, size)
-	for i, id := range m.recipe {
-		order[i] = labels[id]
-		put(upstairs(), page{"Receita da sopa, página " + fmt.Sprint(i+1), fmt.Sprintf(
-			"%s ingrediente: %s.\n\nMexa sem olhar para dentro.", capital(ordinals[i]), riddles[id]), puzzleStew, true})
-	}
+	d.recipe("Receita da sopa", ingredients, upstairs, cellarItemSlots, atticItemSlots, itemSlots)
 	put(upstairs(), decoyNotes[joke[2]])
-	m.answers[puzzleStew] = "A sopa levava, nesta ordem, " + listed(order) + "."
 
 	m.keys = r.Perm(len(beasts))
 
-	// Embaralha antes de dar nome, para o número não entregar qual achado vale.
-	r.Shuffle(len(finds), func(i, j int) { finds[i], finds[j] = finds[j], finds[i] })
-	objects := make([]Object, len(finds))
-	for i, f := range finds {
-		f.at.ID = fmt.Sprintf("achado-%d", i)
-		m.pages[f.at.ID], objects[i] = f.page, f.at
-	}
-	return m, append(objects, items...)
 }
 
 // fill4 escreve a fofoca: %[1]s é a pessoa a no começo da frase, %[2]s é b, %[3]s é a no meio e %[4]s é "de b".

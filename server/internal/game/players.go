@@ -31,7 +31,8 @@ type player struct {
 	memos      []Memo          // o que já leu, para reler no caderno
 	peel       bool            // está com uma casca de banana na mão
 	bell       bool            // ficou com o sino
-	item       string          // o ingrediente da sopa que está levando
+	item       string          // o que está levando de um lugar para outro, como um ingrediente
+	load       bool            // segura uma das alças do caixão
 	plays      map[string]int  // quantas vezes o aparelho dela já jogou cada enredo; nil em página antiga
 	tray
 	soup
@@ -87,6 +88,9 @@ func (g *Game) Leave(id int) {
 		}
 		g.leavePanel(p)
 		p.tray = tray{}
+		if p.load {
+			g.letGo("tombo")
+		}
 		if g.phase == Playing {
 			g.dropItem(p)
 		}

@@ -93,6 +93,8 @@ func (g *Game) moveKiller(dt float64) {
 			k.state, k.timer, k.cue = warning, g.cfg.Warning, 0
 			k.pass++
 			g.drawHides()
+			g.blowOut()
+			g.cutLift()
 			g.all(Event{Kind: "dark"})
 		}
 	case warning:
