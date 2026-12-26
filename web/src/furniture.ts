@@ -1,5 +1,6 @@
 import * as THREE from 'three'
 import { piece } from './assets'
+import { hotelFurniture } from './hotel-furniture'
 import { ball, box, color, paint, part, tube } from './models'
 
 // Móveis que ficam parados. Cada um nasce com as costas para -z e a frente para +z; w é a largura e d, a fundura.
@@ -15,7 +16,7 @@ const bone = () => paint(color.bone)
 const iron = () => paint(color.iron)
 const hole = () => paint(0x160d1c)
 
-type Maker = (w: number, h: number, d: number, g: THREE.Group) => void
+export type Maker = (w: number, h: number, d: number, g: THREE.Group) => void
 
 /** Móvel que é só o modelo. */
 const whole = (name: string): Maker => (_w, _h, _d, g) => void g.add(piece(name))
@@ -92,6 +93,7 @@ function barrel(g: THREE.Group, x: number, y: number, z: number, r: number, h: n
 }
 
 export const makers: Record<string, Maker> = {
+  ...hotelFurniture,
   mesa: table,
   aparador: table,
 

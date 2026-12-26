@@ -94,6 +94,67 @@ const drawings: Record<string, (g: THREE.Group) => void> = {
   },
 }
 
+const soft = (g: THREE.Group, x: number, y: number, z: number, sx: number, sy: number, sz: number, c: number) => {
+  const m = part(ball(1), paint(c, 0.22), [x, y, z])
+  m.scale.set(sx, sy, sz)
+  g.add(m)
+}
+Object.assign(drawings, {
+  // O papel do cartório, já com carimbo, mancha de café e um canto mastigado.
+  papelada(g) {
+    g.add(part(box(0.3, 0.4, 0.014), bone(), [0, 0.24, 0], [-0.2, 0, 0.04]), part(box(0.3, 0.4, 0.012), paint(0xd8cbb0, 0.2), [0.02, 0.23, -0.02], [-0.2, 0, -0.06]))
+    for (let i = 0; i < 5; i++) g.add(part(box(0.2 - (i % 2) * 0.05, 0.014, 0.01), dark(), [-0.02, 0.36 - i * 0.045, 0.028 + i * 0.009], [-0.2, 0, 0.04]))
+    g.add(part(tube(0.045, 0.045, 0.012, 8), paint(0xb23350, 0.4), [0.07, 0.12, 0.05], [Math.PI / 2 - 0.2, 0, 0]))
+  },
+  queijo(g) {
+    const wheel = part(new THREE.CylinderGeometry(0.21, 0.21, 0.16, 12, 1, false, 0, 4.9), paint(0xf0c43c, 0.25), [0, 0.09, 0])
+    g.add(wheel, part(box(0.2, 0.155, 0.012), paint(0xffdf73, 0.25), [0.1, 0.09, 0.005]), part(box(0.012, 0.155, 0.2), paint(0xffdf73, 0.25), [-0.02, 0.09, 0.1], [0, 0.2, 0]))
+    for (const [x, y, z] of [[0.08, 0.17, -0.09], [-0.1, 0.17, 0.02], [-0.05, 0.17, -0.12], [0.1, 0.1, 0.012]]) g.add(part(ball(0.03), paint(0xc4921c, 0.15), [x, y, z]))
+  },
+  chocolate(g) {
+    g.add(part(box(0.24, 0.34, 0.035), paint(0x4a2417, 0.25), [0, 0.2, 0], [-0.15, 0, 0.08]), part(box(0.26, 0.17, 0.05), paint(0x8e2740, 0.3), [0.01, 0.1, 0.004], [-0.15, 0, 0.08]), part(box(0.27, 0.03, 0.055), gold(), [0.005, 0.185, 0], [-0.15, 0, 0.08]))
+    for (let i = 0; i < 6; i++) g.add(part(box(0.065, 0.045, 0.02), paint(0x5f3120, 0.3), [-0.085 + (i % 3) * 0.075, 0.24 + Math.floor(i / 3) * 0.06, 0.015], [-0.15, 0, 0.08]))
+    g.add(part(ball(0.04), dark(), [0.12, 0.37, 0])) // alguém já provou
+  },
+  luva(g) {
+    const wool = () => paint(0x3f7fb0, 0.25)
+    soft(g, 0, 0.2, 0, 0.12, 0.15, 0.06, 0x3f7fb0)
+    g.add(part(tube(0.045, 0.045, 0.13, 6), wool(), [0.13, 0.18, 0], [0, 0, -0.8]), part(ball(0.046), wool(), [0.18, 0.225, 0]), part(tube(0.1, 0.1, 0.09, 8), bone(), [0, 0.05, 0]))
+    for (const s of [-1, 1]) g.add(part(box(0.09, 0.018, 0.02), bone(), [0, 0.22, 0.058], [0, 0, s * 0.8]))
+  },
+  cenoura(g) {
+    g.add(part(cone(0.075, 0.36, 8), paint(0xe8792c, 0.25), [0, 0.2, 0], [Math.PI, 0, 0.15]))
+    for (let i = 0; i < 5; i++) g.add(part(cone(0.022, 0.16, 4), paint(0x4f8f3a, 0.2), [Math.cos(i * 1.26) * 0.03 - 0.03, 0.44, Math.sin(i * 1.26) * 0.03], [Math.sin(i * 1.26) * 0.4, 0, -Math.cos(i * 1.26) * 0.4]))
+    // Era o nariz do boneco de neve, que veio junto.
+    soft(g, 0.02, 0.05, 0, 0.13, 0.07, 0.12, 0xf4f7ff)
+  },
+  peixe(g) {
+    soft(g, 0, 0.16, 0, 0.2, 0.09, 0.05, 0x7fa6c4)
+    g.add(part(cone(0.09, 0.12, 4), paint(0x5f86a6, 0.2), [-0.23, 0.16, 0], [0, 0, -Math.PI / 2]), part(box(0.1, 0.05, 0.012), paint(0x5f86a6, 0.2), [0, 0.25, 0], [0, 0, 0.2]))
+    for (const s of [-1, 1]) g.add(part(ball(0.03), bone(), [0.12, 0.185, s * 0.04]), part(ball(0.014), dark(), [0.128, 0.185, s * 0.066]))
+    g.add(part(box(0.3, 0.03, 0.16), paint(color.wood), [0, 0.015, 0]), part(tube(0.012, 0.012, 0.08, 5), paint(color.wood), [0, 0.06, 0]))
+  },
+  esqui(g) {
+    for (const s of [-1, 1]) {
+      g.add(part(box(0.06, 0.5, 0.02), paint(0xb23350, 0.25), [s * 0.05, 0.28, 0], [0, 0, s * 0.18]), part(box(0.06, 0.09, 0.02), paint(0xb23350, 0.25), [s * 0.1, 0.55, 0.025], [0.6, 0, s * 0.18]))
+      g.add(part(box(0.065, 0.03, 0.03), gold(), [s * 0.045, 0.26, 0], [0, 0, s * 0.18]))
+    }
+  },
+  pantufa(g) {
+    soft(g, 0, 0.09, 0.03, 0.1, 0.08, 0.19, 0xe79ab0)
+    g.add(part(tube(0.075, 0.085, 0.05, 8), bone(), [0, 0.15, -0.06]))
+    for (const s of [-1, 1]) {
+      soft(g, s * 0.045, 0.23, 0.12, 0.025, 0.09, 0.018, 0xe79ab0) // orelhas de coelho
+      g.add(part(ball(0.018), dark(), [s * 0.045, 0.13, 0.19]))
+    }
+    g.add(part(ball(0.02), paint(0xb23350, 0.4), [0, 0.1, 0.22]))
+  },
+  'gelo-seco'(g) {
+    for (const [x, y, z, r] of [[-0.07, 0.08, 0, 0.3], [0.09, 0.08, 0.03, -0.2], [0.01, 0.21, 0, 0.6]]) g.add(part(box(0.15, 0.15, 0.15), paint(0xbfe6f5, 0.35), [x, y, z], [0.1, r, 0.05]))
+    for (let i = 0; i < 4; i++) soft(g, Math.cos(i * 1.6) * 0.16, 0.04, Math.sin(i * 1.6) * 0.14, 0.09, 0.04, 0.08, 0xf4f7ff)
+  },
+} satisfies typeof drawings)
+
 const sides = new Map<number, THREE.MeshLambertMaterial>()
 /** Folha fina, pintada dos dois lados. */
 function both(c: number) {
@@ -115,10 +176,43 @@ export function itemModel(id: string) {
   return g
 }
 
-/** A bandeja do brinde, com cinco taças. `tilt` a entorta conforme ela balança, de 0 a 1. */
+/** O que vai em cima da bandeja, em pedaços que balançam cada um por si. */
+export type Serving = 'tacas' | 'jantar' | 'bolo'
+
+const servings: Record<Serving, () => { g: THREE.Group; at: [number, number, number] }[]> = {
+  tacas: () => Array.from({ length: 5 }, (_, i) => {
+    const g = new THREE.Group()
+    g.add(part(tube(0.035, 0.04, 0.01, 8), bone(), [0, 0.005, 0]), part(tube(0.008, 0.008, 0.08, 5), bone(), [0, 0.05, 0]), part(tube(0.045, 0.02, 0.09, 8), paint(0x8e2740, 0.35), [0, 0.13, 0]), part(tube(0.047, 0.046, 0.02, 8), bone(), [0, 0.182, 0]))
+    return { g, at: [i ? Math.cos(i * 1.257) * 0.15 : 0, 0.025, i ? Math.sin(i * 1.257) * 0.15 : 0] }
+  }),
+  jantar: () => {
+    const [lid, cup, bud] = [new THREE.Group(), new THREE.Group(), new THREE.Group()]
+    lid.add(part(tube(0.15, 0.15, 0.014, 14), bone(), [0, 0.007, 0]), part(new THREE.SphereGeometry(0.135, 12, 6, 0, Math.PI * 2, 0, Math.PI / 2), paint(0xc9c4d8, 0.25), [0, 0.015, 0]), part(ball(0.024), gold(), [0, 0.165, 0]))
+    cup.add(part(tube(0.045, 0.035, 0.09, 8), paint(0x58b7a4, 0.3), [0, 0.045, 0]), part(tube(0.04, 0.04, 0.01, 8), paint(0x4a2417, 0.3), [0, 0.088, 0]))
+    bud.add(part(tube(0.022, 0.03, 0.1, 7), paint(0x8fa3e8, 0.3), [0, 0.05, 0]), part(tube(0.006, 0.006, 0.12, 4), paint(0x4f8f3a, 0.3), [0, 0.15, 0], [0, 0, 0.2]), part(ball(0.035), paint(0xe0533d, 0.4), [-0.012, 0.22, 0]))
+    return [{ g: lid, at: [-0.05, 0.025, 0] }, { g: cup, at: [0.17, 0.025, 0.08] }, { g: bud, at: [0.17, 0.025, -0.1] }]
+  },
+  bolo: () => {
+    const tiers = [[0.21, 0.13, 0xf6e7ee], [0.15, 0.12, 0xf2b9c8], [0.095, 0.11, 0xf6e7ee]].map(([r, h, c], i) => {
+      const g = new THREE.Group()
+      g.add(part(tube(r, r, h, 12), paint(c, 0.25), [0, h / 2, 0]))
+      for (let k = 0; k < 8 - i * 2; k++) g.add(part(ball(0.022), paint(0xffffff, 0.3), [Math.cos((k / (8 - i * 2)) * 6.283) * r, h * 0.96, Math.sin((k / (8 - i * 2)) * 6.283) * r]))
+      return { g, at: [0, 0.025 + [0, 0.13, 0.25][i], 0] as [number, number, number] }
+    })
+    const top = new THREE.Group() // o noivo já está meio de lado
+    top.add(part(tube(0.012, 0.035, 0.1, 7), bone(), [-0.025, 0.05, 0]), part(ball(0.02), paint(0xe0a88a, 0.3), [-0.025, 0.115, 0]), part(tube(0.018, 0.022, 0.09, 6), dark(), [0.03, 0.045, 0], [0, 0, -0.45]), part(ball(0.02), paint(0xe0a88a, 0.3), [0.062, 0.1, 0]))
+    return [...tiers, { g: top, at: [0, 0.385, 0] }]
+  },
+}
+
+/** O que a bandeja deste enredo leva. Quem troca é setPlot, em main.ts. */
+export const menu: { serving: Serving } = { serving: 'tacas' }
+
+/** A bandeja, com o que ela leva. `tilt` a entorta conforme ela balança, de 0 a 1. */
 export class Tray {
+  readonly serving = menu.serving
   root = new THREE.Group()
-  private glasses: THREE.Group[] = []
+  private pieces: THREE.Group[] = []
   private shown = 0
   private clock = 0
 
@@ -128,15 +222,12 @@ export class Tray {
     plate.add(part(tube(0.27, 0.24, 0.025, 14), silver(), [0, 0.0125, 0]), part(new THREE.TorusGeometry(0.262, 0.014, 4, 16), silver(), [0, 0.03, 0], [Math.PI / 2, 0, 0]))
     for (const s of [-1, 1]) plate.add(part(new THREE.TorusGeometry(0.05, 0.012, 4, 8), gold(), [s * 0.3, 0.02, 0], [Math.PI / 2, 0, 0]))
     this.root.add(plate)
-    for (let i = 0; i < 5; i++) {
-      const g = new THREE.Group()
-      const a = i * 1.257
-      g.position.set(i ? Math.cos(a) * 0.15 : 0, 0.025, i ? Math.sin(a) * 0.15 : 0)
+    for (const { g, at } of servings[this.serving]()) {
+      g.position.set(...at)
       g.userData.home = g.position.clone()
       g.userData.moves = true
-      g.add(part(tube(0.035, 0.04, 0.01, 8), bone(), [0, 0.005, 0]), part(tube(0.008, 0.008, 0.08, 5), bone(), [0, 0.05, 0]), part(tube(0.045, 0.02, 0.09, 8), paint(0x8e2740, 0.35), [0, 0.13, 0]), part(tube(0.047, 0.046, 0.02, 8), bone(), [0, 0.182, 0]))
       this.root.add(g)
-      this.glasses.push(g)
+      this.pieces.push(g)
     }
     bake(this.root)
   }
@@ -147,10 +238,12 @@ export class Tray {
     const s = this.shown
     this.root.rotation.z = Math.sin(this.clock) * 0.42 * s
     this.root.rotation.x = Math.sin(this.clock * 0.77 + 1) * 0.3 * s
-    this.glasses.forEach((g, i) => {
+    const high = this.serving === 'bolo'
+    this.pieces.forEach((g, i) => {
       const home = g.userData.home as THREE.Vector3
-      g.position.set(home.x - Math.sin(this.clock) * 0.07 * s, home.y, home.z + Math.sin(this.clock * 0.77 + 1) * 0.05 * s)
-      g.rotation.z = Math.sin(this.clock * 1.3 + i * 1.7) * 0.3 * s
+      const reach = high ? 0.3 + home.y * 3 : 1 // no bolo, o andar de cima escorrega mais
+      g.position.set(home.x - Math.sin(this.clock) * 0.07 * s * reach, home.y, home.z + Math.sin(this.clock * 0.77 + 1) * 0.05 * s * reach)
+      g.rotation.z = Math.sin(this.clock * 1.3 + i * 1.7) * (high ? 0.1 : 0.3) * s
     })
   }
 }
@@ -161,6 +254,8 @@ export interface Load {
   item?: string
   tray?: boolean
   sway?: number
+  /** Segura uma ponta do que se leva em dupla. */
+  load?: boolean
 }
 
 export const emptyHands: Load = { peel: false }
@@ -186,7 +281,10 @@ export class Hands {
       this.item = this.itemId ? itemModel(this.itemId) : undefined
       if (this.item) this.root.add(this.item)
     }
-    if (load.tray && !this.tray) this.root.add((this.tray = new Tray()).root)
+    if (load.tray && this.tray?.serving !== menu.serving) {
+      this.tray?.root.removeFromParent()
+      this.root.add((this.tray = new Tray()).root)
+    }
     if (!this.tray) return
     this.tray.root.visible = !!load.tray
     if (load.tray) this.tray.tilt(dt, load.sway ?? 0)

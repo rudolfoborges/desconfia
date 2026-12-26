@@ -1,0 +1,426 @@
+import { image } from './assets'
+import { button, el } from './dom'
+import { face, parts, sketch, snapshot, traits } from './faces'
+import { isTouch } from './input'
+import type { Kind, Show, Thing, ThingState, Toy } from './types'
+
+// Os painéis dos enigmas que servem a mais de um enredo. O nome e a explicação de cada um vêm do enredo, em `panels`.
+
+/** O que um enredo diz no painel. */
+export interface PanelText {
+  title: string
+  text: string
+  /** O que está escrito no botão que fecha. */
+  leave: string
+  /** O álbum é de gente que já morreu. */
+  dead?: boolean
+}
+
+export interface ToyTools {
+  words: PanelText
+  /** O lado do painel com o nome, a explicação, o que a pessoa já leu e o botão de sair. */
+  side(kinds: Kind[], ...rest: HTMLElement[]): HTMLElement
+  tap(): void
+  send(message: Record<string, unknown>): void
+  /** Os objetos do enredo, para o painel saber onde cada um fica. */
+  objects: Thing[]
+}
+
+export interface ToyCard {
+  card: HTMLElement
+  /** O servidor mandou o que mostrar. */
+  show?(m: Show): void
+  /** A cada quadro, com as peças que se mexem na casa. */
+  tick?(dt: number, things: ThingState[]): void
+}
+
+type Builder = (tools: ToyTools, size: number, names: string[]) => ToyCard
+
+const live = (cls: string) => {
+  const p = el('p', cls)
+  p.setAttribute('aria-live', 'polite')
+  return p
+}
+
+const picture = (name: string, alt: string) => {
+  const img = el('img')
+  img.src = image(name).src
+  img.alt = alt
+  img.draggable = false
+  return img
+}
+
+const symbolNames = ['Dentadura', 'Abacaxi', 'Pato', 'Meia furada', 'Bigode', 'Coroa', 'Caveira', 'Guarda-chuva']
+
+/** O pedido do serviço de quarto: o telefone ouve o texto, e a cozinha só vê os desenhos `prato-<parte><opção>`. */
+const dishes: { name: string; options: string[] }[] = [
+  { name: 'Prato', options: ['um ovo frito de óculos', 'um peixe com cara de susto', 'um macarrão penteado', 'uma coxa de frango de meia', 'um hambúrguer banguela'] },
+  { name: 'Bebida', options: ['um café com guarda-chuvinha', 'um leite de bigode', 'um suco verde soltando bolha', 'uma água com peixe dentro', 'um chá de cachecol'] },
+  { name: 'Acompanhamento', options: ['três ervilhas em fila', 'uma batata chorando', 'um brócolis de laço', 'um picles dançando', 'uma cenoura dormindo'] },
+  { name: 'Sobremesa', options: ['um pudim tremendo', 'uma gelatina com uma mosca', 'um sorvete derretido no chão', 'uma banana de gravata', 'um bolo com uma mordida'] },
+]
+
+export const socks = ['de bolinhas', 'listrada', 'furada no dedão', 'de abacaxis', 'com um remendo', 'de olhinhos']
+
+const turnNames = ['de frente para a câmera', 'de costas', 'de perfil, com o nariz para a sua direita', 'de perfil, com o nariz para a sua esquerda']
+
+/** Um teclado de números. `done` recebe o código quando ele fica completo. */
+function keypad(size: number, tools: ToyTools, done: (code: string) => void) {
+  let typed = ''
+  const slots = el('div', 'slots')
+  slots.setAttribute('aria-live', 'polite')
+  const paint = () => slots.replaceChildren(...Array.from({ length: size }, (_, i) => el('span', '', typed[i] ?? '')))
+  const type = (d: string) => {
+    if (typed.length === size && d !== '<') return
+    tools.tap()
+    typed = d === '<' ? typed.slice(0, -1) : typed + d
+    paint()
+    if (typed.length < size) return
+    const code = typed
+    setTimeout(() => {
+      done(code)
+      typed = ''
+      paint()
+    }, 220)
+  }
+  paint()
+  const keys = el('div', 'keys', ...'1234567890'.split('').map((d) => button(d, '', () => type(d))), button('Apagar', 'wide', () => type('<')))
+  return { pad: el('div', 'pad', slots, keys), type }
+}
+
+export const toyCards: Record<Toy, Builder> = {
+  medalhao(tools) {
+    const frame = el('div', 'locket')
+    return {
+      card: el('div', 'card toy', tools.side([]), el('div', 'pad', frame)),
+      show: ({ nums = [] }) => frame.replaceChildren(face(nums)),
+    }
+  },
+
+  cavalete(tools, size) {
+    const picked = Array.from({ length: size }, (_, i) => (i * 2 + 1) % 5)
+    const canvas = el('div', 'canvas')
+    const names = parts.slice(0, size).map(() => el('small'))
+    const paint = () => {
+      canvas.replaceChildren(face(picked))
+      names.forEach((n, i) => (n.textContent = parts[i].options[picked[i]][0]))
+    }
+    const change = (i: number, by: number) => {
+      tools.tap()
+      picked[i] = (picked[i] + by + 5) % 5
+      paint()
+    }
+    const rows = el('div', 'strips', ...parts.slice(0, size).map((p, i) => {
+      const [back, next] = [button('‹', '', () => change(i, -1)), button('›', '', () => change(i, 1))]
+      back.setAttribute('aria-label', `${p.name}: anterior`)
+      next.setAttribute('aria-label', `${p.name}: próximo`)
+      return el('div', 'strip', back, el('span', '', el('b', '', p.name), names[i]), next)
+    }))
+    paint()
+    return { card: el('div', 'card toy', tools.side([], button('Mostrar o retrato', 'primary', () => tools.send({ t: 'face', code: picked.join('') }))), el('div', 'pad easel', canvas, rows)) }
+  },
+
+  bola(tools, _size, names) {
+    const answer = live('echo')
+    const said = traits.map(() => el('small'))
+    const asks = el('div', 'asks', ...traits.map((trait, i) => {
+      const b = button('', 'question', () => {
+        tools.tap()
+        answer.textContent = '…'
+        tools.send({ t: 'ask', turn: i })
+      })
+      b.append(`Tem ${trait}?`, said[i])
+      return b
+    }))
+    let chosen = -1
+    const call = button('Escolha um nome', 'primary', () => chosen >= 0 && tools.send({ t: 'accuse-ghost', turn: chosen }))
+    call.disabled = true
+    const list = el('div', 'roll', ...names.map((name, i) => {
+      const b = button(name, 'name', () => {
+        tools.tap()
+        chosen = i
+        for (const [n, other] of [...list.children].entries()) other.setAttribute('aria-pressed', String(n === i))
+        call.disabled = false
+        call.textContent = `É ${name}!`
+      })
+      b.setAttribute('aria-pressed', 'false')
+      return b
+    }))
+    return {
+      card: el('div', 'card toy wide', tools.side([], answer), el('div', 'pad', asks), el('div', 'pad', list, call)),
+      show({ k, nums = [] }) {
+        if (k === 'ofendido') {
+          // Outro falecido assumiu: o que já foi respondido não vale mais.
+          answer.textContent = ''
+          for (const s of said) s.textContent = ''
+          return
+        }
+        const text = nums[1] ? 'Sim' : 'Não'
+        answer.textContent = `${text}!`
+        said[nums[0]].textContent = text
+      },
+    }
+  },
+
+  album(tools, _size, names) {
+    const mood = live('status')
+    mood.textContent = 'Ninguém perguntou nada ainda.'
+    const grid = el('div', 'album')
+    return {
+      card: el('div', 'card toy wide', tools.side([], mood), el('div', 'pad', grid)),
+      show({ k, nums = [] }) {
+        if (k === 'humor') {
+          mood.replaceChildren(`Perguntaram se tem ${traits[nums[0]]}. `, el('strong', '', nums[1] ? 'A resposta foi MENTIRA.' : 'A resposta foi verdade.'))
+          mood.classList.toggle('ok', !nums[1])
+          mood.animate([{ transform: 'scale(1.12)' }, { transform: 'none' }], { duration: 260 })
+          return
+        }
+        grid.replaceChildren(...nums.map((mask, i) => {
+          const b = button('', 'snap', () => {
+            tools.tap()
+            b.setAttribute('aria-pressed', String(b.getAttribute('aria-pressed') !== 'true'))
+          })
+          b.append(snapshot(mask, i, !!tools.words.dead), el('b', '', names[i]))
+          b.setAttribute('aria-pressed', 'false')
+          b.setAttribute('aria-label', `${names[i]}: ${traits.filter((_, t) => (mask >> t) & 1).join(', ') || 'nada de especial'}`)
+          b.title = 'Toque para riscar'
+          return b
+        }))
+      },
+    }
+  },
+
+  grimorio(tools) {
+    const row = el('ol', 'steps')
+    const status = live('status')
+    return {
+      card: el('div', 'card toy', tools.side([], status), el('div', 'pad', row)),
+      show({ nums = [] }) {
+        const [now, ...steps] = nums
+        row.replaceChildren(...steps.map((s, i) => el('li', i < now ? 'done' : i === now ? 'on' : '', picture(`simbolo-${s}`, symbolNames[s]))))
+        status.textContent = `Passo ${now + 1} de ${steps.length}: ${symbolNames[steps[now]].toLowerCase()}. Descreva para quem está no tapete.`
+      },
+    }
+  },
+
+  tabuleiro(tools, size) {
+    const typed = live('slots')
+    const cells = Array.from({ length: 28 }, (_, i) => el('span', i > 26 ? 'none' : '', i < 26 ? String.fromCharCode(65 + i) : i === 26 ? 'Apaga' : ''))
+    const pointer = el('i', 'planchette')
+    const board = el('div', 'board', ...cells, pointer)
+    const hands = el('p', 'status')
+    let [aim, spot, clock]: [[number, number] | undefined, { x: number; z: number }, number] = [undefined, { x: 3.5, z: 2 }, 0]
+    const keys = new Set<string>()
+    const grab = (e: PointerEvent) => {
+      const r = board.getBoundingClientRect()
+      aim = [((e.clientX - r.left) / r.width) * 7, ((e.clientY - r.top) / r.height) * 4]
+    }
+    board.addEventListener('pointerdown', (e) => {
+      e.preventDefault()
+      board.setPointerCapture(e.pointerId)
+      grab(e)
+    })
+    board.addEventListener('pointermove', (e) => aim && grab(e))
+    for (const type of ['pointerup', 'pointercancel'] as const) board.addEventListener(type, () => (aim = undefined))
+    const dirs: Record<string, [number, number]> = { ArrowLeft: [-1, 0], ArrowRight: [1, 0], ArrowUp: [0, -1], ArrowDown: [0, 1], KeyA: [-1, 0], KeyD: [1, 0], KeyW: [0, -1], KeyS: [0, 1] }
+    const card = el('div', 'card toy', tools.side(['carta'], typed, hands), el('div', 'pad', board, el('p', 'small', isTouch ? 'Segure o dedo no tabuleiro para puxar o ponteiro.' : 'Use as setas, ou segure o mouse no tabuleiro.')))
+    card.addEventListener('keydown', (e) => {
+      if (!dirs[e.code]) return
+      e.preventDefault()
+      keys.add(e.code)
+    })
+    card.addEventListener('keyup', (e) => keys.delete(e.code))
+    const push = (): [number, number] => {
+      if (aim) {
+        // Quanto mais longe o dedo, mais forte; em cima do ponteiro, ele para.
+        const [dx, dz] = [aim[0] - spot.x, aim[1] - spot.z]
+        const d = Math.hypot(dx, dz)
+        return d < 0.12 ? [0, 0] : [dx / Math.max(1, d), dz / Math.max(1, d)]
+      }
+      return [...keys].reduce<[number, number]>(([x, z], k) => [x + dirs[k][0], z + dirs[k][1]], [0, 0])
+    }
+    return {
+      card,
+      show: ({ text = '' }) => typed.replaceChildren(...Array.from({ length: size }, (_, i) => el('span', '', text[i] ?? ''))),
+      tick(dt, things) {
+        const now = things.find((t) => t.id === 'tabuleiro')
+        if (now) spot = { x: spot.x + (now.x - spot.x) * Math.min(1, dt * 12), z: spot.z + (now.z - spot.z) * Math.min(1, dt * 12) }
+        pointer.style.left = `${(spot.x / 7) * 100}%`
+        pointer.style.top = `${(spot.z / 4) * 100}%`
+        const count = now?.n ?? 0
+        const say = count < 2 ? 'Falta outra mão. Sozinho, o ponteiro não sai do lugar.' : `${count} mãos no ponteiro. Combinem a letra e parem em cima dela.`
+        if (hands.textContent !== say) hands.textContent = say
+        hands.classList.toggle('ok', count > 1)
+        const over = Math.floor(spot.z) * 7 + Math.floor(spot.x)
+        cells.forEach((c, i) => c.classList.toggle('on', i === over))
+        if ((clock += dt) < 0.1) return
+        clock = 0
+        const [x, z] = push()
+        tools.send({ t: 'push', x: +x.toFixed(2), z: +z.toFixed(2) })
+      },
+    }
+  },
+
+  telefone(tools) {
+    const [room, order] = [el('strong', 'room'), el('ul', 'order')]
+    return {
+      card: el('div', 'card toy', tools.side([]), el('div', 'pad ticket', el('span', '', 'Quarto'), room, order)),
+      show({ nums = [] }) {
+        room.textContent = String(nums[0])
+        order.replaceChildren(...nums.slice(1).map((n, i) => el('li', '', el('small', '', dishes[i].name), `“Quero ${dishes[i].options[n]}.”`)))
+      },
+    }
+  },
+
+  montagem(tools, size) {
+    const picked = Array<number>(size).fill(-1)
+    const serve = button('Montar a bandeja', 'primary', () => tools.send({ t: 'dish', code: picked.join('') }))
+    serve.disabled = true
+    const rows = el('div', 'dishes', ...dishes.slice(0, size).map((d, i) => {
+      const row = el('div', 'dish', ...d.options.map((name, n) => {
+        const b = button('', '', () => {
+          tools.tap()
+          picked[i] = n
+          for (const [m, other] of [...row.children].entries()) other.setAttribute('aria-pressed', String(m === n))
+          serve.disabled = picked.includes(-1)
+        })
+        b.append(picture(`prato-${i}${n}`, name))
+        b.setAttribute('aria-pressed', 'false')
+        return b
+      }))
+      row.setAttribute('role', 'group')
+      row.setAttribute('aria-label', d.name)
+      return row
+    }))
+    return { card: el('div', 'card toy', tools.side([], serve), el('div', 'pad', rows)) }
+  },
+
+  lavadora(tools) {
+    const [drum, name] = [el('div', 'drum'), live('echo')]
+    return {
+      card: el('div', 'card toy', tools.side([], button('É par!', 'primary', () => tools.send({ t: 'pair' }))), el('div', 'pad', drum, name)),
+      show({ nums = [] }) {
+        drum.replaceChildren(picture(`meia-${nums[0]}`, `Meia ${socks[nums[0]]}`))
+        name.textContent = `Meia ${socks[nums[0]]}`
+      },
+    }
+  },
+
+  caldeira(tools) {
+    const dial = el('div', 'gauge')
+    const status = live('status')
+    // O ponteiro vai da esquerda para a direita, por cima. O fim da escala fica um pouco depois do limite.
+    const angle = (n: number, top: number) => -120 + Math.min(1, n / top) * 240
+    const arc = (from: number, to: number, tint: string) => {
+      const p = (a: number) => `${100 + 78 * Math.sin((a * Math.PI) / 180)} ${100 - 78 * Math.cos((a * Math.PI) / 180)}`
+      return `<path d="M${p(from)}A78 78 0 ${to - from > 180 ? 1 : 0} 1 ${p(to)}" fill="none" stroke="${tint}" stroke-width="16"/>`
+    }
+    let needle: SVGElement | null = null
+    let [shown, want, top] = [0, 0, 1]
+    return {
+      card: el('div', 'card toy', tools.side([], status), el('div', 'pad', dial)),
+      show({ nums = [] }) {
+        const [now, target, limit] = nums
+        top = limit + 6
+        want = now
+        dial.replaceChildren(sketch([
+          '<circle cx="100" cy="100" r="96" fill="#f1e6cf" stroke="#8a5a34" stroke-width="8"/>',
+          arc(-120, angle(target - 0.8, top), '#b9ad95'), arc(angle(target - 0.8, top), angle(target + 0.8, top), '#2f9e62'),
+          arc(angle(target + 0.8, top), angle(limit + 0.5, top), '#eab13c'), arc(angle(limit + 0.5, top), 120, '#c8321f'),
+          '<g class="needle"><path d="M96 104L100 28L104 104Z" fill="#2a1a2e"/><circle cx="100" cy="100" r="11" fill="#2a1a2e"/></g>',
+        ].join(''), '0 0 200 200', `Pressão ${now}, alvo ${target}`))
+        needle = dial.querySelector('.needle')
+        status.textContent = now === target ? 'No verde! Ninguém mexe em nada!' : now > target ? 'Passou do verde. Alguém fecha um aquecedor.' : now ? 'Ainda está baixo. Abram mais um, ou troquem.' : 'Está tudo fechado. Peça para alguém abrir um aquecedor.'
+        status.classList.toggle('ok', now === target)
+      },
+      tick(dt) {
+        shown += (want - shown) * Math.min(1, dt * 5)
+        needle?.setAttribute('transform', `rotate(${angle(shown, top) + Math.sin(performance.now() / 70) * (shown ? 1.4 : 0)} 100 100)`)
+      },
+    }
+  },
+
+  'quadro-chaves'(tools) {
+    const [room, bar, pips] = [el('strong', 'room'), el('b'), el('div', 'dots')]
+    let [left, all] = [0, 1]
+    return {
+      card: el('div', 'card toy', tools.side([]), el('div', 'pad ticket', el('span', '', 'Acordem o quarto'), room, el('i', 'fuse', bar), pips)),
+      show({ nums = [] }) {
+        const [number, seconds, count, need] = nums
+        if (room.textContent !== String(number)) {
+          room.textContent = String(number)
+          room.animate([{ transform: 'scale(1.6)' }, { transform: 'none' }], { duration: 240 })
+        }
+        left = all = Math.max(1, seconds)
+        pips.replaceChildren(...Array.from({ length: need }, (_, i) => el('i', i < count ? 'on' : '')))
+        pips.setAttribute('aria-label', `${count} de ${need} padrinhos acordados`)
+      },
+      tick(dt) {
+        left = Math.max(0, left - dt)
+        bar.style.transform = `scaleX(${left / all})`
+      },
+    }
+  },
+
+  camera(tools) {
+    const [pose, pips] = [el('ul', 'pose'), el('div', 'dots')]
+    // As marcas, do jeito que quem fotografa vê: a de trás em cima, e a da esquerda na esquerda.
+    const eye = tools.objects.find((o) => o.kind === 'camera')
+    const marks = tools.objects.filter((o) => o.kind === 'posicao').map((o) => ({ n: Number(o.id.split('-')[1]), x: o.x, z: o.z }))
+    const middle = { x: marks.reduce((s, m) => s + m.x, 0) / marks.length, z: marks.reduce((s, m) => s + m.z, 0) / marks.length }
+    const [fx, fz] = eye ? [middle.x - eye.x, middle.z - eye.z] : [0, -1]
+    const far = Math.hypot(fx, fz) || 1
+    const seen = marks.map((m) => ({ n: m.n, side: ((m.x - middle.x) * -fz + (m.z - middle.z) * fx) / far, depth: ((m.x - middle.x) * fx + (m.z - middle.z) * fz) / far }))
+    const stage = el('div', 'stage')
+    return {
+      card: el('div', 'card toy finder', tools.side([], button('Tirar a foto', 'primary', () => tools.send({ t: 'snap' }))), el('div', 'pad', stage, pose, pips)),
+      show({ nums = [] }) {
+        const [shot, need, ...rest] = nums
+        const want = new Map(rest.flatMap((n, i) => (i % 2 ? [] : [[n, rest[i + 1]] as const])))
+        stage.replaceChildren(...seen.map((m) => {
+          const turn = want.get(m.n)
+          const b = el('span', turn === undefined ? '' : 'on', el('b', '', String(m.n)))
+          if (turn !== undefined) b.append(sketch(poses[turn], '0 0 40 60', turnNames[turn]))
+          b.style.left = `${50 + m.side * 17}%`
+          b.style.top = `${50 - m.depth * 22}%`
+          return b
+        }))
+        pose.replaceChildren(...[...want].map(([n, turn]) => el('li', '', el('b', '', `Marca ${n}`), turnNames[turn])))
+        pips.replaceChildren(...Array.from({ length: need }, (_, i) => el('i', i < shot ? 'on' : '')))
+        pips.setAttribute('aria-label', `${shot} de ${need} fotos`)
+      },
+    }
+  },
+
+  caixa(tools, size) {
+    const { pad, type } = keypad(size, tools, (code) => tools.send({ t: 'code', code }))
+    const card = el('div', 'card toy', tools.side(['carta']), pad)
+    card.addEventListener('keydown', (e) => {
+      if (/^\d$/.test(e.key)) type(e.key)
+      if (e.key === 'Backspace') type('<')
+    })
+    return { card }
+  },
+
+  elevador(tools, size, names) {
+    const buttons = names.map((name, i) => {
+      const b = button('', 'floor', () => {
+        tools.tap()
+        tools.send({ t: 'ride', turn: size + i })
+      })
+      b.append(el('b', '', size + i < 0 ? 'S' : size + i ? String(size + i) : 'T'), name)
+      return b
+    })
+    return { card: el('div', 'card toy', tools.side([]), el('div', 'pad floors', ...buttons.reverse())) }
+  },
+}
+
+const body = '<path d="M12 30Q20 24 28 30L31 48H9Z" fill="#eab13c" stroke="#2a1a2e" stroke-width="2"/><path d="M15 48V58M25 48V58" stroke="#2a1a2e" stroke-width="4"/>'
+const skull = '<circle cx="20" cy="15" r="11" fill="#e9b98f" stroke="#2a1a2e" stroke-width="2"/>'
+const side = (s: number) => `${body}<path d="M${20 + s * 9} 12L${20 + s * 18} 17L${20 + s * 9} 20Z" fill="#e9b98f" stroke="#2a1a2e" stroke-width="2"/>${skull}<circle cx="${20 + s * 5}" cy="12" r="2" fill="#2a1a2e"/>`
+/** De frente, de costas, de perfil para a direita e para a esquerda de quem fotografa. */
+const poses = [
+  `${body}${skull}<circle cx="16" cy="13" r="2" fill="#2a1a2e"/><circle cx="24" cy="13" r="2" fill="#2a1a2e"/><path d="M14 19Q20 24 26 19" fill="none" stroke="#2a1a2e" stroke-width="2"/>`,
+  `${body}<circle cx="20" cy="15" r="11" fill="#4a2a22" stroke="#2a1a2e" stroke-width="2"/>`,
+  side(1), side(-1),
+]

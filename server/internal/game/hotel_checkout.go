@@ -49,7 +49,7 @@ var checkoutPlot = Plot{
 		place(1, kindBuzzer, kindBuzzer, "a campainha do gerente", 25.8, 1.2, 2.2),
 		place(-1, kindBoiler, kindBoiler, "o ponteiro da caldeira", 21, 1.3, 7.35),
 
-		place(0, "comanda", kindClue, "a comanda", 17.4, 0.95, 9.4),
+		place(0, "comanda", kindClue, "a comanda", 14.9, 0.95, 13.15),
 		place(1, "aviso-porta", kindClue, "o aviso de não perturbe", 12.2, 1.3, 4),
 		place(2, "quadro-torto", kindClue, "o bilhete atrás do quadro", 0.18, 1.5, 2.8),
 		place(1, "chave-extra", kindClue, "a chave perdida", 24.4, 0.05, 3.4),

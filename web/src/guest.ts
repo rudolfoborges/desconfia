@@ -136,7 +136,7 @@ export class Guest {
       let x = loose * (1 - panic) + (0.1 + wave * 0.35) * panic
       let z = (0.52 - Math.abs(hop) * 0.5) * (1 - panic) + (2.05 + wave * 0.35) * panic
       let bend = 0.18 + Math.max(0, -drag) * 0.3 + Math.abs(swing) * 0.5 + hop * 0.5 + Math.sin(clock * 13 + lag * 7 - 1.1) * 0.15 * panic
-      if (this.load.tray) [x, z, bend] = [0.75 + hop * 0.1, 0.12, 0.85]
+      if (this.load.tray || this.load.load) [x, z, bend] = [0.75 + hop * 0.1, 0.12, 0.85]
       else if (side === 'R' && this.pointing > 0) [x, z, bend] = [1.35, 0.45, 0.05]
       else if (side === 'R' && this.load.item) [x, z, bend] = [0.8 + hop * 0.2, 0.2, 0.7]
       rig.turn(`${side}_Upperarm`, x * up + tip * 2.7, 0, out * (z * up - tip * 0.25) + sway * 0.5)

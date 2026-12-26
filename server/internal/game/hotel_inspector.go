@@ -51,7 +51,7 @@ var inspectorPlot = Plot{
 		place(0, kindNotary, kindNotary, "a mesa do gerente", 14.2, 0.86, 5.8),
 
 		place(0, "carimbo-cozinha", kindStamp, "o carimbo da cozinheira", 15.4, 0.95, 13.1),
-		place(0, "carimbo-esqui", kindStamp, "o carimbo do instrutor", 24.9, 0.5, 7.8),
+		place(0, "carimbo-esqui", kindStamp, "o carimbo do instrutor", 24.9, 0.5, 7.98),
 		place(1, "carimbo-camareira", kindStamp, "o carimbo da camareira", 9.07, 0.85, 8.2),
 		place(2, "carimbo-spa", kindStamp, "o carimbo da massagista", 17.7, 0.85, 8.2),
 		place(-1, "carimbo-lavanderia", kindStamp, "o carimbo do lavadeiro", 6.7, 1, 7.4),

@@ -7,7 +7,39 @@ import { HouseMap } from './map'
 import { discCard, pianoCard, seatsCard, type DiscCard, type PianoCard, type SeatsCard } from './dinner'
 import { letterCard, lieNote, memoList, NotebookPanel, type CaseView } from './notebook'
 import type { Place } from './scenarios'
-import type { End, House, Kind, MeetingState, PlayerState, Puzzle, PuzzleState, Tally, Wires } from './types'
+import { toyCards, type PanelText, type ToyCard } from './toys'
+import type { End, House, Kind, MeetingState, PlayerState, Puzzle, PuzzleState, Show, Tally, Thing, ThingState, Toy, Wires } from './types'
+
+/** Os lugares em que dá para jogar, pelo id do cenário. O retrato é web/public/img/capa-<id>.webp. */
+const venues: [string, string][] = [['mansao', 'A mansão'], ['hotel', 'O hotel na neve']]
+
+/** Quem cria a sala escolhe o lugar; o mistério, o jogo sorteia. */
+function placePicker(tap: () => void) {
+  const saved = localStorage.getItem('desconfia:lugar')
+  let chosen = venues.some(([id]) => id === saved) ? saved! : venues[0][0]
+  const card = el('div', 'venues', ...venues.map(([id, name]) => {
+    const img = el('img')
+    img.src = `/img/capa-${id}.webp`
+    img.alt = ''
+    img.draggable = false
+    const b = button('', 'venue', () => {
+      tap()
+      chosen = id
+      localStorage.setItem('desconfia:lugar', id)
+      paint()
+    })
+    b.dataset.id = id
+    b.append(img, el('b', '', name))
+    return b
+  }))
+  const paint = () => {
+    for (const b of card.children) b.setAttribute('aria-pressed', String((b as HTMLElement).dataset.id === chosen))
+  }
+  card.setAttribute('role', 'group')
+  card.setAttribute('aria-label', 'Onde jogar')
+  paint()
+  return { card, chosen: () => chosen }
+}
 
 /** O que o assassino resmunga enquanto a casa carrega. */
 const excuses = [
@@ -81,7 +113,7 @@ export interface Shelter {
 }
 
 export interface UiActions {
-  create(name: string): void
+  create(name: string, scenario: string): void
   join(name: string, code: string): void
   start(): void
   character(id: string): void
@@ -116,6 +148,8 @@ export interface UiActions {
   /** Toca o sino e chama todos para o hall. */
   gather(): void
   accuse(id: number): void
+  /** Uma ação do painel de um enigma, já no formato do servidor. */
+  toy(message: Record<string, unknown>): void
   /** O painel fechou: devolve o controle ao jogador. */
   closed(kind: string): void
   tap(): void
@@ -150,6 +184,9 @@ export class Ui {
   private seatsPanel?: SeatsCard
   private discPanel?: DiscCard
   private pianoPanel?: PianoCard
+  private toyPanel?: ToyCard
+  /** O lugar da sala, no meio de uma frase. */
+  private inside = 'na mansão'
   /** A ordem em que a pessoa deixou os convidados, para não refazer tudo a cada visita. */
   private seating: number[] = []
   private mates = el('ul', 'mates')
@@ -181,7 +218,7 @@ export class Ui {
   private meeting: MeetingBar
   stick = el('div', 'stick')
   knob = el('div', 'knob')
-  panelKind: '' | 'read' | 'cofre' | 'relogio' | 'disjuntor' | 'arca' | 'caderno' | 'carta' | 'fim' | 'papel' | 'sino' | 'contagem' | 'mapa' | 'lugares' | 'gramofone' | 'piano' = ''
+  panelKind: '' | 'read' | 'cofre' | 'relogio' | 'disjuntor' | 'arca' | 'caderno' | 'carta' | 'fim' | 'papel' | 'sino' | 'contagem' | 'mapa' | 'lugares' | 'gramofone' | 'piano' | Toy = ''
 
   constructor(root: HTMLElement, private actions: UiActions, private muted: () => boolean) {
     this.book = new NotebookPanel({ ...this.caseActions, close: () => this.closePanel() })
@@ -223,7 +260,7 @@ export class Ui {
 
     const turn = el('div', 'turn', el('div', 'turn-card',
       el('h2', '', 'Vire o aparelho'),
-      el('p', '', 'A mansão cabe melhor na tela deitada.'),
+      el('p', '', 'A casa cabe melhor na tela deitada.'),
       button('Jogar em pé mesmo', 'quiet', () => turn.remove())))
     // Fica no canto de qualquer tela enquanto o jogo não ocupa o aparelho todo.
     const fill = button('', 'fill', () => {
@@ -320,7 +357,8 @@ export class Ui {
         if (n && c.length !== 5) error.textContent = 'O código da sala tem 5 letras.'
         else if (n) this.actions.join(n, c)
       })
-      form.append(create, el('div', 'or join', el('span', '', 'Já tem uma sala?'), room, enter))
+      const place = placePicker(() => this.actions.tap())
+      form.append(place.card, create, el('div', 'or join', el('span', '', 'Já tem uma sala?'), room, enter))
       form.addEventListener('submit', (e) => {
         e.preventDefault()
         if (document.activeElement === room && room.value) {
@@ -328,7 +366,7 @@ export class Ui {
           return
         }
         const n = ready()
-        if (n) this.actions.create(n)
+        if (n) this.actions.create(n, place.chosen())
       })
     }
     form.append(error)
@@ -371,7 +409,7 @@ export class Ui {
       const track = el('div', 'loading-bar', bar)
       const box = el('div', 'loading', track, text)
       track.setAttribute('role', 'progressbar')
-      track.setAttribute('aria-label', 'Carregando a mansão')
+      track.setAttribute('aria-label', 'Carregando a casa')
       let turn = Math.floor(Math.random() * excuses.length)
       const next = () => (this.bubble.textContent = excuses[turn++ % excuses.length])
       next()
@@ -381,7 +419,7 @@ export class Ui {
     const percent = Math.floor(part * 100)
     this.loader.bar.style.transform = `scaleX(${part})`
     this.loader.bar.parentElement!.setAttribute('aria-valuenow', String(percent))
-    this.loader.text.textContent = `Arrumando a mansão: ${percent}%`
+    this.loader.text.textContent = `Arrumando a casa: ${percent}%`
   }
 
   /** Espera a pessoa pedir para tentar de novo. */
@@ -408,7 +446,7 @@ export class Ui {
     const copy = button('Convidar', 'quiet', async () => {
       try {
         if (isTouch && navigator.share) {
-          await navigator.share({ title: '(Des)Confia', text: 'Entra na mansão comigo:', url: link })
+          await navigator.share({ title: '(Des)Confia', text: `Entra ${this.inside} comigo:`, url: link })
           return
         }
         await navigator.clipboard.writeText(link)
@@ -548,7 +586,8 @@ export class Ui {
     if (this.case) this.openPanel('carta', letterCard(this.case, { ...this.caseActions, close: () => this.closePanel() }))
   }
 
-  setHouse(house: House, places: Place[]) {
+  setHouse(house: House, places: Place[], inside: string) {
+    this.inside = inside
     this.map.setHouse(house, places)
   }
 
@@ -704,10 +743,34 @@ export class Ui {
     const kind = this.panelKind
     this.panelKind = ''
     this.discPanel?.stop()
-    this.clockFace = this.wiresCard = this.chestSlots = this.seatsPanel = this.discPanel = this.pianoPanel = undefined
+    this.clockFace = this.wiresCard = this.chestSlots = this.seatsPanel = this.discPanel = this.pianoPanel = this.toyPanel = undefined
     this.panel.classList.remove('on')
     this.panel.replaceChildren()
     if (tell) this.actions.closed(kind)
+  }
+
+  /** O painel de um enigma de toys.ts, com o nome e a explicação que o enredo dá a ele. */
+  toy(kind: Toy, size: number, names: string[], words: PanelText, objects: Thing[]) {
+    this.toyPanel = toyCards[kind]({
+      words, objects,
+      side: (kinds, ...rest) => this.crib(words.title, words.text, kinds, ...rest, this.closeButton(words.leave)),
+      tap: this.actions.tap,
+      send: this.actions.toy,
+    }, size, names)
+    this.openPanel(kind, this.toyPanel.card)
+  }
+
+  showToy(m: Show) {
+    this.toyPanel?.show?.(m)
+  }
+
+  tickToy(dt: number, things: ThingState[]) {
+    this.toyPanel?.tick?.(dt, things)
+  }
+
+  /** Errou: sacode o painel que estiver aberto. */
+  shakeToy() {
+    this.toyPanel?.card.animate([{ transform: 'none' }, { transform: 'translateX(-14px) rotate(-1.5deg)' }, { transform: 'translateX(12px) rotate(1deg)' }, { transform: 'none' }], { duration: 240, iterations: 2 })
   }
 
   private closeButton(text: string) {

@@ -3,6 +3,10 @@
 export type Kind =
   | 'livro' | 'carta' | 'marca' | 'quadro' | 'cofre' | 'alavanca' | 'relogio' | 'disjuntor' | 'arca' | 'porta' | 'esconderijo' | 'armario' | 'pista'
   | 'fruteira' | 'caldeirao' | 'sino' | 'lugares' | 'gramofone' | 'piano' | 'bandeja' | 'mesa-posta' | 'ingrediente'
+  | 'medalhao' | 'cavalete' | 'bicho' | 'caixao' | 'velorio' | 'carimbo' | 'tabeliao'
+  | 'vela' | 'bola' | 'album' | 'grimorio' | 'ladrilho' | 'tabuleiro'
+  | 'telefone' | 'montagem' | 'hospede' | 'plaquinha' | 'campainha' | 'enfeite' | 'lavadora' | 'caldeira' | 'aquecedor'
+  | 'quadro-chaves' | 'camera' | 'posicao' | 'caixa' | 'elevador'
 
 /** Um ponto no piso. f é o andar: 0 é o térreo e -1 é o porão. */
 export interface Spot {
@@ -168,6 +172,8 @@ export interface PlayerState extends Spot {
   tray?: boolean
   /** Quanto a bandeja balança, de 0 a 1. Em 1, tudo cai. */
   sway?: number
+  /** Está em uma das pontas do caixão. */
+  load?: boolean
 }
 
 /** O efeito da sopa do caldeirão; vazio para quem não bebeu. */
@@ -206,6 +212,14 @@ export interface State {
   peels: PeelState[]
   killer: KillerState | null
   meeting: MeetingState | null
+  things?: ThingState[]
+}
+
+/** Uma peça que se mexe ou muda de cara durante a partida. O sentido de `n` depende da peça: acesa, aberta, quantas mãos. */
+export interface ThingState extends Spot {
+  id: string
+  yaw: number
+  n: number
 }
 
 /** A reunião do sino. voted diz quem já votou, e não em quem. */
@@ -260,6 +274,9 @@ export interface GameEvent {
     | 'buzz' | 'solved' | 'help' | 'door' | 'lever' | 'twang' | 'tick' | 'cuckoo' | 'switch' | 'shock' | 'sneeze' | 'clue' | 'shared' | 'tie'
     | 'peel' | 'drop' | 'slip' | 'soup' | 'hic' | 'heard' | 'sniff' | 'laughed' | 'meet'
     | 'riot' | 'key' | 'tray' | 'crash' | 'take' | 'burp' | 'plop' | 'tidy'
+    | 'boo' | 'cornered' | 'yap' | 'grab' | 'thud' | 'denied' | 'stamp' | 'lit' | 'puff' | 'ghost' | 'offended' | 'misstep' | 'step' | 'letter' | 'cackle'
+    | 'complaint' | 'knock' | 'wrong-room' | 'sign' | 'alarm' | 'splash' | 'pair' | 'hiss' | 'whistle' | 'snore' | 'awake' | 'blurry' | 'snap' | 'till'
+    | 'call' | 'lift' | 'ding' | 'overweight' | 'doorstop'
   who?: number
   id?: string
   text?: string
@@ -267,6 +284,20 @@ export interface GameEvent {
   x?: number
   y?: number
   z?: number
+  turn?: number
+}
+
+/** Os painéis dos enigmas novos, em toys.ts. */
+export type Toy =
+  | 'medalhao' | 'cavalete' | 'bola' | 'album' | 'grimorio' | 'tabuleiro' | 'telefone' | 'montagem' | 'lavadora' | 'caldeira' | 'quadro-chaves' | 'camera' | 'caixa' | 'elevador'
+
+/** O que o painel aberto mostra agora, só para quem está nele. O sentido dos números depende do painel: veja toys.ts. */
+export interface Show {
+  t: 'show'
+  k: string
+  nums?: number[]
+  names?: string[]
+  text?: string
 }
 
 export interface Welcome extends Spot {
@@ -294,7 +325,8 @@ export type Incoming =
   | Tally
   | { t: 'role'; saboteur: boolean }
   | { t: 'read'; title: string; text: string; lie?: string }
-  | { t: 'open'; k: 'cofre' | 'relogio' | 'disjuntor' | 'arca' | 'carta' | 'sino' | 'lugares' | 'gramofone' | 'piano'; size?: number; names?: string[] }
+  | { t: 'open'; k: 'cofre' | 'relogio' | 'disjuntor' | 'arca' | 'carta' | 'sino' | 'lugares' | 'gramofone' | 'piano' | Toy; size?: number; names?: string[] }
+  | Show
   | { t: 'tune'; notes: string[] }
   | { t: 'note'; id: string; who?: string }
   | { t: 'signal'; from: number; data: string }

@@ -1,4 +1,4 @@
-import type { Box, House, Spot, Stair } from './types'
+import type { Box, House, Rect, Spot, Stair, ThingState } from './types'
 
 /** Distância entre um piso e o de cima, em metros. */
 export const STORY = 3.4
@@ -6,8 +6,46 @@ export const STORY = 3.4
 /** A planta do jeito que as pernas entendem: onde dá para pisar, em que andar e em que altura. Espelha server/internal/game/house.go. */
 export class Plan {
   private doors = new Set<string>()
+  /** O poço do elevador, igual em todos os andares; undefined na casa que não tem. */
+  readonly shaft?: Rect
+  /** Em que andar o elevador está de porta aberta; undefined enquanto ele anda. */
+  private landing?: number
+  /** Onde a cabine está agora, em andares. Vai quebrado enquanto ela anda. */
+  cabin = 0
+  private lift?: ThingState
+  private shutting = 0
 
-  constructor(readonly house: House) {}
+  constructor(readonly house: House) {
+    const gate = house.boxes.find((b) => b.kind === 'porta-elevador')
+    if (gate) this.shaft = { x1: gate.x1 - 0.3, x2: gate.x2 + 0.3, z1: 0.15, z2: gate.z1 }
+  }
+
+  /** Leva a cabine para onde o servidor disse, na mesma velocidade dele. */
+  ride(dt: number, lift?: ThingState) {
+    if (!lift) return
+    if (!this.lift) this.cabin = lift.f
+    if (lift.n === 0 && this.lift?.n !== 0) this.shutting = 0.9
+    this.lift = lift
+    this.landing = lift.n ? lift.f : undefined
+    this.shutting = Math.max(0, this.shutting - dt)
+    if (this.shutting) return
+    const next = lift.n ? lift.f : lift.f + Math.sign(lift.x - lift.f)
+    const [lo, hi] = [Math.min(lift.f, next), Math.max(lift.f, next)]
+    const step = (dt / 3) * (this.cabin < lo - 0.02 || this.cabin > hi + 0.02 || lift.n ? 2 : 1) // quem ficou para trás corre
+    this.cabin += Math.max(-step, Math.min(step, next - this.cabin))
+  }
+
+  /** A pessoa está dentro da cabine? */
+  aboard(p: Spot) {
+    const s = this.shaft
+    // A folga no andar cobre o instante em que o servidor já contou o próximo, e a pessoa ainda não.
+    return !!s && !!this.lift && Math.abs(p.f - this.cabin) < 1.2 && p.x > s.x1 && p.x < s.x2 && p.z > s.z1 && p.z < s.z2
+  }
+
+  /** O andar em que o elevador está parado, de porta aberta. */
+  get liftAt() {
+    return this.landing
+  }
 
   open(doors: string[]) {
     this.doors = new Set(doors)
@@ -18,7 +56,7 @@ export class Plan {
   }
 
   private solid(b: Box, f: number) {
-    return b.f === f && b.y === 0 && !(b.id && this.doors.has(b.id))
+    return b.f === f && b.y === 0 && !(b.id && this.doors.has(b.id)) && !(b.kind === 'porta-elevador' && this.landing === f)
   }
 
   private stairAt(p: Spot): Stair | undefined {
@@ -27,6 +65,7 @@ export class Plan {
 
   /** Altura do chão no mundo. Na escada, vira uma rampa. */
   height(p: Spot) {
+    if (this.aboard(p)) return this.cabin * STORY
     const s = this.stairAt(p)
     return (s ? s.f + Math.min(1, climbed(s, p) + 0.03) : p.f) * STORY // a folga põe o pé em cima do degrau, e não no meio dele
   }
@@ -66,7 +105,7 @@ export class Plan {
 
   /** Diz se não há parede nem porta fechada entre dois pontos do mesmo andar. */
   clear(a: Spot, b: Spot) {
-    return a.f === b.f && !this.house.boxes.some((w) => (w.kind === 'parede' || w.kind === 'porta') && this.solid(w, a.f) && hits(a, b, w))
+    return a.f === b.f && !this.house.boxes.some((w) => (w.kind === 'parede' || w.kind === 'porta' || w.kind === 'porta-elevador') && this.solid(w, a.f) && hits(a, b, w))
   }
 
   /** Até onde a vista alcança a partir de um ponto, parando no que é alto. dx e dz têm tamanho 1. */

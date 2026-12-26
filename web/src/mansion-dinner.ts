@@ -1,25 +1,12 @@
 import * as THREE from 'three'
 import { image } from './assets'
-import { Tray } from './carried'
+import { moving } from './gadgets'
 import { ball, box, color, paint, part, tube } from './models'
 import { paper, stroke } from './paper'
+import { bone, dark, gold, ink, tableSpot, waitingTray, wood } from './props'
 import type { PlotLook, Prop } from './scenarios'
 
 // O segundo enredo da mansão, O jantar do general: o que ele põe na casa e as seis pistas.
-
-const gold = () => paint(color.mustard, 0.2)
-const bone = () => paint(color.bone, 0.3)
-const wood = () => paint(color.wood)
-const dark = () => paint(color.woodDark)
-const ink = () => paint(0x20141f)
-
-function moving(parent: THREE.Object3D, x = 0, y = 0, z = 0) {
-  const g = new THREE.Group()
-  g.position.set(x, y, z)
-  g.userData.moves = true
-  parent.add(g)
-  return g
-}
 
 /** Os convidados, na ordem das opções do crime. O retrato é web/public/img/convidado-<id>.jpg. */
 export const guestFace: Record<string, string> = {
@@ -108,35 +95,6 @@ function pianoNotes(g: THREE.Group): Prop {
   }
 }
 
-/** A bandeja espera em cima dos caixotes da adega, e some quando alguém a leva. */
-function waitingTray(g: THREE.Group): Prop {
-  const tray = new Tray()
-  g.add(tray.root)
-  return { y: 0.43, gadget: { update: ({ done, tray: out }) => void (tray.root.visible = !out && !done.has('brinde')) } }
-}
-
-/** O lugar da bandeja na mesa: uma toalhinha, e as taças depois do brinde. */
-function tableSpot(g: THREE.Group): Prop {
-  g.add(part(tube(0.3, 0.3, 0.008, 12), bone(), [-0.2, 0.006, -0.12]))
-  const star = moving(g, -0.2, 0.3, -0.12)
-  star.add(part(new THREE.OctahedronGeometry(0.06), paint(color.mustard, 0.9)))
-  const tray = new Tray()
-  tray.root.position.set(-0.2, 0.012, -0.12)
-  g.add(tray.root)
-  return {
-    turn: 0,
-    y: 0.82,
-    gadget: {
-      update({ time, done, tray: out }) {
-        tray.root.visible = done.has('brinde')
-        star.visible = out && !tray.root.visible // só chama atenção quando a bandeja está a caminho
-        star.rotation.y = time * 2
-        star.position.y = 0.3 + Math.sin(time * 3) * 0.04
-      },
-    },
-  }
-}
-
 const clues: PlotLook['clues'] = {
   cartao(g) {
     g.rotation.y = -0.4
@@ -196,6 +154,7 @@ const clues: PlotLook['clues'] = {
 export const dinner: PlotLook = {
   start: 'comeco-jantar',
   letter: { from: 'do caldeirão', after: 'a sopa do general ficar pronta' },
-  props: { lugares: seatingPlan, gramofone: gramophone, piano: pianoNotes, bandeja: waitingTray, 'mesa-posta': tableSpot },
+  carry: { tray: { name: 'a bandeja', serving: 'tacas' } },
+  props: { lugares: seatingPlan, gramofone: gramophone, piano: pianoNotes, bandeja: waitingTray('brinde', 0.43), 'mesa-posta': tableSpot('brinde', 0.82, -0.2, -0.12) },
   clues,
 }

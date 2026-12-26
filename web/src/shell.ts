@@ -21,6 +21,12 @@ export interface Room extends Rect {
 
 type Add = (f: number, ...o: THREE.Object3D[]) => void
 
+/** O poço do elevador atravessa todos os andares, menos o chão do mais baixo e o teto do mais alto. */
+function shaftOf(house: House, f: number): Rect[] {
+  const gate = house.boxes.find((b) => b.kind === 'porta-elevador')
+  return gate && house.floors.some((l) => l.f === f) ? [{ x1: gate.x1 - 0.3, x2: gate.x2 + 0.3, z1: 0.16, z2: gate.z1 }] : []
+}
+
 const inside = (r: Rect, x: number, z: number) => x > r.x1 && x < r.x2 && z > r.z1 && z < r.z2
 
 /** Um plano deitado, com buracos onde passam as escadas. */
@@ -84,7 +90,7 @@ function floors(house: House, rooms: Room[], add: Add) {
   const beam = paint(color.woodDark)
   for (const r of rooms) {
     const [below, above] = [house.stairs.filter((s) => s.f === r.f - 1), house.stairs.filter((s) => s.f === r.f)]
-    add(r.f, slab(r, below, r.tile, r.floor, 0), slab(r, above, 1, ceiling, WALL, true))
+    add(r.f, slab(r, [...below, ...shaftOf(house, r.f - 1)], r.tile, r.floor, 0), slab(r, [...above, ...shaftOf(house, r.f + 1)], 1, ceiling, WALL, true))
     if (!r.beams) continue
     for (let x = r.x1 + 2; x < r.x2 - 1; x += 4) {
       const cut = above.find((s) => inside(r, (s.x1 + s.x2) / 2, (s.z1 + s.z2) / 2) && x > s.x1 - 0.2 && x < s.x2 + 0.2)

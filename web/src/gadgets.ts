@@ -1,6 +1,7 @@
 import * as THREE from 'three'
 import { piece } from './assets'
 import { ball, box, color, paint, part, tube } from './models'
+import type { ThingState } from './types'
 
 // Peças que se mexem: relógio, alavanca, cofre, quadro de luz, arca, porta e armário.
 // Como os móveis, nascem com a frente para +z. O que gira leva userData.moves, para ficar fora da junção de malhas.
@@ -20,6 +21,10 @@ export interface Mood {
   disc: boolean
   /** Alguém está levando a bandeja. */
   tray: boolean
+  /** Quantas pessoas seguram o que se leva em dupla. */
+  loads: number
+  /** As peças que mudam de cara durante a partida, pelo id. */
+  things: Map<string, ThingState>
 }
 
 export interface Gadget {
@@ -35,7 +40,7 @@ const wood = () => paint(color.wood)
 const light = () => paint(color.woodLight)
 const hole = () => paint(0x160d1c)
 
-function moving(parent: THREE.Object3D, x = 0, y = 0, z = 0) {
+export function moving(parent: THREE.Object3D, x = 0, y = 0, z = 0) {
   const g = new THREE.Group()
   g.position.set(x, y, z)
   g.userData.moves = true
@@ -43,7 +48,7 @@ function moving(parent: THREE.Object3D, x = 0, y = 0, z = 0) {
   return g
 }
 
-const ease = (from: number, to: number, rate: number) => from + (to - from) * Math.min(1, rate)
+export const ease = (from: number, to: number, rate: number) => from + (to - from) * Math.min(1, rate)
 
 type Maker = (w: number, h: number, d: number, g: THREE.Group) => Gadget
 

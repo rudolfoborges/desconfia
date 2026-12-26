@@ -5,6 +5,7 @@ import { bake } from './bake'
 import { itemModel } from './carried'
 import { flame, makers, shelfBelow } from './furniture'
 import { doorLeaf, gadgets, type Gadget, type Mood } from './gadgets'
+import { liftCabin, liftGate } from './lift'
 import { color, paint, part } from './models'
 import { STORY } from './plan'
 import { fruitBowl } from './pranks'
@@ -20,11 +21,24 @@ interface Lamp extends Spot {
   late: boolean
 }
 
+/** Uma peça que anda pela casa. `home` é onde ela fica depois que o enigma dela é resolvido. */
+interface Walker {
+  id: string
+  g: THREE.Group
+  f: number
+  rest: number
+  home?: Thing
+}
+
 /** O que a casa precisa saber a cada quadro. */
 export interface Scene extends Omit<Mood, 'dt' | 'time' | 'lit'> {
   me: Spot
   dark: boolean
   doors: string[]
+  /** Onde a cabine do elevador está, em andares, e em qual a porta está aberta. */
+  lift: { at: number; open?: number }
+  /** A altura do piso em um ponto, no mundo. */
+  ground(p: Spot): number
 }
 
 /** Para que lado ficam as costas de um móvel: a parede mais perto. Devolve o giro da frente. */
@@ -70,6 +84,14 @@ export class HouseView {
   /** As peças do enredo da partida, uma camada por andar. */
   private props = new Map<number, THREE.Group>()
   private propGadgets: Gadget[] = []
+  private findGadgets: Gadget[] = []
+  /** As peças que andam pela casa. */
+  private walkers: Walker[] = []
+  /** Onde o que se leva em dupla precisa chegar. */
+  private stand?: Thing
+  private cast?: PlotLook
+  private gates: { f: number; move: ReturnType<typeof liftGate> }[] = []
+  private cabin?: THREE.Group
   /** O enigma que acende o porão e o sótão. */
   private light = ''
   private byId = new Map<string, Gadget>()
@@ -111,6 +133,7 @@ export class HouseView {
   }
 
   /** Põe um enfeite em um andar, com a altura contada a partir do piso dele. */
+  floorOf = (f: number) => this.floors.get(f)!
   add = (f: number, ...objects: THREE.Object3D[]) => void this.floors.get(f)!.add(...objects)
 
   private furnish(b: Box) {
@@ -119,6 +142,16 @@ export class HouseView {
     g.position.set((b.x1 + b.x2) / 2, 0, (b.z1 + b.z2) / 2)
     const [w, d] = [b.x2 - b.x1, b.z2 - b.z1]
     this.add(b.f, g)
+    if (b.kind === 'porta-elevador') {
+      this.gates.push({ f: b.f, move: liftGate(g, w, b.h) })
+      if (this.cabin) return
+      const [x1, x2, z1, z2] = [b.x1 - 0.3, b.x2 + 0.3, 0.15, b.z1]
+      this.cabin = liftCabin(x2 - x1, z2 - z1)
+      this.cabin.position.set((x1 + x2) / 2, 0, (z1 + z2) / 2)
+      bake(this.cabin)
+      this.root.add(this.cabin)
+      return
+    }
     if (b.kind === 'porta') {
       const stair = this.house.stairs.find((s) => (s.f === b.f || s.f === b.f - 1) && s.x1 < b.x2 + 0.5 && s.x2 > b.x1 - 0.5 && s.z1 < b.z2 && s.z2 > b.z1)
       g.rotation.y = Math.PI / 2 // de frente para x; o comprimento da folha corre em z
@@ -127,7 +160,7 @@ export class HouseView {
       this.doors.push({ id: b.id!, swing: doorLeaf(g, d, b.h, hinge, hinge * away * 1.4) })
       return
     }
-    const turn = ['corrimao', 'biombo', 'pilar'].includes(b.kind) ? 0 : facing(b, this.house)
+    const turn = ['corrimao', 'biombo', 'pilar', 'varal'].includes(b.kind) ? 0 : facing(b, this.house)
     g.rotation.y = turn
     const [fw, fd] = Math.abs(Math.sin(turn)) > 0.5 ? [d, w] : [w, d]
     const maker = gadgets[b.kind]
@@ -162,6 +195,8 @@ export class HouseView {
   setFinds(list: Thing[]) {
     for (const g of this.finds.values()) g.clear()
     this.found.clear()
+    this.findGadgets = []
+    this.walkers = []
     this.held = undefined
     list.forEach((o, i) => {
       const g = new THREE.Group()
@@ -170,10 +205,33 @@ export class HouseView {
       else if (o.kind === 'carta') this.letter(g, o, i)
       else if (o.kind === 'sino') this.bell(g, o)
       else if (o.kind === 'ingrediente') this.item(g, o, i)
+      else if (this.cast?.props[o.kind]) this.drawn(g, o)
       else this.book(g, o, i)
       this.finds.get(o.f)!.add(g)
       this.found.set(o.id, g)
     })
+  }
+
+  /** Onde a base de uma peça encosta: no tampo do móvel embaixo dela, no chão ou, na parede, no próprio ponto. */
+  private rest(o: Thing) {
+    if (o.y <= 0.15) return 0
+    const tops = this.house.boxes.filter((b) => b.f === o.f && o.x > b.x1 && o.x < b.x2 && o.z > b.z1 && o.z < b.z2).map((b) => b.y + b.h)
+    const under = Math.max(...tops.filter((t) => t <= o.y + 0.06))
+    return o.y - under < 0.35 ? under : o.y
+  }
+
+  /** Um achado que o enredo desenha: vela, ladrilho, enfeite de quarto. */
+  private drawn(g: THREE.Group, o: Thing) {
+    g.userData.fixed = true
+    const { turn, y = this.rest(o), gadget, roams } = this.cast!.props[o.kind]!(g, o)
+    if (roams) this.walkers.push({ id: o.id, g, f: o.f, rest: y, home: o.kind === 'caixao' ? this.stand : undefined })
+    g.position.y = y
+    if (turn === undefined) this.faceRoom(g, o)
+    else g.rotation.y = turn
+    bake(g)
+    if (!gadget) return
+    this.findGadgets.push(gadget)
+    this.byId.set(o.id, gadget)
   }
 
   private bell(g: THREE.Group, o: Thing) {
@@ -276,12 +334,15 @@ export class HouseView {
   /** Troca as peças e as pistas da casa pelas do enredo desta partida. */
   setPlot(plot: Plot, look: PlotLook) {
     this.light = plot.light
+    this.cast = look
     this.propGadgets = []
+    this.stand = plot.objects.find((o) => o.kind === 'velorio')
     this.byId.clear()
     for (const { g } of this.clues.values()) discard(g)
     this.clues.clear()
     for (const layer of this.props.values()) for (const g of [...layer.children]) discard(g)
-    for (const o of plot.objects) {
+    // Da casa, só interessa o que o enredo quer desenhar, como os hóspedes nas camas.
+    for (const o of [...this.house.objects, ...plot.objects]) {
       if (o.kind === 'pista') {
         this.addClue(o, look.clues[o.id])
         continue
@@ -289,7 +350,7 @@ export class HouseView {
       const draw = look.props[o.kind]
       if (!draw) continue
       const g = new THREE.Group()
-      const { turn, y = o.y, gadget } = draw(g)
+      const { turn, y = this.rest(o), gadget } = draw(g, o)
       g.position.set(o.x, y, o.z)
       if (turn === undefined) this.faceRoom(g, o)
       else g.rotation.y = turn
@@ -404,11 +465,37 @@ export class HouseView {
     const mood: Mood = { ...s, dt, time: this.time, lit }
     for (const { gadget } of this.machines) gadget.update(mood)
     for (const gadget of this.propGadgets) gadget.update(mood)
+    for (const gadget of this.findGadgets) gadget.update(mood)
+    for (const w of this.walkers) this.roam(w, dt, s)
     for (const { star } of this.clues.values()) {
       star.position.y = 0.62 + Math.sin(this.time * 3) * 0.06
       star.rotation.y = this.time * 2
     }
     for (const d of this.doors) d.swing(s.doors.includes(d.id), dt)
+    if (!this.cabin) return
+    const all = this.house.floors.map((f) => f.f)
+    for (const { f, move } of this.gates) move(dt, s.lift.open === f, s.lift.at, Math.min(...all), Math.max(...all))
+    this.cabin.position.y = s.lift.at * STORY
+  }
+
+  /** Leva uma peça que anda até onde o servidor disse, sem pular. Trocar de andar troca também a camada em que ela aparece. */
+  private roam(w: Walker, dt: number, s: Scene) {
+    const arrived = w.home && s.done.has(w.id) ? { ...w.home, yaw: Math.PI / 2 } : undefined
+    const t = s.things.get(w.id) ?? arrived
+    if (!t) return
+    const { g } = w
+    if (t.f !== w.f) {
+      g.position.y += (w.f - t.f) * STORY
+      w.f = t.f
+      this.props.get(t.f)!.add(g)
+    }
+    const goal = s.ground(t) - t.f * STORY + (arrived ? arrived.y : w.rest)
+    if (Math.hypot(t.x - g.position.x, t.z - g.position.z) > 3) g.position.set(t.x, goal, t.z)
+    const pull = Math.min(1, dt * 12)
+    g.position.x += (t.x - g.position.x) * pull
+    g.position.z += (t.z - g.position.z) * pull
+    g.position.y += (goal - g.position.y) * pull
+    g.rotation.y += Math.atan2(Math.sin(t.yaw - g.rotation.y), Math.cos(t.yaw - g.rotation.y)) * pull
   }
 
   /** Leva as poucas luzes de verdade para os lustres mais próximos, apagando uma antes de mudar de lugar. */

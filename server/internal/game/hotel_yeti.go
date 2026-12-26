@@ -47,12 +47,12 @@ var yetiPlot = Plot{
 		place(0, kindCamera, kindCamera, "a câmera", 23, 1.3, 6.2),
 		place(0, kindStand, kindStand, "a lareira", 8, 0.4, 1.7),
 
-		place(0, "negativo", kindClue, "a foto tremida", 25.6, 1.2, 5.4),
+		place(0, "negativo", kindClue, "a foto tremida", 25.82, 1.5, 5.6),
 		place(0, "pegada", kindClue, "a pegada de papelão", 20.8, 0.05, 2),
 		place(0, "sardinha", kindClue, "a lata de sardinha", 15.4, 0.95, 13.1),
 		place(0, "gravata", kindClue, "a gravata-borboleta", 4.2, 0.86, 11.7),
 		place(-1, "gelo", kindClue, "o papel no gelo", 25.6, 0.05, 4),
-		place(0, "cachecol", kindClue, "o cachecol", 6.8, 1.4, 0.25),
+		place(0, "cachecol", kindClue, "o cachecol", 3.6, 1.5, 0.2),
 	}, photoMarks),
 }
 

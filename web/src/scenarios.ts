@@ -1,8 +1,11 @@
 import type { Group } from 'three'
+import type { Serving } from './carried'
 import type { Gadget } from './gadgets'
+import { hotel } from './hotel'
 import type { HouseView } from './house'
 import { mansion } from './mansion'
-import type { Kind } from './types'
+import type { PanelText } from './toys'
+import type { Kind, Thing, Toy } from './types'
 
 /** O que se vê de dentro de um armário ou esconderijo. */
 export interface Nook {
@@ -29,22 +32,36 @@ export interface PlotLook {
   start: string
   /** De onde vem a carta que confirma uma pista, e o que precisa acontecer antes da votação. */
   letter: { from: string; after: string }
+  /** Quem responde na bola: a voz dele em lines.json. Sem isso, o fantasma. */
+  oracle?: string
+  /** O barulho do bicho que foge. */
+  pet?: string
   /** Uma por pista do crime, de frente para +z e centrada no ponto dela. */
   clues: Record<string, (g: Group) => void>
   /** O que só existe neste enredo, com a base no chão ou no tampo, pelo tipo do objeto. */
-  props: Partial<Record<Kind, (g: Group) => Prop>>
+  props: Partial<Record<Kind, (g: Group, o: Thing) => Prop>>
+  /** O que se lê no painel de cada enigma. */
+  panels?: Partial<Record<Toy, PanelText>>
+  /** O que dizer no botão de ação, quando o que a casa já diz não serve. */
+  verbs?: Partial<Record<Kind, string>>
+  /** O que balança na bandeja deste enredo, e o nome do que se leva em dupla. Os dois com o artigo. */
+  carry?: { tray?: { name: string; serving: Serving }; load?: string }
 }
 
 /** Uma peça de enredo no lugar. `turn` é para onde ela vira; sem isso, fica de costas para a parede mais perto. */
 export interface Prop {
   turn?: number
-  /** A altura da base, contada do piso; sem isso, a do ponto. */
+  /** A altura da base, contada do piso; sem isso, a do móvel embaixo dela. */
   y?: number
   gadget?: Gadget
+  /** Anda pela casa: vai para onde o servidor disser que está a peça de mesmo id. */
+  roams?: boolean
 }
 
 /** A cara de um cenário: acabamento, enfeites, luzes e pontos de vista. */
 export interface Scenery {
+  /** O lugar no meio de uma frase: "na mansão". */
+  inside: string
   dress(view: HouseView): void
   nooks: Record<string, Nook>
   /** O nome de cada cômodo com esconderijo. A voz que anuncia cada um é a fala `lugar-<chave>` de lines.json. */
@@ -53,6 +70,8 @@ export interface Scenery {
   places: Place[]
   /** O que cada enredo põe na casa, pelo id dele. */
   plots: Record<string, PlotLook>
+  /** Os painéis que são da casa, e não de um enredo. */
+  panels?: Partial<Record<Toy, PanelText>>
   /** O barulho de cada entrada do assassino, para quem joga sem som. */
   noises: Record<string, string>
   /** A cena da sala de espera e da festa do fim, no térreo. */
@@ -60,4 +79,4 @@ export interface Scenery {
 }
 
 /** Os cenários, pelo mesmo id de server/internal/game/scenario.go. */
-export const sceneries: Record<string, Scenery> = { mansao: mansion }
+export const sceneries: Record<string, Scenery> = { mansao: mansion, hotel }

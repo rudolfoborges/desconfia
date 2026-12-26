@@ -217,6 +217,8 @@ export class Sound {
     osc.stop(t + seconds)
   }
 
+  /** Um degrau acima a cada passo certo. */
+  rise(step: number) { this.tone('triangle', 330 * 2 ** (step / 6), 350 * 2 ** (step / 6), 0.22, 0.22) }
   tick() { this.tone('square', 900, 500, 0.05, 0.12) }
   step(run: boolean) { this.tone('sine', run ? 110 : 85, 45, 0.09, run ? 0.16 : 0.09) }
   buzz() { this.tone('sawtooth', 130, 95, 0.55, 0.22) }
