@@ -25,11 +25,11 @@ O teste com três pessoas em casas diferentes fica para quando a família puder.
 | 8 | **No ar:** Cloudflare e Railway | Publicada em [desconfia.code04.dev](https://desconfia.code04.dev). Falta a família jogar de casas diferentes, sem outro app | 0 |
 | 8a | **Pedidos da primeira partida com o sabotador:** o assassino segue o sino, mapa no canto, lista de quem está falando e bilhete que explica a sabotagem | Construído. Falta gente de verdade dizer se dá tempo de virar estátua e se o mapa não tira o medo | 0 |
 | 9 | **Enredos da mansão:** 3 ou 4 histórias na mesma casa, cada uma com os seus enigmas e lugares. Quem joga de novo cai na história que o grupo jogou menos | Construídos os quatro: *Crime à meia-noite*, *O jantar do general*, *O testamento da condessa* e *A sessão espírita*. Robôs ganharam partidas inteiras em todos, só com o que uma pessoa vê ou lê. Falta gente de verdade dizer quais fazem rir | 0: os objetos novos são desenhados em código |
-| 10 | **Segundo cenário, o hotel na neve:** primeiro a planta em blocos, com o elevador; depois os enigmas, os móveis, a música e as falas | Construído, com elevador, música e quatro enredos só dele, também ganhos por robôs do começo ao fim. Os móveis novos são formas simples, montadas em código, porque o Tripo não estava conectado. Falta RB jogar e dizer quais merecem modelo | 0 até aqui; até 900, se umas 8 peças ganharem modelo |
+| 10 | **Segundo cenário, o hotel na neve:** primeiro a planta em blocos, com o elevador; depois os enigmas, os móveis, a música e as falas | Construído, com elevador, música e quatro enredos só dele, também ganhos por robôs do começo ao fim. Onze móveis ganharam modelo do Tripo; os menores continuam em formas simples. Falta RB jogar | uns 1.210 |
 
 **Por que a casa cresce antes dos móveis.** RB achou a casa pequena, com um pavimento só. Fechar a planta em blocos primeiro sai de graça, mostra o tamanho certo e diz quais móveis cada cômodo pede. Só então vale gastar no Tripo.
 
-**Quanto dá para gastar.** Os créditos são estimativa pela tabela do Tripo, no Smart Mesh P2: cerca de 130 por personagem com esqueleto e 110 por móvel. Dos 3.950, os seis personagens levam uns 780. Os quatro primeiros móveis levaram uns 440, os cinco objetos seguintes, uns 550, e os dez móveis dos cômodos, uns 1.100. RB comprou mais, e o saldo está em 2.080: dá para 8 peças do hotel e sobra para mais uns 10 móveis.
+**Quanto dá para gastar.** Os créditos são estimativa pela tabela do Tripo, no Smart Mesh P2: cerca de 130 por personagem com esqueleto e 110 por móvel. Dos 3.950, os seis personagens levam uns 780. Os quatro primeiros móveis levaram uns 440, os cinco objetos seguintes, uns 550, e os dez móveis dos cômodos, uns 1.100. RB comprou mais, e o saldo foi a 2.080. Os onze móveis do hotel levaram uns 1.210, então restam uns 870: dá para mais 7 peças.
 
 **ElevenLabs.** Restam cerca de 50.000 créditos. Os dois enredos novos da mansão e o hotel inteiro, com quatro enredos, música, efeitos e quase 200 falas, custaram uns 7.500.
 
@@ -53,7 +53,6 @@ O caminho de cada um: imagem de referência, modelo, esqueleto e animação. RB 
 ## O que depende de RB
 
 - Jogar os enredos novos e o hotel, e dizer o que travou e o que fez rir.
-- Dizer quais móveis do hotel merecem modelo do Tripo. O MCP precisa estar conectado na sessão.
 - Testar a voz entre aparelhos diferentes, em `desconfia.code04.dev`.
 - Dizer se `desconfia` é um bom nome para o endereço.
 - Decidir se vale contratar um servidor de apoio para a voz (TURN). Sem ele, algumas redes não conseguem falar. Os endereços entram na variável `ICE` da API.

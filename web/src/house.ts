@@ -58,7 +58,8 @@ function facing(b: Box, house: House) {
   }
   // Móvel comprido encosta sempre pelo lado comprido. Nos outros, ele só desempata no canto.
   const long = Math.max(w, d) > 2 * Math.min(w, d)
-  const bias = (w >= d ? 1 : -1) * (long ? 100 : 0.12)
+  const bed = b.kind === 'cama-hotel' // a cama encosta pela cabeceira, que é o lado curto
+  const bias = (w >= d === !bed ? 1 : -1) * (long || bed ? 100 : 0.12)
   const options: [number, number][] = [
     [near.north - bias, 0], [near.south - bias, Math.PI], [near.west + bias, Math.PI / 2], [near.east + bias, -Math.PI / 2],
   ]

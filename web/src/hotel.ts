@@ -134,7 +134,7 @@ function service(view: HouseView) {
   for (let i = 0; i < 9; i++) view.add(-1, part(new THREE.IcosahedronGeometry(0.13 + (i % 3) * 0.04, 0), paint(0x1d1722), [22.6 + (i % 3) * 0.22, 0.1 + Math.floor(i / 6) * 0.17, 6 + Math.floor(i / 3) * 0.22]))
 }
 
-const guestRoom = (n: number) => ({ yaw: 0, y: 0.25, ahead: 0.05, room: String(n) })
+const guestRoom = (n: number) => ({ yaw: 0, y: 0.2, ahead: 0.05, room: String(n) })
 
 export const hotel: Scenery = {
   inside: 'no hotel',

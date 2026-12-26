@@ -1,5 +1,5 @@
 import * as THREE from 'three'
-import { piece } from './assets'
+import { piece, whole } from './assets'
 import { hotelFurniture } from './hotel-furniture'
 import { ball, box, color, paint, part, tube } from './models'
 
@@ -17,9 +17,6 @@ const iron = () => paint(color.iron)
 const hole = () => paint(0x160d1c)
 
 export type Maker = (w: number, h: number, d: number, g: THREE.Group) => void
-
-/** Móvel que é só o modelo. */
-const whole = (name: string): Maker => (_w, _h, _d, g) => void g.add(piece(name))
 
 function candle(g: THREE.Group, x: number, y: number, z: number) {
   const stick = piece('vela')

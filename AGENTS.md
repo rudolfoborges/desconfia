@@ -41,7 +41,7 @@ O servidor segue Clean Architecture, a pedido do RB: cada camada só conhece a d
 ## Navegador
 
 - **Móvel com modelo do Tripo** entra por `piece()`, em `assets.ts`, com o GLB já em metros, frente para +z e base no chão. O que se mexe precisa ser um nó separado, com a origem no eixo.
-- **Móvel parado** vai em `furniture.ts` (`whole('nome')`, quando é só o modelo); **o que se mexe** (relógio, cofre, porta, armário, caldeirão) vai em `gadgets.ts`, em um grupo com `userData.moves = true`. O resto da casa é fundido por andar em `bake.ts`, para o celular desenhar pouco.
+- **Móvel parado** vai em `furniture.ts`, e o que só o hotel tem, em `hotel-furniture.ts` (`whole('nome')`, quando é só o modelo); **o que se mexe** (relógio, cofre, porta, armário, caldeirão) vai em `gadgets.ts`, em um grupo com `userData.moves = true`. O resto da casa é fundido por andar em `bake.ts`, para o celular desenhar pouco.
 - **O que a pessoa carrega** (bandeja, ingrediente, banana) é desenhado em `carried.ts`, para ela e para os outros.
 - **Livro e carta vêm até a mão** de quem lê (`take()`, em `house.ts`). O que fica preso na parede leva `userData.fixed`.
 - **Luz custa caro no celular.** Só 3 luzes de verdade existem, e elas andam para os lustres mais próximos. Lustre novo entra com `lamp()`.

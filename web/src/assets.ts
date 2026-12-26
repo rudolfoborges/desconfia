@@ -27,6 +27,9 @@ export function piece(file: string, name = file) {
   if (!found) throw new Error(`${file}.glb não tem a peça ${name}`)
   return found.clone()
 }
+/** Móvel que é só o modelo. */
+export const whole = (name: string) => (_w: number, _h: number, _d: number, g: THREE.Object3D) => void g.add(piece(name))
+
 export const hasModel = (name: string) => models.has(name)
 export const audio = (name: string) => sounds.get(name)
 

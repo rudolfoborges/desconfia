@@ -157,10 +157,10 @@ function decor(g: THREE.Group, o: Thing): Prop {
 function washer(g: THREE.Group, o: Thing): Prop {
   const n = Number(o.id.split('-')[1])
   const row = n < 7 // a fileira da parede do oeste
-  const dial = moving(g, 0, 0.3, 0.02)
+  const dial = moving(g, 0, 0.3, -0.05)
   dial.add(part(new THREE.OctahedronGeometry(0.035), paint(color.mustard, 0.9)))
-  const door = moving(g, -0.24, -0.17, 0.02)
-  door.add(part(new THREE.TorusGeometry(0.22, 0.03, 5, 14), paint(0xf4f1fa, 0.2), [0.24, 0, 0.02]), part(tube(0.2, 0.2, 0.02, 14), paint(0x5f8fb4, 0.35), [0.24, 0, 0.02], [Math.PI / 2, 0, 0]))
+  const door = moving(g, -0.24, -0.16, -0.055)
+  door.add(part(new THREE.TorusGeometry(0.22, 0.034, 5, 14), paint(0x8f93a3, 0.1), [0.24, 0, 0.02]), part(tube(0.2, 0.2, 0.02, 14), paint(0x5f8fb4, 0.35), [0.24, 0, 0.02], [Math.PI / 2, 0, 0]))
   let [swing, spin] = [0, 0]
   return {
     turn: row ? Math.PI / 2 : Math.PI,
