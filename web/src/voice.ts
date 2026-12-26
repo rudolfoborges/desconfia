@@ -170,6 +170,7 @@ export class Voice {
       return 'A voz só funciona em endereço seguro, que começa com https.'
     }
     this.status = 'asking'
+    this.sound.talkMode(true) // antes de pedir: o Safari confere na hora
     try {
       const stream = await navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: true, noiseSuppression: true, autoGainControl: true } })
       this.mic = stream.getAudioTracks()[0]
@@ -177,8 +178,8 @@ export class Voice {
         // Tiraram o fone ou outro aplicativo tomou o microfone.
         this.mic = undefined
         this.status = 'off'
+        this.sound.talkMode(false)
       }
-      this.sound.talkMode()
       const out = this.sound.voices()
       if (out) {
         this.ownMeter = out.ctx.createAnalyser()
@@ -190,6 +191,10 @@ export class Voice {
       localStorage.setItem(WANTED, '1')
       return
     } catch (e) {
+      console.warn('microfone:', e)
+      this.mic?.stop()
+      this.mic = undefined
+      this.sound.talkMode(false)
       this.status = 'blocked'
       return (e as Error).name === 'NotFoundError'
         ? 'Nenhum microfone encontrado. Você ainda ouve todo mundo.'

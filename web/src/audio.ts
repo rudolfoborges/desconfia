@@ -23,10 +23,14 @@ export class Sound {
       void this.ctx.resume()
       return
     }
-    // No iPhone, "ambient" deixa o som do jogo conviver com o de outros aplicativos.
-    const session = (navigator as { audioSession?: { type: string } }).audioSession
-    if (session) session.type = 'ambient'
+    this.talkMode(false)
     this.ctx = new AudioContext()
+    // O iPhone cala a página quando o microfone abre ou chega uma ligação, e às vezes só volta com um toque.
+    const wake = () => {
+      if (this.ctx!.state !== 'running' && (!document.hidden || this.talk)) void this.ctx!.resume().catch(() => {})
+    }
+    this.ctx.addEventListener('statechange', wake)
+    for (const kind of ['pointerup', 'keydown']) document.addEventListener(kind, wake, true)
     this.master = this.ctx.createGain()
     this.master.gain.value = this.muted ? 0 : 1
     this.master.connect(this.ctx.destination)
@@ -52,10 +56,13 @@ export class Sound {
     return { ctx: this.ctx, bus: this.talk }
   }
 
-  /** O iPhone só grava e toca ao mesmo tempo se a página avisar. */
-  talkMode() {
+  /**
+   * O Safari nega o microfone se a página não avisar antes que vai gravar e tocar ao mesmo tempo.
+   * Sem microfone, "playback" deixa ouvir a conversa mesmo com o iPhone no silencioso.
+   */
+  talkMode(on: boolean) {
     const session = (navigator as { audioSession?: { type: string } }).audioSession
-    if (session) session.type = 'play-and-record'
+    if (session) session.type = on ? 'play-and-record' : 'playback'
   }
 
   /** Abaixa a música enquanto alguém fala. */
