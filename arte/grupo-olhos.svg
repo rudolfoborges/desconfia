@@ -1,0 +1,16 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256">
+  <title>(Des)Confia: olhos entre parênteses</title>
+  <path fill="#33203f" d="M0 0h256v256H0z"/>
+  <path fill="#3d284b" d="M0 0h256L128 128z"/>
+  <path fill="#2a1935" d="M0 256h256L128 128z"/>
+  <g fill="#eab13c">
+    <path d="M58 42C8 92 8 164 58 214L75 199C40 156 40 100 75 57z"/>
+    <path d="M198 42C248 92 248 164 198 214L181 199C216 156 216 100 181 57z"/>
+  </g>
+  <circle cx="92" cy="128" r="33" fill="#f6eed9"/>
+  <circle cx="164" cy="128" r="33" fill="#f6eed9"/>
+  <circle cx="106" cy="135" r="15" fill="#1d1426"/>
+  <circle cx="178" cy="135" r="15" fill="#1d1426"/>
+  <path fill="#b23350" d="M59 128A33 33 0 0 1 125 128z"/>
+  <path fill="#b23350" d="M135.4 111.5A33 33 0 0 1 192.6 111.5z"/>
+</svg>
