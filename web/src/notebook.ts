@@ -1,0 +1,232 @@
+import { button, el } from './dom'
+import type { Clue, ClueState, Kind, Memo, Notebook, Puzzle, Question } from './types'
+
+/** O que o caderno precisa saber para se desenhar. */
+export interface CaseView {
+  questions: Question[]
+  clues: Clue[]
+  puzzles: Puzzle[]
+  book: Notebook
+  you: number
+  players: { id: number; name: string; on: boolean }[]
+  /** undefined quando a partida não tem sabotador. */
+  saboteur?: boolean
+}
+
+export interface CaseActions {
+  vote(code: string): void
+  letter(id: string): void
+  tap(): void
+  close(): void
+}
+
+type Page = 'notas' | 'pistas' | 'resposta'
+
+/** O poema dá a ordem dos outros, então vem primeiro; o bilhete do cofre já é passado. */
+const memoOrder: Kind[] = ['quadro', 'livro', 'carta', 'marca', 'cofre']
+
+/** O que a pessoa já leu, para consultar sem ter que voltar até o lugar. Sem tipos, mostra tudo. */
+export function memoList(memos: Memo[], kinds: Kind[] = memoOrder) {
+  const list = el('ul', 'memos')
+  list.tabIndex = 0 // rola pelo teclado
+  list.setAttribute('aria-label', 'Suas anotações')
+  for (const kind of memoOrder.filter((k) => kinds.includes(k))) {
+    for (const m of memos) if (m.kind === kind) list.append(el('li', '', el('b', '', m.title), ...m.text.split('\n\n').map((t) => el('p', '', t))))
+  }
+  return list
+}
+
+/** O que o sabotador pode contar no lugar da pista. */
+export function lieNote(lie: string) {
+  return el('div', 'lie', el('b', '', 'Sua mentira'), ...lie.split('\n\n').map((t) => el('p', '', t)))
+}
+
+/** As linhas riscadas sobrevivem a uma queda de conexão, mas não a uma partida nova. */
+const STORE = 'desconfia:riscos'
+
+/** O caderno: o que a pessoa leu, as pistas do crime e a resposta que ela vai montando. */
+export class NotebookPanel {
+  card = el('div', 'card notebook')
+  private page: Page = 'notas'
+  private reading = ''
+  private held = 0
+  private struck: Set<string>
+  private choice: number[] = []
+  private view?: CaseView
+
+  constructor(private actions: CaseActions) {
+    this.struck = new Set(JSON.parse(sessionStorage.getItem(STORE) ?? '[]') as string[])
+  }
+
+  /** Partida nova, caderno em branco. */
+  reset() {
+    this.struck.clear()
+    this.choice = []
+    this.reading = ''
+    this.held = 0
+    this.page = 'notas'
+    sessionStorage.removeItem(STORE)
+  }
+
+  private save() {
+    sessionStorage.setItem(STORE, JSON.stringify([...this.struck]))
+  }
+
+  open(view: CaseView) {
+    const mine = view.book.clues.filter((c) => c.owner === view.you).length
+    if (view.book.voting) this.page = 'resposta'
+    else if (mine > this.held) this.page = 'pistas' // acabou de pegar uma: é ela que quer reler
+    this.held = mine
+    this.update(view)
+    return this.card
+  }
+
+  update(view: CaseView) {
+    // Quem volta depois de cair reencontra o voto.
+    if (view.book.mine && !this.choice.length) this.choice = [...view.book.mine]
+    this.view = view
+    this.paint()
+  }
+
+  private paint() {
+    const { book } = this.view!
+    const name = (b: Element | null) => b?.getAttribute('aria-label') ?? b?.textContent
+    const focused = this.card.contains(document.activeElement) && name(document.activeElement)
+    const tab = (page: Page, text: string) => {
+      const b = button(text, 'tab', () => {
+        this.actions.tap()
+        this.page = page
+        this.paint()
+      })
+      b.setAttribute('aria-pressed', String(this.page === page))
+      return b
+    }
+    const close = button('Fechar', 'quiet', () => this.actions.close())
+    close.dataset.focus = ''
+    const side = el('div', 'book-side', el('div', 'tabs', tab('notas', 'Anotações'), tab('pistas', 'Pistas'), tab('resposta', 'Resposta')), ...(this.page === 'resposta' ? this.ballot() : [this.advice()]), close)
+    this.card.classList.toggle('voting', book.voting)
+    this.card.replaceChildren(this.page === 'notas' ? this.notes() : this.page === 'pistas' ? this.clueList() : this.options(), side)
+    // Quem usa só o teclado continua onde estava.
+    if (focused) [...this.card.querySelectorAll('button')].find((b) => name(b) === focused)?.focus({ preventScroll: true })
+  }
+
+  private notes() {
+    const { memos } = this.view!.book
+    return el('div', 'book-main notes', memos.length ? memoList(memos) : el('p', '', 'Tudo que você ler pela casa fica anotado aqui: livros, cartas, quadros e rabiscos.'))
+  }
+
+  private advice() {
+    const { book, saboteur } = this.view!
+    if (this.page === 'notas') return el('p', 'status ok', 'Só você vê as suas anotações. O que os outros leram, eles contam. Ou não.')
+    if (saboteur) return el('p', 'status', 'Você é o sabotador. Conte a mentira, e não a pista.')
+    if (saboteur === false && book.clues.some((c) => c.owner)) return el('p', 'status ok', 'Você é inocente. Perguntem uns aos outros, porque alguém pode estar mentindo.')
+    return el('p', 'status ok', book.clues.some((c) => c.text)
+      ? 'Conte ao grupo o que você leu. Do jeito que quiser.'
+      : 'Só quem pega a pista consegue ler. Uma por pessoa em cada enigma.')
+  }
+
+  private nameOf = (id: number) => (id === this.view!.you ? 'você' : this.view!.players.find((p) => p.id === id)?.name ?? 'alguém que saiu')
+
+  private fate(clue: Clue, now: ClueState) {
+    if (now.open) return 'aberta a todos'
+    if (now.owner) return `com ${this.nameOf(now.owner)}`
+    return now.out ? 'sem dono!' : `depois do enigma ${this.view!.puzzles.find((p) => p.id === clue.puzzle)?.label.toLowerCase()}`
+  }
+
+  private clueList() {
+    const { questions, clues, book } = this.view!
+    const state = (id: string) => book.clues.find((c) => c.id === id)!
+    if (!this.reading) this.reading = clues.find((c) => state(c.id).text)?.id ?? ''
+    const list = el('ul', 'clues')
+    for (const q of questions) {
+      for (const clue of clues.filter((c) => c.question === q.id)) {
+        const now = state(clue.id)
+        const b = button('', `clue ${now.text ? 'mine' : now.out && !now.owner ? 'loose' : ''}`, () => {
+          this.actions.tap()
+          this.reading = clue.id
+          this.paint()
+        })
+        b.append(el('b', '', q.label), el('span', '', clue.label), el('small', '', this.fate(clue, now)))
+        b.setAttribute('aria-pressed', String(this.reading === clue.id))
+        list.append(el('li', '', b))
+      }
+    }
+    const picked = clues.find((c) => c.id === this.reading)
+    const now = picked && state(picked.id)
+    const text = !picked || !now
+      ? 'Resolvam os enigmas. Cada um solta duas pistas sobre o crime.'
+      : now.text || (now.owner ? `Só ${this.nameOf(now.owner)} pode ler. Pergunte, e torça para ser verdade.`
+        : now.out ? 'Ninguém pegou ainda. Ela brilha perto do enigma que vocês resolveram.'
+          : 'Esta pista ainda não apareceu.')
+    const paper = el('div', 'paper-page', picked && el('h3', '', picked.label), ...text.split('\n\n').map((t) => el('p', '', t)), now?.lie && lieNote(now.lie))
+    paper.setAttribute('aria-live', 'polite')
+    return el('div', 'book-main clue-page', list, paper)
+  }
+
+  private options() {
+    const { questions, book } = this.view!
+    return el('div', 'book-main options', ...questions.map((q, i) => {
+      const list = el('ul', '')
+      q.options.forEach((name, n) => {
+        const key = `${q.id}:${n}`
+        const out = this.struck.has(key)
+        const strike = () => {
+          this.actions.tap()
+          if (!this.struck.delete(key)) this.struck.add(key)
+          this.save()
+          this.paint()
+        }
+        const pick = button(name, 'option', () => {
+          if (!book.voting) return strike()
+          this.actions.tap()
+          this.choice[i] = n
+          if (this.struck.delete(key)) this.save()
+          this.paint()
+        })
+        if (book.voting) pick.setAttribute('aria-pressed', String(this.choice[i] === n))
+        const cut = button('×', 'cut', strike)
+        cut.setAttribute('aria-label', `Riscar ${name}`)
+        cut.setAttribute('aria-pressed', String(out))
+        list.append(el('li', out ? 'out' : '', pick, cut))
+      })
+      return el('div', book.tied.includes(q.id) ? 'tied' : '', el('h3', '', q.label), list)
+    }))
+  }
+
+  private ballot() {
+    const { questions, book, players, you } = this.view!
+    if (!book.voting) return [el('p', 'status ok', 'Risque o que as pistas eliminam. A resposta só vale depois que a arca do sótão abrir.')]
+    const ready = questions.every((_, i) => this.choice[i] !== undefined)
+    const sent = book.voted.includes(you)
+    const same = sent && questions.every((_, i) => this.choice[i] === book.mine?.[i])
+    const waiting = players.filter((p) => p.on && !book.voted.includes(p.id)).map((p) => (p.id === you ? 'você' : p.name))
+    const tied = questions.filter((q) => book.tied.includes(q.id)).map((q) => q.label.toLowerCase())
+    const text = tied.length && !book.voted.length
+      ? `Empatou em ${tied.join(' e ')}. Conversem e votem de novo.`
+      : book.voted.length ? `Falta votar: ${waiting.join(', ')}.` : 'Vale a maioria, e só há uma chance.'
+    const status = el('p', `status ${tied.length ? '' : 'ok'}`, text)
+    status.setAttribute('aria-live', 'polite')
+    const send = button(same ? 'Voto enviado' : sent ? 'Trocar meu voto' : 'Votar', 'primary', () => this.actions.vote(this.choice.join('')))
+    send.disabled = !ready || same
+    return [status, send]
+  }
+}
+
+/** A carta da arca: o grupo escolhe uma pista para todos lerem o original. */
+export function letterCard({ clues, questions, book, you, players }: CaseView, actions: CaseActions) {
+  const found = clues.filter((c) => book.clues.some((s) => s.id === c.id && s.owner && !s.open))
+  const close = button('Decidir depois', 'quiet', () => actions.close())
+  close.dataset.focus = ''
+  return el('div', 'card letter', el('div', 'letter-text',
+    el('h2', '', 'A carta do assassino'),
+    el('p', '', found.length
+      ? 'Ela confirma uma pista, uma vez só. Combinem qual: todos vão ler o original.'
+      : 'Ela confirma uma pista que alguém já pegou, e ninguém pegou nenhuma. Achem uma e voltem.'),
+    close), el('ul', 'letter-list', ...found.map((c) => {
+    const owner = book.clues.find((s) => s.id === c.id)!.owner
+    const b = button('', 'clue', () => actions.letter(c.id))
+    b.append(el('b', '', questions.find((q) => q.id === c.question)!.label), el('span', '', c.label),
+      el('small', '', `com ${owner === you ? 'você' : players.find((p) => p.id === owner)?.name ?? 'alguém que saiu'}`))
+    return el('li', '', b)
+  })))
+}

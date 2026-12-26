@@ -1,0 +1,159 @@
+package game
+
+import "math"
+
+// Action é algo que uma pessoa quer fazer. Kind diz o quê, e cada ação usa só os campos dela.
+type Action struct {
+	Kind    string
+	X, Y, Z float64
+	Yaw     float64
+	Run     bool
+	Fall    bool
+	ID      string
+	Code    string
+	Turn    int
+	Label   string
+}
+
+// Handle executa uma ação. Pedido inválido é ignorado ou respondido com um aviso.
+func (g *Game) Handle(id int, a Action) {
+	p := g.player(id)
+	if p == nil || !p.connected {
+		return
+	}
+	switch a.Kind {
+	case "start", "again":
+		g.start()
+		return
+	case "character":
+		g.pickCharacter(p, a.ID)
+		return
+	}
+	if g.phase != Playing {
+		return
+	}
+	if g.meeting.active() {
+		g.inMeeting(p, a)
+		return
+	}
+	switch a.Kind {
+	case "move":
+		g.move(p, a)
+	case "use":
+		g.use(p, a.ID)
+	case "release":
+		if g.lever == p.id {
+			g.dropLever()
+		}
+	case "unhide":
+		g.leaveHide(p)
+	case "drop":
+		g.dropPeel(p)
+	case "noise":
+		g.noise(p)
+	case "bang":
+		g.bang(p)
+	case "point":
+		g.point(p, a)
+	case "code":
+		g.tryCode(p, a.Code)
+	case "symbols":
+		g.trySymbols(p, a.Code)
+	case "letter":
+		g.readLetter(p, a.ID)
+	case "vote":
+		g.castVote(p, a.Code)
+	case "turn":
+		g.turn(p, a.Turn)
+	case "ring":
+		g.ring(p)
+	case "pull":
+		g.pull(p, a.Turn)
+	case "gather":
+		g.gather(p)
+	case "leave":
+		g.leavePanel(p)
+	}
+}
+
+func (g *Game) move(p *player, a Action) {
+	if !p.free() || !finite(a.X, a.Z, a.Yaw) {
+		return
+	}
+	next := g.house.settle(Vec{a.X, a.Z, p.pos.F})
+	d := flat(p.pos, next)
+	if d > p.budget || g.house.blocked(next, bodyRadius) || g.house.crosses(p.pos, next, Box.solid) {
+		g.fix(p)
+		return
+	}
+	if a.Fall && !p.fall {
+		p.falls++
+	}
+	p.budget -= d
+	p.walked += d
+	p.pos, p.yaw, p.run, p.fall = next, a.Yaw, a.Run, a.Fall
+	if d > 0 {
+		g.slip(p)
+	}
+	if p.bell && int(p.walked) != int(p.walked-d) { // de metro em metro, porque medir a casa custa
+		g.chime(p)
+	}
+}
+
+func (g *Game) point(p *player, a Action) {
+	if !finite(a.X, a.Y, a.Z) {
+		return
+	}
+	label := []rune(a.Label)
+	g.all(Event{Kind: "point", Who: p.id, F: p.pos.F, X: a.X, Y: a.Y, Z: a.Z, Text: string(label[:min(len(label), 40)])})
+}
+
+func finite(vs ...float64) bool {
+	for _, v := range vs {
+		if math.IsNaN(v) || math.IsInf(v, 0) || math.Abs(v) > 100 {
+			return false
+		}
+	}
+	return true
+}
+
+func (g *Game) use(p *player, id string) {
+	o, ok := g.objects[id]
+	if !ok || !p.free() || !g.near(p, id) {
+		return
+	}
+	switch o.Kind {
+	case kindBook, kindLetter, kindMark, kindPoem:
+		g.readPage(p, id)
+	case kindClue:
+		g.takeClue(p, id)
+	case kindSafe:
+		g.useSafe(p)
+	case kindClock:
+		g.useClock(p)
+	case kindLever:
+		g.useLever(p)
+	case kindPanel:
+		g.usePanel(p, id)
+	case kindChest:
+		g.useChest(p)
+	case kindDoor:
+		g.useDoor(p, id)
+	case kindHide:
+		g.enterHide(p, o)
+	case kindCloset:
+		g.useCloset(p, id)
+	case kindFruit:
+		g.takePeel(p)
+	case kindSoup:
+		g.drink(p)
+	case kindBell:
+		g.useBell(p)
+	}
+}
+
+// near diz se a pessoa alcança o objeto, sem parede nem porta no meio.
+func (g *Game) near(p *player, id string) bool {
+	o, ok := g.objects[id]
+	return ok && dist(p.pos, o.pos()) <= reach && !g.house.crosses(p.pos, o.pos(), Box.wall)
+}

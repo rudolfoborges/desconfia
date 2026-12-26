@@ -1,0 +1,149 @@
+package game
+
+// As mensagens que a partida manda. O formato em que elas viajam fica na borda, em transport.
+
+// Out é uma mensagem para uma pessoa, ou para todas quando To é 0.
+type Out struct {
+	To  int
+	Msg any
+}
+
+// Welcome é tudo que alguém precisa para desenhar a casa ao entrar.
+type Welcome struct {
+	You      int
+	Max      int
+	Scenario Scenario
+	House    House
+	Finds    []Object
+	At       Vec
+	Progress Progress
+	End      *End // só quando a pessoa chega depois do fim
+}
+
+// Start abre uma partida. Finds são os livros, cartas e rabiscos sorteados.
+type Start struct {
+	Round int
+	Finds []Object
+}
+
+// Progress é o andamento dos enigmas, que todos veem.
+type Progress struct {
+	Puzzles []PuzzleState
+	Doors   []string // as que já abriram
+}
+
+type PuzzleState struct {
+	ID    string
+	Done  bool
+	Open  bool // dá para resolver agora
+	Found int  // pistas que alguém já leu
+	Total int
+}
+
+// Notebook é o caderno de uma pessoa: o que se sabe de cada pista e como anda a votação.
+type Notebook struct {
+	Clues  []ClueState
+	Voting bool     // já dá para responder
+	Letter bool     // a carta da arca já foi usada
+	Voted  []int    // quem já votou, sem dizer em quê
+	Tied   []string // perguntas que empataram na última contagem
+	Mine   []int    // o voto desta pessoa
+	Memos  []Memo   // o que esta pessoa já leu pela casa, na ordem
+}
+
+// Memo é uma anotação que se faz sozinha: tudo que a pessoa lê fica no caderno dela, e só no dela.
+// Kind é o tipo do objeto. Se ajuda ou não em um enigma, ela que descubra.
+type Memo struct{ ID, Kind, Title, Text string }
+
+type ClueState struct {
+	ID    string
+	Out   bool   // já apareceu na casa
+	Owner int    // quem pegou; 0 se ninguém
+	Open  bool   // todos podem ler
+	Text  string // vazio para quem não pode ler
+	Lie   string // só o sabotador recebe, nas pistas que pegou
+}
+
+// Fix devolve a pessoa ao último lugar válido.
+type Fix struct{ At Vec }
+
+// Read é a página que só quem leu recebe. Lie é o que o sabotador pode dizer no lugar.
+type Read struct{ Title, Text, Lie string }
+
+// Role é o papel secreto de uma pessoa. Só chega quando há sabotador na partida.
+type Role struct{ Saboteur bool }
+
+// Tally é o fim da reunião: quem ficou com o sino, ou 0, e quem acusou quem.
+type Tally struct {
+	Who   int
+	Votes []Accusation
+}
+
+type Accusation struct{ From, To int }
+
+// Open abre o painel de um enigma. Size é quantas casas a resposta tem.
+type Open struct {
+	Kind string
+	Size int
+}
+
+// Wires é o que um quadro de luz mostra. Key é a chave que o outro quadro precisa puxar, ou -1.
+type Wires struct {
+	Step  int
+	Total int
+	Alone bool
+	Yours bool
+	Key   int
+}
+
+// Note é um aviso curto só para quem agiu. O texto e a voz são a fala "dica-<id>" de web/src/lines.json.
+type Note struct{ ID, Who string }
+
+// Event é algo que a casa inteira vê ou ouve.
+type Event struct {
+	Kind    string
+	Who     int
+	ID      string
+	Text    string
+	F       int
+	X, Y, Z float64
+}
+
+// Verdict põe a verdade ao lado da resposta do grupo. Said fica vazio quando ninguém respondeu a tempo.
+type Verdict struct{ Label, Truth, Said string }
+
+type End struct {
+	Won      bool
+	Left     float64
+	Solved   int
+	Total    int
+	Answer   string // de um enigma que ficou por resolver
+	Crime    []Verdict
+	Ranking  []Rank
+	Saboteur int // 0 se não havia
+}
+
+func (g *Game) to(id int, msg any) { g.out = append(g.out, Out{id, msg}) }
+func (g *Game) all(msg any)        { g.to(0, msg) }
+
+func (g *Game) note(p *player, id, who string) { g.to(p.id, Note{id, who}) }
+func (g *Game) fix(p *player)                  { g.to(p.id, Fix{p.pos}) }
+
+// Drain entrega o que a partida tem a dizer desde a última chamada.
+func (g *Game) Drain() []Out {
+	out := g.out
+	g.out = nil
+	return out
+}
+
+func (g *Game) welcome(p *player) {
+	w := Welcome{You: p.id, Max: MaxPlayers, Scenario: g.scenario, House: g.scenario.house, Finds: g.finds, At: p.pos, Progress: g.progress()}
+	if g.phase == Over {
+		w.End = &g.result
+	}
+	g.to(p.id, w)
+	if g.phase == Playing {
+		g.tellRole(p)
+		g.to(p.id, g.notebook(p))
+	}
+}

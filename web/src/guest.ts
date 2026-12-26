@@ -1,0 +1,157 @@
+import * as THREE from 'three'
+import { collarBell } from './bell'
+import { characterOf } from './characters'
+import { Legs } from './legs'
+import { peelModel } from './pranks'
+import { elbow, Rig } from './rig'
+import type { Soup } from './types'
+
+/** Uma mola frouxa: passa do ponto e volta, que é o que faz o corpo parecer mole. */
+class Spring {
+  value = 0
+  private speed = 0
+
+  step(dt: number, target: number, stiffness: number, damping: number) {
+    this.speed += ((target - this.value) * stiffness - this.speed * damping) * dt
+    this.value += this.speed * dt
+    return this.value
+  }
+}
+
+const near = (from: number, to: number, rate: number) => from + (to - from) * Math.min(1, rate)
+
+/** Personagem de quem joga: pernas que pisam de verdade e, da cintura para cima, um boneco de pano. */
+export class Guest {
+  root = new THREE.Group()
+  private body = new THREE.Group()
+  private rig: Rig
+  private legs: Legs
+  private last = new THREE.Vector3()
+  private lastYaw = 0
+  private local = new THREE.Vector3()
+  private springs = { ahead: new Spring(), side: new Spring(), twist: new Spring(), hop: new Spring(), head: new Spring() }
+  private clock = Math.random() * 20
+  private cycle = Math.random()
+  private walk = 0
+  private panic = 0
+  private tip = 0
+  private pointing = 0
+  private jump = 0
+  /** Quanto a cabeça inchou e quanto o corpo afinou, de 0 a 1. */
+  private big = new Spring()
+  private thin = new Spring()
+  private soup: Soup = ''
+  private peel = peelModel()
+  private grip = new THREE.Vector3()
+  private bell = collarBell()
+
+  constructor(id: string) {
+    this.rig = new Rig(id, characterOf(id).height)
+    this.legs = new Legs(this.rig, { planted: 0.52, lift: 0.17 })
+    this.body.add(this.rig.model)
+    this.root.rotation.order = 'YXZ' // cai para onde está olhando
+    this.peel.scale.setScalar(0.8)
+    this.peel.visible = false
+    this.bell.visible = false
+    this.root.add(this.body, this.peel, this.bell)
+  }
+
+  /** O que muda no corpo: a casca na mão, o efeito da sopa e o sino no pescoço. */
+  dress(peel: boolean, soup: Soup, bell: boolean) {
+    this.peel.visible = peel
+    this.bell.visible = bell
+    this.soup = soup
+  }
+
+  /** Quanto o nome precisa subir para não entrar na cabeça inchada. */
+  get tall() {
+    return this.big.value * 0.75
+  }
+
+  /** O pulo do soluço. */
+  hop() {
+    this.jump = 0.42
+  }
+
+  point() {
+    this.pointing = 1.8
+  }
+
+  update(dt: number, moving: number, fallen: boolean) {
+    const { rig, springs, clock } = this
+    const speed = Math.min(moving, 4.5)
+    this.clock += dt
+
+    // Velocidade no eixo do próprio corpo. Quem anda de costas pisa para trás.
+    const v = this.local.copy(this.root.position).sub(this.last).applyAxisAngle(THREE.Object3D.DEFAULT_UP, -this.root.rotation.y).divideScalar(Math.max(dt, 0.001))
+    this.last.copy(this.root.position)
+    const moved = v.length() > 8 // mudou de lugar sem andar
+    const ahead = moved ? 0 : -v.z
+    const right = moved ? 0 : v.x
+    let spin = this.root.rotation.y - this.lastYaw
+    spin -= Math.round(spin / (Math.PI * 2)) * Math.PI * 2
+    this.lastYaw = this.root.rotation.y
+    const turning = Math.max(-6, Math.min(6, spin / Math.max(dt, 0.001)))
+
+    const stride = this.legs.length * (1.55 + speed * 0.14)
+    this.cycle += ((ahead < -0.3 ? -1 : 1) * speed * dt) / stride
+    this.walk = near(this.walk, Math.min(1, speed / 0.7), dt * 9)
+    this.panic = near(this.panic, speed > 3.2 ? 1 : 0, dt * 5)
+    this.tip = near(this.tip, fallen ? 1 : 0, dt * 12)
+    this.pointing = Math.max(0, this.pointing - dt)
+    const { walk, panic, tip } = this
+    const up = 1 - tip
+    const beat = (lag: number, times = 1) => Math.cos((this.cycle - lag) * Math.PI * 2 * times)
+
+    // O tronco puxa e o resto chega atrasado.
+    const drag = springs.ahead.step(dt, -ahead * 0.17, 48, 2.8)
+    const sway = springs.side.step(dt, right * 0.15 + beat(0.1) * 0.22 * walk + Math.sin(clock * 0.9) * 0.07 * (1 - walk), 48, 2.8)
+    const twist = springs.twist.step(dt, -turning * 0.13 + beat(0.05) * 0.2 * walk, 45, 3.2)
+    const hop = springs.hop.step(dt, beat(0.12, 2) * 0.3 * walk, 130, 6)
+    const nod = springs.head.step(dt, drag * 0.5 + hop * 0.6 + tip * 0.8, 80, 5)
+
+    // A sopa muda o corpo aos trancos, porque a mola passa do ponto antes de assentar.
+    const step = Math.min(dt, 0.03)
+    const big = this.big.step(step, this.soup === 'cabeca' ? 1 : 0, 90, 6)
+    const thin = this.thin.step(step, this.soup === 'fina' ? 1 : 0, 90, 6)
+    rig.bone('Head')?.scale.setScalar(1 + big * 1.25)
+    this.body.scale.set(1 - thin * 0.52, 1 + thin * 0.1, 1 - thin * 0.45)
+    this.jump = Math.max(0, this.jump - dt)
+    const air = Math.sin((this.jump / 0.42) * Math.PI) * 0.5
+
+    const drop = (0.02 + walk * (0.075 - beat(0.26, 2) * 0.03)) * up
+    this.body.position.y = air - drop
+    this.legs.pose(this.cycle, stride, walk, drop, tip)
+    if (tip > 0.5) rig.turn('L_Foot', Math.sin(clock * 16) * 0.5 - tip * 0.6) // caído, o pé de cima ainda treme
+
+    const breath = Math.sin(clock * 1.9) * 0.03
+    rig.turn('Waist', (-0.05 - ahead * 0.035) * up - drag * 0.12, twist * 0.35 + beat(0) * 0.1 * walk, sway * 0.4 + Math.sin(clock * 0.8) * 0.03)
+    rig.turn('Spine02', breath - drag * 0.2 + hop * 0.15, twist * 0.5, sway * 0.45)
+    rig.turn('Head', nod * (0.7 + big * 0.5) + breath + tip * 0.6, twist * 0.7 + Math.sin(clock * 0.6) * 0.3 * (1 - walk) * up, -sway * 0.8 + Math.sin(clock * 1.1) * 0.05)
+
+    for (const [side, out, lag] of [['L', 1, 0.5], ['R', -1, 0]] as const) {
+      const wave = Math.sin(clock * 13 + lag * 7) // na correria, os braços abrem para o alto, por fora da cabeça, e sacodem
+      const swing = beat(lag + 0.06) * 0.5 * walk
+      const loose = drag * 1.3 + swing + hop * 0.4
+      let x = loose * (1 - panic) + (0.1 + wave * 0.35) * panic
+      let z = (0.52 - Math.abs(hop) * 0.5) * (1 - panic) + (2.05 + wave * 0.35) * panic
+      let bend = 0.18 + Math.max(0, -drag) * 0.3 + Math.abs(swing) * 0.5 + hop * 0.5 + Math.sin(clock * 13 + lag * 7 - 1.1) * 0.15 * panic
+      if (side === 'R' && this.pointing > 0) [x, z, bend] = [1.35, 0.45, 0.05]
+      rig.turn(`${side}_Upperarm`, x * up + tip * 2.7, 0, out * (z * up - tip * 0.25) + sway * 0.5)
+      rig.bend(`${side}_Forearm`, elbow[side], Math.max(-0.1, bend) * up + tip * 0.25)
+      rig.turn(`${side}_Hand`, (drag * 0.6 + wave * 0.4 * panic + hop * 0.5) * up, 0, out * hop * 0.4)
+    }
+
+    this.root.rotation.x = -tip * 1.5
+    this.root.position.y = tip * 0.22
+    if (this.bell.visible) {
+      rig.bone('Head')?.getWorldPosition(this.grip)
+      this.bell.position.copy(this.root.worldToLocal(this.grip)).y -= 0.13 // o osso da cabeça começa no queixo
+      this.bell.rotation.set(-drag * 0.4, 0, sway * 0.9 + hop * 0.5)
+    }
+    if (!this.peel.visible) return
+    rig.bone('R_Hand')?.getWorldPosition(this.grip)
+    this.peel.position.copy(this.root.worldToLocal(this.grip)).y -= 0.12
+    this.peel.rotation.set(sway * 0.6, 0, drag)
+  }
+}

@@ -1,0 +1,537 @@
+{
+  "resmungo-0": {
+    "text": "Quem deixou esse tapete aqui?",
+    "voice": "[muttering] Quem deixou esse tapete aqui?"
+  },
+  "resmungo-1": {
+    "text": "Ai, meu joelho.",
+    "voice": "[sighs] Ai... meu joelho."
+  },
+  "resmungo-2": {
+    "text": "Onde foi que eu pus os óculos?",
+    "voice": "[muttering] Onde foi que eu pus os óculos?"
+  },
+  "resmungo-3": {
+    "text": "Eu ouvi risada. Eu ouvi.",
+    "voice": "[suspicious] Eu ouvi risada. [whispers] Eu ouvi."
+  },
+  "resmungo-4": {
+    "text": "Essa casa precisa de uma faxina.",
+    "voice": "[annoyed] Essa casa precisa de uma faxina."
+  },
+  "resmungo-5": {
+    "text": "Vem cá, só quero conversar.",
+    "voice": "[mischievously] Vem cá... só quero conversar. [chuckles]"
+  },
+  "resmungo-6": {
+    "text": "Boa noite. Digo, buuu.",
+    "voice": "Boa noite. [clears throat] Digo... buuu."
+  },
+  "resmungo-7": {
+    "text": "Hoje não é meu dia.",
+    "voice": "[sighs] Hoje não é meu dia."
+  },
+  "tombo-0": {
+    "text": "AI!",
+    "voice": "[shouts] Aaai!"
+  },
+  "tombo-1": {
+    "text": "Ninguém viu isso.",
+    "voice": "[groans] Ninguém viu isso."
+  },
+  "tombo-2": {
+    "text": "Tapete maldito!",
+    "voice": "[angry] Tapete maldito!"
+  },
+  "tombo-3": {
+    "text": "Eu quis cair.",
+    "voice": "[embarrassed] Eu quis cair."
+  },
+  "achei-0": {
+    "text": "Achei! Pro armário.",
+    "voice": "[excited] Achei! Pro armário."
+  },
+  "achei-1": {
+    "text": "Te vi daqui, hein.",
+    "voice": "[laughs] Te vi daqui, hein."
+  },
+  "achei-2": {
+    "text": "Mais um pra coleção.",
+    "voice": "[mischievously] Mais um pra coleção."
+  },
+  "casca-0": {
+    "text": "Banana? A essa hora?",
+    "voice": "[groans] Banana? [confused] A essa hora?"
+  },
+  "casca-1": {
+    "text": "Eu vi a casca. E pisei mesmo assim.",
+    "voice": "[embarrassed] Eu vi a casca. [sighs] E pisei mesmo assim."
+  },
+  "casca-2": {
+    "text": "Quem é que come fruta na minha casa?",
+    "voice": "[angry] Quem é que come fruta na minha casa?"
+  },
+  "ouvi-0": {
+    "text": "Quem riu? Quem foi que riu?",
+    "voice": "[suspicious] Quem riu? [whispers] Quem foi que riu?"
+  },
+  "ouvi-1": {
+    "text": "Opa. Esse móvel deu uma risadinha.",
+    "voice": "[mischievously] Opa... esse móvel deu uma risadinha."
+  },
+  "ouvi-2": {
+    "text": "Tem alguém aí. E está se divertindo.",
+    "voice": "[suspicious] Tem alguém aí. [offended] E está se divertindo."
+  },
+  "desiste-0": {
+    "text": "Só cheiro de poeira. E de medo.",
+    "voice": "[sniffs] Só cheiro de poeira. [disappointed] E de medo."
+  },
+  "desiste-1": {
+    "text": "Devo estar ouvindo coisas. De novo.",
+    "voice": "[sighs] Devo estar ouvindo coisas. De novo."
+  },
+  "desiste-2": {
+    "text": "Móvel não ri. Móvel não ri.",
+    "voice": "[muttering] Móvel não ri. [reassuring himself] Móvel não ri."
+  },
+  "riu-0": {
+    "text": "Riu, perdeu. Pro armário!",
+    "voice": "[laughs] Riu, perdeu! Pro armário!"
+  },
+  "riu-1": {
+    "text": "A piada foi boa? Conta pro armário.",
+    "voice": "[mischievously] A piada foi boa? Conta pro armário."
+  },
+  "riu-2": {
+    "text": "Sabia! Móvel não ri.",
+    "voice": "[triumphantly] Sabia! Móvel não ri!"
+  },
+  "fim-salvou": {
+    "text": "Ah, não! Eu tinha ensaiado tanto.",
+    "voice": "[disappointed] Ah, não! Eu tinha ensaiado tanto."
+  },
+  "fim-perdeu": {
+    "text": "Meia-noite! Agora ninguém ri.",
+    "voice": "[laughs] Meia-noite! Agora ninguém ri."
+  },
+  "dica-apagao": {
+    "by": "mordomo",
+    "text": "Escondam-se!",
+    "voice": "[shouts] Escondam-se..."
+  },
+  "dica-saiu": {
+    "by": "mordomo",
+    "text": "Ele foi embora. Por enquanto.",
+    "voice": "[relieved sigh] Ele foi embora. [deadpan] Por enquanto."
+  },
+  "dica-preso": {
+    "by": "mordomo",
+    "text": "Te pegaram! Peça socorro.",
+    "voice": "[laughs] Te pegaram! Peça socorro."
+  },
+  "dica-solto": {
+    "by": "mordomo",
+    "text": "O armário abriu. Corra!",
+    "voice": "[excited] O armário abriu. Corra!"
+  },
+  "dica-todos-presos": {
+    "by": "mordomo",
+    "text": "Todo mundo preso! Os armários abriram, mas o relógio correu.",
+    "voice": "[disappointed] Todo mundo preso! Os armários abriram, mas o relógio correu."
+  },
+  "dica-alavanca-ocupada": {
+    "by": "mordomo",
+    "text": "Já tem alguém segurando a alavanca.",
+    "voice": "[annoyed] Já tem alguém segurando a alavanca."
+  },
+  "dica-ponteiros-travados": {
+    "by": "mordomo",
+    "text": "Os ponteiros estão travados. Alguém precisa segurar a alavanca.",
+    "voice": "[sighs] Os ponteiros estão travados. Alguém precisa segurar a alavanca."
+  },
+  "dica-segure": {
+    "by": "mordomo",
+    "text": "Segure firme. Se soltar, os ponteiros voltam.",
+    "voice": "[stern] Segure firme. Se soltar, os ponteiros voltam."
+  },
+  "dica-soltou": {
+    "by": "mordomo",
+    "text": "A alavanca soltou e os ponteiros voltaram. Parabéns.",
+    "voice": "[sarcastic] A alavanca soltou, e os ponteiros voltaram. Parabéns."
+  },
+  "dica-ocupado": {
+    "by": "mordomo",
+    "text": "Ocupado! {quem} chegou antes.",
+    "voice": "[amused] Ocupado! Chegaram antes."
+  },
+  "dica-visita": {
+    "by": "mordomo",
+    "text": "{quem} quer dividir o esconderijo com você.",
+    "voice": "[mischievously] Tem visita querendo dividir o esconderijo com você."
+  },
+  "dica-armario-vazio": {
+    "by": "mordomo",
+    "text": "Vazio. Por enquanto.",
+    "voice": "[ominously] Vazio. Por enquanto."
+  },
+  "dica-codigo-errado": {
+    "by": "mordomo",
+    "text": "{quem} errou o código do cofre.",
+    "voice": "[tuts] Código errado."
+  },
+  "dica-cuco": {
+    "by": "mordomo",
+    "text": "Hora errada! {quem} acordou o cuco.",
+    "voice": "[exasperated] Hora errada! Acordaram o cuco."
+  },
+  "dica-entrou-corredor": {
+    "by": "mordomo",
+    "text": "Ele entrou pelo corredor.",
+    "voice": "[whispers] Ele entrou... pelo corredor."
+  },
+  "dica-comeco": {
+    "by": "mordomo",
+    "text": "São quatro enigmas até a meia-noite. Salvem a vítima!",
+    "voice": "[dramatic] São quatro enigmas até a meia-noite. [tired] Eu contei duas vezes. Salvem a vítima!"
+  },
+  "dica-falta-lugar": {
+    "by": "mordomo",
+    "text": "Falta um esconderijo. Alguém vai ter que correr.",
+    "voice": "[mischievously] Falta um esconderijo. Alguém vai ter que correr."
+  },
+  "lugar-hall": {
+    "by": "mordomo",
+    "text": "No hall!",
+    "voice": "[shouts] No hall!"
+  },
+  "lugar-biblioteca": {
+    "by": "mordomo",
+    "text": "Na biblioteca!",
+    "voice": "[shouts] Na biblioteca!"
+  },
+  "lugar-corredor": {
+    "by": "mordomo",
+    "text": "No corredor!",
+    "voice": "[shouts] No corredor!"
+  },
+  "lugar-jantar": {
+    "by": "mordomo",
+    "text": "Na sala de jantar!",
+    "voice": "[shouts] Na sala de jantar!"
+  },
+  "lugar-cozinha": {
+    "by": "mordomo",
+    "text": "Na cozinha!",
+    "voice": "[shouts] Na cozinha!"
+  },
+  "lugar-condessa": {
+    "by": "mordomo",
+    "text": "No quarto da condessa!",
+    "voice": "[shouts] No quarto da condessa!"
+  },
+  "lugar-banheiro": {
+    "by": "mordomo",
+    "text": "No banheiro!",
+    "voice": "[shouts] No banheiro!"
+  },
+  "lugar-general": {
+    "by": "mordomo",
+    "text": "No quarto do general!",
+    "voice": "[shouts] No quarto do general!"
+  },
+  "lugar-sotao": {
+    "by": "mordomo",
+    "text": "No sótão!",
+    "voice": "[shouts] No sótão!"
+  },
+  "lugar-porao": {
+    "by": "mordomo",
+    "text": "No porão!",
+    "voice": "[shouts] No porão!"
+  },
+  "corre-0": {
+    "by": "mordomo",
+    "text": "Para um de vocês, não tem. Que pena.",
+    "voice": "[deadpan] Para um de vocês, não tem. Que pena."
+  },
+  "corre-1": {
+    "by": "mordomo",
+    "text": "Quem chegar por último, corre.",
+    "voice": "[mischievously] Quem chegar por último, corre."
+  },
+  "corre-2": {
+    "by": "mordomo",
+    "text": "Vai sobrar um. Sempre sobra um.",
+    "voice": "[sighs] Vai sobrar um. Sempre sobra um."
+  },
+  "dica-esconder-cedo": {
+    "by": "mordomo",
+    "text": "Esconder de quem? Ele nem chegou.",
+    "voice": "[bored] Esconder de quem? Ele nem chegou."
+  },
+  "dica-esconderijo-fechado": {
+    "by": "mordomo",
+    "text": "Aí não. Tem uma aranha, e ela chegou antes.",
+    "voice": "[deadpan] Aí não. Tem uma aranha, e ela chegou antes."
+  },
+  "dica-entrou-lareira": {
+    "by": "mordomo",
+    "text": "Ele desceu pela lareira. E nem é Natal.",
+    "voice": "[whispers] Ele desceu pela lareira. [annoyed] E nem é Natal."
+  },
+  "dica-entrou-escada": {
+    "by": "mordomo",
+    "text": "Ele está no andar de cima, e vai descer a escada.",
+    "voice": "[whispers] Ele está no andar de cima... e vai descer a escada."
+  },
+  "dica-entrou-cozinha": {
+    "by": "mordomo",
+    "text": "Ele entrou pela cozinha. Deve ser fome.",
+    "voice": "[whispers] Ele entrou pela cozinha. [deadpan] Deve ser fome."
+  },
+  "dica-entrou-janela": {
+    "by": "mordomo",
+    "text": "Ele entrou pela janela do general. Exibido.",
+    "voice": "[whispers] Ele entrou pela janela do general. [annoyed] Exibido."
+  },
+  "dica-entrou-porao": {
+    "by": "mordomo",
+    "text": "Ele está subindo do porão, com teia de aranha e tudo.",
+    "voice": "[whispers] Ele está subindo do porão... com teia de aranha e tudo."
+  },
+  "dica-entrou-sotao": {
+    "by": "mordomo",
+    "text": "Ele estava no sótão esse tempo todo.",
+    "voice": "[alarmed] Ele estava no sótão... esse tempo todo."
+  },
+  "dica-resolvido-relogio": {
+    "by": "mordomo",
+    "text": "O relógio voltou a andar! De dentro dele caiu a chave do porão.",
+    "voice": "[surprised] O relógio voltou a andar! De dentro dele, caiu a chave do porão."
+  },
+  "dica-resolvido-cofre": {
+    "by": "mordomo",
+    "text": "O cofre abriu! A chave do sótão estava lá dentro.",
+    "voice": "[surprised] O cofre abriu! A chave do sótão estava lá dentro."
+  },
+  "dica-resolvido-luz": {
+    "by": "mordomo",
+    "text": "Fez-se a luz! Agora, quem paga a conta?",
+    "voice": "[relieved sigh] Fez-se a luz! [suspicious] Agora, quem paga a conta?"
+  },
+  "dica-relogio-certo": {
+    "by": "mordomo",
+    "text": "O relógio já está certo. Deixe o coitado em paz.",
+    "voice": "[tired] O relógio já está certo. Deixe o coitado em paz."
+  },
+  "dica-luz-ligada": {
+    "by": "mordomo",
+    "text": "A luz já voltou. Tire a mão daí.",
+    "voice": "[stern] A luz já voltou. Tire a mão daí."
+  },
+  "dica-quadro-ocupado": {
+    "by": "mordomo",
+    "text": "{quem} já está nesse quadro. Vá para o outro.",
+    "voice": "[annoyed] Já tem gente nesse quadro. Vá para o outro."
+  },
+  "dica-choque": {
+    "by": "mordomo",
+    "text": "{quem} levou um choque. A sequência mudou.",
+    "voice": "[laughs] Choque! A sequência mudou."
+  },
+  "dica-arca-errada": {
+    "by": "mordomo",
+    "text": "A arca espirrou em {quem}. Ordem errada.",
+    "voice": "[amused] A arca espirrou. Ordem errada."
+  },
+  "dica-porta-porao-relogio": {
+    "by": "mordomo",
+    "text": "O porão está trancado. A chave sumiu dentro do relógio do hall.",
+    "voice": "[ominously] O porão está trancado. A chave sumiu dentro do relógio do hall."
+  },
+  "dica-porta-sotao-cofre": {
+    "by": "mordomo",
+    "text": "O sótão está trancado. A chave foi parar no cofre da biblioteca.",
+    "voice": "[sighs] O sótão está trancado. A chave foi parar no cofre da biblioteca."
+  },
+  "dica-porta-sotao-luz": {
+    "by": "mordomo",
+    "text": "A chave serve, mas lá em cima está um breu. Religuem a luz no porão.",
+    "voice": "[whispers] A chave serve... mas lá em cima está um breu. Religuem a luz no porão."
+  },
+  "dica-ajuda-relogio-achar": {
+    "by": "mordomo",
+    "text": "A condessa e o general escreveram sobre o relógio. Procurem as cartas lá em cima.",
+    "voice": "[tired] A condessa e o general escreveram sobre o relógio. Procurem as cartas, lá em cima."
+  },
+  "dica-ajuda-relogio-usar": {
+    "by": "mordomo",
+    "text": "Vocês já têm a hora. Um segura a alavanca do hall, e outro acerta o relógio.",
+    "voice": "[impatient] Vocês já têm a hora. Um segura a alavanca do hall, e outro acerta o relógio."
+  },
+  "dica-ajuda-cofre-achar": {
+    "by": "mordomo",
+    "text": "Ainda faltam livros com número. Nem todos ficaram na biblioteca.",
+    "voice": "[sighs] Ainda faltam livros com número. Nem todos ficaram na biblioteca."
+  },
+  "dica-ajuda-cofre-usar": {
+    "by": "mordomo",
+    "text": "Vocês têm os quatro números. O poema do quadro da biblioteca diz a ordem.",
+    "voice": "[impatient] Vocês têm os quatro números. O poema do quadro da biblioteca diz a ordem."
+  },
+  "dica-ajuda-luz-usar": {
+    "by": "mordomo",
+    "text": "O porão fica na cozinha. Cada quadro de luz mostra a chave do outro, então conversem.",
+    "voice": "[tired] O porão fica na cozinha. Cada quadro de luz mostra a chave do outro. Então, conversem."
+  },
+  "dica-ajuda-arca-achar": {
+    "by": "mordomo",
+    "text": "Olhem as paredes. Alguém rabiscou a casa inteira, até o porão.",
+    "voice": "[annoyed] Olhem as paredes. Alguém rabiscou a casa inteira, até o porão."
+  },
+  "dica-ajuda-arca-usar": {
+    "by": "mordomo",
+    "text": "Vocês já viram todos os rabiscos. A arca do sótão quer os desenhos na ordem.",
+    "voice": "[impatient] Vocês já viram todos os rabiscos. A arca do sótão quer os desenhos na ordem."
+  },
+  "dica-pistas": {
+    "by": "mordomo",
+    "text": "Apareceram duas pistas! Cada pessoa leva uma só, e só quem leva consegue ler.",
+    "voice": "[surprised] Apareceram duas pistas! [whispers] Cada pessoa leva uma só, e só quem leva consegue ler."
+  },
+  "dica-uma-pista-so": {
+    "by": "mordomo",
+    "text": "Uma pista por pessoa! Deixe a outra para alguém de confiança. Se houver.",
+    "voice": "[annoyed] Uma pista por pessoa! Deixe a outra para alguém de confiança. [suspicious] Se houver."
+  },
+  "dica-resolvido-arca": {
+    "by": "mordomo",
+    "text": "A arca abriu! Lá dentro, uma carta mostra uma pista para todos. Depois, é com vocês.",
+    "voice": "[surprised] A arca abriu! Lá dentro, uma carta mostra uma pista para todos. [ominously] Depois, é com vocês."
+  },
+  "dica-carta-lida": {
+    "by": "mordomo",
+    "text": "A carta mostrou uma pista para todo mundo. Está no caderno.",
+    "voice": "[relieved sigh] A carta mostrou uma pista para todo mundo. Está no caderno."
+  },
+  "dica-arca-vazia": {
+    "by": "mordomo",
+    "text": "A arca já deu tudo o que tinha. Agora falta a resposta de vocês.",
+    "voice": "[tired] A arca já deu tudo o que tinha. Agora, falta a resposta de vocês."
+  },
+  "dica-empate": {
+    "by": "mordomo",
+    "text": "Empatou! Conversem e votem de novo. A vítima está esperando, coitada.",
+    "voice": "[impatient] Empatou! Conversem e votem de novo. [sighs] A vítima está esperando, coitada."
+  },
+  "dica-ajuda-pista": {
+    "by": "mordomo",
+    "text": "Tem pista sem dono perto de um enigma que vocês já resolveram. Eu não li, juro.",
+    "voice": "[tired] Tem pista sem dono, perto de um enigma que vocês já resolveram. [nervously] Eu não li, juro."
+  },
+  "dica-ajuda-voto": {
+    "by": "mordomo",
+    "text": "Falta dizer quem, onde e como. Abram o caderno e votem.",
+    "voice": "[impatient] Falta dizer quem, onde e como. Abram o caderno e votem."
+  },
+  "fim-errou": {
+    "text": "Erraram! Era só ter me perguntado.",
+    "voice": "[laughs] Erraram! [smug] Era só ter me perguntado."
+  },
+  "dica-casca": {
+    "by": "mordomo",
+    "text": "Que lindo. Largue no caminho de alguém.",
+    "voice": "[sarcastic] Que lindo. Largue no caminho de alguém."
+  },
+  "dica-casca-na-mao": {
+    "by": "mordomo",
+    "text": "Uma casca por vez. Isto não é uma feira.",
+    "voice": "[annoyed] Uma casca por vez. Isto não é uma feira."
+  },
+  "dica-ouviu": {
+    "by": "mordomo",
+    "text": "Ele ouviu você! Segure esse riso.",
+    "voice": "[whispers] Ele ouviu você. Segure esse riso."
+  },
+  "dica-sopa-fina": {
+    "by": "mordomo",
+    "text": "Sua voz encolheu, e você também. Só você não escuta.",
+    "voice": "[amused] Sua voz encolheu, e você também. Só você não escuta."
+  },
+  "dica-sopa-cabeca": {
+    "by": "mordomo",
+    "text": "Sua cabeça inchou. Deve ser o sucesso.",
+    "voice": "[deadpan] Sua cabeça inchou. Deve ser o sucesso."
+  },
+  "dica-sopa-soluco": {
+    "by": "mordomo",
+    "text": "Soluço. Eu não me esconderia agora.",
+    "voice": "[amused] Soluço. Eu não me esconderia agora."
+  },
+  "dica-sopa-calma": {
+    "by": "mordomo",
+    "text": "Um gole por vez. Isso nem é comida.",
+    "voice": "[annoyed] Um gole por vez. Isso nem é comida."
+  },
+  "guizo-0": {
+    "text": "Um gatinho? Vem cá, pspsps.",
+    "voice": "[surprised] Um gatinho? [sweetly] Vem cá... pspsps."
+  },
+  "guizo-1": {
+    "text": "Sino? Já é Natal e ninguém me avisou.",
+    "voice": "[confused] Sino? [annoyed] Já é Natal e ninguém me avisou."
+  },
+  "guizo-2": {
+    "text": "Que bom, o jantar está servido.",
+    "voice": "[excited] Que bom! [mischievously] O jantar está servido."
+  },
+  "fim-cumplice": {
+    "text": "Meu cúmplice! Que orgulho.",
+    "voice": "[touched, sniffling] Meu cúmplice! [proudly] Que orgulho."
+  },
+  "fim-cumplice-falhou": {
+    "text": "Contratei mal. Muito mal.",
+    "voice": "[sighs] Contratei mal. [disappointed] Muito mal."
+  },
+  "dica-sabotador": {
+    "by": "mordomo",
+    "text": "Um de vocês ajuda o assassino. Não olhem para mim.",
+    "voice": "[ominously] Um de vocês ajuda o assassino. [offended] Não olhem para mim."
+  },
+  "dica-sino-apagao": {
+    "by": "mordomo",
+    "text": "Tocar sino no escuro? Ele agradece o endereço.",
+    "voice": "[deadpan] Tocar sino no escuro? Ele agradece o endereço."
+  },
+  "dica-reuniao": {
+    "by": "mordomo",
+    "text": "Todos ao hall! Acusem alguém. De preferência, quem merece.",
+    "voice": "[announcing] Todos ao hall! Acusem alguém. [deadpan] De preferência, quem merece."
+  },
+  "dica-sino-dono": {
+    "by": "mordomo",
+    "text": "O sino tem dono. Agora, cada passo é um aviso.",
+    "voice": "[amused] O sino tem dono. Agora, cada passo é um aviso."
+  },
+  "dica-sino-voce": {
+    "by": "mordomo",
+    "text": "Que elegante. Agora todo mundo ouve você chegar.",
+    "voice": "[sarcastic] Que elegante. Agora todo mundo ouve você chegar."
+  },
+  "dica-sino-empate": {
+    "by": "mordomo",
+    "text": "Empate. O sino fica sem pescoço, e eu, sem diversão.",
+    "voice": "[disappointed] Empate. O sino fica sem pescoço... e eu, sem diversão."
+  },
+  "dica-sino-ouviu": {
+    "by": "mordomo",
+    "text": "Ele ouviu o sino. Vire estátua!",
+    "voice": "[whispers] Ele ouviu o sino. [urgently] Vire estátua!"
+  },
+  "dica-pista-repetida": {
+    "by": "mordomo",
+    "text": "Você já sabe demais sobre isso. Deixe para outra pessoa.",
+    "voice": "[suspicious] Você já sabe demais sobre isso. Deixe para outra pessoa."
+  }
+}

@@ -1,0 +1,218 @@
+import { audio } from './assets'
+
+/** Sons prontos vêm de /audio; os curtinhos são feitos aqui mesmo, sem arquivo. */
+type MusicName = 'musica-casa' | 'musica-perigo'
+
+export class Sound {
+  private ctx?: AudioContext
+  private master!: GainNode
+  private music!: GainNode
+  private track?: { name: MusicName; gain: GainNode; timer: number }
+  private said = new Map<string, number>()
+  private waiting: string[] = []
+  private speaking?: AudioBufferSourceNode
+  private talk?: GainNode
+  private ducked = false
+  private steps?: { gain: GainNode; pan: StereoPannerNode }
+  muted = localStorage.getItem('desconfia:mudo') === '1'
+
+  /** Precisa nascer de um toque ou clique, senão o navegador bloqueia. */
+  start() {
+    if (this.ctx) {
+      void this.ctx.resume()
+      return
+    }
+    // No iPhone, "ambient" deixa o som do jogo conviver com o de outros aplicativos.
+    const session = (navigator as { audioSession?: { type: string } }).audioSession
+    if (session) session.type = 'ambient'
+    this.ctx = new AudioContext()
+    this.master = this.ctx.createGain()
+    this.master.gain.value = this.muted ? 0 : 1
+    this.master.connect(this.ctx.destination)
+    this.music = this.ctx.createGain()
+    this.music.gain.value = 0.32
+    this.music.connect(this.master)
+    document.addEventListener('visibilitychange', () => {
+      // Com a aba escondida, o jogo se cala; a conversa, não.
+      if (document.hidden && !this.talk) void this.ctx?.suspend()
+      else void this.ctx?.resume()
+      this.level(0.15)
+    })
+  }
+
+  /** Por onde saem as vozes de quem joga. */
+  voices() {
+    if (!this.ctx) return undefined
+    if (!this.talk) {
+      this.talk = this.ctx.createGain()
+      this.talk.gain.value = 1.5
+      this.talk.connect(this.master)
+    }
+    return { ctx: this.ctx, bus: this.talk }
+  }
+
+  /** O iPhone só grava e toca ao mesmo tempo se a página avisar. */
+  talkMode() {
+    const session = (navigator as { audioSession?: { type: string } }).audioSession
+    if (session) session.type = 'play-and-record'
+  }
+
+  /** Abaixa a música enquanto alguém fala. */
+  duck(on: boolean) {
+    if (on === this.ducked) return
+    this.ducked = on
+    this.level(on ? 0.1 : 0.5)
+  }
+
+  private level(seconds: number) {
+    if (!this.ctx) return
+    const volume = document.hidden ? 0 : this.speaking || this.ducked ? 0.14 : 0.32
+    this.music.gain.setTargetAtTime(volume, this.ctx.currentTime, seconds)
+  }
+
+  toggle() {
+    this.muted = !this.muted
+    localStorage.setItem('desconfia:mudo', this.muted ? '1' : '0')
+    if (this.ctx) this.master.gain.setTargetAtTime(this.muted ? 0 : 1, this.ctx.currentTime, 0.05)
+  }
+
+  /** Toca um arquivo. pan vai de -1 (esquerda) a 1 (direita). */
+  play(name: string, volume = 1, pan = 0) {
+    const buffer = audio(name)
+    if (!this.ctx || !buffer || volume <= 0.01) return
+    const src = this.ctx.createBufferSource()
+    src.buffer = buffer
+    const gain = this.ctx.createGain()
+    gain.gain.value = volume
+    const panner = this.ctx.createStereoPanner()
+    panner.pan.value = pan
+    src.connect(gain).connect(panner).connect(this.master)
+    src.start()
+  }
+
+  /** O narrador fala uma coisa por vez e abaixa a música. `now` corta o que ele estiver dizendo; sem isso, a fala espera a vez. */
+  narrate(name: string, now = true) {
+    if (!this.ctx || !audio(name)) return
+    // Quem insiste no mesmo botão não ouve a mesma frase sem parar.
+    const time = performance.now()
+    if (time - (this.said.get(name) ?? -Infinity) < 7000) return
+    this.said.set(name, time)
+    if (now) {
+      this.waiting = [name]
+      if (this.speaking) this.speaking.stop() // onended chama a próxima
+      else this.speakNext()
+      return
+    }
+    this.waiting = [...this.waiting, name].slice(-2)
+    if (!this.speaking) this.speakNext()
+  }
+
+  /** Várias falas emendadas, na ordem. Corta o que o narrador estiver dizendo. */
+  narrateAll(names: string[]) {
+    if (!this.ctx) return
+    this.waiting = names.filter((n) => audio(n))
+    if (this.speaking) this.speaking.stop()
+    else this.speakNext()
+  }
+
+  private speakNext() {
+    const name = this.waiting.shift()
+    const ctx = this.ctx!
+    this.speaking = undefined
+    if (!name) return this.level(0.15)
+    const src = ctx.createBufferSource()
+    src.buffer = audio(name)!
+    src.connect(this.master)
+    src.onended = () => this.speakNext()
+    src.start()
+    this.speaking = src
+    this.level(0.15)
+  }
+
+  hush() {
+    this.waiting = []
+    this.speaking?.stop()
+  }
+
+  playMusic(name: MusicName | null) {
+    if (!this.ctx || this.track?.name === name) return
+    const now = this.ctx.currentTime
+    if (this.track) {
+      clearTimeout(this.track.timer)
+      const old = this.track.gain
+      old.gain.setTargetAtTime(0, now, 0.4)
+      setTimeout(() => old.disconnect(), 3000)
+      this.track = undefined
+    }
+    if (!name) return
+    const gain = this.ctx.createGain()
+    gain.gain.value = 1
+    gain.connect(this.music)
+    const track = { name, gain, timer: 0 }
+    this.track = track
+    const buffer = audio(name)
+    if (!buffer) return
+    // Emenda uma volta na outra com um cruzamento, porque mp3 tem silêncio nas pontas.
+    const cross = 1.6
+    const round = () => {
+      if (this.track !== track || !this.ctx) return
+      const t = this.ctx.currentTime
+      const src = this.ctx.createBufferSource()
+      const fade = this.ctx.createGain()
+      src.buffer = buffer
+      fade.gain.setValueAtTime(0.001, t)
+      fade.gain.linearRampToValueAtTime(1, t + cross)
+      fade.gain.setValueAtTime(1, t + buffer.duration - cross)
+      fade.gain.linearRampToValueAtTime(0.001, t + buffer.duration)
+      src.connect(fade).connect(gain)
+      src.start()
+      track.timer = window.setTimeout(round, (buffer.duration - cross) * 1000)
+    }
+    round()
+  }
+
+  /** Passos do assassino, mais altos quanto mais perto. */
+  footsteps(volume: number, pan: number) {
+    const buffer = audio('passos')
+    if (!this.ctx || !buffer) return
+    if (!this.steps) {
+      const src = this.ctx.createBufferSource()
+      src.buffer = buffer
+      src.loop = true
+      const gain = this.ctx.createGain()
+      gain.gain.value = 0
+      const panner = this.ctx.createStereoPanner()
+      src.connect(gain).connect(panner).connect(this.master)
+      src.start()
+      this.steps = { gain, pan: panner }
+    }
+    this.steps.gain.gain.setTargetAtTime(volume, this.ctx.currentTime, 0.12)
+    this.steps.pan.pan.setTargetAtTime(pan, this.ctx.currentTime, 0.12)
+  }
+
+  private tone(type: OscillatorType, from: number, to: number, seconds: number, volume: number, delay = 0) {
+    if (!this.ctx) return
+    const t = this.ctx.currentTime + delay
+    const osc = this.ctx.createOscillator()
+    const gain = this.ctx.createGain()
+    osc.type = type
+    osc.frequency.setValueAtTime(from, t)
+    osc.frequency.exponentialRampToValueAtTime(to, t + seconds)
+    gain.gain.setValueAtTime(volume, t)
+    gain.gain.exponentialRampToValueAtTime(0.001, t + seconds)
+    osc.connect(gain).connect(this.master)
+    osc.start(t)
+    osc.stop(t + seconds)
+  }
+
+  tick() { this.tone('square', 900, 500, 0.05, 0.12) }
+  step(run: boolean) { this.tone('sine', run ? 110 : 85, 45, 0.09, run ? 0.16 : 0.09) }
+  buzz() { this.tone('sawtooth', 130, 95, 0.55, 0.22) }
+  click() { this.tone('triangle', 520, 380, 0.06, 0.12) }
+  point() { this.tone('sine', 660, 990, 0.12, 0.14); this.tone('sine', 990, 1320, 0.12, 0.1, 0.1) }
+  open() { this.tone('triangle', 300, 600, 0.18, 0.18); this.tone('triangle', 450, 900, 0.25, 0.16, 0.14) }
+  spring() {
+    for (let i = 0; i < 7; i++) this.tone('triangle', 260 + (i % 2) * 180, 200 + (i % 2) * 120, 0.09, 0.2 - i * 0.025, i * 0.07)
+  }
+  flop() { this.tone('sine', 160, 50, 0.2, 0.35); this.tone('square', 1500, 700, 0.16, 0.05, 0.12) }
+}

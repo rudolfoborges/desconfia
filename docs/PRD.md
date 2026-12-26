@@ -1,0 +1,378 @@
+# (Des)Confia: direção do jogo
+
+26/12/2026 · RB
+
+(Des)Confia é um escape room online em 3D para 2 a 6 pessoas, jogado no navegador. O grupo precisa confiar uns nos outros para evitar uma morte, mas um deles pode ser o sabotador. O primeiro cenário é uma mansão onde alguém será assassinado à meia-noite.
+
+## Pilares
+
+A risada vem antes de tudo: na dúvida entre mais bonito, mais difícil e mais engraçado, vence o mais engraçado.
+
+- **Ninguém resolve sozinho.** Há enigmas que só abrem com duas pessoas agindo ao mesmo tempo, como uma segurar a alavanca enquanto a outra abre o baú.
+- **Todos exploram a mesma casa.** Cada um anda por onde quiser, vasculha um canto e chama o grupo. Chaves, símbolos e portas abertas valem para todos.
+- **Confiar é um risco.** A pista é sempre verdadeira, mas só quem a pegou consegue ler. A pessoa pode ter entendido errado ou estar mentindo.
+- **Entrar é fácil.** Um link, um apelido, e a pessoa já está na sala, no computador, no celular ou no tablet, sem instalar nada.
+- **Susto com humor.** A mansão é sombria de verdade, mas os bonecos são desajeitados e o assassino é meio ridículo.
+
+### De onde vem a risada
+
+Se a risada vem antes de tudo, ela precisa ser construída, não esperada. Estas são as primeiras apostas, todas para testar já no protótipo:
+
+- **Corpo mole.** Os bonecos andam balançando, com os braços soltos, e tropeçam quando correm.
+- **Assassino atrapalhado.** Ele dá medo no escuro, mas resmunga, enrosca no tapete e perde a pose.
+- **Armário indiscreto.** Quem está preso pode bater na porta, e o armário inteiro sacode.
+- **Errar faz barulho.** Acertar a hora errada solta um cuco escandaloso que a casa toda ouve.
+
+Um terror para jogar com amigos faz rir quando dá a cada um um jeito de aprontar com o outro, e quando o perigo depende da voz. Por isso entraram três peças, aprovadas por RB. Os números são proposta.
+
+- **Casca de banana.** As frutas estão em três fruteiras pela casa. A pessoa come uma banana, fica com a casca e larga onde quiser, uma por vez. O próximo que pisar escorrega, seja quem for: amigo, quem largou ou o assassino, que leva 3 segundos para se levantar.
+- **Quem ri, ele ouve.** Durante a passagem, rir ou falar alto no esconderijo faz o assassino largar a rota e ir cheirar de perto. Quem segura o riso por 5 segundos se salva; quem ri de novo na cara dele vai para o armário. Ele ouve até 10 metros e desvia no máximo 3 vezes por passagem. Uma barra mostra à pessoa o quanto ela está fazendo barulho. Falar baixinho pode, e quem está sem microfone nunca é ouvido.
+- **Sopa do caldeirão.** Quem bebe a sopa da cozinha ganha uma surpresa por 30 segundos: voz e corpo fininhos, cabeça gigante ou um soluço que faz pular. Os outros veem e ouvem. No esconderijo, o soluço também chama o assassino.
+
+## Como é uma partida
+
+Uma partida dura de 30 a 45 minutos (proposta a testar), tempo para explorar a casa sem virar a noite jogando. O relógio da mansão marca esse tempo: à meia-noite, o crime acontece.
+
+1. Uma pessoa cria a sala, escolhe o cenário e manda o link. A conversa acontece por voz, dentro do próprio jogo.
+2. Com 4 pessoas ou mais, o jogo sorteia um sabotador em segredo. Só ele sabe quem é.
+3. A mansão fica livre para explorar, e o grupo pode se espalhar. Alguns cômodos continuam trancados até outro enigma ser resolvido.
+4. Cada enigma resolvido vira um checkpoint: libera pistas sobre o crime e abre caminho para o próximo. Quem pega uma pista lê sozinho e conta ao grupo por voz.
+5. De tempos em tempos as luzes caem e o assassino passa pela casa. Uma pessoa sempre fica sem esconderijo e precisa fugir dele. Quem é pego fica trancado em um armário até alguém ir soltar ou até o assassino passar de novo. Se todos ficarem presos, os armários abrem na hora e o relógio perde 2 minutos (proposta).
+6. Quem achar o sino pode chamar todos ao hall para acusar alguém. A pessoa mais votada anda com o sino pelo resto da partida.
+7. No fim, o grupo cruza as pistas e diz quem é a vítima, onde ela está e como vai acontecer. Cada pessoa marca a sua resposta e vale a maioria; em caso de empate, vota de novo com o relógio correndo. Só há uma chance: se acertar as três a tempo, salva a pessoa. Se errar ou demorar, ouve o grito.
+
+### Apagão e esconderijos
+
+O apagão precisa dar tempo de correr, e a correria é parte da graça. Está decidido:
+
+- **Um contador avisa que ele vem.** Sem isso, ninguém sabe quando o assassino vai aparecer nem quanto tempo tem para se esconder.
+- **Cada esconderijo é de uma pessoa só.** Quem chega primeiro fica com ele.
+- **Sempre há um esconderijo a menos do que pessoas.** Com 3 pessoas, são 2; com 6, são 5. Quem sobra foge do assassino pela casa até ele ir embora.
+- **Os esconderijos são sempre os mesmos, mas revezam.** A cada apagão só alguns valem. Assim ninguém decora um lugar seguro.
+- **O jogo diz quais valem, por voz e por setas.** O mordomo fala o cômodo de cada um, do mais perto para o mais longe de quem ouve. Na tela, uma seta por esconderijo aponta o caminho, avisa se é para subir ou descer a escada e mostra quem chegou antes.
+- **Ele viu, pegou.** Quem entra no campo de visão do assassino é pego na hora. Ele não corre atrás de ninguém.
+- **Quem sobra tem chance de escapar.** Parede, móvel alto e as costas dele protegem, então dá para fugir sem ser visto. Senão alguém seria preso em toda passagem, por melhor que jogasse.
+- **O assassino entra por um lugar sorteado a cada apagão.** Pode ser a porta de sempre, a escada, quando ela abrir, ou até a lareira. Dali ele segue uma rota diferente. Com um caminho só, ele fica previsível, e o grupo decora por onde ele passa.
+- **O som entrega de onde ele vem.** A escada range ou a porta bate antes de ele aparecer, para dar tempo de correr para o lado certo. Ele não anda solto pela casa, porque isso pareceria sorte e não jogo.
+
+Como proposta, ele enxerga 7 metros à frente, em um ângulo de 110 graus, e percebe quem encosta nele por trás. Cada cenário traz as entradas e as rotas prontas, e a mesma não sai duas vezes seguidas. Toda rota precisa deixar por onde fugir.
+
+Como o contador funciona ainda é proposta: ele começa quando as luzes caem, marca 10 segundos em um número grande no alto da tela e vem com o relógio da mansão batendo cada vez mais alto. Nos 3 últimos segundos, o número fica vermelho.
+
+### Progresso dos enigmas
+
+Está decidido que a tela mostra quantos enigmas existem e quantos faltam, porque sem isso o grupo não sabe se está perto do enigma final. Como proposta:
+
+- **Tudo o que a pessoa lê vai para o caderno dela.** Está decidido, porque quem joga pelo celular não tem onde anotar. Livro, carta, quadro e rabisco ficam guardados e aparecem também ao lado do cofre, do relógio e da arca. O caderno é de cada um: o que o outro leu, só perguntando.
+- **Uma fila no alto da tela** traz os quatro enigmas, com os resolvidos marcados e os trancados com cadeado.
+- **Embaixo, o que fazer agora:** cada enigma aberto diz o objetivo e quantas pistas o grupo já achou, como "3 de 4 livros".
+- **O mordomo ajuda quem empaca.** Se o grupo passa 2 minutos e meio sem achar nada novo, ele dá uma dica mais direta, e outra a cada 2 minutos.
+
+### Mapa e lista do grupo
+
+RB pediu os dois depois da primeira partida com o sabotador. Está decidido:
+
+- **Um mapa pequeno no canto direito** mostra onde está a pessoa e onde estão os outros.
+- **Quem está preso no armário aparece com uma marca diferente**, para o grupo saber aonde ir soltar.
+- **Uma lista traz o nome de cada pessoa**, com um sinal de som ao lado de quem está falando.
+
+Os detalhes são proposta:
+
+- **O mapa pequeno mostra só o andar em que a pessoa está.** Quem está em outro andar aparece na lista, com o nome do andar.
+- **Tocar no mapa, ou apertar M, abre os quatro andares**, com o nome dos cômodos. O jogo continua correndo enquanto ele está aberto.
+- **O assassino não aparece no mapa.** Saber onde ele está acabaria com o medo.
+- **Cada pessoa tem a cor do personagem**, igual no mapa e na lista.
+
+### Narrador
+
+Está decidido que o jogo fala as dicas em voz alta, para ninguém depender de ler na tela pequena. Quem fala é o mordomo do retrato: ranzinza, irônico e com cara de culpado.
+
+- **Voz e texto juntos.** Toda dica falada também aparece escrita. O nome das pessoas sai só no texto, porque a voz é gravada antes.
+- **Uma fala por vez.** A música abaixa enquanto ele fala, e o apagão interrompe qualquer frase. Quem insiste no mesmo botão não ouve a mesma dica sem parar.
+- **Pista de crime ele não lê.** Só quem pegou a pista pode ler, e contar ao grupo é parte do jogo.
+
+### Personagens
+
+Está decidido:
+
+- **Cada pessoa escolhe o seu personagem antes da partida**, entre homens e mulheres.
+- **O personagem não tem nome próprio.** O nome é o que a pessoa digita ao entrar, e é ele que aparece na casa. O personagem traz só o visual e o jeito.
+- **São seis: a turista, a atriz, a detetive, o chef, o mágico e o fortão.** O visual e o jeito de cada um estão no [plano](PLANO.md).
+
+Os detalhes abaixo são proposta.
+
+- **Ninguém repete.** Uma sala cheia usa os seis, e quem escolhe primeiro fica com o personagem.
+- **Entrar continua fácil.** A pessoa já chega com um personagem sorteado e troca se quiser, na tela onde o grupo espera. Quem só ganhou no sorteio cede o lugar para quem escolheu.
+- **Dá para reconhecer de longe.** Cada um tem silhueta e cor próprias, porque no escuro a cor sozinha não basta.
+- **Ninguém leva vantagem.** O jeito aparece na pose e nos gestos. Todos andam, correm e tropeçam igual, e todos têm o mesmo corpo mole.
+
+### Cenários
+
+Está decidido que o grupo escolhe em que cenário vai jogar. A primeira versão tem só a mansão, e os outros entram depois, mas o jogo já nasce preparado para mais de um. Os detalhes abaixo são proposta.
+
+- **Quem cria a sala escolhe.** O link já leva todo mundo para o cenário certo. Enquanto houver um só, o jogo não pergunta nada.
+- **O que muda:** lugar, enigmas, mistério, decoração e música.
+- **O que fica igual:** personagens, controles, apagão, esconderijos, sabotador e ranking. Quem aprendeu a jogar em um cenário já sabe jogar nos outros.
+
+### Ranking da partida
+
+No fim de cada partida, aparece o ranking de quem jogou, para dar um pouco de competição. Ele vale só para aquela partida: não existe ranking geral. Os pontos abaixo são proposta.
+
+| O que a pessoa fez | Pontos |
+| --- | --- |
+| Ajudou a resolver um enigma | +100 |
+| Soltou alguém do armário | +50 |
+| Se escondeu a tempo quando o assassino passou | +20 |
+| Escapou do assassino sem se esconder | +10 |
+| Derrubou o assassino com uma casca de banana | +20 |
+| Votou na resposta certa, com quem, onde e como | +50 |
+| Acusou o sabotador na reunião do sino | +50 |
+| Ficou com o sino e era inocente | +20 |
+| Era o sabotador, e a vítima não foi salva | +150 |
+| Foi parar no armário | -30 |
+| Acordou o cuco com a hora errada | -20 |
+
+- **Escapar vale, se esconder vale mais.** Está decidido que os dois pontuam nessa ordem.
+- **Só aparece no fim**, junto com quem era o sabotador. Durante a partida, os pontos entregariam quem está atrapalhando e fariam as pessoas competirem em vez de se ajudar.
+- **Salvar a vítima vale mais que o ranking.** O grupo ganha ou perde junto, menos o sabotador, e o ranking só diz quem mais ajudou.
+- **Cada pessoa ganha um título engraçado.** Por exemplo: residente do armário, dono da quitanda ou riso solto.
+
+### Enredos
+
+Quem já jogou a mansão sabe onde procurar, mesmo com os códigos sorteados de novo. Por isso, cada cenário terá de 3 a 4 enredos (decidido, ainda não construído). Quem ganha segue para outro enredo, e quem perde também volta em uma história diferente, até passar por todos.
+
+Os detalhes são proposta:
+
+- **O que muda em cada enredo:** a história, os enigmas, o lugar dos achados e a lista de vítimas, lugares e métodos. Mudar só os números não basta, porque o que se decora é onde procurar e como resolver.
+- **O que fica igual:** a casa, os móveis, os personagens, o assassino, o sabotador e a pergunta final. Assim um enredo novo quase não gasta crédito de modelo 3D e não deixa o jogo mais pesado.
+- **O jogo escolhe o enredo.** Ele prefere aquele que menos gente da sala já jogou. Cada aparelho lembra o que já viu, então vale também em uma sala nova. Quem nunca jogou começa pelo *Crime à meia-noite*, que ensina o jogo.
+- **Enredos da mansão:** *Crime à meia-noite*, o primeiro, e *O jantar do general*, em que alguém não chega à sobremesa. Ficam como ideia *O testamento da condessa*, em que todo mundo jura ser o herdeiro, e *A sessão espírita*, com um fantasma que só responde atravessado.
+
+### Segundo cenário: hotel na neve
+
+RB escolheu um hotel isolado na neve para vir depois da mansão (decidido, ainda não construído). Três ideias ficam guardadas para um terceiro cenário: um trem noturno de luxo, um museu à noite e um navio na tempestade.
+
+Os detalhes são proposta:
+
+- **Ninguém pode ir embora.** A nevasca fechou a estrada, e o telefone está mudo.
+- **O lugar:** recepção, restaurante com cozinha, corredores compridos de quartos quase iguais e um andar de serviço, com lavanderia e caldeira.
+- **O elevador é a novidade.** Ele leva mais gente de uma vez, mas é lento, faz barulho e para no apagão. A escada continua existindo, para ninguém ficar sem saída.
+- **Esconderijos de hotel:** o cesto da lavanderia, o carrinho de malas, a cama desarrumada.
+- **O assassino também é hóspede.** É o mesmo de sempre, agora reclamando do serviço.
+- **Nasce com enredos separados da casa**, para ganhar histórias novas sem refazer o hotel.
+
+## Primeiro cenário: crime à meia-noite
+
+O enigma maior é evitar um assassinato: há uma pessoa presa em algum lugar da mansão, e o grupo precisa descobrir quem é, onde está e como vai morrer. Cada cômodo esconde um enigma menor e um pedaço dessa resposta. Os enigmas abaixo são uma primeira proposta.
+
+```mermaid
+flowchart TD
+    hall["<b>Hall</b> (aberto desde o início)<br/>Acertar o relógio em duas pessoas<br/>Pistas: quem e onde"]
+    biblioteca["<b>Biblioteca</b> (aberta desde o início)<br/>Achar o código escondido nos livros<br/>Pistas: como e quem"]
+    porao["<b>Porão</b><br/>Religar a luz em duas pessoas<br/>Pistas: onde e como"]
+    sotao["<b>Sótão</b><br/>Abrir o baú com os símbolos da casa<br/>Carta: todos conferem uma pista"]
+    final["<b>Salvar a vítima antes da meia-noite</b><br/>O grupo responde quem, como e onde"]
+
+    hall -->|chave do porão| porao
+    biblioteca -->|chave do sótão| sotao
+    porao -->|luz do sótão| sotao
+    sotao -->|libera a resposta| final
+```
+
+**A casa tem quatro pisos**, ligados por escadas de verdade:
+
+| Piso | Cômodos |
+| --- | --- |
+| Sótão | Um salão só, atrás de uma porta trancada |
+| Andar de cima | Galeria, quarto da condessa, banheiro e quarto do general |
+| Térreo | Hall, biblioteca, corredor, sala de jantar e cozinha |
+| Porão | Adega e caldeira, atrás de uma porta trancada |
+
+Os enigmas dependem uns dos outros. O grupo pode começar pelo hall e pela biblioteca ao mesmo tempo, mas o sótão exige a chave da biblioteca e a luz do porão.
+
+**Ninguém fica parado.** Os símbolos que abrem o baú do sótão estão rabiscados nas paredes da casa, e um deles sempre fica no porão. Quem não estiver em um enigma já pode caçar símbolos desde o início. São 4, 5 ou 6, conforme o tamanho do grupo.
+
+| Cômodo | Enigma | O que muda a cada partida | O que o grupo ganha |
+| --- | --- | --- | --- |
+| Hall | Uma pessoa segura a alavanca enquanto outra gira o relógio parado. Cada metade da hora está em uma carta, nos quartos | A hora certa e o lugar das cartas | Retrato de família riscado (quem) e bilhete do mordomo (onde) |
+| Biblioteca | Achar o código em quatro livros espalhados pela casa, na ordem de um poema | O código, a ordem e o lugar dos livros | Página do diário do assassino (como) e árvore genealógica (quem) |
+| Porão | Religar a luz com duas pessoas em quadros diferentes: cada uma só vê a chave que a outra tem que puxar | A ordem das chaves | Planta rasgada da mansão (onde) e caixa de ferramentas incompleta (como) |
+| Sótão | Abrir o baú com os símbolos rabiscados na casa, na ordem | Os símbolos, a ordem e onde estão | Carta de ameaça: mostra a todos o original de uma pista |
+
+O jeito de resolver se aprende, mas a resposta nunca se decora. O mistério também precisa variar: se o crime for sempre o mesmo, a segunda partida já perde a graça. A proposta é sortear vítima, esconderijo e método a cada partida, com pistas que mudam junto. Com 6 opções de cada, são 216 crimes possíveis:
+
+| Pergunta | Opções |
+| --- | --- |
+| Quem | A condessa, o general, o mordomo, a cozinheira, o encanador e o papagaio |
+| Onde | Hall, biblioteca, cozinha, sala de jantar, banheiro e porão |
+| Como | Piano em queda, sopa envenenada, candelabro, cócegas, tapete traiçoeiro e discurso de três horas |
+
+Outros cenários entram depois, com tema e mistério próprios, dentro do mesmo jogo.
+
+### Como as pistas funcionam
+
+A mentira nasce da conversa, e a resposta exige dedução. Está decidido que só quem pega a pista consegue ler; os outros detalhes abaixo são proposta.
+
+- **Só quem pega lê.** Cada enigma do hall, da biblioteca e do porão libera duas pistas, e cada pessoa pega no máximo uma delas. O grupo vê quem pegou e se a pista fala de quem, como ou onde. O conteúdo depende do que a pessoa contar.
+- **Pista elimina, não responde.** O retrato deixa 3 vítimas possíveis e a árvore genealógica deixa outras 3. Só um nome aparece nas duas.
+- **Cada pergunta tem duas pistas, em cômodos diferentes.** Se as duas versões não batem, alguém se enganou ou mentiu.
+- **A carta do sótão tira uma dúvida.** Quem abre a carta escolhe, uma vez só, uma pista já encontrada, e todos veem o original. O grupo combina qual por voz. Sem sabotador, serve para conferir se alguém leu errado.
+- **Tudo fica no caderno.** Ele mostra com quem está cada pista, guarda as que a pessoa pode ler e deixa riscar as opções eliminadas. O risco é pessoal: ninguém vê o caderno do outro.
+- **A votação abre com a arca do sótão.** Cada pessoa marca quem, onde e como, e pode mudar o voto até o último votar. A maioria vale para cada pergunta em separado. Empate em qualquer uma zera os votos, e o grupo vota de novo com o relógio correndo.
+- **Quem caiu não trava a votação.** O jogo espera a pessoa por 20 segundos e depois conta os votos sem ela.
+
+## Segundo enredo: o jantar do general
+
+O general convidou seis pessoas para jantar, e uma delas não vai chegar à sobremesa. A casa é a mesma, mas o relógio, o cofre, os quadros de luz e a arca viram só decoração. O grupo segue a ordem de um jantar: sentar, ouvir música, brindar e tomar a sopa. Os detalhes são proposta.
+
+```mermaid
+flowchart TD
+    mesa["<b>Mesa</b> (aberta desde o início)<br/>Sentar os convidados sem briga<br/>Pistas: quem e onde"]
+    orquestra["<b>Orquestra</b> (aberta desde o início)<br/>Um imita os bichos do disco, outro toca no piano<br/>Pistas: como e quem"]
+    brinde["<b>Brinde</b><br/>Levar uma bandeja bamba da adega até a mesa<br/>Pistas: onde e como"]
+    sopa["<b>Sopa</b><br/>Achar os ingredientes e jogar no caldeirão, na ordem<br/>Carta: todos conferem uma pista"]
+    final["<b>Salvar a vítima antes da meia-noite</b>"]
+
+    mesa -->|chave do porão| brinde
+    orquestra -->|chave do sótão| sopa
+    brinde --> sopa
+    sopa -->|libera a resposta| final
+```
+
+| Enigma | Como é | O que muda a cada partida | O que dá errado |
+| --- | --- | --- | --- |
+| Mesa | Fofocas espalhadas pela casa dizem quem não pode sentar perto de quem. Alguém arruma os lugares no plano, na escrivaninha do general | Os convidados, os lugares e as fofocas | Os convidados brigam, e voa prato |
+| Orquestra | O disco toca bichos, e só quem gira a manivela escuta. Essa pessoa imita, e a outra procura o mesmo som no piano, do outro lado da casa | A música e o som de cada tecla | Quem solta a manivela troca a música |
+| Brinde | Uma pessoa leva a bandeja, que balança a cada passo. Parar acalma, e ter alguém ao lado ajuda | O caminho, que depende das cascas de banana no chão | As taças caem, e outra bandeja aparece na adega |
+| Sopa | As páginas da receita são charadas. Cada pessoa carrega um ingrediente por vez | A receita, a ordem e onde está cada coisa | O caldeirão cospe o ingrediente e serve um gole a quem errou |
+
+- **O assassino é organizado.** Antes de ir embora, ele devolve ao lugar tudo o que largaram pelo chão. Assim, o sabotador pode esconder um ingrediente, mas não por muito tempo.
+- **Há sempre um ingrediente no porão e outro no sótão**, para ninguém terminar a sopa antes de abrir as portas.
+- **Quem está com a bandeja e se esconde quebra as taças.** Quem é pego, escorrega ou corre também.
+
+O crime tem outras opções:
+
+| Pergunta | Opções |
+| --- | --- |
+| Quem | O general, a soprano, o dentista, a sogra, o bispo e o mágico |
+| Onde | Adega, sótão, despensa, galeria, quarto da condessa e debaixo da mesa |
+| Como | Pudim envenenado, rolha de champanhe, lustre solto, torta na cara, piada mortal e espinha de peixe |
+
+As pistas, a carta e a votação funcionam como no primeiro enredo.
+
+## O sabotador
+
+O sabotador é cúmplice do assassino: joga junto, parece ajudar e vence se a vítima não for salva. Ele entra a partir de 4 pessoas. As regras abaixo são proposta.
+
+- **O segredo chega por escrito.** No começo, cada pessoa lê o seu papel em um bilhete, e a voz do mordomo diz a mesma frase para todos: alguém na casa ajuda o assassino.
+
+- **O bilhete diz como ele atrapalha**, tanto para o sabotador quanto para os inocentes. RB jogou como inocente e não entendeu o que o sabotador podia fazer.
+- **Mente sobre a pista.** Ele lê a verdadeira e conta outra coisa. Para ajudar quem não sabe improvisar, o jogo sugere uma mentira que combina com o cenário.
+- **Atrapalha com desculpa.** Soltar a alavanca cedo demais pode ser sabotagem ou só falta de jeito.
+- **Pode ficar trancado.** O assassino também prende o cúmplice, então ser pego não prova inocência. O grupo discute se solta ou não: soltar pode devolver o sabotador ao jogo, e deixar preso pode custar um inocente e as mãos que faltam para o próximo enigma.
+- **Vigia pela fresta.** Quem está no armário continua falando com o grupo e é o único que vê o assassino se aproximar. Um inocente avisa a tempo; o sabotador pode mentir.
+- **Nunca trava a partida.** Com sabotador em jogo, ninguém pega as duas pistas da mesma pergunta, então pelo menos uma delas está sempre com um inocente. Na resposta final, ele vota como todo mundo. Uma chave encontrada vale para o grupo todo, então ele não consegue sumir com ela. E, se ele for o único solto, os armários abrem quando o assassino passar de novo.
+
+**Com 3 pessoas, o sabotador fica de fora.** Seriam só dois inocentes, e bastaria um desconfiar do outro para o segredo acabar. O jogo é cooperativo puro com 2 ou 3 pessoas, e o sabotador entra a partir de 4.
+
+### O sino
+
+Quando há sabotador, a casa esconde um sino. Ele troca a acusação que tirava o voto de alguém: RB não quer que uma pessoa fique de fora do jogo. Está decidido:
+
+- **Aparece em um lugar diferente a cada partida.**
+- **Quem acha escolhe se toca.** Dá para deixar o sino quieto, e outra pessoa pode decidir depois.
+- **Tocou, todos vão para o hall.** O grupo conversa por voz e tenta descobrir quem é o sabotador.
+- **Cada pessoa acusa alguém, com tempo contado.** Quem não votar a tempo fica sem voto.
+- **A mais votada recebe o sino.** Com empate, ninguém recebe, e o jogo segue.
+- **O sino faz barulho a cada passo.** A pessoa continua jogando, mas todos sabem onde ela anda, e o assassino também ouve.
+- **O assassino vai atrás do sino.** Se a pessoa andar perto dele, ele segue o barulho e prende quem encontrar, seja sabotador ou inocente, para a prisão não entregar ninguém. Quem para a tempo, se esconde ou foge para longe pode escapar.
+
+Os detalhes são proposta:
+
+- **O sino toca uma vez por partida**, e só com as luzes acesas. A reunião dura 45 segundos, com o relógio e o assassino parados, e acaba antes se todos votarem. Dá para mudar o voto até o fim.
+- **Quem estava no armário sai para votar.**
+- **No fim da reunião, a tela mostra quem acusou quem.** Se a pessoa era mesmo o sabotador, só se descobre no fim da partida.
+- **Primeiro ele escuta.** Ao ouvir o sino a até 12 metros, no mesmo andar, ele para por quase 3 segundos de orelha em pé. Quem vira estátua não é seguido, a não ser que esteja na vista dele. A pessoa tem 1 segundo para congelar.
+- **Tocou de novo, ele vai atrás.** A cada passo que ouve, muda de direção. No lugar do último toque, ele para, procura um pouco e volta para a rota.
+- **Ele cansa.** São no máximo 20 segundos atrás do sino por passagem, dentro do limite de 3 desvios, senão a luz não volta nunca.
+
+## Tecnologia
+
+O jogo roda no navegador e a API é em Go, que combina bem com muitas salas pequenas em tempo real.
+
+| Parte | Escolha | Papel |
+| --- | --- | --- |
+| Jogo no navegador | Three.js com TypeScript | Desenha a mansão em 3D, os bonecos e o assassino |
+| API | Go | Cria salas, sorteia papéis e enigmas, valida cada ação |
+| Tempo real | WebSocket | Leva ações e movimentos ao servidor e devolve o estado da casa |
+| Voz | A do próprio navegador (WebRTC) | Liga as pessoas direto umas às outras; o servidor só apresenta uma à outra |
+| Estado da partida | Memória do servidor Go, uma goroutine por sala | Evita conflito quando duas pessoas agem juntas |
+| Banco de dados | Postgres, com migrations em Flyway; no Railway e, para desenvolver, no Docker | Guarda uma cópia de cada sala a cada 3 segundos, para a partida sobreviver a uma versão nova |
+| Hospedagem do jogo no navegador | Cloudflare | Entrega a página, os modelos, as imagens e os sons |
+| Hospedagem da API | Railway | Roda o servidor em Go, em uma cópia só, porque cada sala vive na memória de um servidor |
+
+**O servidor manda em tudo.** O navegador só pede ações e mostra o resultado. Respostas dos enigmas, a identidade do sabotador e as pistas de cada um nunca vão para a tela dos outros, senão bastaria abrir as ferramentas do navegador para descobrir. O movimento é a exceção: o boneco anda na hora na tela de quem joga, e o servidor só corrige o que for impossível.
+
+**Quem cai volta.** Abrir o mesmo link devolve a pessoa ao mesmo lugar, com o mesmo papel e as mesmas pistas. Se sobrar só uma pessoa conectada, o relógio para. Se alguém não voltar em 2 minutos, as pistas dela abrem para todos (proposta).
+
+**Versão nova não derruba partida.** Está decidido que dá para atualizar o jogo com gente jogando. O servidor antigo guarda as salas no banco antes de sair, o novo assume, e a tela volta sozinha ao mesmo ponto. Sala sem uso há um dia é apagada.
+
+**Computador, celular e tablet.** Os três entram já no protótipo, na mesma sala. No computador, teclado e mouse. Na tela de toque, um polegar anda, o outro olha em volta, e um botão grande faz a ação do momento (proposta). Os enigmas precisam ser legíveis e tocáveis em uma tela pequena.
+
+**Celular deitado.** Está decidido que no celular se joga em modo paisagem, com a tela deitada. Onde o aparelho deixa, o jogo gira a tela sozinho; onde não deixa, ele pede para a pessoa virar (proposta).
+
+**Tela cheia.** No celular, o jogo ocupa a tela toda ao entrar. Quem sair volta por um botão no canto, que só aparece fora da tela cheia. O pedido do microfone derruba a tela cheia, então o próximo toque a devolve. O iPhone não deixa a página ocupar a tela.
+
+**A entrada é um convite.** RB achou a primeira tela simples demais, com o formulário em um canto. Agora ela é um convite de papel no meio do hall, com o assassino espiando por cima, os seis personagens em volta e o apelido escrito na linha da assinatura. Com a tela em pé, a cena é outra, feita para esse formato (proposta).
+
+**Carregamento na entrada.** Está decidido que o jogo abre com uma tela de carregamento, porque os modelos, as imagens e os sons vão pesar. A pessoa só entra na casa com tudo pronto, para nada aparecer pela metade no meio de um susto. Como proposta, a tela mostra o quanto falta e uma frase engraçada do assassino, e a pessoa já pode digitar o nome enquanto espera.
+
+**Voz dentro do jogo.** Está decidido que ninguém precisa instalar Discord nem outro app para conversar. Os detalhes abaixo são proposta:
+
+- Ao entrar, o jogo pede o microfone, e um botão deixa mudo a qualquer hora. Quem não liberar continua ouvindo os outros.
+- A voz fica mais baixa com a distância, mas nunca some, porque o grupo precisa se chamar de um lado ao outro da casa. De dentro do armário, ela sai abafada.
+- O navegador só libera o microfone em endereço seguro (https), então a voz depende de o jogo estar no ar. Algumas redes também bloqueiam a ligação direta e pedem um servidor de apoio (TURN).
+
+**3D em primeira pessoa.** O corredor escuro e a lanterna dão mais medo, e ver o boneco desajeitado dos outros dá a risada. O visual é low-poly, com formas simples. Como o 3D dá mais trabalho que o 2D, o protótipo começa com paredes e móveis feitos de blocos. Os modelos definitivos vêm do Tripo Studio, com esqueleto nos personagens para animar: primeiro o assassino, depois os personagens de quem joga.
+
+**Endereço em subdomínio próprio.** O jogo fica em `desconfia.code04.dev`. O domínio code04.dev já é de RB; o nome antes do ponto é proposta. A página fica no Cloudflare e a API no Railway, então são dois endereços, e a API só aceita pedidos vindos do endereço do jogo.
+
+## Protótipo
+
+O protótipo tinha um andar em 3D com hall e biblioteca, dois enigmas em cadeia e até 3 pessoas, sem sabotador. A casa já cresceu para quatro pisos, quatro enigmas e 6 pessoas, mas a pergunta continua a mesma: jogando à distância, a família ri e pede mais uma?
+
+- [x] Criar a sala e entrar pelo link
+- [x] Andar em primeira pessoa, com teclado e mouse ou com toque, e ver os bonecos moles dos outros
+- [x] Cair e voltar pelo mesmo link sem perder o lugar
+- [x] Apontar um objeto para o grupo
+- [x] Resolver o código dos livros, com resposta sorteada, para destravar o relógio do hall
+- [x] Acertar o relógio com duas pessoas agindo ao mesmo tempo, com o cuco no erro
+- [x] Fazer as luzes caírem e o assassino atrapalhado passar, com o relógio correndo
+- [x] Trancar no armário quem não se escondeu, com a porta sacudindo e as regras para soltar
+- [x] Mostrar o ranking da partida no fim, com o botão de jogar de novo
+- [x] Falar as dicas em voz alta, com o mordomo de narrador
+- [x] Mostrar o contador entre as luzes caírem e o assassino aparecer
+
+Primeiro o protótipo é testado só na máquina de RB, com os aparelhos da mesma rede. Aprovado ali, vem o que falta para jogar à distância:
+
+- [x] Mostrar uma tela de carregamento na entrada
+- [x] Pôr no ar: página no Cloudflare e API no Railway
+- [x] Conversar por voz dentro do jogo (testado só entre navegadores da mesma máquina)
+- [ ] Jogar em três lugares diferentes, com pelo menos um celular ou tablet, e anotar onde houve risada e onde travou
+
+**Deu certo se** alguém pedir outra partida sem ninguém sugerir. Se ninguém pedir, o próximo passo é mexer na graça, não construir mais cômodos.
+
+RB decidiu pôr o sabotador nesta versão, sem o teste sem código que estava previsto antes. A desconfiança, que dá nome ao jogo, passa a ser testada jogando, com 4 pessoas ou mais. Outros cenários vêm depois.
+
+## Em aberto
+
+- Dá para trocar de cenário entre uma partida e outra, sem mandar um link novo? Decidir quando existir o segundo.
+- A voz dentro do jogo funciona bem em iPhone e Android, sem eco e junto com a música? Testar antes de juntar a família.
+- As pistas dão assunto ou viram leitura em voz alta? Sem sabotador, ninguém tem motivo para mentir, então vale observar se o crime já diverte sozinho.
+- De quanto em quanto tempo o assassino passa? Se ele aparecer pouco, não assusta; se aparecer demais, ninguém resolve nada. Hoje a primeira passagem é aos 2 minutos, e as outras vêm a cada 2 minutos e pouco.
+- Dez segundos bastam para achar um esconderijo livre, também para quem joga pelo celular? A casa cresceu, então vale observar de novo.
+- O riso de verdade passa do limite do microfone, e a conversa baixinha não? Só dá para acertar com gente rindo em aparelhos diferentes.
+- O sino é castigo suficiente para o sabotador, e leve o bastante para um inocente? Os 45 segundos dão para conversar com 6 pessoas? Observar jogando.
+- O mapa ajuda a achar os amigos sem tirar o medo? Ele também mostra quem anda sozinho, o que pode dificultar demais a vida do sabotador. Observar jogando.
+- O sabotador ganha vezes demais, ou de menos? Contar nas primeiras partidas com 4 pessoas ou mais.
+- O nome está livre como marca? Falta buscar no INPI, caso o jogo vá a público. Já existe um jogo de mesa de blefe com nome parecido, [Desconfio: Mentime que me gusta!](https://rpggeek.com/wiki/page/thing:477402).

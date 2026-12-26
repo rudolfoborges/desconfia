@@ -1,0 +1,59 @@
+package transport
+
+import (
+	"strings"
+	"testing"
+
+	"desconfia/server/internal/game"
+	"desconfia/server/internal/rooms"
+)
+
+// Se um destes mudar, web/src/types.ts precisa mudar junto.
+func TestMessageFormat(t *testing.T) {
+	for want, msg := range map[string]any{
+		`{"t":"fix","f":-1,"x":1.5,"z":2}`:                                                                    game.Fix{At: game.Vec{X: 1.5, Z: 2, F: -1}},
+		`{"t":"read","title":"Capa","text":"Página"}`:                                                         game.Read{Title: "Capa", Text: "Página"},
+		`{"t":"read","title":"Capa","text":"Página","lie":"Outra"}`:                                           game.Read{Title: "Capa", Text: "Página", Lie: "Outra"},
+		`{"t":"role","saboteur":true}`:                                                                        game.Role{Saboteur: true},
+		`{"t":"tally","who":2,"votes":[{"from":1,"to":2}]}`:                                                   game.Tally{Who: 2, Votes: []game.Accusation{{From: 1, To: 2}}},
+		`{"t":"open","k":"cofre"}`:                                                                            game.Open{Kind: "cofre"},
+		`{"t":"open","k":"arca","size":5}`:                                                                    game.Open{Kind: "arca", Size: 5},
+		`{"t":"wires","step":2,"total":6,"alone":false,"yours":true,"key":-1}`:                                game.Wires{Step: 2, Total: 6, Yours: true, Key: -1},
+		`{"t":"progress","puzzles":[{"id":"cofre","done":false,"open":true,"found":2,"total":4}],"doors":[]}`: game.Progress{Puzzles: []game.PuzzleState{{ID: "cofre", Open: true, Found: 2, Total: 4}}, Doors: []string{}},
+		`{"t":"notebook","clues":[{"id":"planta","out":true,"owner":2,"open":false,"text":"","lie":"é o papagaio"}],"voting":true,"letter":false,"voted":[2],"tied":["onde"],"mine":[1,0,5],"memos":[{"id":"achado-3","kind":"livro","title":"Um livro","text":"Era uma vez."}]}`: game.Notebook{
+			Clues: []game.ClueState{{ID: "planta", Out: true, Owner: 2, Lie: "é o papagaio"}}, Voting: true, Voted: []int{2}, Tied: []string{"onde"}, Mine: []int{1, 0, 5},
+			Memos: []game.Memo{{ID: "achado-3", Kind: "livro", Title: "Um livro", Text: "Era uma vez."}}},
+		`{"t":"note","id":"ocupado","who":"Ana"}`:                        game.Note{ID: "ocupado", Who: "Ana"},
+		`{"t":"note","id":"armario-vazio"}`:                              game.Note{ID: "armario-vazio"},
+		`{"t":"ev","k":"dark"}`:                                          game.Event{Kind: "dark"},
+		`{"t":"ev","k":"point","who":2,"text":"vaso","f":1,"x":1,"y":2}`: game.Event{Kind: "point", Who: 2, Text: "vaso", F: 1, X: 1, Y: 2},
+		`{"t":"start","round":2,"finds":[]}`:                             game.Start{Round: 2, Finds: []game.Object{}},
+		`{"t":"moved"}`:                                                  rooms.Moved{},
+		`{"t":"end","won":true,"left":9,"solved":4,"total":4,"answer":"era","crime":[{"label":"Quem","truth":"o general","said":""}],"ranking":[{"id":1,"name":"Ana","character":"chef","score":100,"title":"X"}],"saboteur":1}`: game.End{Won: true, Left: 9, Solved: 4, Total: 4, Answer: "era", Crime: []game.Verdict{{Label: "Quem", Truth: "o general"}}, Ranking: []game.Rank{{ID: 1, Name: "Ana", Character: "chef", Score: 100, Title: "X"}}, Saboteur: 1},
+		`{"t":"s","phase":"playing","left":1,"total":2,"paused":false,"dark":true,"coming":3,"hides":["sofa"],"lever":0,"hands":0,"players":[{"id":1,"name":"Ana","character":"chef","chose":true,"on":true,"f":1,"x":1,"z":2,"yaw":3,"run":true,"fall":false,"hide":"sofa","closet":"","peel":true,"soup":"fina","bell":true}],"peels":[{"who":1,"f":0,"x":3,"z":4}],"killer":{"f":2,"x":1,"z":2,"yaw":3,"fall":false,"blind":true,"sniff":true},"meeting":{"left":9,"voted":[1]}}`: game.State{
+			Phase: game.Playing, Left: 1, Total: 2, Dark: true, Coming: 3, Hides: []string{"sofa"},
+			Players: []game.PlayerState{{ID: 1, Name: "Ana", Character: "chef", Chose: true, On: true, F: 1, X: 1, Z: 2, Yaw: 3, Run: true, Hide: "sofa", Peel: true, Soup: "fina", Bell: true}},
+			Peels:   []game.PeelState{{Who: 1, X: 3, Z: 4}},
+			Killer:  &game.KillerState{F: 2, X: 1, Z: 2, Yaw: 3, Blind: true, Sniff: true},
+			Meeting: &game.MeetingState{Left: 9, Voted: []int{1}},
+		},
+	} {
+		got, err := encode(msg)
+		if err != nil || string(got) != want {
+			t.Errorf("%T\n veio %s\n quero %s (%v)", msg, got, want, err)
+		}
+	}
+	if _, err := encode(struct{}{}); err == nil {
+		t.Error("mensagem desconhecida deveria dar erro")
+	}
+}
+
+func TestActionFormat(t *testing.T) {
+	a, err := decode([]byte(`{"t":"move","x":1,"z":2,"yaw":3,"run":true,"fall":true}`))
+	if want := (game.Action{Kind: "move", X: 1, Z: 2, Yaw: 3, Run: true, Fall: true}); err != nil || a != want {
+		t.Errorf("veio %+v (%v)", a, err)
+	}
+	if _, err := decode([]byte(strings.Repeat("x", 9))); err == nil {
+		t.Error("aceitou um pedido que não é JSON")
+	}
+}

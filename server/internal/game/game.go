@@ -1,0 +1,175 @@
+// Package game tem as regras de uma partida. Não conhece rede nem relógio de parede:
+// quem chama entrega mensagens em Handle, avança o tempo em Tick e envia o que Drain devolver.
+package game
+
+import (
+	"math"
+	"math/rand/v2"
+)
+
+const (
+	MinPlayers = 2
+	MaxPlayers = 6
+
+	reach       = 2.2 // distância para interagir
+	runSpeed    = 4.4
+	bodyRadius  = 0.2 // o navegador usa um raio maior, então isto só pega quem trapaceia
+	seatTimeout = 120 // segundos fora até a vaga poder ir para outra pessoa
+	idleTimeout = 20  // o mesmo, fora de partida
+)
+
+type Phase string
+
+const (
+	Lobby   Phase = "lobby"
+	Playing Phase = "playing"
+	Over    Phase = "over"
+)
+
+type Config struct {
+	Duration  float64 // segundos até a meia-noite
+	FirstPass float64 // quando as luzes caem pela primeira vez
+	PassEvery float64 // intervalo entre uma passagem e outra
+	Warning   float64 // tempo entre as luzes caírem e o assassino entrar
+}
+
+var Default = Config{Duration: 2100, FirstPass: 120, PassEvery: 130, Warning: 10}
+
+type Game struct {
+	cfg      Config
+	rng      *rand.Rand
+	scenario Scenario
+	house    House // a planta com as portas que já abriram
+	objects  map[string]Object
+	finds    []Object // livros, cartas e rabiscos desta partida
+	walks    *walks
+	toHide   map[string]map[square]float64
+
+	phase   Phase
+	round   int
+	left    float64
+	players []*player
+	nextID  int
+
+	mystery Mystery
+	file    caseFile
+	done    progress
+	lever   int // id de quem segura, 0 se ninguém
+	hands   int
+	wires   wires
+	hides   []string // os esconderijos que valem neste apagão
+	peels   []Peel   // cascas de banana no chão
+	killer  killer
+	result  End // da última partida
+
+	saboteur int // 0 se não há
+	meeting  meeting
+
+	out []Out
+}
+
+func New(cfg Config, s Scenario, rng *rand.Rand) *Game {
+	return &Game{cfg: cfg, rng: rng, scenario: s, house: s.house, done: newProgress(), phase: Lobby, left: cfg.Duration}
+}
+
+func (g *Game) Phase() Phase { return g.phase }
+func (g *Game) Round() int   { return g.round }
+
+func (g *Game) start() {
+	if g.phase == Playing || g.Connected() < MinPlayers {
+		return
+	}
+	for g.evict(0) {
+	}
+	g.round++
+	g.phase = Playing
+	g.left = g.cfg.Duration
+	g.mystery, g.finds = g.scenario.mystery(g.rng, len(g.players))
+	g.file = newCase(g.scenario.drawCrime(g.rng))
+	g.done, g.lever, g.hands, g.wires, g.hides, g.peels = newProgress(), 0, 0, wires{}, nil, nil
+	g.shuffleWires()
+	g.meeting = meeting{}
+	if g.saboteur = g.drawSaboteur(); g.saboteur != 0 {
+		g.finds = append(g.finds, g.placeBell())
+	}
+	g.setHouse()
+	g.killer = killer{state: resting, timer: g.cfg.FirstPass}
+	for i, p := range g.players {
+		*p = player{id: p.id, name: p.name, character: p.character, chose: p.chose, token: p.token, connected: true, knows: map[string]bool{}, pos: g.scenario.spawns[i%len(g.scenario.spawns)]}
+	}
+	g.all(Start{Round: g.round, Finds: g.finds})
+	g.all(g.progress())
+	g.tellCase()
+	for _, p := range g.players {
+		g.tellRole(p)
+		g.fix(p)
+	}
+}
+
+// setHouse põe os achados na casa e abre as portas que já destrancaram.
+func (g *Game) setHouse() {
+	g.rebuild()
+	g.objects = map[string]Object{}
+	for _, o := range append(append([]Object{}, g.house.Objects...), g.finds...) {
+		g.objects[o.ID] = o
+	}
+}
+
+func (g *Game) finish(won bool) {
+	g.phase = Over
+	g.lever = 0
+	g.killer.state = resting
+	for _, p := range g.players {
+		p.hide, p.closet, p.panel, p.peel, p.soup = "", "", "", false, soup{}
+	}
+	g.result = End{Won: won, Left: g.left, Solved: len(g.done.done), Total: len(g.scenario.Puzzles), Crime: g.verdicts(), Ranking: g.ranking(won), Saboteur: g.saboteur}
+	if !won {
+		g.result.Answer = g.answer()
+	}
+	g.all(g.result)
+}
+
+// Tick avança a partida em dt segundos.
+func (g *Game) Tick(dt float64) {
+	for _, p := range g.players {
+		p.budget = math.Min(p.budget+runSpeed*1.3*dt, 3)
+		if !p.connected {
+			p.gone += dt
+		}
+	}
+	if g.phase != Playing {
+		g.evict(idleTimeout)
+		return
+	}
+	g.openAbandoned()
+	if g.paused() {
+		return
+	}
+	if g.meeting.active() {
+		g.talk(dt)
+		return
+	}
+	g.left -= dt
+	if g.left <= 0 {
+		g.left = 0
+		g.finish(false)
+		return
+	}
+	if p := g.player(g.lever); g.lever != 0 && (p == nil || !p.free() || !g.near(p, "alavanca")) {
+		g.dropLever()
+	}
+	for _, p := range g.players {
+		if p.panel != "" && (!p.free() || !g.near(p, p.panel)) {
+			g.leavePanel(p)
+		}
+	}
+	g.help(dt)
+	g.digest(dt)
+	g.moveKiller(dt)
+	g.countVotes()
+}
+
+// Running diz se o tempo da partida está andando.
+func (g *Game) Running() bool { return g.phase == Playing && !g.paused() }
+
+func (g *Game) paused() bool { return g.phase == Playing && g.Connected() < MinPlayers }

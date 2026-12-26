@@ -1,0 +1,86 @@
+# (Des)Confia
+
+Escape room 3D no navegador para 2 a 6 pessoas. O [PRD](docs/PRD.md) é a fonte da verdade do jogo: leia antes de mexer em regra e atualize quando uma decisão mudar. Lá, "proposta" é ajustável e "decidido" só muda com o RB. O [plano](docs/PLANO.md) diz em que ordem construir o que falta.
+
+Conteúdo, nomes de domínio e comentários em português do Brasil.
+
+## Como escolher
+
+Entre mais bonito, mais difícil e mais engraçado, vence o mais engraçado.
+
+## Limites que o código precisa manter
+
+- **O servidor guarda os segredos.** Código do cofre, hora certa, texto dos livros, pistas, papéis e tokens só saem do servidor para quem tem direito de ver. `TestSecretsStayOnTheServer` cobre isso; amplie o teste a cada segredo novo.
+- **A planta da casa vem do servidor.** O navegador desenha o que recebe. Depois de mover parede ou móvel, rode os testes: em cada cenário, eles conferem se tudo é alcançável, se a ronda do assassino está livre e se há esconderijo para todos.
+- **O que é de um cenário fica nos arquivos dele.** No servidor (`server/internal/game`): `mansion_house.go` tem planta, escadas, portas, esconderijos e rotas; `mansion_mystery.go` tem os textos dos enigmas; `mansion_crime.go` tem as opções e as pistas do crime; `mansion.go` junta tudo. No navegador, `web/src/mansion.ts` tem papel de parede, enfeites, luzes, a vista de dentro de cada esconderijo, o aviso de cada rota e o desenho de cada pista do crime (`clues`). Um cenário novo entra em `Scenarios` (`scenario.go`) e em `sceneries` (`scenarios.ts`) com o mesmo id.
+- **Toda posição leva o andar** (`f`: −1 porão, 0 térreo, 1 andar de cima, 2 sótão). A escada é uma rampa, e na metade dela a pessoa troca de andar. As regras de parede, escada e visão existem dos dois lados, em `house.go` e `web/src/plan.ts`: mexeu em uma, mexa na outra.
+- **Computador, celular e tablet são iguais.** Toda ação nova precisa funcionar com teclado e mouse e com toque, na tela deitada de um celular.
+- **A pista do crime é de quem pegou.** O texto só vai para essa pessoa (`notebook`, em `crime.go`), até a carta da arca ou a saída dela abrirem para todos. Pista nova precisa de um objeto na planta, do texto e do desenho, e `TestCluesLeaveOneAnswer` confere se ainda sobra uma resposta só.
+- **O que a pessoa lê vira anotação dela** (`jot()`, em `progress.go`; `memos`, na mensagem do caderno). Achado novo com texto precisa passar por ali, porque quem joga no celular não tem onde anotar.
+- **Campo novo da partida entra em `save.go`.** É o que vai para o banco. `TestSaveKeepsEverything` acusa o que ficou de fora. Se o formato antigo deixar de servir, aumente `savedVersion`: as salas guardadas antes são descartadas.
+- **O sabotador não pode ser descoberto pela tela dos outros.** O papel só vai para a própria pessoa (`Role`, em `saboteur.go`). O que é comum a todos fica igual para inocente e sabotador: a mesma fala, um bilhete do mesmo tamanho e o mesmo tempo.
+- **O ranking da partida só aparece no fim**, porque durante o jogo os pontos entregariam o sabotador.
+
+## Servidor
+
+O servidor segue Clean Architecture, a pedido do RB: cada camada só conhece a de dentro.
+
+| Camada | Pasta em `server/internal` | O que fica nela |
+| --- | --- | --- |
+| Regras | `game` | Partida, assassino, enigmas, esconderijos, pontos e cenários. Go puro: sem JSON, rede, banco nem relógio |
+| Casos de uso | `rooms` | Criar sala, entrar, agir, avançar o tempo. Fala com o mundo por interfaces declaradas aqui |
+| Bordas | `transport` | Rotas HTTP, WebSocket e o formato das mensagens |
+| Bordas | `storage` | As salas no Postgres. Cumpre a interface `Store`, de `rooms/keeper.go` |
+
+- `main.go` só lê a configuração e monta as peças. `TestLayersOnlyLookInward` barra import na direção errada.
+- Cada arquivo trata de um assunto, com nome que diz qual é. Regra nova ganha o seu arquivo e o seu teste.
+- **Cada sala tem um dono**, o servidor que está com ela na memória, e só ele grava. Ao sair, o servidor grava tudo e solta as salas para o próximo.
+- **Mudou o banco?** Crie a próxima `server/migrations/V<n>__<o_que_faz>.sql`. Migration que já rodou fica como está, porque o Flyway confere o conteúdo. Durante a troca de versão, o servidor antigo ainda usa o banco já migrado: a mudança precisa servir aos dois.
+
+## Navegador
+
+- **Móvel com modelo do Tripo** entra por `piece()`, em `assets.ts`, com o GLB já em metros, frente para +z e base no chão. O que se mexe precisa ser um nó separado, com a origem no eixo.
+- **Móvel parado** vai em `furniture.ts` (`whole('nome')`, quando é só o modelo); **o que se mexe** (relógio, cofre, porta, armário, caldeirão) vai em `gadgets.ts`, em um grupo com `userData.moves = true`. O resto da casa é fundido por andar em `bake.ts`, para o celular desenhar pouco.
+- **Livro e carta vêm até a mão** de quem lê (`take()`, em `house.ts`). O que fica preso na parede leva `userData.fixed`.
+- **Luz custa caro no celular.** Só 3 luzes de verdade existem, e elas andam para os lustres mais próximos. Lustre novo entra com `lamp()`.
+- **Voz:** cada navegador liga direto para os outros (`voice.ts`), e o servidor só repassa os sinais. Os servidores STUN e TURN entram na variável `ICE` da API.
+
+## Assets
+
+| O quê | Ferramenta |
+| --- | --- |
+| Imagens: capa, quadros, texturas | API da OpenAI |
+| Música, vozes e efeitos | API da ElevenLabs |
+| Modelos 3D | Smart Mesh P2 no MCP do Tripo Studio, com a skill `tripo-studio-mcp` |
+
+A música é sombria; a graça vem das falas, dos efeitos e dos personagens.
+
+As chaves (`OPENAI_APIKEY` e `ELEVENLABS_APIKEY`) ficam só em `~/.claude.env`. Carregue na hora de rodar e mantenha os valores fora do projeto, do terminal e do navegador:
+
+```bash
+node --env-file="$HOME/.claude.env" tools/assets.mjs
+```
+
+O script gera só o que falta em `web/public` e `modelos`. Para refazer um asset, apague o arquivo dele. Cada geração gasta crédito do RB: ajuste o texto do pedido antes de repetir.
+
+### Modelos 3D
+
+- **Versão:** todo modelo sai no Smart Mesh P2. Outra versão, só se o RB pedir.
+- **Personagem leva esqueleto** de bípede, para ser animado depois.
+- **Referência primeiro:** `tools/assets.mjs` cria a imagem a partir da capa. Para o esqueleto sair certo, o personagem fica de frente, de corpo inteiro, com os braços abertos em A, as mãos vazias e um vão entre as pernas.
+- **Pasta:** `modelos/<nome>/` guarda a referência, o GLB original e `notas.md`, com ossos, créditos gastos e IDs das tarefas.
+- **No jogo:** copie o GLB para `web/public/models` e carregue com `Rig` (`web/src/rig.ts`). As rotações usam os eixos do personagem, então a mesma animação serve para qualquer modelo do Tripo.
+- **Confira os braços antes de animar:** no P2 do assassino, o Tripo pôs ombros e cotovelos fora das mangas e trocou os ossos da mão esquerda. A correção foi feita no GLB, e está em `modelos/assassino/notas.md`.
+- **Ajuste no Blender:** corrija malha, ossos e pesos por lá antes de gastar crédito refazendo. Para o RB acompanhar, use o MCP do Blender na janela aberta, numa coleção separada da cena dele. Sem abrir janela: `/Applications/Blender.app/Contents/MacOS/Blender --background --factory-startup --python script.py -- entrada.glb saida.glb`.
+- **Personagem de quem joga:** o id fica em `server/internal/game/characters.go` e em `web/src/characters.ts`, o modelo em `web/public/models/<id>.glb` e o rosto da sala de espera em `faces`, no `tools/assets.mjs`. O corpo mole é o `Guest` (`web/src/guest.ts`), igual para todos. Sem o modelo, entra o boneco de blocos.
+- **Custo:** um personagem gasta cerca de 130 créditos do Tripo. Confira o modelo antes de pagar pelo esqueleto e pergunte ao RB antes de refazer.
+
+### Falas
+
+Falas de personagem ficam em `web/src/lines.json`, que alimenta a legenda e a voz. O campo `by` diz quem fala; sem ele, é o assassino. As dicas do mordomo começam com `dica-`: no navegador, use `hint()`; no servidor, `g.note()`.
+
+As falas `lugar-*` dizem o cômodo de cada esconderijo e tocam em sequência no apagão (`narrateAll`, em `audio.ts`). O nome vem de `rooms`, em `mansion.ts`: cômodo novo com esconderijo precisa dos dois. `tools/assets.mjs` corta o silêncio delas (`trim`), para a lista caber nos 10 segundos.
+
+## Publicar
+
+Os comandos estão no [README](README.md#publicar). O jogo no ar tem gente de verdade: publique quando o RB pedir.

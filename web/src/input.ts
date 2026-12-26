@@ -1,0 +1,192 @@
+/** Junta teclado, mouse e toque em um só formato: para onde andar, para onde olhar e qual ação. */
+
+export const isTouch = matchMedia('(pointer: coarse)').matches || navigator.maxTouchPoints > 1
+
+export interface Actions {
+  press(): void
+  release(): void
+  point(): void
+  /** Larga a casca de banana. */
+  drop(): void
+  close(): void
+  /** Escolhe qual enigma aparece em detalhe, de 0 em diante. */
+  pick(index: number): void
+  mute(): void
+  map(): void
+  fill(): void
+  /** Abre ou fecha o caderno de pistas. */
+  notebook(): void
+}
+
+const walkKeys: Record<string, [number, number]> = {
+  KeyW: [0, 1], ArrowUp: [0, 1], KeyS: [0, -1], ArrowDown: [0, -1],
+  KeyA: [-1, 0], ArrowLeft: [-1, 0], KeyD: [1, 0], ArrowRight: [1, 0],
+}
+
+export class Input {
+  yaw = 0
+  pitch = 0
+  /** Falso quando há um painel aberto ou a partida não está rolando. */
+  enabled = false
+  private keys = new Set<string>()
+  private stick = { x: 0, y: 0 }
+  private pointers = new Map<number, { role: 'move' | 'look'; x: number; y: number; ox: number; oy: number }>()
+  private knob?: HTMLElement
+  private base?: HTMLElement
+
+  constructor(private canvas: HTMLCanvasElement, private actions: Actions) {
+    addEventListener('keydown', (e) => this.key(e, true))
+    addEventListener('keyup', (e) => this.key(e, false))
+    addEventListener('blur', () => {
+      this.keys.clear()
+      this.actions.release()
+    })
+    canvas.addEventListener('pointerdown', (e) => this.down(e))
+    canvas.addEventListener('pointermove', (e) => this.moved(e))
+    for (const type of ['pointerup', 'pointercancel'] as const) canvas.addEventListener(type, (e) => this.up(e))
+    canvas.addEventListener('contextmenu', (e) => e.preventDefault())
+    // Com o mouse preso, o movimento chega no documento.
+    document.addEventListener('mousemove', (e) => {
+      if (this.locked && this.enabled) this.look(e.movementX, e.movementY, 0.0022)
+    })
+    document.addEventListener('mousedown', (e) => {
+      if (this.locked && this.enabled && e.button === 0) this.actions.press()
+    })
+    document.addEventListener('mouseup', (e) => {
+      if (this.locked && e.button === 0) this.actions.release()
+    })
+  }
+
+  attachStick(base: HTMLElement, knob: HTMLElement) {
+    this.base = base
+    this.knob = knob
+  }
+
+  private get locked() {
+    return document.pointerLockElement === this.canvas
+  }
+
+  setEnabled(on: boolean) {
+    if (on === this.enabled) return
+    this.enabled = on
+    if (!on) {
+      this.keys.clear()
+      this.pointers.clear()
+      this.moveStick(null)
+      if (this.locked) document.exitPointerLock()
+    } else {
+      this.grab()
+    }
+  }
+
+  /** Prende o mouse quando o navegador deixa; se não deixar, dá para olhar arrastando. */
+  grab() {
+    if (isTouch || this.locked) return
+    try {
+      const wait = this.canvas.requestPointerLock() as unknown as Promise<void> | undefined
+      wait?.catch(() => {})
+    } catch {
+      // Segue com o arrastar.
+    }
+  }
+
+  /** x para a direita e y para a frente, de -1 a 1. */
+  walk(): { x: number; y: number; run: boolean } {
+    if (!this.enabled) return { x: 0, y: 0, run: false }
+    let { x, y } = this.stick
+    let run = Math.hypot(x, y) > 0.92
+    for (const code of this.keys) {
+      const dir = walkKeys[code]
+      if (dir) {
+        x += dir[0]
+        y += dir[1]
+      }
+    }
+    if (this.keys.has('ShiftLeft') || this.keys.has('ShiftRight')) run = true
+    const size = Math.hypot(x, y)
+    if (size > 1) {
+      x /= size
+      y /= size
+    }
+    return { x, y, run: run && size > 0.1 }
+  }
+
+  private key(e: KeyboardEvent, down: boolean) {
+    if (e.target instanceof HTMLInputElement) return
+    if (e.code === 'Escape' && down) this.actions.close()
+    if (e.code === 'KeyV' && down && !e.repeat) this.actions.mute()
+    if (e.code === 'KeyM' && down && !e.repeat) this.actions.map()
+    if (e.code === 'KeyF' && down && !e.repeat && !e.metaKey && !e.ctrlKey) this.actions.fill()
+    if (e.code === 'KeyC' && down && !e.repeat) this.actions.notebook()
+    if (!this.enabled) {
+      if (!down) this.actions.release()
+      return
+    }
+    if (e.code in walkKeys || e.code.startsWith('Shift') || e.code === 'Space') {
+      if (e.code.startsWith('Arrow') || e.code === 'Space') e.preventDefault()
+    }
+    if (e.repeat) return
+    if (e.code === 'KeyE' || e.code === 'Space') {
+      if (down) this.actions.press()
+      else this.actions.release()
+      return
+    }
+    if (e.code === 'KeyQ' && down) this.actions.point()
+    if (e.code === 'KeyB' && down) this.actions.drop()
+    if (/^Digit[1-9]$/.test(e.code) && down) this.actions.pick(Number(e.code.at(-1)) - 1)
+    if (down) this.keys.add(e.code)
+    else this.keys.delete(e.code)
+  }
+
+  private look(dx: number, dy: number, speed: number) {
+    this.yaw -= dx * speed
+    this.pitch = Math.max(-1.2, Math.min(1.2, this.pitch - dy * speed))
+  }
+
+  private down(e: PointerEvent) {
+    if (!this.enabled) return
+    if (e.pointerType === 'mouse') this.grab()
+    e.preventDefault()
+    this.canvas.setPointerCapture(e.pointerId)
+    const moving = [...this.pointers.values()].some((p) => p.role === 'move')
+    const role = e.pointerType !== 'mouse' && e.clientX < innerWidth * 0.42 && !moving ? 'move' : 'look'
+    this.pointers.set(e.pointerId, { role, x: e.clientX, y: e.clientY, ox: e.clientX, oy: e.clientY })
+    if (role === 'move') this.moveStick({ x: e.clientX, y: e.clientY, dx: 0, dy: 0 })
+  }
+
+  private moved(e: PointerEvent) {
+    const p = this.pointers.get(e.pointerId)
+    if (!p || this.locked) return
+    if (p.role === 'look') {
+      this.look(e.clientX - p.x, e.clientY - p.y, e.pointerType === 'mouse' ? 0.004 : 0.0062)
+    } else {
+      const reach = 56
+      let dx = (e.clientX - p.ox) / reach
+      let dy = (e.clientY - p.oy) / reach
+      const size = Math.hypot(dx, dy)
+      if (size > 1) {
+        dx /= size
+        dy /= size
+      }
+      this.stick = size < 0.12 ? { x: 0, y: 0 } : { x: dx, y: -dy }
+      this.moveStick({ x: p.ox, y: p.oy, dx: dx * reach, dy: dy * reach })
+    }
+    p.x = e.clientX
+    p.y = e.clientY
+  }
+
+  private up(e: PointerEvent) {
+    const p = this.pointers.get(e.pointerId)
+    this.pointers.delete(e.pointerId)
+    if (p?.role === 'move') this.moveStick(null)
+  }
+
+  private moveStick(at: { x: number; y: number; dx: number; dy: number } | null) {
+    if (!at) this.stick = { x: 0, y: 0 }
+    if (!this.base || !this.knob) return
+    this.base.classList.toggle('on', !!at)
+    if (!at) return
+    this.base.style.transform = `translate(${at.x}px, ${at.y}px)`
+    this.knob.style.transform = `translate(${at.dx}px, ${at.dy}px)`
+  }
+}

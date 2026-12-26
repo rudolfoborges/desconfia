@@ -1,0 +1,946 @@
+import '@fontsource/rakkas/latin-400.css'
+import '@fontsource-variable/bricolage-grotesque'
+import './style.css'
+import * as THREE from 'three'
+import { loadAll } from './assets'
+import { Sound } from './audio'
+import { FullScreen } from './fullscreen'
+import { HouseView } from './house'
+import { Input, isTouch } from './input'
+import linesJson from './lines.json'
+import { HideMarks, Pointers, shelterName } from './marks'
+import { Connection, createRoom, voiceServers } from './net'
+import type { CaseView } from './notebook'
+import { People } from './people'
+import { Peels } from './pranks'
+import { Plan, STORY } from './plan'
+import { Prowler } from './prowler'
+import { sceneries, type Scenery } from './scenarios'
+import { camera, makeRoom, renderer, scene, torch, warmUp } from './stage'
+import type { Clue, GameEvent, Incoming, Notebook, PlayerState, Progress, Puzzle, Question, Spot, State, Tally, Thing, Welcome } from './types'
+import { Ui, type Shelter } from './ui'
+import { Voice } from './voice'
+
+const lines = linesJson as Record<string, { text: string }>
+
+const EYE = 1.5
+const BODY = 0.32
+const WALK = 2.5
+const RUN = 4
+const REACH = 2
+
+// ---------- Estado ----------
+
+/** Tudo que só existe depois de entrar em uma sala. */
+interface World {
+  plan: Plan
+  view: HouseView
+  look: Scenery
+  hides: HideMarks
+  puzzles: Puzzle[]
+  questions: Question[]
+  clues: Clue[]
+}
+
+let world: World | undefined
+let finds: Thing[] = []
+let progress: Progress = { t: 'progress', puzzles: [], doors: [] }
+let solved = new Set<string>()
+let book: Notebook = { t: 'notebook', clues: [], voting: false, letter: false, voted: [], tied: [], mine: null, memos: [] }
+let told = false // o mordomo já explicou as pistas do crime
+let you = 0
+let maxPlayers = 6
+let state: State | undefined
+let connection: Connection | undefined
+let room = ''
+let target: Thing | undefined
+let holding = false
+let stumble = 0
+/** Quanto dura o tombo de agora e, no escorregão, para onde o corpo desliza. */
+let fallFor = 0
+let slide: [number, number] | undefined
+let heading: [number, number] = [0, 0]
+let hop = 0
+let noiseAt = 0
+/** Ele está cheirando o esconderijo desta pessoa. */
+let sniffed = false
+/** O papel secreto desta pessoa; undefined quando a partida não tem sabotador. */
+let saboteur: boolean | undefined
+/** Começou uma partida, e o bilhete com o papel ainda não foi mostrado. */
+let fresh = false
+let stumbleRisk = 0
+let bob = 0
+let sentAt = 0
+let sent = ''
+let nook = ''
+let counted = 0
+let warned = false
+/** A última coisa em que a pessoa mexeu. */
+let used: Thing | undefined
+let eyeLevel = 0
+let me: Spot = { x: 6, z: 7.6, f: 0 }
+
+const people = new People()
+const pointers = new Pointers()
+const prowler = new Prowler()
+const peels = new Peels()
+const sound = new Sound()
+const voice = new Voice(sound, (to, data) => connection?.send({ t: 'signal', to, data }))
+const input = new Input(renderer.domElement, { press, release, point, drop, close: () => ui.closePanel(), pick: (n) => ui.pickPuzzle(n), mute: toggleMic, notebook: toggleNotebook, map: toggleMap, fill: () => full.enter() })
+const ui = new Ui(document.querySelector('#ui')!, {
+  create: (name) => void enter(name, ''),
+  join: (name, code) => void enter(name, code),
+  start: () => connection?.send({ t: 'start' }),
+  character: (id) => connection?.send({ t: 'character', id }),
+  again: () => connection?.send({ t: 'again' }),
+  sound: () => sound.toggle(),
+  mic: toggleMic,
+  fill: () => full.enter(),
+  press,
+  release,
+  point,
+  drop,
+  code: (code) => connection?.send({ t: 'code', code }),
+  symbols: (code) => connection?.send({ t: 'symbols', code }),
+  pull: (turn) => connection?.send({ t: 'pull', turn }),
+  turn: (turn) => connection?.send({ t: 'turn', turn }),
+  ring: () => connection?.send({ t: 'ring' }),
+  notebook: toggleNotebook,
+  map: toggleMap,
+  vote: (code) => connection?.send({ t: 'vote', code }),
+  letter: (id) => connection?.send({ t: 'letter', id }),
+  gather: () => connection?.send({ t: 'gather' }),
+  accuse: (id) => connection?.send({ t: 'accuse', turn: id }),
+  closed: (kind) => {
+    world?.view.putBack()
+    if (kind === 'disjuntor') connection?.send({ t: 'leave' })
+    input.setEnabled(playing())
+  },
+  tap: () => sound.click(),
+}, () => sound.muted)
+input.attachStick(ui.stick, ui.knob)
+const full = new FullScreen(() => voice.status === 'asking', (on) => ui.setFull(on))
+
+const playing = () => state?.phase === 'playing' && !ui.panelKind
+const mine = () => state?.players.find((p) => p.id === you)
+const nameOf = (id?: number) => (id === you ? 'Você' : state?.players.find((p) => p.id === id)?.name ?? 'Alguém')
+const thing = (id?: string) => world?.plan.house.objects.find((o) => o.id === id)
+
+/** Mostra e fala uma dica do mordomo. Nomes aparecem só no texto, porque a voz já vem gravada. */
+function hint(id: string, { who = '', loud = false, wait = 0 } = {}) {
+  // No meio da frase, "Você" perde a maiúscula.
+  const text = lines[`dica-${id}`].text.replace('{quem}', (_, at: number) => (at && who === 'Você' ? 'você' : who))
+  if (loud) ui.alert(text)
+  else ui.toast(text)
+  if (wait) setTimeout(() => playing() && sound.narrate(`dica-${id}`), wait)
+  else sound.narrate(`dica-${id}`)
+}
+
+async function enter(name: string, code: string) {
+  sound.start()
+  ui.busy(true)
+  if (isTouch) full.enter()
+  await loaded
+  try {
+    room = code || (await createRoom())
+    voice.ice = await voiceServers()
+  } catch (e) {
+    ui.showHomeError(e instanceof TypeError ? 'O servidor não respondeu. Confira a conexão e tente de novo.' : (e as Error).message)
+    return
+  }
+  history.replaceState(null, '', `/s/${room}${location.search}`)
+  connection?.stop()
+  connection = new Connection(room, name, receive, (on) => ui.setOnline(on))
+  void (navigator as { wakeLock?: { request(t: string): Promise<unknown> } }).wakeLock?.request('screen').catch(() => {})
+}
+
+/** Baixa tudo enquanto a pessoa digita o nome. */
+async function load() {
+  for (;;) {
+    try {
+      await loadAll((part) => ui.loading(part))
+      break
+    } catch {
+      await ui.loadingFailed()
+    }
+  }
+  await document.fonts.load('600 52px "Bricolage Grotesque Variable"') // a letra das placas de nome
+  prowler.killer.dress()
+  ui.loaded()
+}
+
+async function toggleMic() {
+  const problem = await voice.toggle()
+  if (problem) ui.toast(problem)
+  ui.setMic(voice.status)
+}
+
+// ---------- Mensagens ----------
+
+function receive(m: Incoming) {
+  switch (m.t) {
+    case 'welcome':
+      welcome(m)
+      break
+    case 's':
+      onState(m)
+      break
+    case 'progress':
+      onProgress(m)
+      break
+    case 'notebook':
+      onNotebook(m)
+      break
+    case 'start':
+      setFinds(m.finds)
+      input.yaw = input.pitch = 0
+      stumble = hop = 0
+      sniffed = false
+      warned = told = false
+      saboteur = undefined
+      fresh = true
+      ui.newCase()
+      ui.game()
+      hint('comeco', { loud: true })
+      break
+    case 'fix':
+      me = { x: m.x, z: m.z, f: m.f }
+      break
+    case 'read':
+      takeAndRead(m.title, m.text, m.lie)
+      break
+    case 'role':
+      saboteur = m.saboteur
+      showRole()
+      if (world && book.clues.length) ui.updateCase(caseView())
+      break
+    case 'tally':
+      onTally(m)
+      break
+    case 'open':
+      openPanel(() => {
+        if (m.k === 'cofre') ui.safe()
+        else if (m.k === 'relogio') ui.turnClock()
+        else if (m.k === 'disjuntor') ui.wires()
+        else if (m.k === 'carta') ui.letter()
+        else if (m.k === 'sino') ui.bell()
+        else ui.chest(m.size ?? 4)
+      })
+      break
+    case 'wires':
+      ui.updateWires(m)
+      break
+    case 'note':
+      hint(m.id, { who: m.who })
+      break
+    case 'ev':
+      onEvent(m)
+      break
+    case 'signal':
+      void voice.receive(m.from, m.data)
+      break
+    case 'end': {
+      const won = m.won
+      input.setEnabled(false)
+      ui.closePanel(false)
+      sound.hush()
+      sound.playMusic(null)
+      sound.footsteps(0, 0)
+      sound.play(won ? 'vitoria' : 'grito', 0.9)
+      const last = m.saboteur ? (won ? 'fim-cumplice-falhou' : 'fim-cumplice') : won ? 'fim-salvou' : m.crime.some((c) => c.said) ? 'fim-errou' : 'fim-perdeu'
+      setTimeout(() => sound.play(last, 0.9), won ? 3800 : 3300)
+      setTimeout(() => state?.phase === 'over' && ui.end(m, you), won ? 1600 : 900)
+      break
+    }
+    case 'full':
+      ui.message('A sala está cheia', `Cabem ${maxPlayers} pessoas. Peça para alguém criar outra sala.`)
+      break
+    case 'gone':
+      ui.message('Essa sala não existe mais', 'Ela fecha depois de 10 minutos vazia. Crie outra e mande o link de novo.')
+      break
+    case 'moved':
+      input.setEnabled(false)
+      voice.stop()
+      ui.message('Você abriu o jogo em outro lugar', 'Esta aba parou para não ter dois de você na mansão.')
+      break
+  }
+}
+
+function welcome(m: Welcome) {
+  you = m.you
+  maxPlayers = m.max
+  if (!world) {
+    const look = sceneries[m.scenario.id]
+    const view = new HouseView(m.house)
+    look.dress(view)
+    view.addClues(look.clues)
+    view.settle()
+    scene.add(view.root)
+    const plan = new Plan(m.house)
+    world = { plan, view, look, hides: new HideMarks(plan), puzzles: m.scenario.puzzles, questions: m.scenario.questions, clues: m.scenario.clues }
+    ui.setHouse(m.house, look.places)
+    warmUp()
+  }
+  setFinds(m.finds ?? [])
+  onProgress(m.progress)
+  me = { x: m.x, z: m.z, f: m.f }
+  state = undefined
+  voice.meet(you)
+  void voice.autoStart().then(() => ui.setMic(voice.status))
+  if (m.end) {
+    ui.game()
+    ui.end(m.end, you)
+  }
+}
+
+function openPanel(open: () => void) {
+  release()
+  input.setEnabled(false)
+  open()
+}
+
+function setFinds(list: Thing[]) {
+  finds = list
+  world?.view.setFinds(list)
+}
+
+function onProgress(p: Progress) {
+  progress = p
+  solved = new Set(p.puzzles.filter((z) => z.done).map((z) => z.id))
+  world?.plan.open(p.doors)
+  if (world) ui.updatePuzzles(world.puzzles, p.puzzles)
+}
+
+function caseView(): CaseView {
+  const { questions, clues, puzzles } = world!
+  return { questions, clues, puzzles, book, you, players: state?.players ?? [], saboteur }
+}
+
+function onNotebook(m: Notebook) {
+  for (const id of m.voted) if (id !== you && !book.voted.includes(id)) ui.toast(`${nameOf(id)} já votou.`)
+  book = m
+  world?.view.showClues(m.clues.filter((c) => c.out && !c.owner).map((c) => c.id))
+  if (world) ui.updateCase(caseView())
+}
+
+function toggleNotebook() {
+  if (ui.panelKind === 'caderno') ui.closePanel()
+  else if (playing() && book.clues.length) openPanel(() => ui.notebook())
+}
+
+function toggleMap() {
+  if (ui.panelKind === 'mapa') ui.closePanel()
+  else if (playing() && !state?.meeting) openPanel(() => ui.atlas())
+}
+
+/** Livro e carta vêm até a mão antes de abrir. */
+function takeAndRead(title: string, text: string, lie?: string) {
+  const show = () => playing() && openPanel(() => ui.read(title, text, lie))
+  if (!used || !world?.view.take(used.id, camera)) {
+    sound.click()
+    if (used) world?.view.markRead(used.id)
+    show()
+    return
+  }
+  sound.play(used.kind === 'carta' ? 'carta-abre' : 'livro-puxa', 0.7)
+  release()
+  input.setEnabled(false)
+  setTimeout(show, 330)
+}
+
+function readClue(id: string) {
+  const clue = world?.clues.find((c) => c.id === id)
+  const now = book.clues.find((c) => c.id === id)
+  if (clue && now?.text) openPanel(() => ui.read(clue.label, now.text, now.lie))
+}
+
+/** Quem anda com o sino toca a cada passo, e a casa toda escuta. */
+const walkedWith = new Map<number, number>()
+function ringBells(old: State | undefined, s: State) {
+  for (const p of s.players) {
+    const was = old?.players.find((q) => q.id === p.id)
+    if (!p.bell || p.id === you || !was || was.f !== p.f) continue
+    const step = Math.hypot(p.x - was.x, p.z - was.z)
+    const total = (walkedWith.get(p.id) ?? 0) + (step < 1.5 ? step : 0)
+    walkedWith.set(p.id, total % 0.75)
+    if (total >= 0.75) playAt('guizo', p, 0.9)
+  }
+}
+
+/** Mostra o bilhete com o papel, uma vez por partida. */
+function showRole() {
+  const role = saboteur
+  if (!fresh || role === undefined || !playing()) return
+  fresh = false
+  openPanel(() => ui.role(role))
+  sound.narrateAll(['dica-comeco', 'dica-sabotador'])
+}
+
+/** Todos chegam ao hall olhando para o meio da roda. */
+function faceCircle(x: number, z: number) {
+  stumble = hop = 0
+  slide = undefined
+  input.pitch = 0
+  input.yaw = Math.atan2(me.x - x, me.z - z)
+}
+
+function onTally(m: Tally) {
+  sound.play('sino', 0.5)
+  if (!m.who) hint('sino-empate')
+  else hint(m.who === you ? 'sino-voce' : 'sino-dono')
+  openPanel(() => ui.tally(m, nameOf, you))
+}
+
+function onState(s: State) {
+  const before = state
+  state = s
+  if (s.phase !== before?.phase) {
+    if (s.phase === 'lobby') ui.lobby(room, maxPlayers)
+    if (s.phase === 'playing' && document.body.dataset.screen !== 'game') ui.game()
+    // Quem caiu e voltou perde o painel aberto, menos o bilhete, que só aparece uma vez.
+    if (s.phase === 'playing' && ui.panelKind !== 'papel') ui.closePanel(false)
+    if (s.phase === 'lobby') sound.playMusic('musica-casa')
+    input.setEnabled(playing())
+  }
+  showRole()
+  if (s.phase === 'playing') ringBells(before, s)
+  if (s.phase === 'lobby') ui.updateLobby(s.players, you)
+  if (s.phase === 'playing') sound.playMusic(s.dark ? 'musica-perigo' : 'musica-casa')
+  people.sync(s.players)
+  voice.sync(s.players.filter((p) => p.on && p.id !== you).map((p) => p.id))
+
+  const self = mine()
+  const spot = self && s.phase === 'playing' ? self.closet || self.hide : ''
+  if (spot !== nook) {
+    nook = spot
+    if (nook) {
+      ui.closePanel(false)
+      input.yaw = world!.look.nooks[nook].yaw
+      input.pitch = 0
+      input.setEnabled(playing())
+    }
+  }
+}
+
+// ---------- Som no lugar certo ----------
+
+/** Volume e lado de um som que acontece em um ponto da casa. Entre andares, chega mais fraco. */
+function from(p: Spot, range = 16) {
+  const [dx, dz] = [p.x - camera.position.x, p.z - camera.position.z]
+  const d = Math.hypot(dx, dz)
+  const side = d < 0.3 ? 0 : (dx * Math.cos(input.yaw) - dz * Math.sin(input.yaw)) / d
+  return { volume: Math.max(0.12, 1 - (d + Math.abs(p.f - me.f) * 5) / range), pan: side * 0.7 }
+}
+
+function playAt(name: string, p: Spot | undefined, loud = 1) {
+  if (!p) return
+  const { volume, pan } = from(p)
+  sound.play(name, volume * loud, pan)
+}
+
+const killerAt = (): Spot => ({ x: prowler.at.x, z: prowler.at.z, f: state?.killer?.f ?? 0 })
+
+function onEvent(e: GameEvent) {
+  if (!world) return
+  const who = nameOf(e.who)
+  const place = thing(e.id)
+  const self = e.who === you
+  switch (e.k) {
+    case 'dark':
+      sound.play('trovao', 0.9)
+      setTimeout(callShelters, 600) // depois do trovão
+      break
+    case 'cue': {
+      const spot = { x: e.x ?? 0, z: e.z ?? 0, f: e.f ?? 0 }
+      const { volume, pan } = from(spot, 26)
+      sound.play(`chega-${e.id}`, Math.max(0.4, volume), pan)
+      ui.toast(world.look.noises[e.id!])
+      break
+    }
+    case 'enter':
+      hint(`entrou-${e.id}`)
+      break
+    case 'light':
+      hint('saiu')
+      break
+    case 'trip':
+      playAt('tropeco', killerAt(), 1.1)
+      break
+    case 'say': {
+      const line = lines[e.id ?? '']
+      if (!line) break
+      const { volume, pan } = from(killerAt(), 20)
+      sound.play(e.id!, Math.max(0.3, volume), pan)
+      prowler.say(line.text)
+      ui.say(line.text)
+      break
+    }
+    case 'caught':
+      playAt('armario-fecha', place, self ? 1.2 : 1)
+      if (self) hint('preso', { loud: true, wait: 1800 }) // o assassino comemora primeiro
+      else ui.toast(`${who} foi parar no armário.`)
+      break
+    case 'freed':
+      sound.open()
+      ui.toast(self ? `${e.text} soltou você.` : `${e.text === mine()?.name ? 'Você' : e.text} soltou ${who}.`)
+      break
+    case 'opened':
+      sound.open()
+      if (self) hint('solto')
+      else ui.toast(`O armário de ${who} abriu sozinho.`)
+      break
+    case 'allLocked':
+      sound.play('cuco', 0.5)
+      hint('todos-presos', { loud: true, wait: 1200 })
+      break
+    case 'bang':
+      world.view.startle(e.id ?? '')
+      playAt('armario-bate', place)
+      break
+    case 'point': {
+      const author = state?.players.find((p) => p.id === e.who)
+      if (!author) break
+      sound.point()
+      people.point(author.id)
+      pointers.place(author, who, e.text ?? '', new THREE.Vector3(e.x ?? 0, (e.f ?? 0) * STORY + (e.y ?? 0), e.z ?? 0))
+      break
+    }
+    case 'buzz':
+      sound.buzz()
+      hint('codigo-errado', { who, wait: 500 })
+      break
+    case 'solved':
+      onSolved(e.id!)
+      break
+    case 'help':
+      hint(e.id!)
+      break
+    case 'door':
+      playAt('porta-range', place, 1.1)
+      ui.toast(self ? 'Você destrancou a porta.' : `${who} destrancou ${place?.label ?? 'uma porta'}.`)
+      break
+    case 'lever':
+      sound.click()
+      if (self) hint('segure')
+      else ui.toast(`${who} está segurando a alavanca.`)
+      break
+    case 'twang':
+      sound.spring()
+      hint('soltou')
+      break
+    case 'tick':
+      sound.tick()
+      break
+    case 'cuckoo':
+      sound.play('cuco', 1)
+      sound.spring()
+      world.view.startle('relogio')
+      holding = false
+      hint('cuco', { who, loud: true, wait: 2200 })
+      break
+    case 'switch':
+      sound.click()
+      sound.tick()
+      break
+    case 'shock':
+      for (const o of world.plan.house.objects) if (o.kind === 'disjuntor') world.view.startle(o.id)
+      playAt('choque', state?.players.find((p) => p.id === e.who), 1.2)
+      if (self) tumble(0.95)
+      hint('choque', { who, wait: 900 })
+      break
+    case 'peel':
+      playAt('nhac', state?.players.find((p) => p.id === e.who))
+      if (!self) ui.toast(`${who} comeu uma banana.`)
+      break
+    case 'drop':
+      if (self) sound.flop() // o resto da casa não fica sabendo
+      break
+    case 'slip':
+      playAt('escorrega', { x: e.x ?? 0, z: e.z ?? 0, f: e.f ?? 0 }, 1.2)
+      if (self) tumble(1.7, heading)
+      if (!e.who) ui.toast('O assassino pisou na casca!')
+      else ui.toast(self ? 'Alguém largou uma casca aqui.' : `${who} escorregou em uma casca de banana.`)
+      break
+    case 'soup':
+      world.view.startle('caldeirao')
+      playAt('gole', state?.players.find((p) => p.id === e.who), 1.1)
+      if (!self) ui.toast(`${who} provou a sopa do caldeirão.`)
+      break
+    case 'hic':
+      playAt('soluco', state?.players.find((p) => p.id === e.who), 1.2)
+      people.hop(e.who!)
+      if (self) hop = 0.35
+      break
+    case 'heard':
+      if (!self) ui.toast(`Ele ouviu ${who} no esconderijo!`)
+      break
+    case 'sniff':
+      playAt('fareja', killerAt(), 1.3)
+      sniffed = self
+      if (self) ui.alert('Não ria.')
+      break
+    case 'laughed':
+      ui.toast(self ? 'Você riu na cara dele.' : `${who} riu na cara dele.`)
+      break
+    case 'meet':
+      faceCircle(e.x ?? 0, e.z ?? 0)
+      finds = finds.filter((o) => o.id !== 'sino')
+      world.view.drop('sino')
+      holding = false
+      ui.closePanel()
+      sound.play('sino', 1)
+      ui.toast(`${who} tocou o sino.`)
+      hint('reuniao', { wait: 1700 })
+      break
+    case 'clue': {
+      const clue = world.clues.find((c) => c.id === e.id)!
+      const asks = world.questions.find((q) => q.id === clue.question)!.label.toLowerCase()
+      sound.open()
+      if (!self) ui.toast(`${who} pegou uma pista de ${asks}. Perguntem!`)
+      break
+    }
+    case 'shared': {
+      const { label } = world.clues.find((c) => c.id === e.id)!
+      if (!e.who) {
+        ui.toast(`${label}: quem tinha a pista não voltou, e agora todos podem ler no caderno.`)
+        break
+      }
+      sound.open()
+      hint('carta-lida')
+      ui.toast(`Todos podem ler: ${label}.`)
+      if (self) {
+        ui.closePanel(false)
+        readClue(e.id!)
+      }
+      break
+    }
+    case 'tie':
+      sound.buzz()
+      hint('empate', { loud: true, wait: 500 })
+      break
+    case 'sneeze':
+      world.view.startle('arca')
+      playAt('espirro', thing('arca'), 1.2)
+      if (self) ui.shakeOff()
+      hint('arca-errada', { who, wait: 1500 })
+      break
+  }
+}
+
+function onSolved(id: string) {
+  sound.open()
+  holding = false
+  if (ui.panelKind === id || (id === 'luz' && ui.panelKind === 'disjuntor')) ui.closePanel()
+  if (id === 'luz') sound.play('luz-volta', 0.9)
+  if (id === 'relogio') sound.play('cuco', 0.4)
+  hint(`resolvido-${id}`, { loud: true, wait: 1100 })
+  if (told || !world!.clues.some((c) => c.puzzle === id)) return
+  told = true
+  setTimeout(() => {
+    if (!playing()) return
+    ui.toast(lines['dica-pistas'].text)
+    sound.narrate('dica-pistas', false)
+  }, 1600)
+}
+
+// ---------- Ações ----------
+
+function press() {
+  const self = mine()
+  if (!playing() || !self || state!.meeting) return
+  if (self.closet) connection?.send({ t: 'bang' })
+  else if (self.hide) connection?.send({ t: 'unhide' })
+  else if (target) {
+    connection?.send({ t: 'use', id: target.id })
+    used = target
+    if (target.kind === 'alavanca') holding = true
+  }
+}
+
+function release() {
+  if (holding) connection?.send({ t: 'release' })
+  holding = false
+}
+
+function drop() {
+  const self = mine()
+  if (playing() && !state!.meeting && self?.peel && !self.closet && !self.hide) connection?.send({ t: 'drop' })
+}
+
+const ray = new THREE.Raycaster()
+
+function point() {
+  if (!playing() || !world) return
+  ray.setFromCamera(new THREE.Vector2(0, 0), camera)
+  const hit = ray.intersectObjects(world.view.visible, true)[0]
+  if (!hit) return
+  connection?.send({ t: 'point', x: hit.point.x, y: hit.point.y - me.f * STORY, z: hit.point.z, label: target?.label ?? '' })
+}
+
+const verbs: Record<Thing['kind'], (t: Thing) => string> = {
+  livro: (t) => (world?.view.wasRead(t.id) ? 'Reler o livro' : 'Ler o livro'),
+  carta: (t) => (world?.view.wasRead(t.id) ? 'Reler a carta' : 'Ler a carta'),
+  marca: (t) => (world?.view.wasRead(t.id) ? 'Rever o rabisco' : 'Ver o rabisco'),
+  quadro: () => 'Ler o quadro',
+  cofre: () => (solved.has('cofre') ? 'Ler o bilhete do cofre' : 'Abrir o cofre'),
+  alavanca: () => 'Segurar a alavanca',
+  relogio: () => 'Mexer no relógio',
+  disjuntor: () => 'Mexer no quadro de luz',
+  arca: () => (!solved.has('arca') ? 'Abrir a arca' : book.letter ? 'Revirar a arca' : 'Ler a carta da arca'),
+  pista: (t) => `Pegar ${t.label}`,
+  porta: (t) => `Abrir ${t.label}`,
+  fruteira: () => 'Comer uma banana',
+  caldeirao: () => 'Provar a sopa',
+  sino: () => 'Pegar o sino',
+  esconderijo: (t) => `Esconder-se ${t.label}`,
+  armario: (t) => `Soltar ${state?.players.find((p) => p.closet === t.id)?.name}`,
+}
+
+/** Diz se faz sentido oferecer esta ação agora. */
+function offered(o: Thing) {
+  if (o.kind === 'armario') return !!state?.players.some((p) => p.closet === o.id)
+  if (o.kind === 'esconderijo') return !!state?.dark
+  if (o.kind === 'porta') return !world!.plan.isOpen(o.id)
+  if (o.kind === 'pista') return book.clues.some((c) => c.id === o.id && c.out && !c.owner)
+  if (o.kind === 'alavanca') return !solved.has('relogio')
+  return true
+}
+
+/** O objeto ao alcance que está mais no centro do olhar. */
+function findTarget() {
+  let best: Thing | undefined
+  let bestScore = 0.5
+  const [fx, fz] = [-Math.sin(input.yaw), -Math.cos(input.yaw)]
+  for (const o of [...world!.plan.house.objects, ...finds]) {
+    if (o.f !== me.f || !offered(o)) continue
+    const [dx, dz] = [o.x - me.x, o.z - me.z]
+    const d = Math.hypot(dx, dz)
+    if (d > REACH || !world!.plan.clear(me, o)) continue
+    // Muito perto, o ângulo deixa de importar.
+    const facing = d < 0.5 ? 0.8 : (dx * fx + dz * fz) / d
+    let score = facing - d * 0.12
+    if (o.kind === 'esconderijo') score += state!.hides.includes(o.id) ? 0.3 : -0.2 // no apagão, o abrigo aberto vem antes de tudo
+    if (state!.dark && (o.kind === 'fruteira' || o.kind === 'caldeirao')) score -= 0.3 // ninguém quer uma banana no meio da correria
+    if (score > bestScore) {
+      best = o
+      bestScore = score
+    }
+  }
+  return best
+}
+
+// ---------- Movimento ----------
+
+/** Vai ao chão. No escorregão, o corpo ainda desliza para onde ia. */
+function tumble(seconds: number, along?: [number, number]) {
+  stumble = fallFor = seconds
+  slide = along && [...along]
+}
+
+function walk(dt: number) {
+  // Na reunião, dá para virar a cabeça, mas não para sair da roda.
+  const w = state!.meeting ? { x: 0, y: 0, run: false } : input.walk()
+  if (stumble > 0) {
+    stumble = Math.max(0, stumble - dt)
+    if (slide) {
+      const push = 4.2 * (stumble / fallFor) ** 3 * dt
+      me = world!.plan.slide({ x: me.x + slide[0] * push, z: me.z + slide[1] * push, f: me.f }, BODY)
+    }
+  }
+  const speed = stumble > 0 ? 0 : w.run ? RUN : WALK
+  const [sin, cos] = [Math.sin(input.yaw), Math.cos(input.yaw)]
+  const dx = (w.x * cos - w.y * sin) * speed * dt
+  const dz = (-w.x * sin - w.y * cos) * speed * dt
+  const moving = Math.hypot(dx, dz) > 0.0005
+  if (moving) {
+    heading = [dx / Math.hypot(dx, dz), dz / Math.hypot(dx, dz)]
+    me = world!.plan.slide({ x: me.x + dx, z: me.z + dz, f: me.f }, BODY)
+    const before = Math.floor(bob / Math.PI)
+    bob += dt * (w.run ? 11 : 7.5)
+    if (Math.floor(bob / Math.PI) !== before) {
+      sound.step(w.run)
+      if (mine()?.bell) sound.play('guizo', 0.45)
+    }
+  }
+  // Correndo, uma hora o pé enrosca.
+  if (moving && w.run) {
+    stumbleRisk += dt
+    if (stumbleRisk > 1.4 && Math.random() < dt * 0.35) {
+      tumble(0.95)
+      stumbleRisk = 0
+      sound.flop()
+    }
+  } else stumbleRisk = Math.max(0, stumbleRisk - dt)
+
+  const now = performance.now()
+  if (now - sentAt < 66) return
+  const msg = { t: 'move', x: +me.x.toFixed(3), z: +me.z.toFixed(3), yaw: +input.yaw.toFixed(3), run: w.run && moving, fall: stumble > 0 }
+  const key = JSON.stringify(msg)
+  if (key === sent && now - sentAt < 1000) return
+  sent = key
+  sentAt = now
+  connection?.send(msg)
+}
+
+// ---------- Quadro a quadro ----------
+
+function placeCamera(dt: number) {
+  const { plan, look } = world!
+  const self = mine()
+  makeRoom(ui.covered())
+  hop = Math.max(0, hop - dt)
+  const leap = Math.sin((hop / 0.35) * Math.PI) * 0.3 // o soluço
+  let lookUp = 0
+  if (state?.phase !== 'playing' || !self) {
+    const [x, y, z] = look.lobby.camera
+    camera.position.set(x + Math.sin(performance.now() / 5000) * 0.25, y, z)
+    camera.lookAt(...look.lobby.look)
+    me = { x, z, f: 0 }
+    return
+  }
+  const spot = thing(self.closet || self.hide)
+  if (spot) {
+    const { yaw, y = 1.5, ahead = 0.12 } = look.nooks[spot.id]
+    const range = self.closet ? 0.7 : 1.3
+    input.yaw = Math.max(yaw - range, Math.min(yaw + range, input.yaw))
+    me = { x: spot.x, z: spot.z, f: spot.f }
+    eyeLevel = plan.height(me)
+    camera.position.set(spot.x - Math.sin(yaw) * ahead, eyeLevel + y + leap * 0.4, spot.z - Math.cos(yaw) * ahead)
+    camera.rotation.z = 0
+  } else {
+    const t = 1 - stumble / fallFor
+    // No escorregão, os pés sobem, a pessoa fica olhando o teto e só depois levanta.
+    const drop = stumble <= 0 ? 0 : slide ? Math.min(1, t * 7, (1 - t) * 3.2) : Math.sin(t * Math.PI)
+    if (slide) lookUp = drop * 0.85
+    const height = plan.height(me)
+    eyeLevel += (height - eyeLevel) * (Math.abs(height - eyeLevel) > 1.5 ? 1 : Math.min(1, dt * 14))
+    camera.position.set(me.x, eyeLevel + EYE + Math.abs(Math.sin(bob)) * 0.045 + leap - drop * 1.05, me.z)
+    camera.rotation.z += (drop * (slide ? 0.25 : 0.7) - camera.rotation.z) * Math.min(1, dt * 14)
+  }
+  camera.rotation.y = input.yaw
+  camera.rotation.x = input.pitch + (1.25 - input.pitch) * lookUp
+}
+
+function drawKiller(dt: number) {
+  const k = state!.phase === 'playing' ? state!.killer : null
+  prowler.draw(dt, k, world!.plan, (f) => world!.view.sees(f))
+  if (!k) {
+    sound.footsteps(0, 0)
+    return
+  }
+  const { volume, pan } = from(killerAt(), 13)
+  sound.footsteps(k.fall || k.blind ? 0 : volume, pan)
+}
+
+function floorName(f: number) {
+  return world!.plan.house.floors.find((l) => l.f === f)!.name.toLowerCase()
+}
+
+const openHides = () => state!.hides.filter((id) => !state!.players.some((p) => p.hide === id)).map((id) => thing(id)!)
+const roomOf = (id: string) => world!.look.nooks[id].room!
+
+/** O mordomo grita os cômodos com esconderijo, do mais perto para o mais longe: quem chegar primeiro entra. */
+function callShelters() {
+  if (!playing() || !state!.dark) return
+  const far = (o: Spot) => Math.hypot(o.x - me.x, o.z - me.z) + Math.abs(o.f - me.f) * 30
+  const rooms = new Set(openHides().sort((a, b) => far(a) - far(b)).map((o) => roomOf(o.id)))
+  const last = warned ? `corre-${Math.floor(Math.random() * 3)}` : 'dica-falta-lugar'
+  if (!warned) ui.toast(lines[last].text)
+  warned = true
+  // Com muitos cômodos, a piada do fim atrasaria quem precisa correr.
+  sound.narrateAll(['dica-apagao', ...[...rooms].map((r) => `lugar-${r}`), ...(rooms.size < 4 ? [last] : [])])
+}
+
+function shelters(self: PlayerState): Shelter[] {
+  if (!state!.dark || self.closet || self.hide || !openHides().length) return []
+  const { plan, look } = world!
+  return state!.hides.map((id) => {
+    const o = thing(id)!
+    const to = plan.toward(me, o)
+    const d = Math.hypot(to.x - me.x, to.z - me.z)
+    return {
+      id,
+      room: look.rooms[roomOf(id)],
+      spot: shelterName(o).toLowerCase(),
+      way: to.climb ? (to.climb > 0 ? 'suba a escada' : 'desça a escada') : `${Math.round(d)} m`,
+      turn: input.yaw - Math.atan2(me.x - to.x, me.z - to.z),
+      taken: nameTaken(id),
+    }
+  })
+}
+
+const nameTaken = (id: string) => state!.players.find((p) => p.hide === id)?.name ?? ''
+
+function advice(self: PlayerState, coming: number) {
+  if (self.closet) return 'Preso no armário. Chame alguém para abrir.'
+  if (self.hide) return sniffed ? 'Ele está cheirando você. Segure o riso!' : 'Quietinho. Ele não olha aqui dentro, mas ouve quem ri.'
+  if (!state!.dark || openHides().length) return '' // as setas já dizem para onde ir
+  return coming ? 'Lotou! Fique longe e fora da vista dele.' : 'Fique fora da vista dele até a luz voltar.'
+}
+
+/** Mede o riso de quem está escondido e conta ao servidor quando passa do limite. */
+function listen(dt: number, self: PlayerState) {
+  if (!state!.killer?.sniff) sniffed = false
+  const level = self.hide ? voice.noise(dt) : undefined
+  ui.setNoise(level)
+  const now = performance.now()
+  if (level === undefined || !state!.killer || !voice.gaveAway || now - noiseAt < 700) return
+  noiseAt = now
+  connection?.send({ t: 'noise' })
+}
+
+function drawHud(self: PlayerState) {
+  const s = state!
+  target = self.closet || self.hide || s.meeting ? undefined : findTarget()
+  ui.updateMeeting(s.meeting, s.players, you)
+  let action = target ? verbs[target.kind](target) : ''
+  if (self.closet) action = 'Bater na porta'
+  if (self.hide) action = 'Sair do esconderijo'
+  ui.setAction(action)
+  const coming = Math.ceil(s.coming)
+  if (coming && coming !== counted) sound.play('batida', 0.2 + 0.8 * (1 - s.coming / 10) ** 2) // cada batida mais alta que a anterior
+  counted = coming
+  ui.countdown(coming)
+  ui.setPeel(self.peel && !self.closet && !self.hide && !s.meeting)
+  ui.updateShelters(shelters(self))
+  ui.updateHud({
+    left: s.left,
+    paused: s.paused,
+    urgent: advice(self, coming),
+    players: s.players.map((p) => ({ ...p, talking: voice.talking(p.id), place: p.f === me.f ? '' : floorName(p.f) })),
+    you,
+    isOpen: (door) => world!.plan.isOpen(door),
+    closet: !!self.closet,
+    hidden: !!self.hide,
+  })
+  if (ui.panelKind === 'relogio') ui.updateClock(s.hands, s.lever && s.lever !== you ? nameOf(s.lever) : '')
+}
+
+let last = performance.now()
+function frame(now: number) {
+  requestAnimationFrame(frame)
+  const dt = Math.min((now - last) / 1000, 0.05)
+  last = now
+  if (!world || !state) return
+  const self = mine()
+  if (state.phase === 'playing' && self) {
+    if (!self.closet && !self.hide) walk(dt)
+    drawHud(self)
+    listen(dt, self)
+  }
+  placeCamera(dt)
+  const { view, plan, look, hides } = world
+  view.update(dt, { me, dark: state.dark, lever: state.lever !== 0, hands: state.hands, done: solved, doors: progress.doors })
+  people.draw(dt, state.phase, you, plan, look, (f) => view.sees(f))
+  drawKiller(dt)
+  peels.draw(state.phase === 'playing' ? state.peels : [], state.phase === 'playing' && !!self?.peel && !self.closet && !self.hide, plan, (f) => view.sees(f))
+  hides.draw(dt, state, me)
+  pointers.draw(dt)
+  voice.place(state.players, me, input.yaw, state.phase === 'playing')
+  torch.intensity = state.phase === 'playing' ? (state.dark ? 9 + Math.sin(now / 60) : 11) : 5
+  renderer.render(scene, camera)
+}
+requestAnimationFrame(frame)
+
+ui.home(/^\/s\/([A-Za-z]{5})$/.exec(location.pathname)?.[1].toUpperCase() ?? '')
+const loaded = load()

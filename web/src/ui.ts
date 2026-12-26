@@ -1,0 +1,934 @@
+import { isTouch } from './input'
+import { image } from './assets'
+import { characterOf, characters } from './characters'
+import { button, el } from './dom'
+import { bellCard, MeetingBar, roleCard, tallyCard } from './meeting'
+import { HouseMap } from './map'
+import { letterCard, lieNote, memoList, NotebookPanel, type CaseView } from './notebook'
+import type { Place } from './scenarios'
+import type { End, House, Kind, MeetingState, PlayerState, Puzzle, PuzzleState, Tally, Wires } from './types'
+
+/** O que o assassino resmunga enquanto a casa carrega. */
+const excuses = [
+  'Peraí! Perdi a chave da minha própria casa.',
+  'Estou passando o casaco. Assassino amassado ninguém respeita.',
+  'Quem deixou esse tapete aqui? Ah. Fui eu.',
+  'Não entrem ainda! Estou ensaiando a minha entrada.',
+  'Alguém viu o meu lampião? Está muito escuro para procurar.',
+]
+const welcome = 'Podem entrar. Limpem os pés.'
+
+/** Controles do jeito de cada aparelho. */
+function controls() {
+  const rows = isTouch
+    ? [['Polegar esquerdo', 'anda; até o fim, corre'], ['Polegar direito', 'olha em volta'], ['Botão grande', 'faz a ação; segure para a alavanca'], ['Largar a casca', 'aparece com uma banana na mão'], ['Caderno', 'mostra as pistas e a votação'], ['Mapa', 'toque nele para ver a casa inteira']]
+    : [['W A S D', 'anda; Shift corre'], ['Mouse', 'olha em volta'], ['E ou clique', 'faz a ação; segure para a alavanca'], ['Q', 'aponta para o grupo'], ['B', 'larga a casca de banana'], ['C', 'abre o caderno de pistas e a votação'], ['1 a 4', 'mostra o que fazer em cada enigma'], ['M', 'abre o mapa da casa'], ['V', 'liga e desliga a sua voz']]
+  const list = el('dl', 'controls')
+  for (const [key, what] of rows) list.append(el('dt', '', key), el('dd', '', what))
+  return list
+}
+
+const soupText = { '': '', fina: 'voz fina', cabeca: 'cabeção', soluco: 'com soluço' }
+
+type MicStatus = 'off' | 'on' | 'asking' | 'blocked'
+
+const micText: Record<MicStatus, string> = { on: 'Microfone ligado', off: 'Ligar microfone', asking: 'Permita o microfone', blocked: 'Sem microfone' }
+
+const NS = 'http://www.w3.org/2000/svg'
+
+/** Desenho de uma cor só, em um quadro de 24 por 24. */
+function icon(path: string) {
+  const svg = document.createElementNS(NS, 'svg')
+  svg.setAttribute('viewBox', '0 0 24 24')
+  svg.setAttribute('aria-hidden', 'true')
+  const p = document.createElementNS(NS, 'path')
+  p.setAttribute('d', path)
+  svg.append(p)
+  return svg
+}
+
+const corners = 'M3 9V3h6v3H6v3zm12-6h6v6h-3V6h-3zM6 15v3h3v3H3v-6zm15 0v6h-6v-3h3v-3z'
+const padlock = 'M6 10V8a6 6 0 0 1 12 0v2h2v12H4V10zm3 0h6V8a3 3 0 0 0-6 0z'
+const tick = 'M3 13l4-4 4 4L19 4l3 4-11 12z'
+const speaker = 'M2 9v6h4l6 5V4L6 9zM14.5 8a5 5 0 0 1 0 8v-2.4a3 3 0 0 0 0-3.2zM14.5 3.5a9 9 0 0 1 0 17v-2.4a6.7 6.7 0 0 0 0-12.2z'
+const arrow = 'M12 1l9 11h-5.5v11h-7V12H3z'
+
+/** As chaves do quadro de luz: cor e forma, para dar para descrever em voz alta. */
+const wireKeys = [
+  { name: 'Vermelha, com triângulo', tint: '#e0533d', path: 'M12 2l11 20H1z' },
+  { name: 'Amarela, com lua', tint: '#eab13c', path: 'M15 2a10 10 0 1 0 7 15A9 9 0 0 1 15 2z' },
+  { name: 'Verde, com quadrado', tint: '#4fc4ac', path: 'M3 3h18v18H3z' },
+  { name: 'Azul, com raio', tint: '#8c9dff', path: 'M14 1L3 14h7l-2 9 12-14h-8z' },
+]
+
+const symbolNames = ['Dentadura', 'Abacaxi', 'Pato', 'Meia furada', 'Bigode', 'Coroa', 'Caveira', 'Guarda-chuva']
+
+/** Uma linha da lista de quem está na partida. */
+type Mate = PlayerState & { talking: boolean; place: string }
+
+/** Um esconderijo deste apagão, visto de onde a pessoa está. */
+export interface Shelter {
+  id: string
+  room: string
+  spot: string
+  /** O que falta para chegar: metros ou uma escada. */
+  way: string
+  /** Para onde virar, em radianos no sentido do relógio; 0 é em frente. */
+  turn: number
+  /** Quem já entrou nele. */
+  taken: string
+}
+
+export interface UiActions {
+  create(name: string): void
+  join(name: string, code: string): void
+  start(): void
+  character(id: string): void
+  again(): void
+  sound(): void
+  mic(): void
+  /** Pede a tela cheia. */
+  fill(): void
+  press(): void
+  release(): void
+  point(): void
+  /** Larga a casca de banana que está na mão. */
+  drop(): void
+  code(code: string): void
+  /** Os desenhos da arca, um algarismo para cada. */
+  symbols(code: string): void
+  pull(key: number): void
+  turn(minutes: number): void
+  ring(): void
+  notebook(): void
+  /** Abre ou fecha o mapa da casa inteira. */
+  map(): void
+  vote(code: string): void
+  /** A pista que a carta da arca vai mostrar a todos. */
+  letter(id: string): void
+  /** Toca o sino e chama todos para o hall. */
+  gather(): void
+  accuse(id: number): void
+  /** O painel fechou: devolve o controle ao jogador. */
+  closed(kind: string): void
+  tap(): void
+}
+
+export class Ui {
+  private screen = el('div', 'screen')
+  private hud = el('div', 'hud')
+  private panel = el('div', 'overlay')
+  private feed = el('div', 'feed')
+  private alertBox = el('div', 'alert')
+  private offline = el('div', 'offline', 'Sem conexão. Tentando voltar ao seu lugar…')
+  private clock = el('div', 'clock')
+  private chips = el('div', 'chips')
+  private goal = el('p', 'goal')
+  private micButton = button('', 'sound', () => {
+    this.actions.mic()
+    this.micButton.blur()
+  })
+  private puzzles: { info: Puzzle; now: PuzzleState }[] = []
+  private picked = ''
+  private urgent = ''
+  private wiresCard?: { dots: HTMLElement; status: HTMLElement; ask: HTMLElement; keys: HTMLElement }
+  private lastWires?: Wires
+  private caseChip = button('', 'chip crime', () => {
+    this.actions.notebook()
+    this.caseChip.blur()
+  })
+  private book: NotebookPanel
+  private case?: CaseView
+  private chestSlots?: { clear(): void; card: HTMLElement }
+  private mates = el('ul', 'mates')
+  private caption = el('p', 'caption')
+  private prompt = el('div', 'prompt')
+  private act = el('button', 'act')
+  private pointer = el('button', 'pointer', 'Apontar')
+  private toss = el('button', 'toss', 'Largar', el('br'), 'a casca')
+  private noise = el('div', 'noise', el('span', '', 'Seu barulho'), el('i', '', el('b')))
+  private cross = el('div', 'cross')
+  private slats = el('div', 'slats')
+  private count = el('div', 'count')
+  private shelters = el('ul', 'shelters')
+  private arrows: SVGElement[] = []
+  private sheltersKey = ''
+  private loader?: { box: HTMLElement; bar: HTMLElement; text: HTMLElement; timer: number }
+  /** O que o assassino diz por cima do convite. */
+  private bubble = el('p', 'bubble', welcome)
+  private soundButtons: HTMLButtonElement[] = []
+  private lobbyList?: HTMLElement
+  private lobbyStart?: HTMLButtonElement
+  private cast?: { buttons: Map<string, HTMLButtonElement>; trait: HTMLElement }
+  private clockFace?: { hour: SVGElement; minute: SVGElement; status: HTMLElement }
+  private captionTimer = 0
+  private alertTimer = 0
+  private matesKey = ''
+  private map: HouseMap
+  private meeting: MeetingBar
+  stick = el('div', 'stick')
+  knob = el('div', 'knob')
+  panelKind: '' | 'read' | 'cofre' | 'relogio' | 'disjuntor' | 'arca' | 'caderno' | 'carta' | 'fim' | 'papel' | 'sino' | 'contagem' | 'mapa' = ''
+
+  constructor(root: HTMLElement, private actions: UiActions, private muted: () => boolean) {
+    this.book = new NotebookPanel({ ...this.caseActions, close: () => this.closePanel() })
+    this.meeting = new MeetingBar((id) => {
+      actions.tap()
+      actions.accuse(id)
+    })
+    this.map = new HouseMap(() => {
+      actions.tap()
+      actions.map()
+      this.map.corner.blur()
+    })
+    this.stick.append(this.knob)
+    this.act.type = this.pointer.type = this.toss.type = 'button'
+    if (isTouch) this.toss.classList.add('round')
+    else this.toss.replaceChildren(el('kbd', '', 'B'), 'Largar a casca')
+    this.act.addEventListener('pointerdown', (e) => {
+      e.preventDefault()
+      this.act.setPointerCapture(e.pointerId)
+      actions.press()
+    })
+    for (const type of ['pointerup', 'pointercancel'] as const) this.act.addEventListener(type, () => actions.release())
+    this.pointer.addEventListener('pointerdown', (e) => {
+      e.preventDefault()
+      actions.point()
+    })
+    this.toss.addEventListener('pointerdown', (e) => {
+      e.preventDefault()
+      actions.drop()
+    })
+    for (const b of [this.act, this.pointer, this.toss]) b.addEventListener('contextmenu', (e) => e.preventDefault())
+
+    const left = el('div', 'hud-left', el('div', 'top', this.clock, this.caseChip), this.chips, this.goal)
+    const right = el('div', 'hud-right', el('div', 'switches', this.micButton, this.soundButton()), el('div', 'whereabouts', this.mates, this.map.corner))
+    this.setMic('off')
+    this.hud.append(this.slats, left, right, el('div', 'panic', this.count, this.shelters), this.cross, this.prompt, this.noise, this.toss, this.caption, this.meeting.box)
+    if (isTouch) this.hud.append(this.stick, this.act, this.pointer)
+    this.caption.setAttribute('aria-live', 'polite')
+    this.feed.setAttribute('aria-live', 'polite')
+
+    const turn = el('div', 'turn', el('div', 'turn-card',
+      el('h2', '', 'Vire o aparelho'),
+      el('p', '', 'A mansão cabe melhor na tela deitada.'),
+      button('Jogar em pé mesmo', 'quiet', () => turn.remove())))
+    // Fica no canto de qualquer tela enquanto o jogo não ocupa o aparelho todo.
+    const fill = button('', 'fill', () => {
+      this.actions.fill()
+      fill.blur()
+    })
+    fill.append(icon(corners))
+    if (!isTouch) fill.append(el('kbd', '', 'F'))
+    fill.title = 'Tela cheia'
+    root.style.setProperty('--fill', isTouch ? '46px' : '76px')
+    fill.setAttribute('aria-label', 'Tela cheia')
+    root.append(this.screen, this.hud, this.panel, this.feed, this.alertBox, this.offline, fill)
+    if (isTouch) root.append(turn)
+  }
+
+  /** Quanto da esquerda da tela o painel da sala de espera tapa. */
+  covered() {
+    if (document.body.dataset.screen !== 'lobby' || innerWidth < innerHeight) return 0
+    return (this.screen.firstElementChild as HTMLElement).offsetWidth * 0.86
+  }
+
+  private soundButton() {
+    const b = button('', 'sound', () => {
+      this.actions.sound()
+      this.paintSound()
+      b.blur() // senão a barra de espaço, que é ação no jogo, mexe no som
+    })
+    this.soundButtons.push(b)
+    this.paintSound()
+    return b
+  }
+
+  private paintSound() {
+    for (const b of this.soundButtons) b.textContent = this.muted() ? 'Ligar som' : 'Desligar som'
+  }
+
+  setMic(status: MicStatus) {
+    for (const b of [this.micButton, this.lobbyMic]) {
+      if (!b) continue
+      b.textContent = micText[status]
+      b.classList.toggle('live', status === 'on')
+    }
+  }
+
+  setFull(on: boolean) {
+    document.body.toggleAttribute('data-windowed', !on)
+  }
+
+  private lobbyMic?: HTMLButtonElement
+
+  home(code: string) {
+    document.body.dataset.screen = 'home'
+    const saved = localStorage.getItem('desconfia:nome') ?? ''
+    const name = el('input')
+    name.maxLength = 14
+    name.value = saved
+    name.setAttribute('autocomplete', 'nickname')
+    name.placeholder = 'Como te chamam?'
+    const field = el('label', 'field', el('span', '', 'Seu apelido'), name)
+    const error = el('p', 'error')
+    error.setAttribute('role', 'alert')
+    const ready = () => {
+      const value = name.value.trim()
+      if (!value) {
+        error.textContent = 'Escreva um apelido para o grupo saber quem é você.'
+        name.focus()
+        return ''
+      }
+      localStorage.setItem('desconfia:nome', value)
+      return value
+    }
+    const form = el('form', 'start', field)
+    form.noValidate = true
+    if (code) {
+      const go = el('button', 'primary', `Entrar na sala ${code}`)
+      form.append(go)
+      form.addEventListener('submit', (e) => {
+        e.preventDefault()
+        const n = ready()
+        if (n) this.actions.join(n, code)
+      })
+    } else {
+      const room = el('input', 'code')
+      room.maxLength = 5
+      room.placeholder = 'Código'
+      room.setAttribute('aria-label', 'Código da sala')
+      room.autocapitalize = 'characters'
+      room.autocomplete = 'off'
+      room.spellcheck = false
+      const create = el('button', 'primary', 'Criar sala')
+      const enter = button('Entrar', 'quiet', () => {
+        const n = ready()
+        const c = room.value.trim().toUpperCase()
+        if (n && c.length !== 5) error.textContent = 'O código da sala tem 5 letras.'
+        else if (n) this.actions.join(n, c)
+      })
+      form.append(create, el('div', 'or join', el('span', '', 'Já tem uma sala?'), room, enter))
+      form.addEventListener('submit', (e) => {
+        e.preventDefault()
+        if (document.activeElement === room && room.value) {
+          enter.click()
+          return
+        }
+        const n = ready()
+        if (n) this.actions.create(n)
+      })
+    }
+    form.append(error)
+    this.homeError = error
+    this.invitation(
+      el('div', 'pitch', el('h1', 'title', '(Des)Confia'), el('p', 'lead', 'Alguém morre à ', el('span', '', 'meia-noite.'), ' Dá para evitar, se vocês pararem de rir.')),
+      form,
+      el('div', 'foot', el('p', 'small', 'A conversa é pelo jogo mesmo: ele vai pedir o microfone. Use fone de ouvido.')))
+  }
+
+  /** O convite de papel no meio do hall, com o assassino espiando por cima. */
+  private invitation(...content: HTMLElement[]) {
+    const peeker = el('img', 'peeker')
+    peeker.src = '/img/espia.webp'
+    peeker.alt = ''
+    peeker.draggable = false
+    this.screen.replaceChildren(el('div', 'home', el('div', 'sheet', el('div', 'invitation', ...content), peeker, this.bubble)))
+  }
+
+  private homeError?: HTMLElement
+  showHomeError(text: string) {
+    if (this.homeError) this.homeError.textContent = text
+    this.busy(false)
+  }
+
+  /** Depois do clique, a tela segura a pessoa até a casa estar pronta. */
+  busy(on: boolean) {
+    this.screen.classList.toggle('busy', on)
+    for (const b of this.screen.querySelectorAll<HTMLButtonElement>('.start button')) b.disabled = on
+    const go = this.screen.querySelector<HTMLButtonElement>('.start .primary')
+    if (!go) return
+    go.dataset.label ??= go.textContent!
+    go.textContent = on ? (this.loader ? 'Só falta carregar…' : 'Entrando…') : go.dataset.label
+  }
+
+  /** `part` vai de 0 a 1. */
+  loading(part: number) {
+    if (!this.loader) {
+      const [bar, text] = [el('i'), el('p', 'loading-text')]
+      const track = el('div', 'loading-bar', bar)
+      const box = el('div', 'loading', track, text)
+      track.setAttribute('role', 'progressbar')
+      track.setAttribute('aria-label', 'Carregando a mansão')
+      let turn = Math.floor(Math.random() * excuses.length)
+      const next = () => (this.bubble.textContent = excuses[turn++ % excuses.length])
+      next()
+      this.loader = { box, bar, text, timer: window.setInterval(next, 4000) }
+      this.screen.querySelector('.foot')!.append(box)
+    }
+    const percent = Math.floor(part * 100)
+    this.loader.bar.style.transform = `scaleX(${part})`
+    this.loader.bar.parentElement!.setAttribute('aria-valuenow', String(percent))
+    this.loader.text.textContent = `Arrumando a mansão: ${percent}%`
+  }
+
+  /** Espera a pessoa pedir para tentar de novo. */
+  loadingFailed() {
+    return new Promise<void>((resolve) => {
+      this.loading(0)
+      this.loader!.text.replaceChildren('A conexão caiu no meio da arrumação. ', button('Tentar de novo', 'quiet', () => resolve()))
+    })
+  }
+
+  loaded() {
+    clearInterval(this.loader?.timer)
+    this.loader?.box.remove()
+    this.bubble.textContent = welcome
+    this.loader = undefined
+    if (this.screen.classList.contains('busy')) this.busy(true)
+  }
+
+  lobby(code: string, max: number) {
+    document.body.dataset.screen = 'lobby'
+    this.closePanel(false)
+    const link = `${location.origin}/s/${code}`
+    const shown = el('output', 'link', link.replace(/^https?:\/\//, ''))
+    const copy = button('Convidar', 'quiet', async () => {
+      try {
+        if (isTouch && navigator.share) {
+          await navigator.share({ title: '(Des)Confia', text: 'Entra na mansão comigo:', url: link })
+          return
+        }
+        await navigator.clipboard.writeText(link)
+        copy.textContent = 'Link copiado'
+        setTimeout(() => (copy.textContent = 'Convidar'), 2000)
+      } catch (e) {
+        if ((e as Error).name === 'AbortError') return
+        // Sem https o navegador não deixa copiar: seleciona o link para copiar à mão.
+        getSelection()?.selectAllChildren(shown)
+        copy.textContent = 'Copie o link ao lado'
+      }
+    })
+    this.lobbyList = el('ul', 'people')
+    const trait = el('p', 'trait')
+    trait.setAttribute('aria-live', 'polite')
+    const buttons = new Map(characters.map((c) => {
+      const face = el('img')
+      face.src = image(`rosto-${c.id}`).src
+      face.alt = c.label
+      face.draggable = false
+      const b = button('', 'face', () => {
+        this.actions.tap()
+        this.actions.character(c.id)
+      })
+      b.append(face)
+      b.style.setProperty('--tint', c.tint)
+      return [c.id, b]
+    }))
+    this.cast = { buttons, trait }
+    const cast = el('div', 'cast', ...buttons.values())
+    cast.setAttribute('role', 'group')
+    cast.setAttribute('aria-label', 'Escolha o seu personagem')
+    this.lobbyStart = button('', 'primary', () => this.actions.start())
+    this.lobbyMic = button(this.micButton.textContent!, `quiet ${this.micButton.classList.contains('live') ? 'live' : ''}`, () => this.actions.mic())
+    this.screen.replaceChildren(el('div', 'lobby',
+      el('h2', '', `Sala ${code}`),
+      el('div', 'invite', shown, copy),
+      el('div', 'pick', cast, trait),
+      this.lobbyList,
+      el('div', 'go', this.lobbyStart, this.lobbyMic),
+      controls(),
+      el('p', 'small', `Cabem até ${max} pessoas. Quanto mais gente, mais desconfiança.`)))
+  }
+
+  updateLobby(players: PlayerState[], you: number) {
+    if (!this.lobbyList || !this.lobbyStart) return
+    const key = players.map((p) => `${p.id}${p.on}${p.name}${p.character}${p.chose}`).join()
+    if (this.lobbyList.dataset.key !== key) {
+      this.paintCast(players, you)
+      this.lobbyList.dataset.key = key
+      this.lobbyList.replaceChildren(...players.map((p) => {
+        const li = el('li', p.on ? '' : 'away', p.name, p.id === you && el('small', '', 'você'), !p.on && el('small', '', 'caiu'))
+        li.style.setProperty('--tint', characterOf(p.character).tint)
+        return li
+      }))
+    }
+    const enough = players.filter((p) => p.on).length >= 2
+    this.lobbyStart.disabled = !enough
+    this.lobbyStart.textContent = enough ? 'Começar partida' : 'Falta mais uma pessoa'
+  }
+
+  private paintCast(players: PlayerState[], you: number) {
+    for (const [id, b] of this.cast!.buttons) {
+      const owner = players.find((p) => p.character === id)
+      b.disabled = !!owner && owner.id !== you && owner.chose // quem ganhou no sorteio cede o lugar
+      b.setAttribute('aria-pressed', String(owner?.id === you))
+      b.title = b.disabled ? `${characterOf(id).label}: já é de ${owner!.name}` : characterOf(id).label
+    }
+    const mine = characterOf(players.find((p) => p.id === you)?.character)
+    this.cast!.trait.replaceChildren(el('strong', '', `${mine.label}. `), mine.trait)
+  }
+
+  game() {
+    document.body.dataset.screen = 'game'
+    this.screen.replaceChildren()
+    this.lobbyList = undefined
+    this.closePanel(false)
+  }
+
+  updateHud(s: { left: number; paused: boolean; urgent: string; players: Mate[]; you: number; isOpen: (door: string) => boolean; closet: boolean; hidden: boolean }) {
+    // Cada minuto do relógio da tela é um minuto de verdade, e o último mostra os segundos.
+    const left = Math.max(0, Math.ceil(s.left))
+    const two = (n: number) => String(n).padStart(2, '0')
+    const time = left > 60 ? `23:${two(60 - Math.ceil(left / 60))}` : left ? `23:59:${two(60 - left)}` : '00:00'
+    if (this.clock.textContent !== time) this.clock.textContent = time
+    this.clock.classList.toggle('late', left <= 60)
+    const urgent = s.paused ? 'Relógio parado: falta gente na sala.' : s.urgent
+    if (urgent !== this.urgent) {
+      this.urgent = urgent
+      this.paintGoal()
+    }
+    this.slats.classList.toggle('on', s.closet)
+    this.hud.classList.toggle('hiding', s.hidden)
+    this.map.update(s.players, s.you, s.isOpen, this.panelKind === 'mapa')
+    const key = s.players.map((p) => `${p.id}${p.on}${p.talking}${p.place}${!!p.closet}${p.soup}${p.bell}${p.name}`).join()
+    if (key !== this.matesKey) {
+      this.matesKey = key
+      this.micButton.classList.toggle('talking', !!s.players.find((p) => p.id === s.you)?.talking)
+      const [self, others] = [s.players.filter((p) => p.id === s.you), s.players.filter((p) => p.id !== s.you)]
+      this.mates.replaceChildren(...[...self, ...others].map((p) => {
+        const note = [!p.on && 'caiu', p.closet && 'no armário', p.place, soupText[p.soup], p.bell && 'com o sino'].filter(Boolean).join(', ')
+        const li = el('li', `${p.talking ? 'talking' : ''} ${p.closet ? 'jailed' : ''}`, icon(speaker), p.id === s.you ? 'Você' : p.name, note && el('small', '', note))
+        li.style.setProperty('--tint', characterOf(p.character).tint)
+        return li
+      }))
+    }
+  }
+
+  private get caseActions() {
+    const { vote, letter, tap } = this.actions
+    return { vote, letter, tap }
+  }
+
+  /** Partida nova: o caderno perde os riscos da anterior. */
+  newCase() {
+    this.book.reset()
+  }
+
+  /** O que se sabe do crime. Mexe no botão do caderno, no objetivo e no painel que estiver aberto. */
+  updateCase(view: CaseView) {
+    this.case = view
+    const { clues, voting } = view.book
+    const loose = clues.some((c) => c.out && !c.owner)
+    this.caseChip.className = `chip crime ${voting ? 'call' : loose ? 'loose' : ''}`
+    this.caseChip.setAttribute('aria-label', voting ? 'Responder no caderno' : 'Abrir o caderno de pistas')
+    this.caseChip.replaceChildren(voting ? 'Responder' : 'Caderno', el('small', '', `${clues.filter((c) => c.owner).length}/${clues.length}`), isTouch ? '' : el('kbd', '', 'C'))
+    if (this.panelKind === 'caderno') this.book.update(view)
+    this.paintGoal()
+  }
+
+  notebook() {
+    if (this.case) this.openPanel('caderno', this.book.open(this.case))
+  }
+
+  letter() {
+    if (this.case) this.openPanel('carta', letterCard(this.case, { ...this.caseActions, close: () => this.closePanel() }))
+  }
+
+  setHouse(house: House, places: Place[]) {
+    this.map.setHouse(house, places)
+  }
+
+  atlas() {
+    this.openPanel('mapa', this.map.card(this.closeButton('Fechar')))
+  }
+
+  /** Quantos enigmas existem, quais já foram e o que falta em cada um. */
+  updatePuzzles(list: Puzzle[], now: PuzzleState[]) {
+    this.puzzles = list.map((info) => ({ info, now: now.find((n) => n.id === info.id)! })).filter((p) => p.now)
+    const current = this.puzzles.find((p) => p.info.id === this.picked)
+    if (!current || current.now.done || !current.now.open) this.picked = this.puzzles.find((p) => p.now.open && !p.now.done)?.info.id ?? ''
+    const missing = this.puzzles.filter((p) => !p.now.done).length
+    this.chips.replaceChildren(
+      el('p', 'missing', !missing ? 'Falta a resposta' : missing === 1 ? 'Falta 1 enigma' : `Faltam ${missing} de ${this.puzzles.length} enigmas`),
+      ...this.puzzles.map(({ info, now }, i) => {
+        const mark = now.done ? icon(tick) : !now.open ? icon(padlock) : now.total ? el('small', '', `${now.found}/${now.total}`) : null
+        const b = button('', `chip ${now.done ? 'done' : now.open ? 'open' : 'shut'}`, () => {
+          this.pickPuzzle(i)
+          b.blur()
+        })
+        b.append(info.label, ...(mark ? [mark] : []))
+        b.setAttribute('aria-label', `${info.label}: ${now.done ? 'resolvido' : now.open ? 'aberto' : 'trancado'}`)
+        return b
+      }),
+    )
+    this.paintGoal()
+  }
+
+  pickPuzzle(index: number) {
+    if (this.hud.classList.contains('gathered')) return this.meeting.pick(index)
+    const p = this.puzzles[index]
+    if (!p) return
+    this.picked = p.info.id
+    this.paintGoal()
+  }
+
+  private paintGoal() {
+    this.puzzles.forEach((p, i) => this.chips.querySelectorAll('.chip')[i]?.classList.toggle('picked', p.info.id === this.picked))
+    const p = this.puzzles.find((p) => p.info.id === this.picked)
+    this.goal.classList.toggle('urgent', !!this.urgent)
+    const book = this.case?.book
+    const loose = this.puzzles.filter(({ info }) => this.case?.clues.some((c) => c.puzzle === info.id && book!.clues.some((s) => s.id === c.id && s.out && !s.owner)))
+    const left = loose.length ? el('strong', '', ` Pista sem dono: ${loose.map((p) => p.info.label).join(', ')}.`) : ''
+    if (book?.voting && !this.urgent && (!p || p.now.done)) {
+      this.goal.replaceChildren(book.letter ? '' : 'A carta da arca confirma uma pista. ', 'Respondam no caderno quem, onde e como.', left)
+      return
+    }
+    if (this.urgent || !p) {
+      this.goal.textContent = this.urgent
+      return
+    }
+    const { info, now } = p
+    if (now.done) this.goal.textContent = `${info.label}: resolvido!`
+    else if (!now.open) this.goal.textContent = `${info.label}: trancado. Resolvam os outros primeiro.`
+    else this.goal.replaceChildren(info.goal, now.total ? el('strong', '', ` ${now.found} de ${now.total} ${info.clues}.`) : '', left)
+  }
+
+  /** Segundos até o assassino entrar; 0 esconde o contador. */
+  countdown(seconds: number) {
+    const text = seconds ? String(seconds) : ''
+    if (this.count.dataset.text === text) return
+    this.count.dataset.text = text
+    this.count.classList.toggle('last', seconds <= 3)
+    this.count.replaceChildren(...(text ? [el('span', '', 'Ele chega em'), el('b', '', text)] : []))
+    document.body.toggleAttribute('data-counting', !!text)
+  }
+
+  /** Onde ainda dá para se esconder, com uma seta para cada lugar. Lista vazia esconde tudo. */
+  updateShelters(list: Shelter[]) {
+    const key = list.map((s) => `${s.id}${s.way}${s.taken}`).join()
+    if (key !== this.sheltersKey) {
+      this.sheltersKey = key
+      this.arrows = list.map(() => icon(arrow))
+      this.shelters.replaceChildren(...list.map((s, i) => {
+        const li = el('li', s.taken ? 'taken' : '')
+        li.append(this.arrows[i], el('b', '', s.room), el('small', '', s.taken ? `${s.taken} chegou antes` : `${s.spot}, ${s.way}`))
+        return li
+      }))
+      this.hud.classList.toggle('hunted', !!list.length)
+    }
+    list.forEach((s, i) => (this.arrows[i].style.transform = `rotate(${s.turn}rad)`))
+  }
+
+  /** Mostra que há uma casca de banana na mão, pronta para largar. */
+  setPeel(on: boolean) {
+    this.toss.classList.toggle('on', on)
+  }
+
+  /** O barulho de quem está escondido: em 1, o assassino ouve. undefined esconde a barra. */
+  setNoise(level?: number) {
+    this.noise.classList.toggle('on', level !== undefined)
+    if (level === undefined) return
+    this.noise.classList.toggle('loud', level >= 1)
+    this.noise.style.setProperty('--level', String(Math.min(1, level * 0.7)))
+  }
+
+  setAction(text: string) {
+    if (this.prompt.dataset.text !== text) {
+      this.prompt.dataset.text = text
+      this.prompt.replaceChildren(...(text ? [isTouch ? '' : el('kbd', '', 'E'), text] : []))
+    }
+    const label = text.split(' ').slice(0, 1).join('') || 'Ação'
+    if (this.act.textContent !== label) this.act.textContent = label
+    this.act.classList.toggle('ready', !!text)
+    this.cross.classList.toggle('ready', !!text)
+  }
+
+  say(text: string) {
+    this.caption.textContent = text
+    clearTimeout(this.captionTimer)
+    this.captionTimer = window.setTimeout(() => (this.caption.textContent = ''), 3200)
+  }
+
+  toast(text: string) {
+    const t = el('p', '', text)
+    this.feed.append(t)
+    while (this.feed.children.length > 3) this.feed.firstChild!.remove()
+    setTimeout(() => t.remove(), 4600)
+  }
+
+  alert(text: string) {
+    this.alertBox.textContent = text
+    this.alertBox.classList.add('on')
+    clearTimeout(this.alertTimer)
+    this.alertTimer = window.setTimeout(() => this.alertBox.classList.remove('on'), 3200)
+  }
+
+  setOnline(on: boolean) {
+    this.offline.classList.toggle('on', !on)
+  }
+
+  message(heading: string, text: string) {
+    document.body.dataset.screen = 'home'
+    this.closePanel(false)
+    this.invitation(el('div', 'pitch', el('h2', '', heading), el('p', 'lead', text)), el('div', 'start', button('Voltar ao início', 'primary', () => (location.href = '/'))))
+    this.bubble.textContent = 'Já vão? Eu nem comecei.'
+  }
+
+  private openPanel(kind: Ui['panelKind'], card: HTMLElement) {
+    this.panelKind = kind
+    this.panel.replaceChildren(card)
+    this.panel.classList.add('on')
+    card.querySelector<HTMLElement>('[data-focus]')?.focus({ preventScroll: true })
+  }
+
+  closePanel(tell = true) {
+    if (!this.panelKind) return
+    const kind = this.panelKind
+    this.panelKind = ''
+    this.clockFace = this.wiresCard = this.chestSlots = undefined
+    this.panel.classList.remove('on')
+    this.panel.replaceChildren()
+    if (tell) this.actions.closed(kind)
+  }
+
+  private closeButton(text: string) {
+    const b = button(text, 'quiet', () => this.closePanel())
+    b.dataset.focus = ''
+    return b
+  }
+
+  /** Um lado do painel: o que fazer nele e o que a pessoa já leu que pode servir. */
+  private crib(heading: string, hint: string, kinds: Kind[], ...rest: HTMLElement[]) {
+    const memos = (this.case?.book.memos ?? []).filter((m) => kinds.includes(m.kind))
+    return el('div', 'crib', el('h2', '', heading), el('p', '', hint), memos.length ? memoList(memos) : '', ...rest)
+  }
+
+  /** O papel secreto desta pessoa. */
+  role(saboteur: boolean) {
+    this.openPanel('papel', roleCard(saboteur, this.closeButton('Entendi')))
+  }
+
+  bell() {
+    this.openPanel('sino', bellCard(() => {
+      this.closePanel()
+      this.actions.gather()
+    }, this.closeButton('Deixar quieto')))
+  }
+
+  /** A reunião em andamento, ou null fora dela. */
+  updateMeeting(m: MeetingState | null, players: PlayerState[], you: number) {
+    this.hud.classList.toggle('gathered', !!m)
+    this.meeting.update(m, players, you)
+  }
+
+  tally(t: Tally, name: (id: number) => string, you: number) {
+    const card = tallyCard(t, name, you, this.closeButton('Voltar ao jogo'))
+    this.openPanel('contagem', card)
+    setTimeout(() => card.isConnected && this.closePanel(), 12000) // o assassino não espera ninguém ler
+  }
+
+  read(heading: string, text: string, lie = '') {
+    this.openPanel('read', el('div', 'card paper', el('h2', '', heading), ...text.split('\n\n').map((p) => el('p', '', p)), lie && lieNote(lie), el('div', 'noted', this.closeButton('Fechar'), el('small', '', 'Anotado no seu caderno.'))))
+  }
+
+  safe() {
+    let typed = ''
+    const slots = el('div', 'slots')
+    slots.setAttribute('aria-live', 'polite')
+    const paint = () => slots.replaceChildren(...[0, 1, 2, 3].map((i) => el('span', '', typed[i] ?? '')))
+    const type = (d: string) => {
+      this.actions.tap()
+      typed = d === '<' ? typed.slice(0, -1) : (typed + d).slice(0, 4)
+      paint()
+      if (typed.length === 4) {
+        const code = typed
+        setTimeout(() => {
+          this.actions.code(code)
+          typed = ''
+          paint()
+        }, 220)
+      }
+    }
+    paint()
+    const keys = el('div', 'keys', ...'1234567890'.split('').map((d) => button(d, '', () => type(d))))
+    const erase = button('Apagar', 'wide', () => type('<'))
+    keys.append(erase)
+    const card = el('div', 'card safe', this.crib('Cofre da biblioteca', 'Quatro números, na ordem do poema do quadro.', ['quadro', 'livro'], this.closeButton('Sair do cofre')), el('div', 'pad', slots, keys))
+    card.addEventListener('keydown', (e) => {
+      if (/^\d$/.test(e.key)) type(e.key)
+      if (e.key === 'Backspace') type('<')
+    })
+    this.openPanel('cofre', card)
+  }
+
+  /** Um dos dois quadros de luz. O que ele mostra chega em updateWires. */
+  wires() {
+    const [dots, status, ask] = [el('div', 'dots'), el('p', 'status'), el('div', 'ask')]
+    status.setAttribute('aria-live', 'polite')
+    const keys = el('div', 'wire-keys', ...wireKeys.map((k, i) => {
+      const b = button('', 'wire', () => {
+        this.actions.tap()
+        this.actions.pull(i)
+      })
+      b.append(icon(k.path))
+      b.style.setProperty('--tint', k.tint)
+      b.setAttribute('aria-label', k.name)
+      b.title = k.name
+      return b
+    }))
+    this.wiresCard = { dots, status, ask, keys }
+    this.openPanel('disjuntor', el('div', 'card wires', el('div', 'wires-text', el('h2', '', 'Quadro de luz'), dots, status, this.closeButton('Largar o quadro')), el('div', 'wires-side', ask, keys)))
+    if (this.lastWires) this.updateWires(this.lastWires)
+  }
+
+  updateWires(w: Wires) {
+    this.lastWires = w
+    if (!this.wiresCard) return
+    const { dots, status, ask, keys } = this.wiresCard
+    dots.replaceChildren(...Array.from({ length: w.total }, (_, i) => el('i', i < w.step ? 'on' : '')))
+    dots.setAttribute('aria-label', `${w.step} de ${w.total} chaves certas`)
+    status.textContent = w.alone
+      ? 'Este quadro não faz nada sozinho. Falta alguém no outro, do outro lado do porão.'
+      : w.yours
+        ? 'É a sua vez! O outro quadro está mostrando qual chave você puxa. Pergunte.'
+        : 'Vez do outro quadro. Diga qual chave a pessoa tem que puxar:'
+    status.classList.toggle('ok', !w.alone)
+    const k = wireKeys[w.key]
+    ask.replaceChildren(...(k ? [icon(k.path), el('strong', '', k.name)] : []))
+    ask.style.setProperty('--tint', k?.tint ?? 'transparent')
+    ask.hidden = !k
+    keys.classList.toggle('mine', !w.alone && w.yours)
+    for (const b of keys.querySelectorAll('button')) b.disabled = w.alone || !w.yours
+  }
+
+  /** A arca pede os desenhos na ordem dos rabiscos. */
+  chest(size: number) {
+    let typed = ''
+    const slots = el('div', 'slots pictures')
+    slots.setAttribute('aria-live', 'polite')
+    const drawing = (i: number) => {
+      const img = el('img')
+      img.src = image(`simbolo-${i}`).src
+      img.alt = symbolNames[i]
+      img.draggable = false
+      return img
+    }
+    const paint = () => slots.replaceChildren(...Array.from({ length: size }, (_, i) => el('span', '', typed[i] ? drawing(Number(typed[i])) : String(i + 1))))
+    const type = (d: string) => {
+      if (typed.length === size) return
+      this.actions.tap()
+      typed += d
+      paint()
+      if (typed.length === size) setTimeout(() => this.actions.symbols(typed), 350)
+    }
+    const clear = () => {
+      typed = ''
+      paint()
+    }
+    paint()
+    const keys = el('div', 'symbols', ...symbolNames.map((name, i) => {
+      const b = button('', '', () => type(String(i)))
+      b.append(drawing(i))
+      b.title = name
+      return b
+    }))
+    const card = el('div', 'card chest',
+      this.crib('A arca do sótão', `${size} desenhos, na ordem dos rabiscos das paredes.`, ['marca'],
+        el('div', 'turns', button('Apagar', '', clear), this.closeButton('Sair da arca'))), el('div', 'pad', slots, keys))
+    this.chestSlots = { clear, card }
+    this.openPanel('arca', card)
+  }
+
+  /** A arca espirrou: sacode o painel e limpa os desenhos. */
+  shakeOff() {
+    this.chestSlots?.clear()
+    this.chestSlots?.card.animate([{ transform: 'none' }, { transform: 'translateX(-14px) rotate(-1.5deg)' }, { transform: 'translateX(12px) rotate(1deg)' }, { transform: 'none' }], { duration: 260, iterations: 2 })
+  }
+
+  turnClock() {
+    const svg = document.createElementNS(NS, 'svg')
+    svg.setAttribute('viewBox', '-100 -100 200 200')
+    svg.setAttribute('role', 'img')
+    svg.setAttribute('aria-label', 'Mostrador do relógio')
+    const line = (cls: string, y1: number, y2: number, turn = 0) => {
+      const l = document.createElementNS(NS, 'line')
+      l.setAttribute('class', cls)
+      l.setAttribute('y1', String(y1))
+      l.setAttribute('y2', String(y2))
+      if (turn) l.setAttribute('transform', `rotate(${turn})`)
+      svg.append(l)
+      return l
+    }
+    const face = document.createElementNS(NS, 'circle')
+    face.setAttribute('r', '96')
+    svg.append(face)
+    for (let i = 0; i < 12; i++) line(i % 3 ? 'mark' : 'mark big', -88, i % 3 ? -80 : -74, i * 30)
+    for (const [text, x, y] of [['12', 0, -56], ['3', 60, 1], ['6', 0, 60], ['9', -60, 1]] as const) {
+      const t = document.createElementNS(NS, 'text')
+      t.setAttribute('x', String(x))
+      t.setAttribute('y', String(y))
+      t.textContent = text
+      svg.append(t)
+    }
+    const hour = line('hand hour', 8, -44)
+    const minute = line('hand minute', 12, -70)
+    const status = el('p', 'status')
+    status.setAttribute('aria-live', 'polite')
+    this.clockFace = { hour, minute, status }
+    const turn = (label: string, minutes: number) => button(label, '', () => this.actions.turn(minutes))
+    this.openPanel('relogio', el('div', 'card dial', this.crib('O relógio parado', 'Ponham a hora em que ele parou.', ['carta'], this.closeButton('Sair do relógio')), svg, el('div', 'dial-side',
+      status,
+      el('div', 'turns', turn('− 1 hora', -60), turn('+ 1 hora', 60), turn('− 5 min', -5), turn('+ 5 min', 5)),
+      button('É esta hora', 'primary', () => this.actions.ring()))))
+  }
+
+  updateClock(hands: number, holder: string) {
+    if (!this.clockFace) return
+    this.clockFace.hour.setAttribute('transform', `rotate(${hands / 2})`)
+    this.clockFace.minute.setAttribute('transform', `rotate(${(hands % 60) * 6})`)
+    const text = holder ? `${holder} está segurando a alavanca. Rápido!` : 'Travado. Alguém precisa segurar a alavanca, do outro lado do hall.'
+    if (this.clockFace.status.textContent !== text) this.clockFace.status.textContent = text
+    this.clockFace.status.classList.toggle('ok', !!holder)
+  }
+
+  end(e: End, you: number) {
+    const answered = e.crime.some((c) => c.said)
+    const mine = e.saboteur === you
+    const culprit = e.ranking.find((r) => r.id === e.saboteur)
+    const title = mine ? (e.won ? 'Salvaram a vítima. Que fracasso!' : 'Deu certo! Ouviu o grito?')
+      : e.won ? 'Vocês salvaram a vítima!' : answered ? 'Resposta errada. Ouviram o grito?' : 'Meia-noite. Ouviram o grito?'
+    const reveal = mine ? 'Você era o sabotador, e agora todo mundo sabe.' : culprit ? `O sabotador era ${culprit.name}.` : 'O sabotador fugiu antes do fim.'
+    const list = el('ol', 'ranking')
+    for (const r of e.ranking) {
+      const li = el('li', [r.id === you && 'you', r.id === e.saboteur && 'culprit'].filter(Boolean).join(' '), el('strong', '', r.name), el('span', '', r.title), el('b', '', `${r.score}`))
+      li.style.setProperty('--tint', characterOf(r.character).tint)
+      list.append(li)
+    }
+    const again = button('Jogar de novo', 'primary', () => this.actions.again())
+    again.dataset.focus = ''
+    this.openPanel('fim', el('div', `card end ${e.won ? 'won' : 'lost'}`,
+      el('div', 'end-text',
+        el('h2', '', title),
+        e.saboteur > 0 && el('p', 'reveal', reveal),
+        el('dl', 'verdict', ...e.crime.flatMap((c) => [
+          el('dt', '', c.label),
+          el('dd', '', el('strong', '', c.truth), answered && c.said !== c.truth && el('s', '', c.said)),
+        ])),
+        el('p', '', e.won
+          ? `Ainda sobraram ${duration(e.left)}. O assassino pediu para não contar a ninguém.`
+          : answered ? 'Era uma chance só. A vítima mandou lembranças.'
+            : `Vocês resolveram ${e.solved} de ${e.total} enigmas. ${e.answer}`),
+        again),
+      el('div', '', el('h3', '', 'Ranking da partida'), list)))
+  }
+}
+
+function duration(seconds: number) {
+  const m = Math.floor(seconds / 60)
+  const s = Math.floor(seconds % 60)
+  const parts = []
+  if (m) parts.push(`${m} ${m === 1 ? 'minuto' : 'minutos'}`)
+  if (s || !m) parts.push(`${s} ${s === 1 ? 'segundo' : 'segundos'}`)
+  return parts.join(' e ')
+}

@@ -1,0 +1,223 @@
+package game
+
+import (
+	"errors"
+	"maps"
+	"math/rand/v2"
+	"slices"
+)
+
+// savedVersion muda quando uma partida guardada pela versão anterior deixaria de fazer sentido.
+const savedVersion = 1
+
+// ErrSaved diz que a partida guardada é de outra versão das regras, ou de um cenário que não existe mais.
+var ErrSaved = errors.New("partida guardada em um formato que não dá para continuar")
+
+// Saved é uma partida inteira em dados simples, para guardar fora da memória e continuar depois.
+// Leva todos os segredos: nunca vai para o navegador. TestSaveKeepsEverything avisa se faltar um campo.
+type Saved struct {
+	Version  int
+	Scenario string
+	Phase    Phase
+	Round    int
+	Left     float64
+	NextID   int
+	Players  []SavedPlayer
+	Result   End
+
+	// O que foi sorteado
+	Finds     []Object
+	Pages     map[string]SavedPage
+	Code      string
+	RightTime int
+	Symbols   []int
+	Answers   map[string]string
+	Truth     []int
+	Clues     map[string]SavedPage
+	Lies      map[string]string
+	Saboteur  int
+
+	// Até onde o grupo chegou
+	Done, Doors map[string]bool
+	Found       map[string]map[string]bool
+	Idle        float64
+	Turn        int
+	Lever       int
+	Hands       int
+	WiresAt     [2]int
+	WiresOrder  []int
+	WiresStep   int
+	Owners      map[string]int
+	OpenClues   map[string]bool
+	Letter      bool
+	Voting      bool
+	Marks       map[int][]int
+	Tied        []string
+	Said        []int
+	Meeting     float64
+	Accusations map[int]int
+
+	Hides  []string
+	Peels  []Peel
+	Killer SavedKiller
+}
+
+type SavedPage struct {
+	Title, Text, Helps string
+	Clue               bool
+}
+
+type SavedPlayer struct {
+	ID                           int
+	Name, Character, Token       string
+	Chose, Connected             bool
+	Gone                         float64
+	Pos, Back                    Vec
+	Yaw, Budget, Grace           float64
+	Run, Fall, Loose, HidNow     bool
+	Hide, Closet, Panel          string
+	LockedPass                   int
+	Knows                        map[string]bool
+	Memos                        []Memo
+	Solved, Freed, Hid, Escaped  int
+	Caught, Cuckoo, Pages, Falls int
+	Bangs, Shocks                int
+	Walked                       float64
+	Right                        bool
+	Tricks, Toppled              int
+	Giggles, Sips                int
+	Peel                         bool
+	Taste, LastTaste             string
+	TasteLeft, Hic               float64
+	Bell, Sharp                  bool
+}
+
+type SavedKiller struct {
+	State            int
+	Timer            float64
+	Pass, Cue        int
+	Route            string
+	Pos              Vec
+	Yaw, Fall, Gloat float64
+	Next, Trip       int
+	Path             []Vec // o desvio até quem fez barulho
+	PathNext, Nose   int
+	Sniff            float64
+	Prey, Visits     int
+	Chased, Listen   float64
+}
+
+// Save tira um retrato da partida. Nada nele é dividido com a partida, que continua andando.
+func (g *Game) Save() Saved {
+	f, k := g.file, g.killer
+	s := Saved{
+		Version: savedVersion, Scenario: g.scenario.ID, Phase: g.phase, Round: g.round, Left: g.left, NextID: g.nextID, Result: g.result,
+		Finds: slices.Clone(g.finds), Pages: savePages(g.mystery.pages), Code: g.mystery.code, RightTime: g.mystery.hands,
+		Symbols: slices.Clone(g.mystery.symbols), Answers: maps.Clone(g.mystery.answers), Truth: slices.Clone(f.truth), Clues: savePages(f.pages),
+		Lies: maps.Clone(f.lies), Saboteur: g.saboteur, Meeting: g.meeting.left, Accusations: maps.Clone(g.meeting.votes),
+		Done: maps.Clone(g.done.done), Doors: maps.Clone(g.done.open), Found: map[string]map[string]bool{}, Idle: g.done.idle, Turn: g.done.turn,
+		Lever: g.lever, Hands: g.hands, WiresAt: g.wires.at, WiresOrder: slices.Clone(g.wires.order), WiresStep: g.wires.step,
+		Owners: maps.Clone(f.owner), OpenClues: maps.Clone(f.open), Letter: f.letter,
+		Voting: f.voting, Marks: map[int][]int{}, Tied: slices.Clone(f.tied), Said: slices.Clone(f.said),
+		Hides: slices.Clone(g.hides),
+		Peels: slices.Clone(g.peels),
+		Killer: SavedKiller{int(k.state), k.timer, k.pass, k.cue, k.route.ID, k.pos, k.yaw, k.fall, k.gloat, k.next, k.trip,
+			slices.Clone(k.path), k.detour.next, k.nose, k.sniff, k.prey, k.visits, k.chased, k.listen},
+	}
+	for id, found := range g.done.found {
+		s.Found[id] = maps.Clone(found)
+	}
+	for id, marks := range f.marks {
+		s.Marks[id] = slices.Clone(marks)
+	}
+	for _, p := range g.players {
+		s.Players = append(s.Players, SavedPlayer{
+			ID: p.id, Name: p.name, Character: p.character, Token: p.token, Chose: p.chose, Connected: p.connected, Gone: p.gone,
+			Pos: p.pos, Back: p.back, Yaw: p.yaw, Budget: p.budget, Grace: p.grace, Run: p.run, Fall: p.fall, Loose: p.loose, HidNow: p.hidNow,
+			Hide: p.hide, Closet: p.closet, Panel: p.panel, LockedPass: p.lockedPass, Knows: maps.Clone(p.knows), Memos: slices.Clone(p.memos),
+			Solved: p.solved, Freed: p.freed, Hid: p.hid, Escaped: p.escaped, Caught: p.caught, Cuckoo: p.cuckoo, Pages: p.pages, Falls: p.falls,
+			Bangs: p.bangs, Shocks: p.shocks, Walked: p.walked, Right: p.right,
+			Tricks: p.tricks, Toppled: p.toppled, Giggles: p.giggles, Sips: p.sips, Peel: p.peel,
+			Taste: p.taste, LastTaste: p.last, TasteLeft: p.soup.left, Hic: p.hic, Bell: p.bell, Sharp: p.sharp,
+		})
+	}
+	return s
+}
+
+// Restore continua uma partida guardada. Todos voltam desconectados, cada um no seu lugar, e o tempo só anda quando houver gente.
+func Restore(cfg Config, s Saved, rng *rand.Rand) (*Game, error) {
+	g, err := load(cfg, s, rng)
+	if err != nil {
+		return nil, err
+	}
+	for _, p := range slices.Clone(g.players) {
+		if p.connected {
+			g.Leave(p.id)
+		}
+	}
+	g.out = nil // ninguém está ouvindo ainda
+	return g, nil
+}
+
+func load(cfg Config, s Saved, rng *rand.Rand) (*Game, error) {
+	scenario, ok := FindScenario(s.Scenario)
+	if !ok || s.Version != savedVersion {
+		return nil, ErrSaved
+	}
+	k := s.Killer
+	g := New(cfg, scenario, rng)
+	g.phase, g.round, g.left, g.nextID, g.result = s.Phase, s.Round, s.Left, s.NextID, s.Result
+	g.finds, g.hides, g.peels, g.lever, g.hands = s.Finds, s.Hides, s.Peels, s.Lever, s.Hands
+	g.mystery = Mystery{pages: loadPages(s.Pages), code: s.Code, hands: s.RightTime, symbols: s.Symbols, answers: s.Answers}
+	g.done = progress{done: filled(s.Done), open: filled(s.Doors), found: filled(s.Found), idle: s.Idle, turn: s.Turn}
+	g.saboteur, g.meeting = s.Saboteur, meeting{left: s.Meeting, votes: s.Accusations}
+	g.wires = wires{at: s.WiresAt, order: s.WiresOrder, step: s.WiresStep}
+	g.file = caseFile{crime: crime{truth: s.Truth, pages: loadPages(s.Clues), lies: s.Lies}, owner: filled(s.Owners), open: filled(s.OpenClues), letter: s.Letter,
+		vote: vote{voting: s.Voting, marks: filled(s.Marks), tied: s.Tied, said: s.Said}}
+	g.killer = killer{state: killerState(k.State), timer: k.Timer, pass: k.Pass, cue: k.Cue, pos: k.Pos, yaw: k.Yaw, next: k.Next, trip: k.Trip, fall: k.Fall, gloat: k.Gloat,
+		detour: detour{path: k.Path, next: k.PathNext, nose: k.Nose, sniff: k.Sniff, prey: k.Prey, visits: k.Visits, chased: k.Chased, listen: k.Listen}}
+	if i := slices.IndexFunc(scenario.routes, func(r Route) bool { return r.ID == k.Route }); i >= 0 {
+		g.killer.route = scenario.routes[i]
+	} else if g.killer.state != resting {
+		return nil, ErrSaved // o caminho em que ele estava não existe mais
+	}
+	for _, p := range s.Players {
+		g.players = append(g.players, &player{
+			id: p.ID, name: p.Name, character: p.Character, token: p.Token, chose: p.Chose, connected: p.Connected, gone: p.Gone,
+			pos: p.Pos, back: p.Back, yaw: p.Yaw, budget: p.Budget, grace: p.Grace, run: p.Run, fall: p.Fall, loose: p.Loose, hidNow: p.HidNow,
+			hide: p.Hide, closet: p.Closet, panel: p.Panel, lockedPass: p.LockedPass, knows: filled(p.Knows), memos: p.Memos,
+			peel: p.Peel, bell: p.Bell, soup: soup{taste: p.Taste, last: p.LastTaste, left: p.TasteLeft, hic: p.Hic},
+			stats: stats{solved: p.Solved, freed: p.Freed, hid: p.Hid, escaped: p.Escaped, caught: p.Caught, cuckoo: p.Cuckoo, pages: p.Pages, falls: p.Falls,
+				bangs: p.Bangs, shocks: p.Shocks, walked: p.Walked, right: p.Right,
+				tricks: p.Tricks, toppled: p.Toppled, giggles: p.Giggles, sips: p.Sips, sharp: p.Sharp},
+		})
+	}
+	if g.phase != Lobby {
+		g.setHouse()
+	}
+	return g, nil
+}
+
+// filled troca um mapa que veio vazio por um em que dá para escrever.
+func filled[K comparable, V any](m map[K]V) map[K]V {
+	if m == nil {
+		return map[K]V{}
+	}
+	return m
+}
+
+func savePages(pages map[string]page) map[string]SavedPage {
+	saved := make(map[string]SavedPage, len(pages))
+	for id, p := range pages {
+		saved[id] = SavedPage{p.Title, p.Text, p.helps, p.clue}
+	}
+	return saved
+}
+
+func loadPages(saved map[string]SavedPage) map[string]page {
+	pages := make(map[string]page, len(saved))
+	for id, p := range saved {
+		pages[id] = page{p.Title, p.Text, p.Helps, p.Clue}
+	}
+	return pages
+}

@@ -1,0 +1,421 @@
+package transport
+
+import (
+	"encoding/json"
+	"fmt"
+
+	"desconfia/server/internal/game"
+	"desconfia/server/internal/rooms"
+)
+
+// O formato das mensagens, igual ao de web/src/types.ts. O campo "t" diz o tipo.
+
+type hello struct {
+	T     string `json:"t"`
+	Name  string `json:"name"`
+	Token string `json:"token"`
+}
+
+// action é tudo que o navegador pode pedir.
+type action struct {
+	Kind  string  `json:"t"`
+	X     float64 `json:"x"`
+	Y     float64 `json:"y"`
+	Z     float64 `json:"z"`
+	Yaw   float64 `json:"yaw"`
+	Run   bool    `json:"run"`
+	Fall  bool    `json:"fall"`
+	ID    string  `json:"id"`
+	Code  string  `json:"code"`
+	Turn  int     `json:"turn"`
+	Label string  `json:"label"`
+}
+
+// signal é um recado para ligar a voz de duas pessoas. Data só interessa aos navegadores.
+type signal struct {
+	T    string `json:"t"`
+	To   int    `json:"to,omitempty"`
+	From int    `json:"from,omitempty"`
+	Data string `json:"data"`
+}
+
+type scenario struct {
+	ID        string     `json:"id"`
+	Name      string     `json:"name"`
+	Puzzles   []puzzle   `json:"puzzles"`
+	Questions []question `json:"questions"`
+	Clues     []clue     `json:"clues"`
+}
+
+type question struct {
+	ID      string   `json:"id"`
+	Label   string   `json:"label"`
+	Options []string `json:"options"`
+}
+
+type clue struct {
+	ID       string `json:"id"`
+	Label    string `json:"label"`
+	Puzzle   string `json:"puzzle"`
+	Question string `json:"question"`
+}
+
+type puzzle struct {
+	ID    string   `json:"id"`
+	Label string   `json:"label"`
+	Goal  string   `json:"goal"`
+	Clues string   `json:"clues"`
+	Needs []string `json:"needs"`
+}
+
+type floor struct {
+	F    int     `json:"f"`
+	Name string  `json:"name"`
+	X1   float64 `json:"x1"`
+	Z1   float64 `json:"z1"`
+	X2   float64 `json:"x2"`
+	Z2   float64 `json:"z2"`
+}
+
+type stair struct {
+	F  int     `json:"f"`
+	X1 float64 `json:"x1"`
+	Z1 float64 `json:"z1"`
+	X2 float64 `json:"x2"`
+	Z2 float64 `json:"z2"`
+	DX int     `json:"dx"`
+	DZ int     `json:"dz"`
+}
+
+type box struct {
+	Kind string  `json:"kind"`
+	ID   string  `json:"id,omitempty"`
+	F    int     `json:"f"`
+	X1   float64 `json:"x1"`
+	Z1   float64 `json:"z1"`
+	X2   float64 `json:"x2"`
+	Z2   float64 `json:"z2"`
+	Y    float64 `json:"y"`
+	H    float64 `json:"h"`
+}
+
+type object struct {
+	ID    string  `json:"id"`
+	Kind  string  `json:"kind"`
+	Label string  `json:"label"`
+	F     int     `json:"f"`
+	X     float64 `json:"x"`
+	Y     float64 `json:"y"`
+	Z     float64 `json:"z"`
+}
+
+type house struct {
+	Floors  []floor  `json:"floors"`
+	Stairs  []stair  `json:"stairs"`
+	Boxes   []box    `json:"boxes"`
+	Objects []object `json:"objects"`
+}
+
+type welcome struct {
+	T        string   `json:"t"`
+	You      int      `json:"you"`
+	Max      int      `json:"max"`
+	Scenario scenario `json:"scenario"`
+	House    house    `json:"house"`
+	Finds    []object `json:"finds"`
+	F        int      `json:"f"`
+	X        float64  `json:"x"`
+	Z        float64  `json:"z"`
+	Progress progress `json:"progress"`
+	End      *end     `json:"end,omitempty"`
+}
+
+type puzzleState struct {
+	ID    string `json:"id"`
+	Done  bool   `json:"done"`
+	Open  bool   `json:"open"`
+	Found int    `json:"found"`
+	Total int    `json:"total"`
+}
+
+type progress struct {
+	T       string        `json:"t"`
+	Puzzles []puzzleState `json:"puzzles"`
+	Doors   []string      `json:"doors"`
+}
+
+type notebook struct {
+	T      string      `json:"t"`
+	Clues  []clueState `json:"clues"`
+	Voting bool        `json:"voting"`
+	Letter bool        `json:"letter"`
+	Voted  []int       `json:"voted"`
+	Tied   []string    `json:"tied"`
+	Mine   []int       `json:"mine"`
+	Memos  []memo      `json:"memos"`
+}
+
+type memo struct {
+	ID    string `json:"id"`
+	Kind  string `json:"kind"`
+	Title string `json:"title"`
+	Text  string `json:"text"`
+}
+
+type clueState struct {
+	ID    string `json:"id"`
+	Out   bool   `json:"out"`
+	Owner int    `json:"owner"`
+	Open  bool   `json:"open"`
+	Text  string `json:"text"`
+	Lie   string `json:"lie,omitempty"`
+}
+
+type start struct {
+	T     string   `json:"t"`
+	Round int      `json:"round"`
+	Finds []object `json:"finds"`
+}
+
+type fix struct {
+	T string  `json:"t"`
+	F int     `json:"f"`
+	X float64 `json:"x"`
+	Z float64 `json:"z"`
+}
+
+type read struct {
+	T     string `json:"t"`
+	Title string `json:"title"`
+	Text  string `json:"text"`
+	Lie   string `json:"lie,omitempty"`
+}
+
+type role struct {
+	T        string `json:"t"`
+	Saboteur bool   `json:"saboteur"`
+}
+
+type tally struct {
+	T     string       `json:"t"`
+	Who   int          `json:"who"`
+	Votes []accusation `json:"votes"`
+}
+
+type accusation struct {
+	From int `json:"from"`
+	To   int `json:"to"`
+}
+
+type open struct {
+	T    string `json:"t"`
+	Kind string `json:"k"`
+	Size int    `json:"size,omitempty"`
+}
+
+type wires struct {
+	T     string `json:"t"`
+	Step  int    `json:"step"`
+	Total int    `json:"total"`
+	Alone bool   `json:"alone"`
+	Yours bool   `json:"yours"`
+	Key   int    `json:"key"`
+}
+
+type note struct {
+	T   string `json:"t"`
+	ID  string `json:"id"`
+	Who string `json:"who,omitempty"`
+}
+
+type event struct {
+	T    string  `json:"t"`
+	Kind string  `json:"k"`
+	Who  int     `json:"who,omitempty"`
+	ID   string  `json:"id,omitempty"`
+	Text string  `json:"text,omitempty"`
+	F    int     `json:"f,omitempty"`
+	X    float64 `json:"x,omitempty"`
+	Y    float64 `json:"y,omitempty"`
+	Z    float64 `json:"z,omitempty"`
+}
+
+type rank struct {
+	ID        int    `json:"id"`
+	Name      string `json:"name"`
+	Character string `json:"character"`
+	Score     int    `json:"score"`
+	Title     string `json:"title"`
+}
+
+type verdict struct {
+	Label string `json:"label"`
+	Truth string `json:"truth"`
+	Said  string `json:"said"`
+}
+
+type end struct {
+	T        string    `json:"t"`
+	Won      bool      `json:"won"`
+	Left     float64   `json:"left"`
+	Solved   int       `json:"solved"`
+	Total    int       `json:"total"`
+	Answer   string    `json:"answer"`
+	Crime    []verdict `json:"crime"`
+	Ranking  []rank    `json:"ranking"`
+	Saboteur int       `json:"saboteur"`
+}
+
+type person struct {
+	ID        int     `json:"id"`
+	Name      string  `json:"name"`
+	Character string  `json:"character"`
+	Chose     bool    `json:"chose"`
+	On        bool    `json:"on"`
+	F         int     `json:"f"`
+	X         float64 `json:"x"`
+	Z         float64 `json:"z"`
+	Yaw       float64 `json:"yaw"`
+	Run       bool    `json:"run"`
+	Fall      bool    `json:"fall"`
+	Hide      string  `json:"hide"`
+	Closet    string  `json:"closet"`
+	Peel      bool    `json:"peel"`
+	Soup      string  `json:"soup"`
+	Bell      bool    `json:"bell"`
+}
+
+type meeting struct {
+	Left  float64 `json:"left"`
+	Voted []int   `json:"voted"`
+}
+
+// peel é uma casca de banana no chão, e who é quem largou.
+type peel struct {
+	Who int     `json:"who"`
+	F   int     `json:"f"`
+	X   float64 `json:"x"`
+	Z   float64 `json:"z"`
+}
+
+type killer struct {
+	F     int     `json:"f"`
+	X     float64 `json:"x"`
+	Z     float64 `json:"z"`
+	Yaw   float64 `json:"yaw"`
+	Fall  bool    `json:"fall"`
+	Blind bool    `json:"blind"`
+	Sniff bool    `json:"sniff"`
+}
+
+type state struct {
+	T       string   `json:"t"`
+	Phase   string   `json:"phase"`
+	Left    float64  `json:"left"`
+	Total   float64  `json:"total"`
+	Paused  bool     `json:"paused"`
+	Dark    bool     `json:"dark"`
+	Coming  float64  `json:"coming"`
+	Hides   []string `json:"hides"`
+	Lever   int      `json:"lever"`
+	Hands   int      `json:"hands"`
+	Players []person `json:"players"`
+	Peels   []peel   `json:"peels"`
+	Killer  *killer  `json:"killer"`
+	Meeting *meeting `json:"meeting"`
+}
+
+func each[A, B any](list []A, convert func(A) B) []B {
+	if list == nil {
+		return nil
+	}
+	out := make([]B, len(list))
+	for i, v := range list {
+		out[i] = convert(v)
+	}
+	return out
+}
+
+func objects(list []game.Object) []object {
+	return each(list, func(o game.Object) object { return object(o) })
+}
+
+func endOf(e game.End) end {
+	return end{"end", e.Won, e.Left, e.Solved, e.Total, e.Answer,
+		each(e.Crime, func(v game.Verdict) verdict { return verdict(v) }),
+		each(e.Ranking, func(r game.Rank) rank { return rank(r) }), e.Saboteur}
+}
+
+func progressOf(p game.Progress) progress {
+	return progress{"progress", each(p.Puzzles, func(s game.PuzzleState) puzzleState { return puzzleState(s) }), p.Doors}
+}
+
+// encode escreve uma mensagem da sala no formato do navegador.
+func encode(msg any) ([]byte, error) {
+	switch m := msg.(type) {
+	case game.State:
+		return json.Marshal(state{"s", string(m.Phase), m.Left, m.Total, m.Paused, m.Dark, m.Coming, m.Hides, m.Lever, m.Hands,
+			each(m.Players, func(p game.PlayerState) person { return person(p) }),
+			each(m.Peels, func(c game.PeelState) peel { return peel(c) }), (*killer)(m.Killer), (*meeting)(m.Meeting)})
+	case game.Event:
+		return json.Marshal(event{"ev", m.Kind, m.Who, m.ID, m.Text, m.F, m.X, m.Y, m.Z})
+	case game.Fix:
+		return json.Marshal(fix{"fix", m.At.F, m.At.X, m.At.Z})
+	case game.Note:
+		return json.Marshal(note{"note", m.ID, m.Who})
+	case game.Read:
+		return json.Marshal(read{"read", m.Title, m.Text, m.Lie})
+	case game.Role:
+		return json.Marshal(role{"role", m.Saboteur})
+	case game.Tally:
+		return json.Marshal(tally{"tally", m.Who, each(m.Votes, func(a game.Accusation) accusation { return accusation(a) })})
+	case game.Open:
+		return json.Marshal(open{"open", m.Kind, m.Size})
+	case game.Wires:
+		return json.Marshal(wires{"wires", m.Step, m.Total, m.Alone, m.Yours, m.Key})
+	case game.Notebook:
+		return json.Marshal(notebook{"notebook", each(m.Clues, func(c game.ClueState) clueState { return clueState(c) }),
+			m.Voting, m.Letter, m.Voted, m.Tied, m.Mine, each(m.Memos, func(n game.Memo) memo { return memo(n) })})
+	case game.Progress:
+		return json.Marshal(progressOf(m))
+	case game.Welcome:
+		h := m.House
+		w := welcome{
+			T: "welcome", You: m.You, Max: m.Max,
+			Scenario: scenario{
+				m.Scenario.ID, m.Scenario.Name,
+				each(m.Scenario.Puzzles, func(p game.Puzzle) puzzle { return puzzle(p) }),
+				each(m.Scenario.Questions, func(q game.Question) question { return question(q) }),
+				each(m.Scenario.Clues, func(c game.Clue) clue { return clue{c.ID, c.Label, c.Puzzle, c.Question} }),
+			},
+			House: house{
+				each(h.Floors, func(f game.Floor) floor { return floor(f) }),
+				each(h.Stairs, func(s game.Stair) stair { return stair(s) }),
+				each(h.Boxes, func(b game.Box) box { return box(b) }),
+				objects(h.Objects),
+			},
+			Finds: objects(m.Finds), F: m.At.F, X: m.At.X, Z: m.At.Z, Progress: progressOf(m.Progress),
+		}
+		if m.End != nil {
+			e := endOf(*m.End)
+			w.End = &e
+		}
+		return json.Marshal(w)
+	case game.Start:
+		return json.Marshal(start{"start", m.Round, objects(m.Finds)})
+	case game.End:
+		return json.Marshal(endOf(m))
+	case rooms.Signal:
+		return json.Marshal(signal{T: "signal", From: m.From, Data: m.Data})
+	case rooms.Moved:
+		return []byte(`{"t":"moved"}`), nil
+	}
+	return nil, fmt.Errorf("mensagem sem formato: %T", msg)
+}
+
+// decode lê um pedido do navegador.
+func decode(data []byte) (game.Action, error) {
+	var a action
+	err := json.Unmarshal(data, &a)
+	return game.Action(a), err
+}

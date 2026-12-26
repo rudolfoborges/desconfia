@@ -1,0 +1,22 @@
+/** Os personagens de quem joga, com os mesmos ids de server/internal/game/characters.go. */
+export interface Character {
+  id: string
+  label: string
+  /** Aparece na escolha. Descreve o jeito, nunca uma vantagem: todos jogam igual. */
+  trait: string
+  /** Cor do nome, dos avisos e da bolinha na lista. */
+  tint: string
+  /** Do chão ao topo do chapéu, em metros. */
+  height: number
+}
+
+export const characters: Character[] = [
+  { id: 'turista', label: 'Turista', trait: 'Chegou achando que era hotel com piscina.', tint: '#ff6fa8', height: 1.7 },
+  { id: 'atriz', label: 'Atriz', trait: 'Faz pose até para se esconder.', tint: '#f2bd45', height: 1.85 },
+  { id: 'detetive', label: 'Detetive', trait: 'Desconfia de todo mundo, até dos móveis.', tint: '#8c9dff', height: 1.7 },
+  { id: 'chef', label: 'Chef', trait: 'Cheira tudo antes de tocar.', tint: '#ff9447', height: 2 },
+  { id: 'magico', label: 'Mágico', trait: 'Nenhum truque deu certo até hoje.', tint: '#4fc4ac', height: 1.9 },
+  { id: 'fortao', label: 'Fortão', trait: 'Tem medo do escuro.', tint: '#a5d455', height: 1.75 },
+]
+
+export const characterOf = (id = '') => characters.find((c) => c.id === id) ?? characters[0]

@@ -1,0 +1,416 @@
+import * as THREE from 'three'
+import { handBell } from './bell'
+import { piece } from './assets'
+import { bake } from './bake'
+import { flame, makers, shelfBelow } from './furniture'
+import { doorLeaf, gadgets, type Gadget, type Mood } from './gadgets'
+import { color, paint, part } from './models'
+import { STORY } from './plan'
+import { fruitBowl } from './pranks'
+import type { Box, House, Spot, Thing } from './types'
+
+/** Quantas luzes de verdade a casa acende ao mesmo tempo: as mais perto de quem olha. */
+const REAL_LIGHTS = 3
+
+interface Lamp extends Spot {
+  power: number
+  /** Só acende depois que a luz do porão volta. */
+  late: boolean
+}
+
+/** O que a casa precisa saber a cada quadro. */
+export interface Scene {
+  me: Spot
+  dark: boolean
+  lever: boolean
+  hands: number
+  done: Set<string>
+  doors: string[]
+}
+
+/** Para que lado ficam as costas de um móvel: a parede mais perto. Devolve o giro da frente. */
+function facing(b: Box, house: House) {
+  const [w, d] = [b.x2 - b.x1, b.z2 - b.z1]
+  const near = { north: Infinity, south: Infinity, west: Infinity, east: Infinity }
+  for (const o of house.boxes) {
+    if (o.kind !== 'parede' || o.f !== b.f || o.y > 0) continue
+    if (o.x1 < b.x2 && o.x2 > b.x1) {
+      if (o.z2 <= b.z1 + 0.01) near.north = Math.min(near.north, b.z1 - o.z2)
+      if (o.z1 >= b.z2 - 0.01) near.south = Math.min(near.south, o.z1 - b.z2)
+    }
+    if (o.z1 < b.z2 && o.z2 > b.z1) {
+      if (o.x2 <= b.x1 + 0.01) near.west = Math.min(near.west, b.x1 - o.x2)
+      if (o.x1 >= b.x2 - 0.01) near.east = Math.min(near.east, o.x1 - b.x2)
+    }
+  }
+  // Móvel comprido encosta sempre pelo lado comprido. Nos outros, ele só desempata no canto.
+  const long = Math.max(w, d) > 2 * Math.min(w, d)
+  const bias = (w >= d ? 1 : -1) * (long ? 100 : 0.12)
+  const options: [number, number][] = [
+    [near.north - bias, 0], [near.south - bias, Math.PI], [near.west + bias, Math.PI / 2], [near.east + bias, -Math.PI / 2],
+  ]
+  return options.sort((p, q) => p[0] - q[0])[0][1]
+}
+
+/**
+ * Quem lê pode estar colado na estante, e um livro a um braço de distância ficaria dentro dela.
+ * Então ele vem para bem perto do olho e encolhe na mesma medida: na tela, o tamanho é o mesmo.
+ */
+const IN_HAND = 0.35
+
+const smooth = (t: number) => t * t * (3 - 2 * t)
+
+export class HouseView {
+  root = new THREE.Group()
+  private floors = new Map<number, THREE.Group>()
+  private finds = new Map<number, THREE.Group>()
+  private found = new Map<string, THREE.Group>()
+  private clues = new Map<string, { f: number; g: THREE.Group; star: THREE.Object3D }>()
+  private gadgets: Gadget[] = []
+  private byId = new Map<string, Gadget>()
+  /** O que está na mão de quem lê. */
+  private held?: { g: THREE.Object3D; id: string; from: THREE.Vector3; turn: THREE.Quaternion; to: THREE.Vector3; face: THREE.Quaternion; t: number; back: boolean }
+  private doors: { id: string; swing: (open: boolean, dt: number) => void }[] = []
+  private lamps: Lamp[] = []
+  private pool: { light: THREE.PointLight; lamp?: Lamp; level: number }[] = []
+  private ambient = new THREE.HemisphereLight(0xb9a6e6, 0x6b4a63, 1)
+  private power = 1
+  private time = 0
+
+  constructor(readonly house: House) {
+    for (const f of house.floors) {
+      const g = new THREE.Group()
+      const finds = new THREE.Group()
+      finds.userData.moves = true
+      g.position.y = f.f * STORY
+      g.add(finds)
+      this.finds.set(f.f, finds)
+      this.floors.set(f.f, g)
+      this.root.add(g)
+    }
+    for (let i = 0; i < REAL_LIGHTS; i++) {
+      const light = new THREE.PointLight(0xffdcb0, 0, 15, 1.5)
+      this.pool.push({ light, level: 0 })
+      this.root.add(light)
+    }
+    this.root.add(this.ambient)
+    for (const b of house.boxes) this.furnish(b)
+    for (const o of house.objects) {
+      if (o.kind !== 'fruteira') continue
+      const bowl = fruitBowl()
+      bowl.position.set(o.x, o.y, o.z)
+      bowl.rotation.y = o.x * 5
+      this.add(o.f, bowl)
+    }
+  }
+
+  /** Põe um enfeite em um andar, com a altura contada a partir do piso dele. */
+  add = (f: number, ...objects: THREE.Object3D[]) => void this.floors.get(f)!.add(...objects)
+
+  private furnish(b: Box) {
+    if (b.kind === 'parede' || b.kind === 'lado-escada') return
+    const g = new THREE.Group()
+    g.position.set((b.x1 + b.x2) / 2, 0, (b.z1 + b.z2) / 2)
+    const [w, d] = [b.x2 - b.x1, b.z2 - b.z1]
+    this.add(b.f, g)
+    if (b.kind === 'porta') {
+      const stair = this.house.stairs.find((s) => (s.f === b.f || s.f === b.f - 1) && s.x1 < b.x2 + 0.5 && s.x2 > b.x1 - 0.5 && s.z1 < b.z2 && s.z2 > b.z1)
+      g.rotation.y = Math.PI / 2 // de frente para x; o comprimento da folha corre em z
+      const away = stair && (stair.x1 + stair.x2) / 2 > g.position.x ? -1 : 1
+      const hinge = g.position.z < 10 ? 1 : -1 // do lado da parede de fora
+      this.doors.push({ id: b.id!, swing: doorLeaf(g, d, b.h, hinge, hinge * away * 1.4) })
+      return
+    }
+    const turn = ['corrimao', 'biombo', 'pilar'].includes(b.kind) ? 0 : facing(b, this.house)
+    g.rotation.y = turn
+    const [fw, fd] = Math.abs(Math.sin(turn)) > 0.5 ? [d, w] : [w, d]
+    const maker = gadgets[b.kind]
+    if (!maker) {
+      makers[b.kind]?.(fw, b.h, fd, g)
+      return
+    }
+    const gadget = maker(fw, b.h, fd, g)
+    this.gadgets.push(gadget)
+    const own = this.house.objects
+      .filter((o) => o.f === b.f && (o.kind === b.kind || o.id === b.kind || (o.kind === 'caldeirao' && b.kind === 'fogao')))
+      .sort((p, q) => Math.hypot(p.x - g.position.x, p.z - g.position.z) - Math.hypot(q.x - g.position.x, q.z - g.position.z))[0]
+    if (own) this.byId.set(own.id, gadget)
+  }
+
+  /** Lustre no teto, ou uma lâmpada pendurada nos andares sem luxo. */
+  lamp(f: number, x: number, z: number, power: number, { bare = false, late = false } = {}) {
+    const g = new THREE.Group()
+    g.position.set(x, 2.62, z)
+    g.add(part(new THREE.CylinderGeometry(0.02, 0.02, 0.5, 4), paint(color.iron), [0, 0.32, 0]))
+    if (bare) g.add(part(new THREE.CylinderGeometry(0.05, 0.2, 0.14, 7), paint(color.iron), [0, 0.06, 0]), part(new THREE.IcosahedronGeometry(0.08, 1), late ? this.lateBulb : flame, [0, -0.04, 0]))
+    else {
+      g.add(part(new THREE.CylinderGeometry(0.42, 0.42, 0.06, 8), paint(color.mustard, 0.1)))
+      for (let i = 0; i < 6; i++) g.add(part(new THREE.ConeGeometry(0.045, 0.16, 5), flame, [Math.cos(i * 1.047) * 0.36, 0.12, Math.sin(i * 1.047) * 0.36]))
+    }
+    this.lamps.push({ f, x, z, power, late })
+    this.add(f, g)
+  }
+
+  private lateBulb = new THREE.MeshLambertMaterial({ color: 0x8a7a55, emissive: 0xffc765, emissiveIntensity: 0 })
+
+  /** Junta as malhas. Chame depois de enfeitar tudo. */
+  settle() {
+    for (const g of this.floors.values()) bake(g)
+  }
+
+  setFinds(list: Thing[]) {
+    for (const g of this.finds.values()) g.clear()
+    this.found.clear()
+    this.held = undefined
+    list.forEach((o, i) => {
+      const g = new THREE.Group()
+      g.position.set(o.x, o.y, o.z)
+      if (o.kind === 'marca') this.scribble(g, o)
+      else if (o.kind === 'carta') this.letter(g, o, i)
+      else if (o.kind === 'sino') this.bell(g, o)
+      else this.book(g, o, i)
+      this.finds.get(o.f)!.add(g)
+      this.found.set(o.id, g)
+    })
+  }
+
+  private bell(g: THREE.Group, o: Thing) {
+    g.add(handBell())
+    const shelf = this.shelfAt(o)
+    g.position.y = shelf || o.y - 0.06
+  }
+
+  /** O sino tocou e sumiu do lugar. */
+  drop(id: string) {
+    this.found.get(id)?.clear()
+    this.found.delete(id)
+  }
+
+  private book(g: THREE.Group, o: Thing, i: number) {
+    const covers = [0xa8364f, 0x58b7a4, color.mustard, 0x8fa3e8, 0xd98452]
+    for (const name of ['capa', 'miolo']) {
+      const mesh = glowing(piece('livro', name), 0.28, name === 'capa' ? covers[i % covers.length] : 0xffffff)
+      mesh.position.y = -0.18 // o modelo tem a base no zero, e o achado gira pelo meio
+      g.add(mesh)
+    }
+    const shelf = this.shelfAt(o)
+    if (!shelf) return void g.rotation.set(-Math.PI / 2, 0, i % 2 ? 0.5 : -0.4)
+    // Em pé na prateleira, com a lombada para fora e meio puxado.
+    this.faceRoom(g, o, 'estante')
+    g.translateZ(-0.03)
+    g.position.y = shelf + 0.18
+    g.rotateY(Math.PI / 2)
+    g.rotateX(i % 2 ? 0.1 : -0.08)
+  }
+
+  private letter(g: THREE.Group, o: Thing, i: number) {
+    g.add(glowing(piece('carta'), 0.3))
+    const shelf = this.shelfAt(o)
+    if (!shelf) {
+      g.position.y -= 0.03 // o envelope é mais fino que a folga do lugar
+      return void g.rotation.set(-Math.PI / 2, 0, i * 1.3)
+    }
+    // Encostada nos livros, na beira da prateleira.
+    this.faceRoom(g, o, 'estante')
+    g.translateZ(-0.05)
+    g.position.y = shelf + 0.12
+    g.rotateX(-0.15)
+  }
+
+  /** A altura da prateleira logo abaixo de um achado. Zero se ele não estiver em uma estante. */
+  private shelfAt(o: Thing) {
+    const b = this.house.boxes.find((b) => b.kind === 'estante' && b.f === o.f && gap(b, o) < 0.2)
+    return b && o.y > 1.2 ? shelfBelow(b.h, o.y) : 0
+  }
+
+  /** Traz um livro ou uma carta até a mão de quem lê. Devolve false se for algo que não sai do lugar. */
+  take(id: string, eye: THREE.Camera) {
+    const g = this.found.get(id)
+    if (!g || g.userData.fixed) return false
+    this.putBack()
+    this.settleHeld(1e3)
+    const to = eye.localToWorld(new THREE.Vector3(0, -0.04, -0.62).multiplyScalar(IN_HAND))
+    this.held = { g, id, from: g.position.clone(), turn: g.quaternion.clone(), to: g.parent!.worldToLocal(to), face: eye.quaternion.clone(), t: 0, back: false }
+    return true
+  }
+
+  putBack() {
+    if (this.held) this.held.back = true
+  }
+
+  private settleHeld(dt: number) {
+    const h = this.held
+    if (!h) return
+    h.t = Math.max(0, Math.min(1, h.t + (h.back ? -dt : dt) / 0.34))
+    const ease = smooth(h.t)
+    h.g.position.lerpVectors(h.from, h.to, ease)
+    h.g.scale.setScalar(1 + (IN_HAND - 1) * ease)
+    // Só vira de frente depois de sair do meio dos outros livros.
+    h.g.quaternion.slerpQuaternions(h.turn, h.face, smooth(Math.max(0, h.t - 0.35) / 0.65))
+    if (!h.back || h.t > 0) return
+    this.held = undefined
+    this.markRead(h.id)
+  }
+
+  /** Desenha as pistas do crime, que só entram na casa quando showClues mandar. */
+  addClues(makers: Record<string, (g: THREE.Group) => void>) {
+    for (const o of this.house.objects) {
+      if (o.kind !== 'pista') continue
+      const g = new THREE.Group()
+      g.position.set(o.x, o.y, o.z)
+      if (o.y > 1) this.faceRoom(g, o)
+      makers[o.id](g)
+      // Uma estrela por cima, para achar de longe.
+      const star = part(new THREE.OctahedronGeometry(0.09), paint(color.mustard, 0.9))
+      g.add(star)
+      this.clues.set(o.id, { f: o.f, g, star })
+    }
+  }
+
+  /** As pistas que estão soltas na casa agora. */
+  showClues(ids: string[]) {
+    for (const [id, c] of this.clues) {
+      if (ids.includes(id)) this.finds.get(c.f)!.parent!.add(c.g)
+      else c.g.removeFromParent()
+    }
+  }
+
+  /** Vira uma peça de parede, ou de estante, para dentro do cômodo. */
+  private faceRoom(g: THREE.Group, o: Thing, against = 'parede') {
+    let best = Infinity
+    for (const b of this.house.boxes) {
+      if (b.kind !== against || b.f !== o.f || b.y > 0) continue
+      const [dx, dz] = [o.x - Math.max(b.x1, Math.min(o.x, b.x2)), o.z - Math.max(b.z1, Math.min(o.z, b.z2))]
+      const d = Math.hypot(dx, dz)
+      if (d >= best || d === 0) continue
+      best = d
+      g.rotation.y = Math.atan2(dx, dz)
+    }
+  }
+
+  /** Um rabisco de giz. O desenho certo só aparece para quem lê. */
+  private scribble(g: THREE.Group, o: Thing) {
+    g.userData.fixed = true
+    this.faceRoom(g, o)
+    g.add(part(new THREE.PlaneGeometry(0.62, 0.62), chalk()))
+    g.position.y = 1.55
+  }
+
+  /** Achado já lido por você perde o brilho. */
+  markRead(id: string) {
+    const g = this.found.get(id)
+    if (!g || g.userData.read) return
+    g.userData.read = true
+    g.traverse((mesh) => {
+      if (!(mesh instanceof THREE.Mesh)) return
+      const m = (mesh.material as THREE.MeshLambertMaterial).clone()
+      m.emissiveIntensity = 0
+      m.color.multiplyScalar(0.55)
+      m.opacity *= 0.55
+      mesh.material = m
+    })
+  }
+
+  wasRead = (id: string) => !!this.found.get(id)?.userData.read
+
+  /** Um susto na peça com esse id: o armário treme, o cuco sai, o quadro faísca, a arca espirra. */
+  startle(id: string) {
+    this.byId.get(id)?.startle?.()
+  }
+
+  /** O que dá para ver agora, para o raio de "apontar". */
+  get visible() {
+    return [...this.floors.values()].filter((g) => g.visible)
+  }
+
+  sees(f: number) {
+    return this.floors.get(f)?.visible ?? false
+  }
+
+  update(dt: number, s: Scene) {
+    this.time += dt
+    this.settleHeld(dt)
+    const { me } = s
+    for (const [f, g] of this.floors) {
+      g.visible = f === me.f || this.house.stairs.some((t) => (t.f === f || t.f + 1 === f) && (t.f === me.f || t.f + 1 === me.f) && gap(t, me) < 11)
+    }
+
+    this.power += ((s.dark ? 0 : 1) - this.power) * Math.min(1, dt * (s.dark ? 7 : 2.5))
+    // Uma piscada antes de apagar e outra ao acender
+    const flicker = this.power > 0.04 && this.power < 0.9 ? (Math.sin(this.time * 47) > 0 ? 1 : 0.25) : 1
+    const breath = 1 + Math.sin(this.time * 9) * 0.03 + Math.sin(this.time * 23) * 0.02
+    const lit = s.done.has('luz')
+    flame.emissiveIntensity = 1.2 * this.power * flicker
+    this.lateBulb.emissiveIntensity = lit ? 1.2 * this.power * flicker : 0
+    this.shine(dt, me, lit, this.power * flicker * breath)
+    const gloom = !lit && this.lamps.some((l) => l.f === me.f && l.late) ? 0.4 : 1
+    this.ambient.intensity += (0.4 + 1.5 * this.power * gloom - this.ambient.intensity) * Math.min(1, dt * 6)
+
+    const mood: Mood = { dt, time: this.time, done: s.done, lever: s.lever, hands: s.hands }
+    for (const g of this.gadgets) g.update(mood)
+    for (const { star } of this.clues.values()) {
+      star.position.y = 0.62 + Math.sin(this.time * 3) * 0.06
+      star.rotation.y = this.time * 2
+    }
+    for (const d of this.doors) d.swing(s.doors.includes(d.id), dt)
+  }
+
+  /** Leva as poucas luzes de verdade para os lustres mais próximos, apagando uma antes de mudar de lugar. */
+  private shine(dt: number, me: Spot, lit: boolean, power: number) {
+    const near = this.lamps
+      .filter((l) => l.f === me.f && (lit || !l.late))
+      .sort((p, q) => Math.hypot(p.x - me.x, p.z - me.z) - Math.hypot(q.x - me.x, q.z - me.z))
+      .slice(0, this.pool.length)
+    const idle = near.filter((l) => !this.pool.some((p) => p.lamp === l))
+    for (const p of this.pool) {
+      const stays = !!p.lamp && near.includes(p.lamp)
+      p.level = Math.max(0, Math.min(1, p.level + (stays ? dt : -dt) * 4))
+      if (!stays && p.level === 0) {
+        p.lamp = idle.shift()
+        if (p.lamp) p.light.position.set(p.lamp.x, p.lamp.f * STORY + 2.35, p.lamp.z)
+      }
+      p.light.intensity = p.lamp ? p.lamp.power * p.level * power : 0
+    }
+  }
+}
+
+/** O achado brilha um pouco, para se destacar no escuro. A cópia do material é só dele, porque perde o brilho quando é lido. */
+function glowing(o: THREE.Object3D, light: number, tint: THREE.ColorRepresentation = 0xffffff) {
+  o.traverse((mesh) => {
+    if (!(mesh instanceof THREE.Mesh)) return
+    const m = (mesh.material as THREE.MeshLambertMaterial).clone()
+    m.color.set(tint)
+    m.emissive.set(tint)
+    m.emissiveMap = m.map
+    m.emissiveIntensity = light
+    mesh.material = m
+    mesh.frustumCulled = true
+  })
+  return o
+}
+
+function gap(r: { x1: number; x2: number; z1: number; z2: number }, p: Spot) {
+  return Math.hypot(p.x - Math.max(r.x1, Math.min(p.x, r.x2)), p.z - Math.max(r.z1, Math.min(p.z, r.z2)))
+}
+
+let chalkMaterial: THREE.MeshLambertMaterial | undefined
+function chalk() {
+  if (chalkMaterial) return chalkMaterial
+  const c = document.createElement('canvas')
+  c.width = c.height = 128
+  const p = c.getContext('2d')!
+  p.strokeStyle = '#f1e6cf'
+  p.lineCap = 'round'
+  p.lineWidth = 6
+  p.beginPath()
+  // Uma espiral torta com uma interrogação no meio.
+  for (let a = 0; a < 17; a += 0.25) p.lineTo(64 + Math.cos(a) * (58 - a * 1.6) + Math.sin(a * 5) * 2.5, 64 + Math.sin(a) * (54 - a * 1.4))
+  p.stroke()
+  p.font = '700 58px "Bricolage Grotesque Variable", sans-serif'
+  p.textAlign = 'center'
+  p.fillStyle = '#eab13c'
+  p.fillText('?', 64, 84)
+  const map = new THREE.CanvasTexture(c)
+  map.colorSpace = THREE.SRGBColorSpace
+  return (chalkMaterial = new THREE.MeshLambertMaterial({ map, transparent: true, emissive: 0xffffff, emissiveMap: map, emissiveIntensity: 0.35, depthWrite: false }))
+}

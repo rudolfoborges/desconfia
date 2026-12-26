@@ -1,0 +1,94 @@
+import * as THREE from 'three'
+import { color, paint, part, tube } from './models'
+import { Legs } from './legs'
+import { elbow, Rig } from './rig'
+
+const HEIGHT = 2.5
+const STRIDE = 1.7 // metros andados até o mesmo pé pousar de novo
+const PLANTED = 0.62 // parte do ciclo em que o pé fica no chão
+
+export class Killer {
+  root = new THREE.Group()
+  lamp = new THREE.PointLight(0xffc765, 0, 9, 1.6)
+  private body = new THREE.Group()
+  private lantern = new THREE.Group()
+  private hand = new THREE.Vector3()
+  private rig?: Rig
+  private legs!: Legs
+  private cycle = 0
+  private clock = 0
+  private walk = 0
+  private tip = 0
+  private lean = 0
+
+  constructor() {
+    const iron = paint(0x24262c)
+    this.lantern.add(
+      part(tube(0.11, 0.13, 0.26, 6), paint(0xffc765, 1), [0, -0.3, 0]),
+      part(tube(0.15, 0.15, 0.04, 6), iron, [0, -0.16, 0]),
+      part(tube(0.16, 0.16, 0.04, 6), iron, [0, -0.45, 0]),
+      part(new THREE.TorusGeometry(0.08, 0.014, 4, 8), paint(color.mustard), [0, -0.07, 0]),
+    )
+    this.root.rotation.order = 'YXZ' // cai para onde está olhando
+    this.root.add(this.body, this.lantern, this.lamp)
+    this.visible = false
+  }
+
+  /** Veste o modelo. Só depois do carregamento. */
+  dress() {
+    this.rig = new Rig('assassino', HEIGHT)
+    this.legs = new Legs(this.rig, { planted: PLANTED, lift: 0.3 })
+    this.body.add(this.rig.model)
+  }
+
+  get visible() {
+    return this.body.visible
+  }
+
+  /** A luz fica sempre na cena, só apagada: se ela entrasse junto com ele, a casa inteira travaria para refazer a iluminação. */
+  set visible(on: boolean) {
+    this.body.visible = this.lantern.visible = on
+    this.lamp.intensity = on ? 16 : 0
+  }
+
+  /** `speed` é a velocidade real, em metros por segundo: o passo acompanha o chão e o pé não desliza. */
+  update(dt: number, speed: number, fallen: boolean, sniffing = false) {
+    const rig = this.rig
+    if (!rig) return
+    this.clock += dt
+    this.cycle += (speed * dt) / STRIDE
+    this.walk += (Math.min(1, speed / 0.6) - this.walk) * Math.min(1, dt * 7)
+    this.tip += ((fallen ? 1 : 0) - this.tip) * Math.min(1, dt * 11)
+    this.lean += ((sniffing ? 1 : 0) - this.lean) * Math.min(1, dt * 5)
+    const { clock, tip, lean } = this
+    const snort = Math.max(0, Math.sin(clock * 11)) * lean // cada fungada puxa a cabeça
+    const up = 1 - tip
+    const walk = this.walk * up
+    const beat = (lag: number, times = 1) => Math.cos((this.cycle - lag) * Math.PI * 2 * times)
+
+    // O quadril desce o bastante para as pernas compridas alcançarem o passo e sobe quando passa por cima do pé.
+    const drop = (0.03 + walk * (0.13 - beat(PLANTED / 2, 2) * 0.035)) * up
+    this.body.position.y = -drop
+    this.legs.pose(this.cycle, STRIDE, walk, drop, tip)
+
+    // O tronco gira contra as pernas, e o peso cai para o lado do pé que está no chão.
+    rig.turn('Waist', -0.12 * up - lean * 0.75, beat(0) * 0.1 * walk, beat(PLANTED / 2) * 0.05 * walk)
+    rig.turn('Spine02', -0.12 * up - lean * 0.3 + tip * 0.25 + beat(0.1, 2) * 0.03 * walk, beat(0.04) * 0.08 * walk)
+    // A cabeça vasculha devagar e o bico chega sempre um pouco depois.
+    rig.turn('Head', 0.16 * up + lean * 0.55 + snort * 0.14 + tip * 1.15 - beat(0.18, 2) * 0.05 * walk, Math.sin(clock * (0.9 + lean * 1.6)) * (0.6 - lean * 0.3) * up - beat(0.04) * 0.14 * walk, Math.sin(clock * 1.7) * 0.07)
+
+    // Uma mão tateia o escuro; a outra leva o lampião. Na queda, as duas voam.
+    rig.turn('L_Upperarm', (0.7 - beat(0.05) * 0.3 * walk) * up + tip * 2.5, 0, (0.3 + Math.sin(clock * 1.3) * 0.1) * up - tip * 0.4)
+    rig.bend('L_Forearm', elbow.L, (0.85 - beat(0.12) * 0.25 * walk + Math.sin(clock * 2.1) * 0.08) * up + 0.1)
+    rig.turn('R_Upperarm', (0.8 + beat(0.05) * 0.1 * walk) * up + tip * 2.6, 0, -0.35 * up + tip * 0.5)
+    rig.bend('R_Forearm', elbow.R, (0.8 + beat(0.12) * 0.08 * walk) * up + 0.1)
+
+    this.root.rotation.x = -tip * 1.45
+    this.root.position.y = tip * 0.38
+
+    rig.bone('R_Mid1')?.getWorldPosition(this.hand)
+    this.lantern.position.copy(this.root.worldToLocal(this.hand))
+    this.lamp.position.copy(this.lantern.position).y -= 0.3
+    this.lantern.rotation.set(beat(0.2) * 0.2 * walk + tip * 0.25, 0, beat(0.3) * 0.12 * walk)
+  }
+}

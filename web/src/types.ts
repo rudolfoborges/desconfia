@@ -1,0 +1,275 @@
+// Espelha as mensagens de server/internal/transport/format.go.
+
+export type Kind =
+  | 'livro' | 'carta' | 'marca' | 'quadro' | 'cofre' | 'alavanca' | 'relogio' | 'disjuntor' | 'arca' | 'porta' | 'esconderijo' | 'armario' | 'pista'
+  | 'fruteira' | 'caldeirao' | 'sino'
+
+/** Um ponto no piso. f é o andar: 0 é o térreo e -1 é o porão. */
+export interface Spot {
+  x: number
+  z: number
+  f: number
+}
+
+export interface Rect {
+  x1: number
+  z1: number
+  x2: number
+  z2: number
+}
+
+export interface Floor extends Rect {
+  f: number
+  name: string
+}
+
+/** Sobe do andar f para o de cima, na direção de dx e dz. */
+export interface Stair extends Rect {
+  f: number
+  dx: number
+  dz: number
+}
+
+export interface Box extends Rect {
+  kind: string
+  id?: string
+  f: number
+  y: number
+  h: number
+}
+
+export interface Thing extends Spot {
+  id: string
+  kind: Kind
+  label: string
+  y: number
+}
+
+export interface House {
+  floors: Floor[]
+  stairs: Stair[]
+  boxes: Box[]
+  objects: Thing[]
+}
+
+export interface Puzzle {
+  id: string
+  label: string
+  goal: string
+  clues: string
+}
+
+/** Uma parte do crime: quem, onde ou como. */
+export interface Question {
+  id: string
+  label: string
+  options: string[]
+}
+
+export interface Clue {
+  id: string
+  label: string
+  puzzle: string
+  question: string
+}
+
+export interface Scenario {
+  id: string
+  name: string
+  puzzles: Puzzle[]
+  questions: Question[]
+  clues: Clue[]
+}
+
+export interface ClueState {
+  id: string
+  /** Já apareceu na casa. */
+  out: boolean
+  /** Quem pegou; 0 se ninguém. */
+  owner: number
+  /** Todos podem ler. */
+  open: boolean
+  /** Vazio para quem não pode ler. */
+  text: string
+  /** O que o sabotador pode dizer no lugar. Só ele recebe. */
+  lie?: string
+}
+
+/** Algo que a pessoa leu pela casa. Fica anotado sozinho, e só no caderno dela. */
+export interface Memo {
+  id: string
+  kind: Kind
+  title: string
+  text: string
+}
+
+/** O caderno desta pessoa: o que ela leu, o que se sabe de cada pista e como anda a votação. */
+export interface Notebook {
+  t: 'notebook'
+  clues: ClueState[]
+  voting: boolean
+  letter: boolean
+  voted: number[]
+  tied: string[]
+  mine: number[] | null
+  memos: Memo[]
+}
+
+export interface PuzzleState {
+  id: string
+  done: boolean
+  open: boolean
+  found: number
+  total: number
+}
+
+export interface Progress {
+  t: 'progress'
+  puzzles: PuzzleState[]
+  doors: string[]
+}
+
+export interface PlayerState extends Spot {
+  id: number
+  name: string
+  character: string
+  chose: boolean
+  on: boolean
+  yaw: number
+  run: boolean
+  fall: boolean
+  hide: string
+  closet: string
+  /** Está com uma casca de banana na mão. */
+  peel: boolean
+  soup: Soup
+  /** Anda com o sino, que toca a cada passo. */
+  bell: boolean
+}
+
+/** O efeito da sopa do caldeirão; vazio para quem não bebeu. */
+export type Soup = '' | 'fina' | 'cabeca' | 'soluco'
+
+/** Uma casca de banana no chão. */
+export interface PeelState extends Spot {
+  who: number
+}
+
+export interface KillerState extends Spot {
+  yaw: number
+  fall: boolean
+  /** Caído ou comemorando: não enxerga ninguém. */
+  blind: boolean
+  /** Parado, cheirando um esconderijo. */
+  sniff: boolean
+}
+
+export interface State {
+  t: 's'
+  phase: 'lobby' | 'playing' | 'over'
+  left: number
+  total: number
+  paused: boolean
+  dark: boolean
+  /** Segundos até o assassino entrar; 0 fora da contagem. */
+  coming: number
+  /** Esconderijos que valem neste apagão. */
+  hides: string[]
+  lever: number
+  hands: number
+  players: PlayerState[]
+  peels: PeelState[]
+  killer: KillerState | null
+  meeting: MeetingState | null
+}
+
+/** A reunião do sino. voted diz quem já votou, e não em quem. */
+export interface MeetingState {
+  left: number
+  voted: number[]
+}
+
+/** O fim da reunião. who é 0 quando ninguém ficou com o sino. */
+export interface Tally {
+  t: 'tally'
+  who: number
+  votes: { from: number; to: number }[]
+}
+
+export interface Rank {
+  id: number
+  name: string
+  character: string
+  score: number
+  title: string
+}
+
+export interface End {
+  t: 'end'
+  won: boolean
+  left: number
+  solved: number
+  total: number
+  answer: string
+  /** A verdade ao lado do que o grupo respondeu; vazio se não deu tempo. */
+  crime: { label: string; truth: string; said: string }[]
+  ranking: Rank[]
+  /** 0 se a partida não tinha sabotador. */
+  saboteur: number
+}
+
+/** O que um quadro de luz mostra. key é a chave que o outro quadro precisa puxar, ou -1. */
+export interface Wires {
+  t: 'wires'
+  step: number
+  total: number
+  alone: boolean
+  yours: boolean
+  key: number
+}
+
+export interface GameEvent {
+  t: 'ev'
+  k:
+    | 'dark' | 'light' | 'cue' | 'enter' | 'trip' | 'say' | 'caught' | 'freed' | 'opened' | 'allLocked' | 'bang' | 'point'
+    | 'buzz' | 'solved' | 'help' | 'door' | 'lever' | 'twang' | 'tick' | 'cuckoo' | 'switch' | 'shock' | 'sneeze' | 'clue' | 'shared' | 'tie'
+    | 'peel' | 'drop' | 'slip' | 'soup' | 'hic' | 'heard' | 'sniff' | 'laughed' | 'meet'
+  who?: number
+  id?: string
+  text?: string
+  f?: number
+  x?: number
+  y?: number
+  z?: number
+}
+
+export interface Welcome extends Spot {
+  t: 'welcome'
+  you: number
+  max: number
+  scenario: Scenario
+  house: House
+  finds: Thing[] | null
+  progress: Progress
+  end?: End
+}
+
+export type Incoming =
+  | State
+  | End
+  | GameEvent
+  | Welcome
+  | Progress
+  | Notebook
+  | Wires
+  | { t: 'start'; round: number; finds: Thing[] }
+  | ({ t: 'fix' } & Spot)
+  | Tally
+  | { t: 'role'; saboteur: boolean }
+  | { t: 'read'; title: string; text: string; lie?: string }
+  | { t: 'open'; k: 'cofre' | 'relogio' | 'disjuntor' | 'arca' | 'carta' | 'sino'; size?: number }
+  | { t: 'note'; id: string; who?: string }
+  | { t: 'signal'; from: number; data: string }
+  | { t: 'full' }
+  | { t: 'gone' }
+  | { t: 'moved' }

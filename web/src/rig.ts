@@ -1,0 +1,59 @@
+import * as THREE from 'three'
+import { clone } from 'three/addons/utils/SkeletonUtils.js'
+import { model as original } from './assets'
+
+/** O braço descansa aberto em A, então o cotovelo dobra na diagonal. */
+export const elbow = { L: new THREE.Vector3(1, -1, 0).normalize(), R: new THREE.Vector3(1, 1, 0).normalize() }
+
+/**
+ * Um personagem do Tripo pronto para animar por código.
+ * As rotações são dadas nos eixos do personagem, não nos do osso: x positivo leva o membro para a frente,
+ * y gira para a esquerda e z tomba para a esquerda. Assim a mesma animação serve para qualquer modelo.
+ */
+export class Rig {
+  private joints = new Map<string, { bone: THREE.Object3D; before: THREE.Quaternion; after: THREE.Quaternion; rest: THREE.Vector3 }>()
+  private turnTo = new THREE.Quaternion()
+  private euler = new THREE.Euler()
+
+  readonly model = new THREE.Group()
+
+  /** `name` é o arquivo em public/models. O modelo sai com os pés no chão, olhando para -z e com a altura pedida em metros. */
+  constructor(name: string, height: number) {
+    const { model } = this
+    const body = clone(original(name))
+    body.rotation.y = Math.PI / 2 // o Tripo entrega a frente em +x
+    body.scale.setScalar(height) // e a altura em 1
+    model.add(body)
+    model.updateMatrixWorld(true)
+    model.traverse((bone) => {
+      if (!(bone instanceof THREE.Bone) || !bone.parent) return
+      const parent = bone.parent.getWorldQuaternion(new THREE.Quaternion())
+      this.joints.set(bone.name, { bone, before: parent.clone().invert(), after: parent.multiply(bone.quaternion), rest: bone.getWorldPosition(new THREE.Vector3()) })
+    })
+  }
+
+  bone(name: string) {
+    return this.joints.get(name)?.bone
+  }
+
+  /** Onde o osso fica na pose parada, em metros a partir dos pés. */
+  rest(name: string) {
+    const j = this.joints.get(name)
+    if (!j) throw new Error(`o modelo não tem o osso ${name}`)
+    return j.rest
+  }
+
+  turn(name: string, x: number, y = 0, z = 0) {
+    this.apply(name, this.turnTo.setFromEuler(this.euler.set(x, y, z)))
+  }
+
+  /** Gira em volta de um eixo qualquer do personagem. */
+  bend(name: string, axis: THREE.Vector3, angle: number) {
+    this.apply(name, this.turnTo.setFromAxisAngle(axis, angle))
+  }
+
+  private apply(name: string, q: THREE.Quaternion) {
+    const j = this.joints.get(name)
+    j?.bone.quaternion.copy(j.before).multiply(q).multiply(j.after)
+  }
+}

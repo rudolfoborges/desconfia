@@ -1,0 +1,337 @@
+// Gera as imagens (OpenAI) e os sons (ElevenLabs) que ainda não existem em web/public.
+// Uso: node --env-file="$HOME/.claude.env" tools/assets.mjs [parte do nome]
+import { existsSync, readFileSync } from 'node:fs'
+import { mkdir, writeFile } from 'node:fs/promises'
+import { execFileSync, spawnSync } from 'node:child_process'
+
+const root = new URL('../web/', import.meta.url)
+const only = process.argv[2] ?? ''
+const audioBudget = Number(process.env.AUDIO_BUDGET ?? 4500) // créditos da ElevenLabs por execução
+
+const look = 'Stylised low-poly 3D look with flat shaded facets and chunky simple shapes, like a comedic indie video game. Palette of deep aubergine shadows, bottle green, mustard lamplight and bone white. No text, no letters, no numbers, no watermark.'
+const portrait = `Funny oil portrait painting that fills the whole canvas edge to edge, no frame. ${look}`
+const texture = 'Seamless tileable texture, perfectly flat front view, even lighting, no shadows, no perspective, no text.'
+
+const images = {
+  capa: { model: 'gpt-image-2.6-sunburst', size: '1536x864', width: 1536, prompt: `Interior of a haunted mansion hall at night. On the right side, a very tall, lanky, clumsy masked villain in a long raincoat is caught mid-fall, tripping on a wrinkled rug, his lantern flying. Three small floppy rag-doll characters with googly eyes hide badly: one behind a curtain with feet showing, one under a table, one inside a half open wardrobe. A big grandfather clock near midnight in the background. The left 40 percent of the image is dark, empty wall with very little detail. ${look}` },
+  'papel-hall': { size: '1024x1024', width: 512, prompt: `${texture} Old mansion damask wallpaper in dark bottle green, ornaments subtly shaped like sleepy cartoon eyes. Low contrast.` },
+  'papel-biblioteca': { size: '1024x1024', width: 512, prompt: `${texture} Old mansion wallpaper in dark plum with thin vertical mustard stripes and tiny key motifs. Low contrast.` },
+  piso: { size: '1024x1024', width: 512, prompt: `${texture} Worn dark walnut herringbone parquet floor seen from directly above, low-poly painterly style.` },
+  'papel-quarto': { size: '1024x1024', width: 512, prompt: `${texture} Old mansion bedroom wallpaper in dusty rose brown with faded bouquets that subtly look like grumpy faces. Low contrast, dark.` },
+  'papel-cozinha': { size: '1024x1024', width: 512, prompt: `${texture} Old kitchen wall tiles in dark bottle green and off-white, small chipped squares, a few cracked, dim. Low contrast.` },
+  'parede-porao': { size: '1024x1024', width: 512, prompt: `${texture} Damp cellar wall of big irregular dark grey-purple stones with a little moss, low-poly painterly style. Low contrast.` },
+  'parede-sotao': { size: '1024x1024', width: 512, prompt: `${texture} Attic wall of rough vertical dark wooden planks with knots and old nails, low-poly painterly style. Low contrast.` },
+  'piso-azulejo': { size: '1024x1024', width: 512, prompt: `${texture} Checkered old tile floor in dark aubergine and dirty bone white, worn and cracked, seen from directly above, low-poly painterly style.` },
+  'piso-pedra': { size: '1024x1024', width: 512, prompt: `${texture} Cellar floor of large worn dark flagstones seen from directly above, low-poly painterly style. Low contrast.` },
+  tapete: { size: '1024x1024', width: 512, prompt: `${texture} Persian style mansion carpet in wine red and mustard, simple bold geometric shapes, low-poly painterly style.` },
+  'retrato-condessa': { size: '1024x1024', width: 640, prompt: `An overly dramatic countess with a gigantic hairdo that has a bird nest in it, holding a cat that looks far more important than her. ${portrait}` },
+  'retrato-general': { size: '1024x1024', width: 640, prompt: `A pompous general with a moustache so long it needs two tiny pillows, wearing his medals on his pyjamas. ${portrait}` },
+  'retrato-mordomo': { size: '1024x1024', width: 640, prompt: `A sweating butler looking extremely guilty, badly hiding a candelabra behind his back. ${portrait}` },
+  poema: { size: '1024x1024', width: 640, prompt: `A night garden with an owl, a big moon, an old key and a rose, all four large and clearly readable. ${portrait}` },
+}
+
+// Referências para os modelos 3D do Tripo. Partem da capa, para o modelo sair igual a ela, e ficam fora de web/public.
+const guest = (who) => ({ from: 'public/img/capa.jpg', prompt: `Character model reference for 3D modelling and rigging: one new character, alone, in exactly the same art style, materials and googly eyes as the floppy rag-doll characters in this image. ${who} An adult with a chunky rag-doll body: big head, big round googly eyes, short torso, simple mitten-like hands with a thumb. Full body from the top of the head to the shoes, seen exactly from the front at eye level, standing upright and symmetrical in a relaxed A-pose: straight arms held 45 degrees away from the body and touching nothing, open empty hands, straight legs slightly apart with a clearly visible gap between them. Clothes stay close to the body and end above the knees, so arms and legs are fully visible. Plain flat light grey background, soft even light, no cast shadow. Stylised low-poly 3D look with flat shaded facets and chunky simple shapes. No text, no letters.` })
+// Móveis que se mexem. Ponteiros, pêndulo e cuco são desenhados no código, por isso o relógio vem vazio.
+const furniture = (what) => ({ from: 'public/img/capa.jpg', prompt: `Prop reference for 3D modelling: one single piece of furniture, alone, in exactly the same art style, wood, metal and colours as the furniture in this image. ${what} Slightly crooked and funny, as if built by a clumsy carpenter, but sturdy, with thick chunky parts. The whole object is visible with a margin around it, seen exactly from the front at eye level, no perspective, standing straight. Plain flat light grey background, soft even light, no cast shadow, no floor. Stylised low-poly 3D look with flat shaded facets and chunky simple shapes. No characters, no hands, no faces, no text, no letters, no numbers.` })
+// Peças de pegar e de mexer, repetidas pela casa. O que o código desenha por cima (chama, discos, chaves, lâmpada) fica fora.
+const prop = (what) => ({ from: 'public/img/capa.jpg', prompt: `Prop reference for 3D modelling: one single object, alone, in exactly the same art style, materials and colours as the objects in this image. ${what} A little crooked and funny, but sturdy, made of few big chunky facets. The whole object is visible with a margin around it, seen exactly from the front at eye level, orthographic, no perspective, standing straight. Plain flat light grey background, soft even light, no cast shadow, no floor. Stylised low-poly 3D look with flat shaded facets and chunky simple shapes. No characters, no hands, no faces, no text, no letters, no numbers.` })
+// A lateral sai da referência: as vistas que o Tripo gera para móvel vêm giradas e se contradizem.
+const sideOf = (name, what) => ({ from: `../modelos/${name}/referencia.png`, prompt: `Orthographic side elevation, for 3D modelling, of exactly the same object as in this image: same height, same proportions, same colours, same facets. The object is rotated exactly 90 degrees, so only its flat side is visible in pure profile, with no perspective and nothing of the front face visible. ${what} Same height in the frame and same margins as in this image. Plain flat light grey background, soft even light, no cast shadow, no floor. No text.` })
+const references = {
+  'modelos/turista/referencia': guest('A clueless woman tourist who thought this was a hotel with a pool: a pink flamingo swim ring tight around her waist, a huge floppy straw beach hat, a pink flowered shirt, white shorts, sunburnt nose, socks with sandals. Main colour hot pink.'),
+  'modelos/atriz/referencia': guest('A washed-up drama queen actress, a woman: an enormous mustard yellow turban with a big jewel, a short mustard feather boa tight around her neck, a mustard sequin dress ending above the knees, dark tights, heavy eyeshadow, one eyebrow raised in permanent offence. Main colour mustard yellow.'),
+  'modelos/detetive/referencia': guest('A paranoid woman detective who suspects even the furniture: an oversized blue deerstalker cap, a short blue belted trench coat ending at mid thigh, a round magnifying glass worn as a big monocle over one eye that makes that eye look gigantic, blue trousers, brown shoes, squinting suspiciously. Main colour royal blue.'),
+  'modelos/chef/referencia': guest('A gluttonous man chef: an absurdly tall wobbly white chef hat, a big round belly, an orange chef jacket with a double row of buttons, an orange neckerchief, chequered trousers, a tiny curled moustache, nostrils flared as if sniffing everything. Main colour orange.'),
+  'modelos/magico/referencia': guest('A failed man magician: a tall teal top hat with two white rabbit ears sticking out of it, a tight teal tailcoat with short tails, a crooked bow tie, playing cards falling out of his sleeves, a singed thin moustache, a nervous forced smile. Main colour teal.'),
+  'modelos/fortao/referencia': guest('A huge muscular strongman who is afraid of the dark, a man: immense shoulders and thick arms, tiny skinny legs, tight green striped pyjamas with short sleeves and shorts, a green nightcap with a pompom, fluffy bunny slippers, worried eyebrows and a trembling lip. Main colour leaf green.'),
+  'modelos/relogio/referencia': furniture('The tall grandfather clock of this image, reddish brown wood with mustard gold trim, about 2.7 times taller than wide. The upper part has one big perfectly round flat dial in plain bone white, completely blank: no clock hands, no numbers, no marks, no centre dot, just an empty disc inside a gold ring. The lower part has one tall rectangular opening, deep, dark and completely empty: no pendulum, no weights, no chains, no glass, no door. A wide base and a small pediment on top with three chunky gold finials.'),
+  'modelos/armario/referencia': furniture('The old wooden wardrobe of this image, reddish brown wood, about twice as tall as wide, with a small pointed pediment and chunky short feet. Two tall doors, both closed, with a thin dark gap between them. Each door has five thick horizontal dark slits in its upper half, as if for spying from inside, a plain panel in its lower half, and one big round mustard gold knob near the middle. Nobody inside.'),
+  'modelos/cofre/referencia': furniture('An old heavy iron safe box, dark grey purple metal, a bit taller than wide, on four chunky short feet. One single thick door, closed, covering almost the whole front as a clearly separate raised slab with a dark groove all around it. Two fat gold hinges on the left edge of the door. In the middle of the door, one big round mustard gold combination dial with plain notches and, below it, one gold handle. Big round rivets on the frame.'),
+  'modelos/alavanca/referencia': furniture('A wall mounted mad scientist lever switch. A thick dark grey purple iron wall plate, a bit taller than wide, with four big rivets and one vertical dark slot in the middle. From a chunky round pivot in the centre of the plate comes one single thick mustard gold metal arm, pointing exactly straight up, standing clearly in front of the plate without touching it, ending above the top edge of the plate in one big round wine red ball handle. No cables.'),
+  'modelos/relogio/lado': sideOf('relogio', 'The front of the clock points to the left edge of the image. The body is a solid box about half as deep as it is wide, with plain wooden side panels. The dial ring sticks out just a little on the left. The back, on the right, is perfectly flat.'),
+  'modelos/armario/lado': sideOf('armario', 'The front of the wardrobe, with the doors and the round knobs sticking out a little, points to the left edge of the image. The body is a deep solid box, almost as deep as it is wide, with one plain wooden side panel. The back, on the right, is perfectly flat.'),
+  'modelos/cofre/lado': sideOf('cofre', 'The front of the safe, with the thick door slab, the gold dial and the gold handle sticking out in profile, points to the right edge of the image, and the two gold hinges are on the side nearest to us, next to the door. The body is a heavy solid box almost as deep as it is wide, with a plain iron side. The back, on the left, is perfectly flat.'),
+  'modelos/alavanca/lado': sideOf('alavanca', 'The front points to the left edge of the image. The wall plate is a thick slab seen edge-on, with a perfectly flat vertical back on the right. The round gold pivot sticks out of the plate to the left, and the straight gold arm rises exactly vertically from it, parallel to the plate, with a clear empty gap between the arm and the plate, ending in the wine red ball.'),
+  'modelos/livro/referencia': prop('One thick old closed book standing upright on its bottom edge, its front cover facing us, about three quarters as wide as it is tall. The spine is on the left edge, in exactly the same almost white leather as the cover, not brown. The cover is one plain smooth sheet of almost white, bone coloured leather, thick as a board, slightly warped and dented, completely empty: no title, no emblem, no pattern, no border, no lines. Two big chunky mustard gold metal corner guards, on the top right and bottom right corners. No bookmark, no strap, no clasp.'),
+  'modelos/livro/lado': sideOf('livro', 'This is the side opposite to the spine. From left to right: the thick bone coloured front cover board seen edge-on with its gold corner guards at the top and at the bottom, then the wide block of old paper pages in darker aged mustard beige with a few long vertical page lines, set clearly deeper than the covers, then the thick bone coloured back cover board. The whole book is a tall narrow upright rectangle, about 3.6 times taller than it is thick.'),
+  'modelos/livro/lombada': sideOf('livro', 'This is the spine side: one single plain smooth bone coloured leather spine that covers the whole thickness of the book, slightly rounded, with three chunky raised horizontal bands of the same bone coloured leather. No pages visible, no gold. The whole book is a tall narrow upright rectangle, about 3.6 times taller than it is thick.'),
+  'modelos/vela/referencia': prop('One short fat candle in the crooked brass candle holder of this image. The mustard gold brass holder has a wide round chunky base, a short bent stem and a round drip dish. The candle is very thick, bone white, leaning a little, half melted, with four or five fat wax drips running down its sides and over the edge of the dish. On top, one short thick black burnt wick. The candle is NOT lit: no flame, no fire, no smoke, no glow. The candle is a bit taller than the holder, and the whole object is about twice as tall as it is wide.'),
+  'modelos/carta/referencia': prop('One old crumpled paper envelope, closed, seen flat from the front like a picture hanging on a wall, wider than tall (about 1.4 times). Aged bone coloured paper with bent corners, a few big folds and one torn edge. The big triangular flap points down to the centre, and is held by one very large thick round wax seal, dark wine red, with an irregular melted border and a plain smooth pressed centre, without any symbol. No stamp, no address, no ribbon, no string.'),
+  'modelos/carta/lado': sideOf('carta', 'The envelope is thin: a narrow vertical sliver of bone coloured paper, about eight times taller than it is thick, slightly wavy, with a flat back on the right. The thick dark wine red wax seal sticks out to the left at the middle of the height, like a small half dome.'),
+  'modelos/arca/referencia': prop('One big old wooden treasure chest, closed, reddish brown wood, more than twice as wide as tall (about 2.2 times). The lower body is a wide solid wooden box, a bit taller than the lid. The lid is a low arched barrel top that overhangs the body a little, sitting slightly crooked, with one thin dark horizontal gap between the lid and the body all along. Two thick mustard gold metal straps with big rivets, one close to the left end and one close to the right end, run over the lid and down the body. Between the two straps, the front of the body is one single wide, plain, flat, smooth and completely empty wooden panel. No lock, no keyhole, no clasp, no handle on the front, nothing in the middle. Four chunky short feet.'),
+  'modelos/arca/lado': sideOf('arca', 'The front of the chest points to the left edge of the image. The body is a deep solid wooden box, a bit deeper than the whole chest is tall (about 1.25 times), with one plain wooden end panel, one mustard gold corner edging at each side and one chunky dark iron ring handle in the middle. The lid is a low half-barrel arch over the whole depth, highest in the middle, with a mustard gold rim, and one thin dark horizontal gap separates it from the body. The back, on the right, is flat.'),
+  'modelos/disjuntor/referencia': prop('One antique wall mounted electrical fuse box without its door, dark grey purple iron, almost square, just a bit taller than wide. A chunky riveted iron frame, about one tenth of the width, goes all around one single big rectangular recess. The inside of the recess is one flat, smooth, very dark and completely empty back panel: no switches, no levers, no fuses, no lamp, no wires, no screws. On the left edge of the frame, two fat broken mustard gold hinges, left over from the lost door. In the middle of the top part of the frame, one small mustard gold metal plate shaped like a lightning bolt. No cables, no pipes.'),
+  'modelos/disjuntor/lado': sideOf('disjuntor', 'The front of the box points to the left edge of the image. The box is a shallow solid slab of dark grey purple iron, about five times taller than it is deep, with big rivets along its plain side. The frame sticks out just a little on the left. The back, on the right, is one perfectly flat vertical line.'),
+  'modelos/sofa/referencia': furniture('One small old two seat sofa in wine red fabric, much wider than tall (about 2.35 times). Two fat rounded armrests, a low thick back with an almost flat top edge, and two seat cushions deeply sunken towards the middle, as if somebody very heavy had just got up. One or two mustard patches sewn on. Short chunky wooden feet, but the foot at the front right corner is broken off, and that corner rests on a small crooked pile of three thick old books. Nobody on it, no pillows, no blanket.'),
+  'modelos/sofa/lado': sideOf('sofa', 'The front of the sofa points to the left edge of the image. We see one fat rounded armrest from the outside, in wine red fabric, and behind it, on the right, the thick back, which is only a little taller than the armrest and has a flat vertical rear. The sofa is about as deep as it is tall. At the bottom left, the small pile of three old books takes the place of the front foot; at the bottom right, one short wooden foot.'),
+  'modelos/lareira/referencia': furniture('One big old stone fireplace without chimney, made of few big dark grey purple stone blocks, a bit taller than wide (about 1.25 times). On top, one very thick flat reddish brown wooden mantel shelf, the widest part of all, perfectly straight and completely empty. In the middle, one huge deep opening down to the floor, very dark and completely empty, about 62 percent of the total width and 70 percent of the total height. The opening has a saggy rounded top, like a big yawning mouth, and two big crooked paler stones hang from its upper edge like two buck teeth. A thick stone pillar on each side. No fire, no logs, no embers, no ashes, no grate, no candles.'),
+  'modelos/lareira/lado': sideOf('lareira', 'The front of the fireplace points to the left edge of the image. We see one tall narrow plain side wall of few big dark grey purple stone blocks, about 3.4 times taller than it is deep, and on top the end of the very thick wooden mantel shelf, which sticks out a little to the left. The back, on the right, is one perfectly flat vertical line.'),
+  'modelos/cama/referencia': furniture('One old double bed, seen exactly from its foot end, a bit wider than tall (about 1.25 times). At the back, a tall crooked wooden headboard with a wavy top between two thick posts, each one ending in a mustard gold ball. At the front, a low wooden footboard, less than half as high as the headboard, between two short posts, also with gold balls. Just above the footboard we see the thick mattress covered by a patchwork quilt in wine red, plum and a few mustard squares, hanging a little over both sides, and at the back two squashed bone white pillows leaning on the headboard. Under the bed, an open empty gap. Nobody in it.'),
+  'modelos/cama/lado': sideOf('cama', 'The foot of the bed points to the left edge of the image and the head is on the right. From left to right: the low footboard seen edge-on with its gold ball, the long thick horizontal mattress with the wine red patchwork quilt hanging over the side rail, one squashed white pillow, and the tall headboard seen edge-on with its gold ball at the top right. The bed is about 1.3 times longer than its headboard is tall. Under the side rail, a long open empty gap down to the floor.'),
+  'modelos/banheira/referencia': furniture('One old freestanding bathtub, its long side facing us, in dirty bone white enamel with a thick rolled rim, much wider than tall (the tub alone about 3.4 times). It stands on four short fat mustard gold chicken feet with three thick toes each, every foot turned to a different direction. A few big dark chips in the enamel. At the right end, one crooked chunky mustard gold tap rises above the rim and bends over the tub. The tub is empty: no water, no foam, no duck, no shower, no curtain.'),
+  'modelos/banheira/lado': sideOf('banheira', 'We look at the short end of the tub, the end with the tap. The tub is a rounded bowl shape in dirty bone white enamel, wider at the thick rolled rim than at the bottom, almost twice as wide as it is tall. The crooked mustard gold tap stands in the middle and rises above the rim. Below, two fat gold chicken feet, turned to different directions.'),
+  'modelos/cadeira/referencia': furniture('One very simple dining chair in light brown wood, much taller than wide (about 2.4 times). A tall narrow crooked back, leaning a little to one side, made of two posts and three thick horizontal boards. Four straight chunky square legs. One flat squashed wine red seat cushion, at a bit less than half of the total height. Made of extremely few big simple blocks.'),
+  'modelos/cadeira/lado': sideOf('cadeira', 'The front of the chair points to the left edge of the image. From the side: the tall back post on the right, going from the floor to the top, one shorter front leg on the left, and the flat seat with the squashed wine red cushion between them. The seat is about as deep as the chair is wide in the front view.'),
+  'modelos/piano/referencia': furniture('One old upright piano in very dark aubergine purple wood, almost black, almost twice as wide as tall (about 1.8 times). At mid height a thick keyboard shelf sticks out towards us, with about sixteen very big chunky keys in one single row that look like a set of bad false teeth: yellowish bone white, crooked, of uneven heights, and three of them are missing, leaving dark gaps. No black keys. Two thick short front legs under the shelf, two small mustard gold pedals near the floor, and one plain front panel above the keys with a simple raised frame. The top is one flat, straight, empty board. No sheet music, no candles, no stool.'),
+  'modelos/piano/lado': sideOf('piano', 'The front of the piano points to the left edge of the image. The tall main body is a plain flat dark aubergine box on the right, about half of the total depth, with a flat vertical back. The thick keyboard shelf sticks out to the left at mid height, with the bone white keys barely visible on top, and one thick front leg goes from the shelf down to the floor. The whole piano is a little deeper than it is tall.'),
+  'modelos/armadura/referencia': prop('One empty medieval suit of armour standing on a low square dark wooden pedestal, about 2.2 times taller than wide. Dull grey purple steel. A huge round potbellied breastplate, wide shoulder plates, very thin shins and big pointed iron shoes. The helmet is far too big and tilted to one side, with one dark horizontal slit, and a limp withered wine red plume droops from its top. The iron gauntlet on the left side of the image holds a very long straight wooden pole standing upright on the pedestal, like a lance, but its upper end is a big fluffy mustard yellow feather duster, as high as the helmet. The other arm hangs down, resting on the belly. Nobody inside, no eyes.'),
+  'modelos/armadura/lado': sideOf('armadura', 'The front of the armour points to the left edge of the image. The huge round belly of the breastplate sticks out to the left, the back is flatter, the shins are very thin, the pointed iron shoes point to the left, and the big helmet shows its dark slit only at its left edge, with the wine red plume drooping to the right, behind it. The low square pedestal is as deep as it is wide. The wooden pole of the feather duster stands upright a little in front of the body.'),
+  'modelos/fogao/referencia': furniture('One old wood burning kitchen stove in dark grey purple cast iron, wider than tall (the stove alone about 1.7 times), on four chunky short feet, with a thick flat top plate that sticks out a little on every side. Two big square oven doors side by side, each one with a mustard gold handle and one single wide horizontal slit where bright orange embers glow. On the top plate, on the left half, stands one big fat round black iron cauldron with a closed lid and one small gold knob. The right half of the top plate is completely empty. No pipe, no chimney, no flames, no smoke, no other pots.'),
+  'modelos/fogao/lado': sideOf('fogao', 'The front of the stove points to the left edge of the image. The body is a plain solid box of dark grey purple iron, about three quarters as deep as it is tall, with the thick top plate sticking out a little, two chunky short feet, and the two gold door handles sticking out at the left. On the top plate, in the middle of the depth, stands the fat round black cauldron with its closed lid and gold knob. The back, on the right, is flat.'),
+  'modelos/poltrona/referencia': furniture('One old armchair in bottle green fabric, a bit taller than wide (about 1.1 times). A tall, crooked back that leans to one side, two fat armrests, one thick sagging seat cushion and four short chunky wooden feet. Bone white stuffing bulges out of one big rip in the back, and one big chunky grey metal coil spring, with only three thick coils, pops out of the seat cushion. Nobody on it.'),
+  'modelos/poltrona/lado': sideOf('poltrona', 'The front of the armchair points to the left edge of the image. We see one fat armrest from the outside, in bottle green fabric, and on the right the tall thick back, leaning a little backwards. The chunky metal coil spring pops up just above the armrest. The armchair is a bit less deep than it is tall. Two short chunky wooden feet.'),
+  'modelos/penteadeira/referencia': furniture('One old dressing table with a mirror, reddish brown wood, a bit taller than wide in total (about 1.1 times). The table is less than half of the total height: one wide thick flat top, completely empty, four thin crooked bent legs, and under the top one small drawer, stuck half open and askew, with a mustard gold knob. Behind the top stands one big upright oval mirror in a thick mustard gold frame. The face of the mirror is one flat, plain, smooth, light lilac surface: no reflection, no shine, no cracks. Nothing on the table.'),
+  'modelos/penteadeira/lado': sideOf('penteadeira', 'The front of the table points to the left edge of the image. The table is a bit less deep than it is tall: one thick flat top seen edge-on, two thin crooked legs, and the small drawer sticking out a little at the left, under the top. At the right end, at the very back of the top, stands the mirror seen exactly edge-on: one thin upright mustard gold frame, much taller than the table.'),
+  'modelos/assassino/referencia': { from: 'public/img/capa.jpg', prompt: `Character model reference of the tall masked villain from this image, alone, for 3D modelling and rigging. Full body from hat to boots, seen exactly from the front at eye level, standing upright and symmetrical in a relaxed A-pose: straight arms held 45 degrees away from the body, open empty hands with clearly separated fingers, straight legs slightly apart with a visible gap between them. Very tall and lanky, long thin limbs, oversized boots. Same bone white plague doctor mask with a long beak and big dark round eyes, same bottle green wide brimmed hat, same bottle green raincoat with mustard buttons and upturned collar, but the coat ends at mid thigh and never covers the knees. No lantern, no props. Plain flat light grey background, soft even light, no cast shadow. Stylised low-poly 3D look with flat shaded facets and chunky simple shapes. No text.` },
+}
+
+// A tela de entrada: o salão com os seis personagens, deitado e em pé, e o assassino que espia por cima do convite.
+// O convite fica por cima do meio da imagem, e é por isso que o meio vem vazio.
+const cast = 'Image 1 shows the six characters, and image 2 shows the art style, the mansion and its colours. The six characters must look exactly as in image 1: same clothes, hats, colours, faces and stitched rag-doll skin. All six are there, each one exactly once: the tourist woman in pink with the flamingo swim ring and the huge straw hat, the actress in the mustard turban, the detective woman in blue with the big monocle, the chef in orange with the very tall wobbly hat, the magician in teal with rabbit ears on his top hat, and the strongman in green striped pyjamas with bunny slippers.'
+const night = 'The grand hall of the haunted mansion at midnight, seen straight from the front like a theatre stage, rich in detail: dark bottle green damask walls, wine red curtains, crooked golden frames, a grandfather clock at five to midnight, a wide wooden staircase, a moonlit window, candles. Dramatic warm lantern and candle light on the characters, deep aubergine shadows around them.'
+const covers = {
+  entrada: { size: '2048x1152', from: ['modelos/personagens.jpg', 'web/public/img/capa.jpg'], prompt: `Key art for the title screen of a comedic horror party game, wide shot. ${cast} ${night} The characters are big, about two thirds of the image height, full of life and terribly bad at hiding. LEFT quarter of the image: the enormous strongman trembles with fear and hugs the tourist off the ground like a teddy bear, and in front of them the chef holds a pot lid as a shield and a wooden ladle as a sword, sniffing the air. RIGHT quarter of the image: the detective leans in to examine a perfectly innocent armchair with extreme suspicion, the actress faints theatrically with the back of her hand on her forehead, and the magician hides behind a potted plant that is far too small for him. One banana peel lies on the floor near the left. The CENTRAL HALF of the image, from top to bottom, has no characters and no furniture: only the dark back wall, the empty dim staircase and the wine red carpet, because a big sheet of paper will cover it. Nobody else in the image, no villain, no shadow of a villain. ${look}` },
+  'entrada-em-pe': { size: '1152x2048', from: ['modelos/personagens.jpg', 'web/public/img/capa.jpg'], prompt: `Key art for the title screen of a comedic horror party game, tall vertical image. ${cast} ${night} The six characters are crowded together shoulder to shoulder across the BOTTOM THIRD of the image, like a terrified group photo, seen from the waist up or from the knees up, all looking up at something above them: the enormous strongman trembles and hugs the tourist, the chef holds a pot lid as a shield, the detective squints with suspicion, the actress has the back of her hand on her forehead, the magician smiles nervously. The UPPER TWO THIRDS of the image have no characters: only the tall dark back wall, the window with the moon in the top left corner, the top of the grandfather clock in the top right corner, and dim empty space in the centre, because a big sheet of paper will cover it. Nobody else in the image, no villain. ${look}` },
+  espia: { size: '1536x1024', from: ['web/public/img/capa.jpg'], clear: true, prompt: `Cut-out character sticker on a fully transparent background, in exactly the art style of this image: only the tall masked villain of this image, peeking from behind over the top edge of an invisible sheet of paper, seen exactly from the front. His head is in the centre: the same bottle green wide brimmed hat, the same bone white plague doctor mask with big round dark eyes, looking straight at us with mischievous curiosity, slightly tilted head. The long beak hangs down over the edge of the paper. Left and right of the head, at shoulder width, his two big bone white hands hold the edge from behind: only the long fingers are visible, folded over the edge towards us, all fingertips pointing straight down, both hands at exactly the same height. No arms, no neck, no shoulders, no coat, no body, no paper, no line, no shadow. ${look}` },
+}
+
+// Rostos da sala de espera, recortados da referência: lado e canto do quadrado, em pixels da imagem original.
+const faces = {
+  turista: [640, 190, 60], atriz: [640, 160, 140], detetive: [650, 175, 80],
+  chef: [560, 235, 330], magico: [640, 190, 0], fortao: [560, 235, 85],
+}
+
+// Os símbolos da arca saem de uma folha só, para terem o mesmo traço. A ordem é a de symbolNames, em mansion_mystery.go.
+const symbolSheet = { file: 'arte/simbolos.png', count: 8, prompt: 'A sheet of exactly eight separate icons in a strict grid of 4 columns and 2 rows, every icon perfectly centred in its equal square cell with wide empty margins, nothing touching the cell borders, no grid lines. Top row, left to right: a set of false teeth, a pineapple, a duck, a sock with a hole in it. Bottom row, left to right: a curly moustache, a royal crown, a skull, an open umbrella. Style: rough charcoal and bone white chalk doodles scratched on a flat uniform dark aubergine wall, bold thick lines, funny, instantly readable at small size. No text, no letters, no numbers.' }
+
+// Vozes de catálogo, brasileiras. Vozes clonadas da conta ficam de fora.
+const voices = { assassino: 'V4EwucLeOdud0GK978gm', mordomo: 'RGbeQtiShYRDVCrd9b9w' }
+
+const effects = {
+  'livro-puxa': [1, 'An old heavy leather book slides out of a wooden shelf and creaks open, close and dry, starts immediately'],
+  'carta-abre': [1, 'A thick old paper envelope is picked up and unfolded, crisp close paper rustle, starts immediately'],
+  cuco: [3, 'Absurdly loud broken cuckoo clock: a cartoon cuckoo bird screeches cuckoo twice, with a metal spring boing'],
+  trovao: [3.5, 'Close thunder crack, then old mansion electricity powering down with a dying hum'],
+  'armario-bate': [1.5, 'Frantic knocking from inside a big wooden wardrobe, wood rattling'],
+  'armario-fecha': [1.5, 'Heavy wooden wardrobe door slams shut and an old key turns in the lock'],
+  tropeco: [2.5, 'Cartoon clumsy tall man trips and falls down, crash of pots and pans, one plate keeps spinning'],
+  batida: [2, 'One single deep strike of a huge old grandfather clock, ominous low gong with a short metallic tail, starts immediately'],
+  passos: [4, 'Slow heavy squeaky boots walking on creaky wooden floor, steady pace', true],
+  'chega-corredor': [2, 'Heavy old wooden door bangs open against the wall in a mansion corridor, loud slam with echo, starts immediately'],
+  'chega-lareira': [2.5, 'Rubble and soot falling down a chimney, a thud inside the fireplace, then a man coughs twice'],
+  'chega-escada': [2.5, 'Old wooden staircase creaking loudly step by step under very heavy slow boots, upstairs, starts immediately'],
+  'chega-cozinha': [2.5, 'Kitchen back door bursts open and a stack of pots and pans crashes on a tiled floor, starts immediately'],
+  'chega-janela': [2.5, 'Window shutters burst open, howling night wind blows in, glass rattles, starts immediately'],
+  'chega-porao': [2.5, 'Heavy chains dragged on stone and a cellar trapdoor creaking open, deep echo, starts immediately'],
+  'chega-sotao': [2.5, 'Heavy trunk dragged across wooden floorboards in the attic above, then two loud thumps, starts immediately'],
+  choque: [1.2, 'Comedic electric shock zap with a cartoon buzz and a small pop, starts immediately'],
+  nhac: [1.2, 'Cartoon character greedily peels and gobbles a banana, wet munching and one gulp, starts immediately'],
+  escorrega: [1.6, 'Classic cartoon slip on a banana peel: quick slide whistle, squelch and a heavy body thud on wood, starts immediately'],
+  fareja: [3, 'A big creature with a long nose sniffs around suspiciously, several loud funny cartoon sniffs, very close, starts immediately'],
+  soluco: [0.8, 'One single loud funny cartoon hiccup, starts immediately'],
+  gole: [2, 'Slurping thick hot soup from a ladle, one big gulp, then a silly magical bubbling gurgle in the belly, starts immediately'],
+  sino: [2.4, 'Old brass dinner hand bell rung urgently four times by a grumpy butler, bright, slightly comic, starts immediately'],
+  guizo: [0.5, 'One single short jingle of a small cat collar bell, one step, dry, close, starts immediately'],
+  espirro: [1.8, 'A big old wooden chest sneezes like a grumpy old man, cartoon, dust puff, lid clatters'],
+  'porta-range': [2.2, 'Old key turns in a rusty lock, then a heavy door creaks open slowly and comically long'],
+  'luz-volta': [2.5, 'Old electric generator coughs, sputters and starts, then lights buzz on one after another'],
+  grito: [3.5, 'Over the top theatrical opera scream, comedic, ends abruptly with a plate breaking'],
+  vitoria: [4, 'Short silly triumphant fanfare played by a slightly out of tune brass band, with one kazoo'],
+}
+
+const music = {
+  'musica-perigo': [40, 'Dark suspense underscore for hiding from a killer inside a pitch-black mansion. Low cello and double bass ostinato like slow heavy footsteps, muffled heartbeat drum, scraping bowed metal, dissonant high string tremolo, distant low brass swells. 100 bpm, minor key, menacing and tight, instrumental, steady level, no intro and no ending, loopable.'],
+  'musica-casa': [90, 'Dark gothic ambient score for exploring a haunted mansion at night. Slow detuned music box playing a sad waltz, deep sustained cello and double bass drones, distant creaking wood, faint ghostly choir, sparse felt piano notes with long reverb. 60 bpm, minor key, eerie, sombre and quiet, instrumental, no drums, steady level, no intro and no ending, loopable.'],
+}
+
+const report = []
+const wanted = (name, file) => name.includes(only) && !existsSync(new URL(file, root))
+
+async function call(url, headers, body) {
+  const res = await fetch(url, {
+    method: 'POST',
+    headers: { 'content-type': 'application/json', ...headers },
+    body: JSON.stringify(body),
+  })
+  if (!res.ok) throw new Error(`${res.status} ${(await res.text()).slice(0, 300)}`)
+  return res
+}
+
+async function makeImage(name, { model = 'gpt-image-2.6-flare', size, width, prompt }) {
+  const res = await call('https://api.openai.com/v1/images/generations',
+    { authorization: `Bearer ${process.env.OPENAI_APIKEY}` },
+    { model, prompt, size, quality: 'medium', output_format: 'jpeg', output_compression: 90 })
+  const { data } = await res.json()
+  const file = new URL(`public/img/${name}.jpg`, root)
+  await writeFile(file, Buffer.from(data[0].b64_json, 'base64'))
+  execFileSync('sips', ['-Z', String(width), '-s', 'formatOptions', '78', file.pathname], { stdio: 'ignore' })
+}
+
+async function makeReference(name, { from, prompt }) {
+  const form = new FormData()
+  for (const [key, value] of Object.entries({ model: 'gpt-image-2.6-sunburst', prompt, size: '1024x1536', quality: 'high', output_format: 'png' })) form.append(key, value)
+  form.append('image[]', new Blob([readFileSync(new URL(from, root))], { type: 'image/jpeg' }), 'capa.jpg')
+  const res = await fetch('https://api.openai.com/v1/images/edits', {
+    method: 'POST', headers: { authorization: `Bearer ${process.env.OPENAI_APIKEY}` }, body: form,
+  })
+  if (!res.ok) throw new Error(`${res.status} ${(await res.text()).slice(0, 300)}`)
+  const { data } = await res.json()
+  await writeFile(new URL(`../${name}.png`, root), Buffer.from(data[0].b64_json, 'base64'))
+}
+
+async function makeCover(name, { from, size, prompt, clear = false }) {
+  const form = new FormData()
+  const spec = { model: 'gpt-image-2.6-sunburst', prompt, size, quality: 'high', output_format: 'webp', output_compression: 84, background: clear ? 'transparent' : 'opaque' }
+  for (const [key, value] of Object.entries(spec)) form.append(key, value)
+  for (const file of from) form.append('image[]', new Blob([readFileSync(new URL(`../${file}`, root))], { type: 'image/jpeg' }), file.split('/').at(-1))
+  const res = await fetch('https://api.openai.com/v1/images/edits', {
+    method: 'POST', headers: { authorization: `Bearer ${process.env.OPENAI_APIKEY}` }, body: form,
+  })
+  if (!res.ok) throw new Error(`${res.status} ${(await res.text()).slice(0, 300)}`)
+  const { data } = await res.json()
+  await writeFile(new URL(`public/img/${name}.webp`, root), Buffer.from(data[0].b64_json, 'base64'))
+}
+
+function makeFace(name, [side, x, y]) {
+  const size = 384
+  const from = new URL(`../modelos/${name}/referencia.png`, root).pathname
+  const to = new URL(`public/img/rosto-${name}.jpg`, root).pathname
+  const raw = ['-f', 'rawvideo', '-pix_fmt', 'rgb24']
+  const px = execFileSync('ffmpeg', ['-v', 'error', '-i', from, '-vf', `crop=${side}:${side}:${x}:${y},scale=${size}:${size}:flags=lanczos`, ...raw, '-'], { maxBuffer: size * size * 4 })
+
+  // O fundo cinza vira a cor da sala de espera. Só o que encosta na borda, para não furar olho nem chapéu.
+  const gray = [px[0], px[1], px[2]]
+  const far = (i) => Math.max(...gray.map((c, k) => Math.abs(px[i * 3 + k] - c)))
+  const seen = new Uint8Array(size * size)
+  const queue = []
+  const visit = (i) => {
+    if (seen[i] || far(i) > 26) return
+    seen[i] = 1
+    queue.push(i)
+  }
+  for (let k = 0; k < size; k++) for (const i of [k, k * size, k * size + size - 1]) visit(i)
+  while (queue.length) {
+    const i = queue.pop()
+    if (i % size) visit(i - 1)
+    if (i % size < size - 1) visit(i + 1)
+    if (i >= size) visit(i - size)
+    if (i < size * (size - 1)) visit(i + size)
+  }
+  for (let i = 0; i < seen.length; i++) if (seen[i]) px.set([0x4a, 0x30, 0x59], i * 3)
+  execFileSync('ffmpeg', ['-v', 'error', '-y', ...raw, '-s', `${size}x${size}`, '-i', '-', '-vf', 'scale=192:192:flags=area', '-q:v', '3', to], { input: px })
+}
+
+async function makeSymbols({ file, count, prompt }) {
+  const res = await call('https://api.openai.com/v1/images/generations',
+    { authorization: `Bearer ${process.env.OPENAI_APIKEY}` },
+    { model: 'gpt-image-2.6-sunburst', prompt, size: '1536x1024', quality: 'high', output_format: 'png' })
+  const { data } = await res.json()
+  await mkdir(new URL('../arte/', root), { recursive: true })
+  await writeFile(new URL(`../${file}`, root), Buffer.from(data[0].b64_json, 'base64'))
+  for (let i = 0; i < count; i++) {
+    const [x, y] = [(i % 4) * 384, Math.floor(i / 4) * 512 + 64]
+    const to = new URL(`public/img/simbolo-${i}.jpg`, root).pathname
+    execFileSync('ffmpeg', ['-v', 'error', '-y', '-i', new URL(`../${file}`, root).pathname, '-vf', `crop=384:384:${x}:${y},scale=192:192:flags=area`, '-q:v', '3', to])
+  }
+}
+
+const eleven = { 'xi-api-key': process.env.ELEVENLABS_APIKEY }
+const api = 'https://api.elevenlabs.io/v1'
+
+async function credits() {
+  const res = await fetch(`${api}/user/subscription`, { headers: eleven })
+  if (!res.ok) throw new Error(`assinatura da ElevenLabs: ${res.status}`)
+  const s = await res.json()
+  return s.character_limit - s.character_count
+}
+
+/** Sobe o som até o pico quase encostar no máximo: a ElevenLabs entrega alguns efeitos baixinhos demais. */
+function raise(file) {
+  const { stderr } = spawnSync('ffmpeg', ['-hide_banner', '-i', file, '-af', 'volumedetect', '-f', 'null', '-'], { encoding: 'utf8' })
+  const gain = -1 - Number(/max_volume: (\S+) dB/.exec(stderr)?.[1])
+  if (!(gain > 1)) return
+  const old = readFileSync(file)
+  execFileSync('ffmpeg', ['-v', 'error', '-y', '-i', '-', '-af', `volume=${gain}dB`, '-b:a', '64k', file], { input: old })
+}
+
+/** Corta o silêncio das pontas. As falas do apagão tocam em fila, e cada meio segundo conta. */
+function trim(file) {
+  const edge = 'silenceremove=start_periods=1:start_threshold=-38dB:start_silence=0.03'
+  execFileSync('ffmpeg', ['-v', 'error', '-y', '-i', '-', '-af', `${edge},areverse,${edge},areverse`, '-b:a', '64k', file], { input: readFileSync(file) })
+}
+
+async function makeAudio(name, url, body) {
+  const res = await call(url, eleven, body)
+  const file = new URL(`public/audio/${name}.mp3`, root)
+  await writeFile(file, Buffer.from(await res.arrayBuffer()))
+  if (name in effects) raise(file.pathname)
+  if (name === 'dica-apagao' || name.startsWith('lugar-')) trim(file.pathname)
+  // O saldo da conta demora a atualizar; o custo real vem no cabeçalho da resposta.
+  return Number(res.headers.get('character-cost') ?? NaN)
+}
+
+const imageJobs = Object.entries(images)
+  .filter(([name]) => wanted(name, `public/img/${name}.jpg`))
+  .map(([name, spec]) => makeImage(name, spec).then(
+    () => report.push(`imagem ${name}`),
+    (e) => report.push(`FALHOU imagem ${name}: ${e.message}`)))
+
+imageJobs.push(...Object.entries(references)
+  .filter(([name]) => wanted(name, `../${name}.png`))
+  .map(([name, spec]) => makeReference(name, spec).then(
+    () => report.push(`referência ${name}`),
+    (e) => report.push(`FALHOU referência ${name}: ${e.message}`))))
+
+imageJobs.push(...Object.entries(covers)
+  .filter(([name]) => wanted(name, `public/img/${name}.webp`))
+  .map(([name, spec]) => makeCover(name, spec).then(
+    () => report.push(`capa ${name}`),
+    (e) => report.push(`FALHOU capa ${name}: ${e.message}`))))
+
+if (wanted('simbolo', `../${symbolSheet.file}`)) {
+  imageJobs.push(makeSymbols(symbolSheet).then(
+    () => report.push('símbolos da arca'),
+    (e) => report.push(`FALHOU símbolos: ${e.message}`)))
+}
+
+await Promise.all(imageJobs)
+for (const [name, crop] of Object.entries(faces)) {
+  if (!wanted(`rosto-${name}`, `public/img/rosto-${name}.jpg`)) continue
+  makeFace(name, crop)
+  report.push(`rosto ${name}`)
+}
+
+const lines = JSON.parse(readFileSync(new URL('src/lines.json', root)))
+const audioJobs = [
+  ...Object.entries(lines).map(([name, l]) => [name, `${api}/text-to-speech/${voices[l.by ?? 'assassino']}?output_format=mp3_44100_64`,
+    { text: l.voice, model_id: 'eleven_v4', language_code: 'pt' }]),
+  ...Object.entries(effects).map(([name, [seconds, text, loop = false]]) => [name, `${api}/sound-generation?output_format=mp3_44100_64`,
+    { text, duration_seconds: seconds, loop, prompt_influence: 0.5, model_id: 'eleven_text_to_sound_v3' }]),
+  ...Object.entries(music).map(([name, [seconds, prompt]]) => [name, `${api}/music?output_format=mp3_44100_96`,
+    { prompt, music_length_ms: seconds * 1000, force_instrumental: true, model_id: 'music_v2_5' }]),
+].filter(([name]) => wanted(name, `public/audio/${name}.mp3`))
+
+if (audioJobs.length) {
+  const left = await credits()
+  let spent = 0
+  const musicRate = 14 // créditos por segundo; a resposta de música não informa o custo
+  for (const [name, url, body] of audioJobs) {
+    const seconds = (body.music_length_ms ?? 0) / 1000
+    const next = spent + musicRate * seconds
+    if (next >= audioBudget || left - next < 500) {
+      report.push(`PULOU ${name}: passaria do limite de créditos`)
+      continue
+    }
+    try {
+      const cost = (await makeAudio(name, url, body)) || Math.ceil(musicRate * seconds)
+      report.push(`som ${name} (${cost} créditos)`)
+      spent += cost
+    } catch (e) {
+      report.push(`FALHOU som ${name}: ${e.message}`)
+    }
+  }
+  report.push(`ElevenLabs: ${spent} créditos gastos, cerca de ${left - spent} restantes`)
+}
+console.log(report.join('\n') || 'Nada para gerar.')
+if (report.some((r) => r.startsWith('FALHOU'))) process.exitCode = 1

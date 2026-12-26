@@ -1,0 +1,58 @@
+# (Des)Confia: do protótipo ao jogo
+
+26/12/2026 · aprovado por RB, que liberou 3.950 créditos do Tripo
+
+O protótipo de dois cômodos já virou uma mansão de quatro pisos, com quatro enigmas, seis personagens, voz e um crime sorteado para desvendar. Este plano leva dela até o jogo descrito no [PRD](PRD.md). Cada etapa termina com algo que dá para jogar.
+
+O teste com três pessoas em casas diferentes fica para quando a família puder. O risco de seguir sem ele é descobrir tarde que algo não tem graça, então as etapas mais caras em créditos começam com uma peça só.
+
+## Etapas
+
+| # | Etapa | Pronta quando | Créditos do Tripo |
+| --- | --- | --- | --- |
+| 1 | **Base do 3D:** tela de carregamento, contador do apagão e um jeito único de carregar modelos | Feita | 0 |
+| 2 | **Personagens:** seis modelos com esqueleto, corpo mole e escolha na sala de espera | Feita | cerca de 780 |
+| 3 | **Servidor arrumado:** as camadas descritas no [AGENTS.md](../AGENTS.md), sem mudar nada no jogo | Feita | 0 |
+| 4 | **Mansão completa, ainda em blocos:** mais de um andar, com escada de verdade, porão, sótão, portas trancadas, dois enigmas novos, um esconderijo a menos do que pessoas, com fuga, entrada e rota sorteadas para o assassino, com som avisando de onde ele vem, e até 6 pessoas | Construída. Falta gente de verdade medir se dura de 30 a 45 minutos | 0 |
+| 4a | **Progresso dos enigmas:** a tela mostra quantos existem, quantos faltam e o que fazer em cada um, e o mordomo dá dica quando o grupo empaca | Construída. Falta gente de verdade dizer se deu para se situar | 0 |
+| 4b | **Voz dentro do jogo**, sem app nenhum: mais baixa com a distância e abafada no armário | Construída e no ar. Falta RB testar entre aparelhos | 0 |
+| 4c | **Caderno de anotações:** guarda o que a pessoa lê e mostra ao lado do cofre, do relógio e da arca | Feita | 0 |
+| 4d | **Partida guardada no Postgres:** uma versão nova entra no ar sem perder quem está jogando | Feita | 0 |
+| 4e | **Mais risada:** casca de banana, assassino que ouve quem ri no esconderijo e sopa do caldeirão, mais a tela de entrada em forma de convite | Construída. Falta gente de verdade dizer se fez rir e se o limite do microfone está bom | 0 |
+| 5 | **Móveis:** primeiro relógio, armário, cofre e alavanca, que são os que se mexem; depois o que cada cômodo pedir | Relógio, armário e cofre estão no jogo. A alavanca saiu com buracos do Tripo e ficou montada em código. Livro, vela, carta, arca e quadro de luz também, e o livro vem até a mão de quem lê. Sofá, lareira, poltrona, piano, fogão, camas, banheira, armadura, penteadeira e cadeiras entraram em 26/12/2026. O resto da casa segue em blocos | cerca de 2.090 gastos; 110 por móvel |
+| 6 | **Crime e pistas:** vítima, lugar e método sorteados, pista que só quem pegou lê e a votação final | Construída: robôs ganharam partidas inteiras só com o texto das pistas. Falta gente de verdade dizer se a dedução diverte | 0 |
+| 7 | **Sabotador:** com 4 pessoas ou mais, uma recebe um papel secreto e uma mentira para cada pista. Quem acha o sino pode chamar a votação, e a pessoa mais votada anda com ele até o fim | Construído. Falta gente de verdade dizer se dá para mentir por voz e se 45 segundos bastam para a conversa | 0 |
+| 8 | **No ar:** Cloudflare e Railway | Publicada em [desconfia.code04.dev](https://desconfia.code04.dev). Falta a família jogar de casas diferentes, sem outro app | 0 |
+| 8a | **Pedidos da primeira partida com o sabotador:** o assassino segue o sino, mapa no canto, lista de quem está falando e bilhete que explica a sabotagem | Construído. Falta gente de verdade dizer se dá tempo de virar estátua e se o mapa não tira o medo | 0 |
+| 9 | **Enredos da mansão:** 3 ou 4 histórias na mesma casa, cada uma com os seus enigmas e lugares. Primeiro, separar no código o que é da casa e o que é do enredo; depois, um enredo novo, jogado pelo grupo antes de fazer os outros | Quem joga de novo cai em uma história que não conhece | perto de 0, porque a casa é a mesma |
+| 10 | **Segundo cenário, o hotel na neve:** primeiro a planta em blocos, com o elevador; depois os enigmas, os móveis, a música e as falas | O grupo escolhe entre a mansão e o hotel, e joga uma partida inteira nele | até 900, em umas 8 peças novas; os personagens e o assassino são os mesmos |
+
+**Por que a casa cresce antes dos móveis.** RB achou a casa pequena, com um pavimento só. Fechar a planta em blocos primeiro sai de graça, mostra o tamanho certo e diz quais móveis cada cômodo pede. Só então vale gastar no Tripo.
+
+**Quanto dá para gastar.** Os créditos são estimativa pela tabela do Tripo, no Smart Mesh P2: cerca de 130 por personagem com esqueleto e 110 por móvel. Dos 3.950, os seis personagens levam uns 780. Os quatro primeiros móveis levaram uns 440, os cinco objetos seguintes, uns 550, e os dez móveis dos cômodos, uns 1.100. Sobram cerca de 1.080, o bastante para uns 8 móveis, com folga para refazer um.
+
+**ElevenLabs.** Restam cerca de 58.500 créditos. As 114 falas da mansão somam umas 6 mil letras, e as duas músicas custam uns 1.800 créditos. Um cenário inteiro deve ficar abaixo de 10 mil, mesmo refazendo parte, então dá para o hotel e para os enredos sem comprar mais.
+
+RB liberou a publicação em 26/12/2026. Antes da 7, vale fazer o teste sem código descrito no PRD, porque ele mostra de graça se a desconfiança funciona.
+
+## Os seis personagens
+
+As imagens dos seis estão em [personagens.jpg](../modelos/personagens.jpg), aprovadas por RB em 26/12/2026. Cada um tem uma silhueta que se reconhece no escuro e um jeito que aparece na pose e nos gestos.
+
+| Personagem | Silhueta | Cor | Jeito |
+| --- | --- | --- | --- |
+| A turista | Boia de flamingo na cintura e chapéu de praia | Rosa | Chegou achando que era hotel com piscina |
+| A atriz | Turbante enorme e echarpe de plumas | Mostarda | Faz pose até para se esconder |
+| A detetive | Capa comprida, boina e uma lupa gigante | Azul | Desconfia de todo mundo, até dos móveis |
+| O chef | Chapéu de cozinheiro altíssimo e barrigão | Laranja | Cheira tudo antes de tocar |
+| O mágico | Cartola com orelhas de coelho saindo | Verde-água | Nenhum truque deu certo até hoje |
+| O fortão | Ombros imensos, perninhas finas e pijama | Verde | Tem medo do escuro |
+
+O caminho de cada um: imagem de referência, modelo, esqueleto e animação. RB liberou os seis sem restrição. Todos já estão no jogo.
+
+## O que depende de RB
+
+- Jogar uma partida na casa nova e dizer o que travou e o que fez rir.
+- Testar a voz entre aparelhos diferentes, em `desconfia.code04.dev`.
+- Dizer se `desconfia` é um bom nome para o endereço.
+- Decidir se vale contratar um servidor de apoio para a voz (TURN). Sem ele, algumas redes não conseguem falar. Os endereços entram na variável `ICE` da API.

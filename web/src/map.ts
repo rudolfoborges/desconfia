@@ -1,0 +1,251 @@
+import { characterOf } from './characters'
+import { button, el } from './dom'
+import { isTouch } from './input'
+import type { Place } from './scenarios'
+import type { Box, Floor, House, PlayerState } from './types'
+
+// O mapa: um pequeno no canto, só com o andar da pessoa, e um grande com a casa inteira. O assassino nunca aparece.
+
+export type Marked = PlayerState & { talking: boolean }
+
+const css = getComputedStyle(document.documentElement)
+const ink = (name: string) => css.getPropertyValue(name).trim()
+const TAU = Math.PI * 2
+
+/** O contorno do marcador, igual ao da lista de nomes. */
+const gem = [[0.5, 0], [1, 0.4], [0.78, 1], [0.18, 0.92], [0, 0.34]]
+
+function shape(c: CanvasRenderingContext2D, x: number, y: number, size: number, points: number[][]) {
+  c.beginPath()
+  for (const [px, py] of points) c.lineTo(x + (px - 0.5) * size, y + (py - 0.5) * size)
+  c.closePath()
+}
+
+/** Um pedaço da casa em um canto da tela: x e y são onde cai o começo do andar. */
+interface Sheet {
+  floor: Floor
+  x: number
+  y: number
+}
+
+/** Um desenho da casa em um canvas. O fundo só é refeito quando uma porta abre ou o tamanho muda. */
+class Drawing {
+  readonly canvas = el('canvas')
+  private under = document.createElement('canvas')
+  private key = ''
+  private at = 0
+
+  constructor(private house: House, private places: Place[], private big: boolean) {}
+
+  draw(sheets: Sheet[], unit: number, width: number, height: number, players: Marked[], you: number, isOpen: (door: string) => boolean) {
+    const now = performance.now()
+    if (now - this.at < 60) return // 16 vezes por segundo bastam, e o celular agradece
+    this.at = now
+    const dpr = Math.min(devicePixelRatio, 2)
+    const open = this.house.boxes.filter((b) => b.id && isOpen(b.id)).map((b) => b.id)
+    const key = [width, height, dpr, sheets.map((s) => s.floor.f), open].join()
+    if (key !== this.key) {
+      this.key = key
+      for (const c of [this.canvas, this.under]) [c.width, c.height] = [Math.round(width * dpr), Math.round(height * dpr)]
+      Object.assign(this.canvas.style, { width: `${width}px`, height: `${height}px` })
+      const c = this.under.getContext('2d')!
+      c.scale(dpr, dpr)
+      for (const s of sheets) this.plan(c, s, unit, isOpen)
+    }
+    const c = this.canvas.getContext('2d')!
+    c.setTransform(1, 0, 0, 1, 0, 0)
+    c.clearRect(0, 0, this.canvas.width, this.canvas.height)
+    c.drawImage(this.under, 0, 0)
+    c.scale(dpr, dpr)
+    const seen = players.filter((p) => p.on || p.closet).flatMap((p) => {
+      const s = sheets.find((s) => s.floor.f === p.f)
+      return s ? [{ p, x: s.x + (p.x - s.floor.x1) * unit, y: s.y + (p.z - s.floor.z1) * unit }] : []
+    })
+    seen.sort((a, b) => Number(a.p.id === you) - Number(b.p.id === you)) // a própria pessoa fica por cima
+    for (const { p, x, y } of seen) this.mark(c, p, x, y, p.id === you, now / 1000)
+    if (this.big) this.names(c, seen, you)
+  }
+
+  private plan(c: CanvasRenderingContext2D, { floor, x, y }: Sheet, unit: number, isOpen: (door: string) => boolean) {
+    const rect = (b: { x1: number; z1: number; x2: number; z2: number }, least = 0) => {
+      const [w, h] = [Math.max(least, (b.x2 - b.x1) * unit), Math.max(least, (b.z2 - b.z1) * unit)]
+      c.fillRect(x + ((b.x1 + b.x2) / 2 - floor.x1) * unit - w / 2, y + ((b.z1 + b.z2) / 2 - floor.z1) * unit - h / 2, w, h)
+    }
+    const boxes = this.house.boxes.filter((b) => b.f === floor.f && b.y === 0)
+    c.fillStyle = '#463056'
+    rect(floor)
+    c.fillStyle = 'rgb(241 230 207 / 0.13)'
+    for (const b of boxes) if (!isWall(b) && b.kind !== 'porta') rect(b)
+    for (const s of this.house.stairs) {
+      if (s.f !== floor.f && s.f + 1 !== floor.f) continue
+      c.fillStyle = 'rgb(241 230 207 / 0.5)'
+      const [long, steps] = [s.dx ? s.x2 - s.x1 : s.z2 - s.z1, 8]
+      for (let i = 0; i < steps; i++) {
+        const t = ((i + 0.25) * long) / steps
+        rect(s.dx ? { ...s, x1: s.x1 + t, x2: s.x1 + t + long / steps / 2 } : { ...s, z1: s.z1 + t, z2: s.z1 + t + long / steps / 2 })
+      }
+    }
+    c.fillStyle = '#cbb9c9'
+    for (const b of boxes) if (isWall(b)) rect(b, this.big ? 2 : 1.4)
+    c.fillStyle = ink('--mustard')
+    for (const b of boxes) if (b.kind === 'porta' && b.id && !isOpen(b.id)) rect(b, this.big ? 5 : 3.5)
+    if (!this.big) return
+    c.textAlign = 'left'
+    c.fillStyle = ink('--mustard')
+    c.font = `400 ${titleSize}px ${ink('--display')}`
+    c.fillText(floor.name, x, y - 8)
+    c.textAlign = 'center'
+    c.fillStyle = 'rgb(241 230 207 / 0.62)'
+    c.font = `600 ${Math.max(11, Math.min(15, unit * 0.85))}px ${ink('--body')}`
+    for (const p of this.places) if (p.f === floor.f) c.fillText(p.name, x + (p.x - floor.x1) * unit, y + (p.z - floor.z1) * unit + 4)
+  }
+
+  private mark(c: CanvasRenderingContext2D, p: Marked, x: number, y: number, self: boolean, time: number) {
+    const size = this.big ? 15 : 10
+    const { tint } = characterOf(p.character)
+    c.lineJoin = 'round'
+    c.lineWidth = this.big ? 2.5 : 2
+    if (p.bell) this.ring(c, x, y, size * (0.6 + (time % 1) * 0.9), `rgb(234 177 60 / ${1 - (time % 1)})`)
+    if (p.closet) { // atrás das grades, piscando, para o grupo ver de longe
+      const s = size * 1.35
+      const blink = Math.floor(time * 2.5) % 2 === 0
+      c.fillStyle = blink ? '#ff8d78' : ink('--wine')
+      c.fillRect(x - s / 2 - 1.5, y - s / 2 - 1.5, s + 3, s + 3)
+      c.fillStyle = tint
+      c.fillRect(x - s / 2, y - s / 2, s, s)
+      c.fillStyle = ink('--night')
+      for (const i of [0.2, 0.5, 0.8]) c.fillRect(x - s / 2 + s * i - s * 0.07, y - s / 2, s * 0.14, s)
+    } else {
+      c.globalAlpha = p.hide ? 0.5 : 1
+      c.fillStyle = tint
+      c.strokeStyle = self ? ink('--bone') : ink('--night')
+      if (self) { // uma seta, para onde a pessoa olha
+        c.save()
+        c.translate(x, y)
+        c.rotate(-p.yaw)
+        shape(c, 0, 0, size * 1.35, [[0.5, 0], [0.95, 1], [0.5, 0.76], [0.05, 1]])
+        c.restore()
+      } else shape(c, x, y, size, gem)
+      c.stroke()
+      c.fill()
+      c.globalAlpha = 1
+    }
+    if (p.talking) {
+      c.strokeStyle = ink('--mustard')
+      for (const r of [0.85, 1.25]) {
+        c.beginPath()
+        c.arc(x, y, size * r, -0.7, 0.7)
+        c.stroke()
+        c.beginPath()
+        c.arc(x, y, size * r, Math.PI - 0.7, Math.PI + 0.7)
+        c.stroke()
+      }
+    }
+  }
+
+  private ring(c: CanvasRenderingContext2D, x: number, y: number, r: number, color: string) {
+    c.strokeStyle = color
+    c.beginPath()
+    c.arc(x, y, r, 0, TAU)
+    c.stroke()
+  }
+
+  /** Os nomes no mapa grande. Quem está colado em outra pessoa desce uma linha. */
+  private names(c: CanvasRenderingContext2D, seen: { p: Marked; x: number; y: number }[], you: number) {
+    const line = 15
+    const used: { x: number; y: number; w: number }[] = []
+    c.font = `700 13px ${ink('--body')}`
+    c.textAlign = 'left'
+    c.lineWidth = 3.5
+    c.strokeStyle = ink('--night')
+    for (const { p, x, y } of [...seen].sort((a, b) => a.y - b.y)) {
+      const text = p.id === you ? 'Você' : p.name
+      const w = c.measureText(text).width
+      const right = x + 14 + w < this.canvas.width / Math.min(devicePixelRatio, 2)
+      const spot = { x: right ? x + 14 : x - 14 - w, y: y + 4, w }
+      for (const u of used) if (spot.x < u.x + u.w && u.x < spot.x + w && Math.abs(spot.y - u.y) < line) spot.y = u.y + line
+      used.push(spot)
+      c.strokeText(text, spot.x, spot.y)
+      c.fillStyle = p.closet ? '#ffb3a3' : ink('--bone')
+      c.fillText(text, spot.x, spot.y)
+    }
+  }
+}
+
+const titleSize = Math.min(innerWidth, innerHeight) < 500 ? 17 : 24
+
+const isWall = (b: Box) => b.kind === 'parede'
+
+export class HouseMap {
+  /** O do canto: tocar nele abre o grande. */
+  readonly corner = button('', 'minimap', () => this.toggle())
+  private small?: Drawing
+  private large?: Drawing
+  private side = el('div', 'atlas-side')
+  private house?: House
+
+  constructor(private toggle: () => void) {
+    this.corner.setAttribute('aria-label', 'Abrir o mapa da casa')
+  }
+
+  setHouse(house: House, places: Place[]) {
+    this.house = house
+    this.small = new Drawing(house, places, false)
+    this.large = new Drawing(house, places, true)
+    this.corner.replaceChildren(isTouch ? '' : el('kbd', '', 'M'), this.small.canvas)
+  }
+
+  /** O painel com a casa inteira. */
+  card(close: HTMLElement) {
+    const key = (cls: string, text: string) => el('li', cls, text)
+    this.side.replaceChildren(
+      el('h2', '', 'Mapa da casa'),
+      el('ul', 'legend', key('me', 'Você'), key('jailed', 'Preso no armário'), key('hidden', 'Escondido'), key('shut', 'Porta trancada')),
+      el('p', 'small', 'O assassino não aparece aqui. Ele não gosta de ser seguido.'), close)
+    return el('div', 'card atlas', this.large!.canvas, this.side)
+  }
+
+  update(players: Marked[], you: number, isOpen: (door: string) => boolean, open: boolean) {
+    const self = players.find((p) => p.id === you)
+    if (!this.house || !self) return
+    const { floors } = this.house
+    const wide = Math.max(...floors.map((f) => f.x2 - f.x1))
+    const tall = Math.max(...floors.map((f) => f.z2 - f.z1))
+    const floor = floors.find((f) => f.f === self.f)
+    if (floor) {
+      const width = innerHeight < 430 || innerWidth < 430 ? 116 : 188
+      const unit = (width - 8) / wide
+      const height = Math.round(tall * unit + 8)
+      // Todos os andares na mesma escala, cada um no meio do quadro.
+      const sheet = { floor, x: (width - (floor.x2 - floor.x1) * unit) / 2, y: (height - (floor.z2 - floor.z1) * unit) / 2 }
+      this.small!.draw([sheet], unit, width, height, players, you, isOpen)
+    }
+    if (open) this.atlas(floors, players, you, isOpen)
+  }
+
+  /** Os andares em duas colunas, de cima para baixo: os maiores de um lado, os menores do outro. */
+  private atlas(floors: Floor[], players: Marked[], you: number, isOpen: (door: string) => boolean) {
+    const size = (f: Floor) => (f.x2 - f.x1) * (f.z2 - f.z1)
+    const half = Math.ceil(floors.length / 2)
+    const bySize = [...floors].sort((a, b) => size(b) - size(a))
+    const columns = [bySize.slice(0, half), bySize.slice(half)].filter((c) => c.length).map((c) => c.sort((a, b) => b.f - a.f))
+    const widths = columns.map((c) => Math.max(...c.map((f) => f.x2 - f.x1)))
+    const heights = columns.map((c) => c.reduce((sum, f) => sum + f.z2 - f.z1, 0))
+    const [title, gap] = [titleSize + 14, 22]
+    const standing = innerWidth < innerHeight
+    const room = { w: Math.min(980, innerWidth * (standing ? 0.86 : 0.92) - (standing ? 0 : 250)) - gap, h: innerHeight * (standing ? 0.55 : 0.88) - 30 }
+    const unit = Math.min((room.w - gap) / widths.reduce((a, b) => a + b), ...columns.map((c, i) => (room.h - c.length * title) / heights[i]))
+    const sheets: Sheet[] = []
+    let x = 4
+    columns.forEach((column, i) => {
+      let y = 0
+      for (const floor of column) {
+        y += title
+        sheets.push({ floor, x, y })
+        y += (floor.z2 - floor.z1) * unit
+      }
+      x += widths[i] * unit + gap
+    })
+    this.large!.draw(sheets, unit, Math.round(x - gap + 4), Math.round(Math.max(...columns.map((c, i) => c.length * title + heights[i] * unit)) + 4), players, you, isOpen)
+  }
+}
