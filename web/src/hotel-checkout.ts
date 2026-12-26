@@ -286,6 +286,7 @@ const clues: PlotLook['clues'] = {
     g.add(part(box(0.32, 0.4, 0.02), paint(0xe79ab0, 0.15), [0, 0, 0]), part(box(0.17, 0.22, 0.012), bone(), [0.03, -0.05, 0.02], [0, 0, -0.08]))
     for (const s of [-1, 1]) g.add(part(box(0.13, 0.16, 0.02), paint(0xe79ab0, 0.15), [s * 0.2, 0.12, 0], [0, 0, s * 0.5]), part(box(0.03, 0.08, 0.04), pale(), [s * 0.12, 0.21, 0]))
     for (let i = 0; i < 3; i++) g.add(part(box(0.11 - i * 0.02, 0.01, 0.01), ink(), [0.03, 0 - i * 0.045, 0.028], [0, 0, -0.08]))
+    for (const o of g.children) o.position.z -= 0.09 // encosta no lençol
   },
 }
 

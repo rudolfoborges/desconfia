@@ -2,7 +2,7 @@ import * as THREE from 'three'
 import { piece, whole } from './assets'
 import type { Maker } from './furniture'
 import { ball, box, color, paint, part, tube } from './models'
-import { blob, bone, dark, gold, lettering, pale, wood } from './props'
+import { bone, dark, gold, lettering } from './props'
 import { surface, tiledBox } from './surfaces'
 
 // Os móveis do hotel na neve. Costas para -z e frente para +z; w é a largura e d, a fundura.
@@ -34,11 +34,7 @@ export const hotelFurniture: Record<string, Maker> = {
 
   esquis: whole('esquis'),
 
-  banco(w, h, d, g) {
-    for (const z of [-0.5, 0.5]) g.add(part(box(w, 0.06, d * 0.44), pale(), [0, h - 0.03, z * d * 0.5]))
-    for (const x of [-1, 1]) g.add(part(box(0.08, h - 0.06, d * 0.8), wood(), [x * (w / 2 - 0.2), (h - 0.06) / 2, 0]))
-    g.add(part(box(0.24, 0.06, 0.16), paint(0x3f7fb0, 0.2), [-w / 2 + 0.4, h + 0.03, 0], [0, 0.4, 0])) // uma luva perdida
-  },
+  banco: whole('banco'),
 
   freezer(_w, _h, _d, g) {
     const label = lettering('Só gelo.\nPode confiar.', 0.52, 0.2, { back: '#3f7fb0', front: '#ffffff' })
@@ -48,11 +44,7 @@ export const hotelFurniture: Record<string, Maker> = {
 
   'cama-hotel': whole('cama-hotel'),
 
-  'criado-hotel'(w, h, d, g) {
-    const cherry = paint(0x8c3428) // a madeira da cama e da cômoda
-    g.add(part(box(w, h - 0.04, d), paint(0x7a2b22), [0, (h - 0.04) / 2, 0]), part(box(w + 0.04, 0.04, d + 0.03), cherry, [0, h - 0.02, 0]))
-    for (const y of [0.18, 0.4]) g.add(part(box(w - 0.1, 0.17, 0.02), cherry, [0, y, d / 2 + 0.008]), part(ball(0.025, 0), gold(), [0, y, d / 2 + 0.03]))
-  },
+  'criado-hotel': whole('criado-hotel'),
 
   comoda(_w, _h, d, g) {
     g.add(piece('comoda'))
@@ -66,24 +58,10 @@ export const hotelFurniture: Record<string, Maker> = {
     g.add(pile)
   },
 
-  prateleira(w, h, d, g) {
-    const rows = 4
-    for (let i = 0; i <= rows; i++) g.add(part(box(w, 0.05, d), wood(), [0, 0.06 + (i * (h - 0.1)) / rows, 0]))
-    for (let x = -w / 2; x <= w / 2 + 0.01; x += w / 3) g.add(part(box(0.06, h, d), dark(), [x, h / 2, 0]))
-    const y = (row: number) => 0.085 + (row * (h - 0.1)) / rows
-    const step = (w - 0.5) / 7
-    // Achados e perdidos: guarda-chuva, bota, capacete, abacaxi, patinho.
-    for (let i = 0; i < 8; i++) {
-      const x = -w / 2 + 0.25 + i * step
-      g.add(part(box(0.34, 0.24, d * 0.7), i % 3 ? pale() : paint(0x6a5640), [x, y(0) + 0.12, 0], [0, (i % 3) * 0.08, 0]))
-      const c = [0xb23350, 0x3f7fb0, 0xeab13c, 0x4f8f5a, 0x8c6bb0][i % 5]
-      if (i % 2) blob(g, c, x, y(1) + 0.11, 0, 0.15, 0.13, 0.17, 0.08)
-      else g.add(part(tube(0.06, 0.07, 0.24, 7), paint(c, 0.08), [x, y(1) + 0.12, -0.03]), part(box(0.12, 0.09, 0.26), paint(c, 0.08), [x, y(1) + 0.045, 0.05]))
-      g.add(part(tube(0.05, 0.05, 0.3, 6), paint([0x3f7fb0, 0xeab13c, 0xb23350][i % 3], 0.08), [x, y(2) + 0.05, 0], [Math.PI / 2, 0, i * 0.3]), part(box(0.2, 0.16, 0.2), i % 2 ? pale() : wood(), [x + 0.02, y(3) + 0.08, 0], [0, i * 0.4, 0]))
-    }
+  prateleira(_w, _h, _d, g) {
     const sign = lettering('Achados e perdidos', 1.3, 0.2)
-    sign.position.set(0, h - 0.1, d / 2 + 0.012)
-    g.add(sign)
+    sign.position.set(0, 2.06, 0.306)
+    g.add(piece('prateleira'), sign)
   },
 
   lavadoras(w, _h, _d, g) {
@@ -98,21 +76,7 @@ export const hotelFurniture: Record<string, Maker> = {
 
   cesto: whole('cesto'),
 
-  varal(w, h, _d, g) {
-    for (const x of [-1, 1]) g.add(part(tube(0.035, 0.045, h, 6), wood(), [x * (w / 2 - 0.05), h / 2, 0]), part(box(0.5, 0.06, 0.36), dark(), [x * (w / 2 - 0.05), 0.03, 0]))
-    g.add(part(tube(0.01, 0.01, w - 0.1, 4), bone(), [0, h - 0.06, 0], [0, 0, Math.PI / 2]))
-    const sheet = (x: number, wide: number, tall: number, tint: number) => {
-      const s = part(box(wide, tall, 0.03), paint(tint, 0.15), [x, h - 0.08 - tall / 2, 0], [0.02, 0, 0.01])
-      g.add(s)
-      for (const e of [-1, 1]) g.add(part(box(0.03, 0.09, 0.05), pale(), [x + e * (wide / 2 - 0.08), h - 0.06, 0]))
-    }
-    sheet(-w * 0.28, 1.0, 1.55, 0xf4f1fa)
-    sheet(w * 0.3, 0.9, 1.45, 0xcfe0ee)
-    // Uma ceroula, com o bumbum abotoado.
-    const long = paint(0xb23350, 0.15)
-    g.add(part(box(0.34, 0.42, 0.05), long, [0.06, h - 0.3, 0]))
-    for (const s of [-1, 1]) g.add(part(box(0.15, 0.78, 0.05), long, [0.06 + s * 0.095, h - 0.86, 0], [0, 0, s * 0.03]), part(ball(0.018), bone(), [0.06 + s * 0.08, h - 0.38, 0.03]))
-  },
+  varal: whole('varal'),
 }
 
 /** Uma parede de toras vista de perto: tábuas com a textura em escala. */
