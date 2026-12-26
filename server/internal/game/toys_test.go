@@ -3,6 +3,7 @@ package game
 import (
 	"encoding/json"
 	"fmt"
+	"math"
 	"math/rand/v2"
 	"slices"
 	"strings"
@@ -303,6 +304,34 @@ func TestPhotoNeedsThePose(t *testing.T) {
 	g.Handle(1, Action{Kind: "snap"})
 	if g.toys.Photo.Shot != 0 || !has(g, func(_ int, e Event) bool { return e.Kind == "blurry" && e.Text == "0 de 3" }) {
 		t.Fatal("a foto vazia valeu")
+	}
+}
+
+// strike põe na pose só as primeiras pessoas da foto e bate.
+func strike(g *Game, people int) {
+	pose := slices.Clone(g.toys.Photo.Pose)
+	for i := range people {
+		p := g.player(2 + i)
+		put(g, p.id, fmt.Sprintf("posicao-%d", pose[2*i]))
+		p.yaw = heading(p.pos, g.objects[kindCamera].pos()) + []float64{0, math.Pi, math.Pi / 2, -math.Pi / 2}[pose[2*i+1]]
+	}
+	g.Handle(1, Action{Kind: "snap"})
+}
+
+func TestSaboteurCannotBlockThePhoto(t *testing.T) {
+	g := newPlay(t, hotel, "neve", 4, 1)
+	use(g, 1, kindCamera)
+	if strike(g, 1); g.toys.Photo.Shot != 0 {
+		t.Fatal("a foto valeu com duas pessoas fora da pose")
+	}
+	if strike(g, 2); g.toys.Photo.Shot != 1 {
+		t.Fatal("uma pessoa só travou a foto")
+	}
+
+	g = newPlay(t, hotel, "neve", 3, 1)
+	use(g, 1, kindCamera)
+	if strike(g, 1); g.toys.Photo.Shot != 0 {
+		t.Fatal("sem sabotador, a foto precisa de todos")
 	}
 }
 

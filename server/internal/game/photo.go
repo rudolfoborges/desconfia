@@ -95,7 +95,12 @@ func (g *Game) snap(p *player) {
 			}
 		}
 	}
-	if len(posed)*2 < len(t.Pose) {
+	// Com sabotador, a foto vale com uma pessoa fora da pose: sozinho, ele travaria a partida só ficando de costas.
+	spare := 0
+	if g.saboteur != 0 {
+		spare = 1
+	}
+	if len(posed)+spare < len(t.Pose)/2 {
 		p.mess++
 		g.all(Event{Kind: "blurry", Who: p.id, Text: strconv.Itoa(len(posed)) + " de " + strconv.Itoa(len(t.Pose)/2)})
 		return

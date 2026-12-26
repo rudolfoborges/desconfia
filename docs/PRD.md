@@ -373,7 +373,7 @@ Nos três, o primeiro enigma abre o andar de serviço, o segundo abre a sala da 
 
 | Enredo | Enigma | Como é | De onde vem |
 | --- | --- | --- | --- |
-| Homem das neves | Foto | Quem está na câmera vê a pose que o folheto pede e dirige os outros: em que marca ficar e para que lado olhar | Novo |
+| Homem das neves | Foto | Quem está na câmera vê a pose que o folheto pede e dirige os outros: em que marca ficar e para que lado olhar. Com sabotador, vale com uma pessoa fora da pose, senão ele travaria a partida só ficando de costas | Novo |
 | | Pinguim | Fugiu da cozinha, e só para quando alguém espera na próxima parada | Poodle |
 | | Picolé | Duas pessoas levam um hóspede congelado do depósito até a lareira | Caixão |
 | | Fondue | Achar os ingredientes e jogar na panela, na ordem das charadas | Sopa |
