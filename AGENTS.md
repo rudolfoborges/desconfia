@@ -45,7 +45,7 @@ O servidor segue Clean Architecture, a pedido do RB: cada camada só conhece a d
 - **O que a pessoa carrega** (bandeja, ingrediente, banana) é desenhado em `carried.ts`, para ela e para os outros.
 - **Livro e carta vêm até a mão** de quem lê (`take()`, em `house.ts`). O que fica preso na parede leva `userData.fixed`.
 - **Luz custa caro no celular.** Só 3 luzes de verdade existem, e elas andam para os lustres mais próximos. Lustre novo entra com `lamp()`.
-- **Voz:** cada navegador liga direto para os outros (`voice.ts`), e o servidor só repassa os sinais. Os servidores STUN e TURN entram na variável `ICE` da API.
+- **Voz:** cada navegador liga direto para os outros (`voice.ts`), e o servidor só repassa os sinais. Os servidores STUN e TURN entram na variável `ICE` da API. No Safari, `talkMode(true)` vem antes de pedir o microfone, senão ele nega; e `replaceTrack` nunca responde se a ligação fechar no meio, então ninguém espera por ele.
 
 ## Assets
 
