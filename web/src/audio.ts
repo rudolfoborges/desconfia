@@ -1,7 +1,7 @@
 import { audio } from './assets'
 
 /** Sons prontos vêm de /audio; os curtinhos são feitos aqui mesmo, sem arquivo. */
-type MusicName = 'musica-casa' | 'musica-perigo'
+export type MusicName = 'musica-casa' | 'musica-hotel' | 'musica-perigo'
 
 export class Sound {
   private ctx?: AudioContext

@@ -1026,8 +1026,8 @@
   },
   "dica-resolvido-danca": {
     "by": "mordomo",
-    "text": "Que valsa linda! No meio do tapete há uma carta, que mostra uma pista para todos. Depois, é com vocês.",
-    "voice": "[touched] Que valsa linda! No meio do tapete há uma carta, que mostra uma pista para todos. [ominously] Depois, é com vocês."
+    "text": "Que valsa linda! No recheio do bolo há uma carta, que mostra uma pista para todos. Depois, é com vocês.",
+    "voice": "[touched] Que valsa linda! No recheio do bolo há uma carta, que mostra uma pista para todos. [ominously] Depois, é com vocês."
   },
   "dica-ajuda-danca-usar@sessao": {
     "by": "mordomo",
@@ -1046,8 +1046,8 @@
   },
   "dica-tabuleiro-cedo@sessao": {
     "by": "mordomo",
-    "text": "O tabuleiro ainda está frio. Faltam o fantasma e a dança.",
-    "voice": "[whispers] O tabuleiro ainda está frio. Faltam o fantasma e a dança."
+    "text": "O tabuleiro ainda está frio. Ele só acorda depois do fantasma e da dança.",
+    "voice": "[whispers] O tabuleiro ainda está frio. Ele só acorda depois do fantasma e da dança."
   },
   "dica-tabuleiro-cedo": {
     "by": "mordomo",
@@ -1231,8 +1231,8 @@
   },
   "dica-caldeira-cedo": {
     "by": "mordomo",
-    "text": "A caldeira ainda está fria. Faltam os quartos e as meias.",
-    "voice": "[bored] A caldeira ainda está fria. Faltam os quartos e as meias."
+    "text": "A caldeira ainda está fria. Ela vem depois dos quartos e das meias.",
+    "voice": "[bored] A caldeira ainda está fria. Ela vem depois dos quartos e das meias."
   },
   "dica-aquecedor-enfeite": {
     "by": "mordomo",

@@ -209,7 +209,7 @@ export const toyCards: Record<Toy, Builder> = {
     const pointer = el('i', 'planchette')
     const board = el('div', 'board', ...cells, pointer)
     const hands = el('p', 'status')
-    let [aim, spot, clock]: [[number, number] | undefined, { x: number; z: number }, number] = [undefined, { x: 3.5, z: 2 }, 0]
+    let [aim, spot, clock]: [[number, number] | undefined, { x: number; z: number }, number] = [undefined, { x: 6.5, z: 3.5 }, 0]
     const keys = new Set<string>()
     const grab = (e: PointerEvent) => {
       const r = board.getBoundingClientRect()

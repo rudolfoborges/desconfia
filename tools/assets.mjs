@@ -5,7 +5,7 @@ import { mkdir, writeFile } from 'node:fs/promises'
 import { execFileSync, spawnSync } from 'node:child_process'
 
 const root = new URL('../web/', import.meta.url)
-const only = process.argv[2] ?? ''
+const only = (process.argv[2] ?? '').split(',')
 const audioBudget = Number(process.env.AUDIO_BUDGET ?? 4500) // créditos da ElevenLabs por execução
 
 const look = 'Stylised low-poly 3D look with flat shaded facets and chunky simple shapes, like a comedic indie video game. Palette of deep aubergine shadows, bottle green, mustard lamplight and bone white. No text, no letters, no numbers, no watermark.'
@@ -130,7 +130,13 @@ const sheets = {
 }
 
 // Vozes de catálogo, brasileiras. Vozes clonadas da conta ficam de fora.
-const voices = { assassino: 'V4EwucLeOdud0GK978gm', mordomo: 'RGbeQtiShYRDVCrd9b9w' }
+const voices = { assassino: 'V4EwucLeOdud0GK978gm', mordomo: 'RGbeQtiShYRDVCrd9b9w', fantasma: 'CstacWqMhJQlnfLPxRG4', papagaio: 'xcNJswC7UcxsIiCuih19' }
+
+// Quem não é gente passa por um filtro depois: o falecido fica grave e com eco, e o papagaio, fino e apressado.
+const filters = {
+  fantasma: 'asetrate=44100*0.86,aresample=44100,aecho=0.8:0.7:90|170:0.4|0.25',
+  papagaio: 'asetrate=44100*1.38,aresample=44100,atempo=0.92,acrusher=level_in=1:level_out=1:bits=9:mode=log:aa=1',
+}
 
 const effects = {
   'livro-puxa': [1, 'An old heavy leather book slides out of a wooden shelf and creaks open, close and dry, starts immediately'],
@@ -174,16 +180,45 @@ const effects = {
   'porta-range': [2.2, 'Old key turns in a rusty lock, then a heavy door creaks open slowly and comically long'],
   'luz-volta': [2.5, 'Old electric generator coughs, sputters and starts, then lights buzz on one after another'],
   grito: [3.5, 'Over the top theatrical opera scream, comedic, ends abruptly with a plate breaking'],
+  // Os enredos novos da mansão
+  vaia: [2, 'A small snobbish theater audience boos and one person blows a raspberry, comic, starts immediately'],
+  latido: [0.9, 'One tiny spoiled poodle barks twice, high pitched, ridiculous, dry, starts immediately'],
+  baque: [1.4, 'A heavy wooden coffin drops on a wooden floor with a deep thud, then the lid claps once, comic, starts immediately'],
+  carimbo: [0.7, 'One big wooden rubber stamp slammed hard on a paper on a wooden desk, dry, starts immediately'],
+  fogo: [1.4, 'A sheet of paper suddenly bursts into flames with a whoosh, someone puffs it out, comic, starts immediately'],
+  fosforo: [0.9, 'A match strikes and flares, lighting a candle, close and dry, starts immediately'],
+  sopro: [0.8, 'One quick breath blows out a candle, tiny sizzle, close and dry, starts immediately'],
+  risada: [2, 'A ghost laughs mockingly in an echoing room, silly, theatrical, starts immediately'],
+  // O hotel na neve
+  'toc-toc': [0.8, 'Three quick polite knocks on a wooden hotel room door, dry, starts immediately'],
+  plaquinha: [0.6, 'A small cardboard door hanger sign is hung on a metal door handle, light clack, dry, starts immediately'],
+  alarme: [1.8, 'An old hotel fire alarm bell rings wildly and then breaks with a metal spring boing, comic, starts immediately'],
+  agua: [1.5, 'An old washing machine opens and spits out a big gush of water with a wet splash and a burp, comic, starts immediately'],
+  chiado: [1, 'An old iron radiator valve turns with a squeak and steam hisses, dry, starts immediately'],
+  apito: [2, 'A giant boiler whistles like an angry kettle, louder and louder, then lets the steam go with a sigh, comic, starts immediately'],
+  bocejo: [1.6, 'A man wakes up startled with a snort and lets out one long silly yawn, comic, starts immediately'],
+  ronco: [1.8, 'One enormous cartoon snore that ends in a little whistle, comic, starts immediately'],
+  foto: [1, 'An old flash bulb camera goes off, magnesium pop and shutter clack, dry, starts immediately'],
+  caixa: [1.2, 'An antique cash register rings its bell and the drawer shoots open with coins rattling, dry, starts immediately'],
+  ding: [0.9, 'One old hotel elevator arrival bell, single bright ding, starts immediately'],
+  elevador: [3, 'A very old hotel elevator starts: door grate slides shut, motor strains and groans, cables creak, starts immediately'],
+  pinguim: [0.9, 'One small indignant penguin honks like a broken trumpet, comic, dry, starts immediately'],
+  'chega-porta': [2.5, 'Heavy front door of a mountain hotel blown open, howling blizzard wind rushes in, boots stamp snow off, starts immediately'],
+  'chega-elevador': [2.5, 'Old hotel elevator dings cheerfully, the metal grate slides open slowly, one heavy boot steps out, ominous, starts immediately'],
+  'chega-esqui': [2.5, 'Someone slides fast on skis over snow, then crashes through a wooden door with skis and poles clattering, starts immediately'],
+  'chega-quartos': [2.5, 'Upstairs hotel corridor: a room door slams open, then slow heavy boots creak on carpeted floorboards, starts immediately'],
+  'chega-servico': [2.5, 'A rusty metal service door bangs open in a concrete basement and a bucket rolls down some steps, echo, starts immediately'],
   vitoria: [4, 'Short silly triumphant fanfare played by a slightly out of tune brass band, with one kazoo'],
 }
 
 const music = {
   'musica-perigo': [40, 'Dark suspense underscore for hiding from a killer inside a pitch-black mansion. Low cello and double bass ostinato like slow heavy footsteps, muffled heartbeat drum, scraping bowed metal, dissonant high string tremolo, distant low brass swells. 100 bpm, minor key, menacing and tight, instrumental, steady level, no intro and no ending, loopable.'],
+  'musica-hotel': [75, 'Dark comic ambient score for exploring a haunted snowbound mountain hotel at night. Slow detuned accordion and zither playing a sad alpine waltz in a minor key, deep sustained cello and double bass drones, howling wind outside, distant muffled cowbell, sparse music box, faint out of tune yodel far away. Mysterious, uneasy and a little ridiculous, seamless loop, no drums'],
   'musica-casa': [90, 'Dark gothic ambient score for exploring a haunted mansion at night. Slow detuned music box playing a sad waltz, deep sustained cello and double bass drones, distant creaking wood, faint ghostly choir, sparse felt piano notes with long reverb. 60 bpm, minor key, eerie, sombre and quiet, instrumental, no drums, steady level, no intro and no ending, loopable.'],
 }
 
 const report = []
-const wanted = (name, file) => name.includes(only) && !existsSync(new URL(file, root))
+const wanted = (name, file) => only.some((part) => name.includes(part)) && !existsSync(new URL(file, root))
 
 async function call(url, headers, body) {
   const res = await fetch(url, {
@@ -299,11 +334,18 @@ function trim(file) {
   execFileSync('ffmpeg', ['-v', 'error', '-y', '-i', '-', '-af', `${edge},areverse,${edge},areverse`, '-b:a', '64k', file], { input: readFileSync(file) })
 }
 
+/** Põe a voz no corpo de quem não tem corpo. */
+function disguise(file, filter) {
+  execFileSync('ffmpeg', ['-v', 'error', '-y', '-i', '-', '-af', filter, '-b:a', '64k', file], { input: readFileSync(file) })
+}
+
 async function makeAudio(name, url, body) {
   const res = await call(url, eleven, body)
   const file = new URL(`public/audio/${name}.mp3`, root)
   await writeFile(file, Buffer.from(await res.arrayBuffer()))
   if (name in effects) raise(file.pathname)
+  const filter = filters[lines[name]?.by]
+  if (filter) disguise(file.pathname, filter)
   if (name === 'dica-apagao' || name.startsWith('lugar-')) trim(file.pathname)
   // O saldo da conta demora a atualizar; o custo real vem no cabeçalho da resposta.
   return Number(res.headers.get('character-cost') ?? NaN)

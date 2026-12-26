@@ -1,4 +1,5 @@
 import type { Group } from 'three'
+import type { MusicName } from './audio'
 import type { Serving } from './carried'
 import type { Gadget } from './gadgets'
 import { hotel } from './hotel'
@@ -62,6 +63,9 @@ export interface Prop {
 export interface Scenery {
   /** O lugar no meio de uma frase: "na mansão". */
   inside: string
+  /** O que tem no caldeirão da cozinha. */
+  soup: string
+  music: MusicName
   dress(view: HouseView): void
   nooks: Record<string, Nook>
   /** O nome de cada cômodo com esconderijo. A voz que anuncia cada um é a fala `lugar-<chave>` de lines.json. */

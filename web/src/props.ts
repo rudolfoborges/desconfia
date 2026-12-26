@@ -27,8 +27,8 @@ export function blob(g: THREE.Object3D, tint: number, x: number, y: number, z: n
 
 const written = new Map<string, THREE.MeshLambertMaterial>()
 /** Uma plaquinha com letras. O mesmo texto usa sempre a mesma textura. */
-export function lettering(text: string, w: number, h: number, { back = '#f1e6cf', front = '#2a1a2e' } = {}) {
-  const key = `${text}:${w}:${h}:${back}:${front}`
+export function lettering(text: string, w: number, h: number, { back = '#f1e6cf', front = '#2a1a2e', grid = 0 } = {}) {
+  const key = `${text}:${w}:${h}:${back}:${front}:${grid}`
   let m = written.get(key)
   if (!m) {
     const c = document.createElement('canvas')
@@ -43,7 +43,9 @@ export function lettering(text: string, w: number, h: number, { back = '#f1e6cf'
     const lines = text.split('\n')
     const size = Math.min((c.height * 0.8) / lines.length, 460 / Math.max(...lines.map((l) => l.length)))
     p.font = `400 ${size}px Rakkas, serif`
-    lines.forEach((l, i) => p.fillText(l, 128, c.height / 2 + (i - (lines.length - 1) / 2) * size * 1.05, 240))
+    // Em grade, cada letra fica no meio da casa dela, e o ponteiro para em cima.
+    if (grid) lines.forEach((l, i) => [...l].forEach((ch, k) => p.fillText(ch, ((k + 0.5) / grid) * c.width, ((i + 0.55) / lines.length) * c.height)))
+    else lines.forEach((l, i) => p.fillText(l, 128, c.height / 2 + (i - (lines.length - 1) / 2) * size * 1.05, 240))
     const map = new THREE.CanvasTexture(c)
     map.colorSpace = THREE.SRGBColorSpace
     m = new THREE.MeshLambertMaterial({ map, emissive: 0xffffff, emissiveMap: map, emissiveIntensity: 0.3 })
@@ -193,12 +195,11 @@ export function letterBoard({ w, h, flat, back, front, pointer }: { w: number; h
     const board = new THREE.Group()
     if (flat) board.rotation.x = -Math.PI / 2
     board.position.set(0, flat ? 0.02 : 0, 0)
-    const rows = ['A B C D E F G', 'H I J K L M N', 'O P Q R S T U', 'V W X Y Z ‹  ']
-    const face = lettering(rows.join('\n'), w, h, { back, front })
+    const face = lettering('ABCDEFG\nHIJKLMN\nOPQRSTU\nVWXYZ‹', w, h, { back, front, grid: 7 })
     face.position.z = 0.026
     board.add(part(box(w + 0.08, h + 0.08, 0.04), dark()), face)
     g.add(board)
-    const hand = moving(board, 0, 0, 0.045)
+    const hand = moving(board, (6.5 / 7 - 0.5) * w, (0.5 - 3.5 / 4) * h, 0.045)
     hand.add(part(new THREE.TorusGeometry(h * 0.1, h * 0.03, 4, 9), paint(pointer, 0.45)), part(new THREE.ConeGeometry(h * 0.05, h * 0.12, 4), paint(pointer, 0.45), [0, h * 0.17, 0]))
     let jolt = 0
     return {

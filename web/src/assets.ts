@@ -66,12 +66,31 @@ async function download(url: string, onBytes: (n: number) => void) {
 
 const done = new Set<string>()
 
+/** As falas compridas do mordomo, do falecido e do papagaio: chegam depois, por trás. Sem elas, a legenda já conta tudo. */
+const late = (url: string) => /^\/audio\/(dica|fantasma|papagaio)-/.test(url)
+
+async function loadLate() {
+  const queue = Object.keys(__ASSETS__).filter((url) => late(url) && !done.has(url))
+  const worker = async () => {
+    for (let url = queue.shift(); url; url = queue.shift()) {
+      const [, kind, name] = /^\/(\w+)\/(.+)\.\w+$/.exec(url)!
+      try {
+        await keep[kind](name, await download(url, () => {}))
+        done.add(url)
+      } catch {
+        await new Promise((r) => setTimeout(r, 3000)) // uma fala a menos não para o jogo
+      }
+    }
+  }
+  await Promise.all([worker(), worker()])
+}
+
 /** Baixa e prepara tudo. Se algum arquivo falhar três vezes, desiste; chamar de novo continua de onde parou. */
 export async function loadAll(onProgress: (part: number) => void) {
-  const total = Object.values(__ASSETS__).reduce((a, b) => a + b, 0)
+  const total = Object.entries(__ASSETS__).reduce((sum, [url, size]) => sum + (late(url) ? 0 : size), 0)
   let failed = false
   let bytes = [...done].reduce((sum, url) => sum + __ASSETS__[url], 0)
-  const queue = Object.keys(__ASSETS__).filter((url) => !done.has(url)).sort((a, b) => __ASSETS__[b] - __ASSETS__[a])
+  const queue = Object.keys(__ASSETS__).filter((url) => !late(url) && !done.has(url)).sort((a, b) => __ASSETS__[b] - __ASSETS__[a])
 
   const fetchOne = async (url: string) => {
     const [, kind, name] = /^\/(\w+)\/(.+)\.\w+$/.exec(url)!
@@ -103,4 +122,5 @@ export async function loadAll(onProgress: (part: number) => void) {
     queue.length = 0
     throw e
   }
+  void loadLate()
 }

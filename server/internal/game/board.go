@@ -53,6 +53,8 @@ type Board struct {
 	Push  map[int]Push
 }
 
+func (b Board) cell() int { return int(b.Z)*int(boardCols) + int(b.X) }
+
 // touching é quanta gente está com a mão no ponteiro.
 func (g *Game) touching() int {
 	n := 0
@@ -89,7 +91,11 @@ func (g *Game) push(p *player, x, z float64) {
 
 func (g *Game) slidePointer(dt float64) {
 	t, hands := &g.toys.Board, g.touching()
-	if hands < boardHands || g.done.done[puzzleBoard] || t.Word == "" {
+	if g.done.done[puzzleBoard] || t.Word == "" {
+		return
+	}
+	if hands < boardHands { // a casa em que ele descansa não conta. No começo, é a que não tem letra
+		t.Over, t.For = t.cell(), 0
 		return
 	}
 	var x, z float64
@@ -101,7 +107,7 @@ func (g *Game) slidePointer(dt float64) {
 	}
 	t.X = math.Max(0.1, math.Min(boardCols-0.1, t.X+x*boardSpeed*dt))
 	t.Z = math.Max(0.1, math.Min(boardRows-0.1, t.Z+z*boardSpeed*dt))
-	cell := int(t.Z)*int(boardCols) + int(t.X)
+	cell := t.cell()
 	if cell != t.Over && t.Over >= 0 {
 		t.Over, t.For = -1, 0
 	}

@@ -141,7 +141,7 @@ const clues: PlotLook['clues'] = {
 
 export const seance: PlotLook = {
   start: 'comeco-sessao',
-  letter: { from: 'do falecido', after: 'a palavra do tabuleiro' },
+  letter: { from: 'do falecido', after: 'a palavra do tabuleiro aparecer' },
   verbs: { bola: 'Chamar o falecido' },
   props: {
     vela: candle, bola: crystalBall, album: photoBook(0x46568a), grimorio: grimoire, ladrilho: danceTile,

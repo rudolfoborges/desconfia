@@ -25,7 +25,7 @@ type Toys struct {
 func newToys() Toys {
 	return Toys{
 		Candles: Candles{Left: map[string]float64{}, By: map[string]int{}},
-		Board:   Board{Push: map[int]Push{}, X: boardCols / 2, Z: boardRows / 2, Over: -1},
+		Board:   Board{Push: map[int]Push{}, X: boardCols - 0.5, Z: boardRows - 0.5, Over: -1},
 		Twins:   Twins{Odd: map[string]bool{}, Signs: map[string]bool{}},
 		Socks:   Socks{In: map[string]int{}, Paired: map[string]bool{}},
 		Boiler:  Boiler{Weights: map[string]int{}, Open: map[string]bool{}},

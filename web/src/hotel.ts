@@ -138,6 +138,8 @@ const guestRoom = (n: number) => ({ yaw: 0, y: 0.25, ahead: 0.05, room: String(n
 
 export const hotel: Scenery = {
   inside: 'no hotel',
+  soup: 'a fondue',
+  music: 'musica-hotel',
   plots: { checkout, neve: yeti, casamento: wedding, inspetor: inspector },
   panels: { elevador: { title: 'O elevador', text: 'Cabem quatro. Cinco, só se alguém prender a respiração, e não adianta.', leave: 'Ficar neste andar' } },
   dress(view) {

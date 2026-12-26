@@ -114,6 +114,8 @@ function cellar(view: HouseView) {
 
 export const mansion: Scenery = {
   inside: 'na mansão',
+  soup: 'a sopa',
+  music: 'musica-casa',
   plots: { crime, jantar: dinner, testamento: will, sessao: seance },
   dress(view) {
     raise(view.house, rooms(), view.add)

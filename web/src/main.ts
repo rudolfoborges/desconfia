@@ -475,13 +475,13 @@ function onState(s: State) {
     if (s.phase === 'playing' && document.body.dataset.screen !== 'game') ui.game()
     // Quem caiu e voltou perde o painel aberto, menos o bilhete, que só aparece uma vez.
     if (s.phase === 'playing' && ui.panelKind !== 'papel') ui.closePanel(false)
-    if (s.phase === 'lobby') sound.playMusic('musica-casa')
+    if (s.phase === 'lobby') sound.playMusic(world?.look.music ?? null)
     input.setEnabled(playing())
   }
   showRole()
   if (s.phase === 'playing') ringBells(before, s)
   if (s.phase === 'lobby') ui.updateLobby(s.players, you)
-  if (s.phase === 'playing') sound.playMusic(s.dark ? 'musica-perigo' : 'musica-casa')
+  if (s.phase === 'playing') sound.playMusic(s.dark ? 'musica-perigo' : (world?.look.music ?? null))
   people.sync(s.players)
   voice.sync(s.players.filter((p) => p.on && p.id !== you).map((p) => p.id))
 
@@ -986,7 +986,7 @@ const verbs: Record<Thing['kind'], (t: Thing) => string> = {
   caldeirao: () => {
     const item = thing(mine()?.item)
     if (item) return `Jogar ${item.label} na panela`
-    return world!.plot.letter === 'caldeirao' && book.voting && !book.letter ? 'Ler a carta do fundo' : 'Provar a sopa'
+    return world!.plot.letter === 'caldeirao' && book.voting && !book.letter ? 'Ler a carta do fundo' : `Provar ${world!.look.soup}`
   },
   lugares: () => 'Arrumar os lugares',
   gramofone: () => 'Girar o gramofone',
@@ -1037,7 +1037,7 @@ const scenic = new Set<Thing['kind']>(['velorio', 'posicao', 'ladrilho', 'enfeit
 const letterReady = (o: Thing) => o.id === world!.plot.letter && book.voting && !book.letter
 
 function verbFor(o: Thing) {
-  if (puzzleOf[o.kind] && letterReady(o)) return `Ler a carta ${world!.cast.letter.from}`
+  if ((puzzleOf[o.kind] || o.kind === 'mesa-posta') && letterReady(o)) return `Ler a carta ${world!.cast.letter.from}`
   return world!.cast.verbs?.[o.kind] ?? verbs[o.kind](o)
 }
 
@@ -1057,7 +1057,7 @@ function offered(o: Thing) {
   if (o.kind === 'pista') return book.clues.some((c) => c.id === o.id && c.out && !c.owner)
   if (o.kind === 'alavanca') return !solved.has('relogio')
   if (o.kind === 'bandeja') return !solved.has('brinde') && !state?.players.some((p) => p.tray)
-  if (o.kind === 'mesa-posta') return !!mine()?.tray
+  if (o.kind === 'mesa-posta') return !!mine()?.tray || letterReady(o)
   if (o.kind === 'ingrediente') return !inHand(o.id) && !progress.pot?.includes(o.id)
   return true
 }

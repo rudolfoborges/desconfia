@@ -105,7 +105,7 @@ const clues: PlotLook['clues'] = {
 
 export const wedding: PlotLook = {
   start: 'comeco-casamento',
-  letter: { from: 'do recheio do bolo', after: 'o bolo ser servido' },
+  letter: { from: 'do recheio do bolo', after: 'a valsa terminar' },
   carry: { tray: { name: 'o bolo', serving: 'bolo' } },
   verbs: { hospede: 'Acordar o padrinho' },
   props: {
