@@ -15,7 +15,7 @@ O teste com três pessoas em casas diferentes fica para quando a família puder.
 | 3 | **Servidor arrumado:** as camadas descritas no [AGENTS.md](../AGENTS.md), sem mudar nada no jogo | Feita | 0 |
 | 4 | **Mansão completa, ainda em blocos:** mais de um andar, com escada de verdade, porão, sótão, portas trancadas, dois enigmas novos, um esconderijo a menos do que pessoas, com fuga, entrada e rota sorteadas para o assassino, com som avisando de onde ele vem, e até 6 pessoas | Construída. Falta gente de verdade medir se dura de 30 a 45 minutos | 0 |
 | 4a | **Progresso dos enigmas:** a tela mostra quantos existem, quantos faltam e o que fazer em cada um, e o mordomo dá dica quando o grupo empaca | Construída. Falta gente de verdade dizer se deu para se situar | 0 |
-| 4b | **Voz dentro do jogo**, sem app nenhum: mais baixa com a distância e abafada no armário | Construída e no ar. Falta RB testar entre aparelhos | 0 |
+| 4b | **Voz dentro do jogo**, sem app nenhum: mais baixa com a distância e abafada no armário | Construída e no ar. O primeiro grupo achou o Safari sem voz, e isso foi corrigido. Falta confirmar em iPhones de verdade | 0 |
 | 4c | **Caderno de anotações:** guarda o que a pessoa lê e mostra ao lado do cofre, do relógio e da arca | Feita | 0 |
 | 4d | **Partida guardada no Postgres:** uma versão nova entra no ar sem perder quem está jogando | Feita | 0 |
 | 4e | **Mais risada:** casca de banana, assassino que ouve quem ri no esconderijo e sopa do caldeirão, mais a tela de entrada em forma de convite | Construída. Falta gente de verdade dizer se fez rir e se o limite do microfone está bom | 0 |
