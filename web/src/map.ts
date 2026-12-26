@@ -2,11 +2,18 @@ import { characterOf } from './characters'
 import { button, el } from './dom'
 import { isTouch } from './input'
 import type { Place } from './scenarios'
-import type { Box, Floor, House, PlayerState } from './types'
+import type { Box, Floor, House, PlayerState, Spot } from './types'
 
-// O mapa: um pequeno no canto, só com o andar da pessoa, e um grande com a casa inteira. O assassino nunca aparece.
+// O mapa: um pequeno no canto, só com o andar da pessoa, e um grande com a casa inteira. O assassino aparece
+// enquanto está na casa. Na contagem, só o barulho diz de onde ele vem.
 
 export type Marked = PlayerState & { talking: boolean }
+
+/** O assassino solto na casa, com a borda do que ele enxerga. Sem enxergar ninguém, a borda vem vazia. */
+export interface Hunter extends Spot {
+  fall: boolean
+  edge: { x: number; z: number }[]
+}
 
 const css = getComputedStyle(document.documentElement)
 const ink = (name: string) => css.getPropertyValue(name).trim()
@@ -14,6 +21,13 @@ const TAU = Math.PI * 2
 
 /** O contorno do marcador, igual ao da lista de nomes. */
 const gem = [[0.5, 0], [1, 0.4], [0.78, 1], [0.18, 0.92], [0, 0.34]]
+
+/** A cabeça do assassino: a copa e a aba do chapéu e a máscara de bico. */
+const hat = [[[0.27, 0], [0.73, 0], [0.78, 0.36], [0.22, 0.36]], [[0, 0.34], [1, 0.34], [0.8, 0.5], [0.2, 0.5]]]
+const beak = [[0.26, 0.46], [0.74, 0.46], [0.7, 0.66], [0.5, 1.08], [0.3, 0.66]]
+const danger = '#ff5a3c'
+/** O aviso de que ele está em outro andar, no canto do mapa pequeno. */
+const tag = { w: 50, h: 34 }
 
 function shape(c: CanvasRenderingContext2D, x: number, y: number, size: number, points: number[][]) {
   c.beginPath()
@@ -37,7 +51,7 @@ class Drawing {
 
   constructor(private house: House, private places: Place[], private big: boolean) {}
 
-  draw(sheets: Sheet[], unit: number, width: number, height: number, players: Marked[], you: number, isOpen: (door: string) => boolean) {
+  draw(sheets: Sheet[], unit: number, width: number, height: number, players: Marked[], you: number, hunter: Hunter | undefined, isOpen: (door: string) => boolean) {
     const now = performance.now()
     if (now - this.at < 60) return // 16 vezes por segundo bastam, e o celular agradece
     this.at = now
@@ -57,13 +71,76 @@ class Drawing {
     c.clearRect(0, 0, this.canvas.width, this.canvas.height)
     c.drawImage(this.under, 0, 0)
     c.scale(dpr, dpr)
+    const at = (o: Spot) => {
+      const s = sheets.find((s) => s.floor.f === o.f)
+      return s && { x: s.x + (o.x - s.floor.x1) * unit, y: s.y + (o.z - s.floor.z1) * unit }
+    }
+    const prowl = hunter && at(hunter)
+    if (hunter && prowl) this.sight(c, prowl, hunter, unit)
     const seen = players.filter((p) => p.on || p.closet).flatMap((p) => {
-      const s = sheets.find((s) => s.floor.f === p.f)
-      return s ? [{ p, x: s.x + (p.x - s.floor.x1) * unit, y: s.y + (p.z - s.floor.z1) * unit }] : []
+      const spot = at(p)
+      return spot ? [{ p, ...spot }] : []
     })
     seen.sort((a, b) => Number(a.p.id === you) - Number(b.p.id === you)) // a própria pessoa fica por cima
     for (const { p, x, y } of seen) this.mark(c, p, x, y, p.id === you, now / 1000)
-    if (this.big) this.names(c, seen, you)
+    if (hunter && prowl) this.head(c, prowl.x, prowl.y, hunter.fall, now / 1000)
+    else if (hunter) {
+      const self = seen.find(({ p }) => p.id === you)
+      this.elsewhere(c, self && self.x < width / 2 ? width - tag.w : 0, hunter.f > sheets[0].floor.f, now / 1000)
+    }
+    if (!this.big) return
+    const labels = seen.map(({ p, x, y }) => ({ text: p.id === you ? 'Você' : p.name, x, y, color: p.closet ? '#ffb3a3' : ink('--bone') }))
+    if (prowl) labels.push({ text: 'Assassino', ...prowl, color: danger })
+    this.names(c, labels)
+  }
+
+  /** O chão que ele está vendo: quem pisar ali é pego. */
+  private sight(c: CanvasRenderingContext2D, { x, y }: { x: number; y: number }, h: Hunter, unit: number) {
+    if (!h.edge.length) return
+    c.fillStyle = 'rgb(255 90 60 / 0.42)'
+    c.beginPath()
+    c.moveTo(x, y)
+    for (const e of h.edge) c.lineTo(x + (e.x - h.x) * unit, y + (e.z - h.z) * unit)
+    c.closePath()
+    c.fill()
+  }
+
+  private head(c: CanvasRenderingContext2D, x: number, y: number, fallen: boolean, time: number) {
+    const size = this.big ? 24 : 17
+    c.lineWidth = this.big ? 2.5 : 2
+    this.ring(c, x, y, size * (0.6 + (time % 1) * 0.7), `rgb(255 90 60 / ${1 - (time % 1)})`)
+    c.save()
+    c.translate(x, y)
+    if (fallen) c.rotate(Math.PI / 2)
+    c.lineJoin = 'round'
+    c.lineWidth = this.big ? 5 : 4
+    c.strokeStyle = danger
+    for (const part of [...hat, beak]) {
+      shape(c, 0, 0, size, part)
+      c.stroke()
+    }
+    c.fillStyle = ink('--bone')
+    shape(c, 0, 0, size, beak)
+    c.fill()
+    c.fillStyle = '#2f5a3c'
+    for (const part of hat) {
+      shape(c, 0, 0, size, part)
+      c.fill()
+    }
+    c.fillStyle = ink('--night')
+    for (const side of [-1, 1]) c.fillRect((side * 0.12 - 0.07) * size, 0.04 * size, 0.14 * size, 0.15 * size)
+    c.restore()
+  }
+
+  /** Ele está em outro andar: a cabeça fica no canto mais longe da pessoa, com uma seta para cima ou para baixo. */
+  private elsewhere(c: CanvasRenderingContext2D, left: number, above: boolean, time: number) {
+    const [x, y] = [left + 17, tag.h / 2]
+    c.fillStyle = 'rgb(29 20 38 / 0.85)'
+    c.fillRect(left, 0, tag.w, tag.h)
+    this.head(c, x, y, false, time)
+    c.fillStyle = danger
+    shape(c, x + 22, y, 14, above ? [[0.5, 0], [1, 0.9], [0, 0.9]] : [[0, 0.1], [1, 0.1], [0.5, 1]])
+    c.fill()
   }
 
   private plan(c: CanvasRenderingContext2D, { floor, x, y }: Sheet, unit: number, isOpen: (door: string) => boolean) {
@@ -153,22 +230,21 @@ class Drawing {
   }
 
   /** Os nomes no mapa grande. Quem está colado em outra pessoa desce uma linha. */
-  private names(c: CanvasRenderingContext2D, seen: { p: Marked; x: number; y: number }[], you: number) {
+  private names(c: CanvasRenderingContext2D, labels: { text: string; x: number; y: number; color: string }[]) {
     const line = 15
     const used: { x: number; y: number; w: number }[] = []
     c.font = `700 13px ${ink('--body')}`
     c.textAlign = 'left'
     c.lineWidth = 3.5
     c.strokeStyle = ink('--night')
-    for (const { p, x, y } of [...seen].sort((a, b) => a.y - b.y)) {
-      const text = p.id === you ? 'Você' : p.name
+    for (const { text, x, y, color } of labels.sort((a, b) => a.y - b.y)) {
       const w = c.measureText(text).width
       const right = x + 14 + w < this.canvas.width / Math.min(devicePixelRatio, 2)
       const spot = { x: right ? x + 14 : x - 14 - w, y: y + 4, w }
       for (const u of used) if (spot.x < u.x + u.w && u.x < spot.x + w && Math.abs(spot.y - u.y) < line) spot.y = u.y + line
       used.push(spot)
       c.strokeText(text, spot.x, spot.y)
-      c.fillStyle = p.closet ? '#ffb3a3' : ink('--bone')
+      c.fillStyle = color
       c.fillText(text, spot.x, spot.y)
     }
   }
@@ -202,12 +278,12 @@ export class HouseMap {
     const key = (cls: string, text: string) => el('li', cls, text)
     this.side.replaceChildren(
       el('h2', '', 'Mapa da casa'),
-      el('ul', 'legend', key('me', 'Você'), key('jailed', 'Preso no armário'), key('hidden', 'Escondido'), key('shut', 'Porta trancada')),
-      el('p', 'small', 'O assassino não aparece aqui. Ele não gosta de ser seguido.'), close)
+      el('ul', 'legend', key('me', 'Você'), key('jailed', 'Preso no armário'), key('hidden', 'Escondido'), key('shut', 'Porta trancada'), key('killer', 'O que o assassino vê')),
+      el('p', 'small', 'O assassino só aparece aqui depois que entra. Avisar antes seria educado demais.'), close)
     return el('div', 'card atlas', this.large!.canvas, this.side)
   }
 
-  update(players: Marked[], you: number, isOpen: (door: string) => boolean, open: boolean) {
+  update(players: Marked[], you: number, hunter: Hunter | undefined, isOpen: (door: string) => boolean, open: boolean) {
     const self = players.find((p) => p.id === you)
     if (!this.house || !self) return
     const { floors } = this.house
@@ -220,13 +296,13 @@ export class HouseMap {
       const height = Math.round(tall * unit + 8)
       // Todos os andares na mesma escala, cada um no meio do quadro.
       const sheet = { floor, x: (width - (floor.x2 - floor.x1) * unit) / 2, y: (height - (floor.z2 - floor.z1) * unit) / 2 }
-      this.small!.draw([sheet], unit, width, height, players, you, isOpen)
+      this.small!.draw([sheet], unit, width, height, players, you, hunter, isOpen)
     }
-    if (open) this.atlas(floors, players, you, isOpen)
+    if (open) this.atlas(floors, players, you, hunter, isOpen)
   }
 
   /** Os andares em duas colunas, de cima para baixo: os maiores de um lado, os menores do outro. */
-  private atlas(floors: Floor[], players: Marked[], you: number, isOpen: (door: string) => boolean) {
+  private atlas(floors: Floor[], players: Marked[], you: number, hunter: Hunter | undefined, isOpen: (door: string) => boolean) {
     const size = (f: Floor) => (f.x2 - f.x1) * (f.z2 - f.z1)
     const half = Math.ceil(floors.length / 2)
     const bySize = [...floors].sort((a, b) => size(b) - size(a))
@@ -248,6 +324,6 @@ export class HouseMap {
       }
       x += widths[i] * unit + gap
     })
-    this.large!.draw(sheets, unit, Math.round(x - gap + 4), Math.round(Math.max(...columns.map((c, i) => c.length * title + heights[i] * unit)) + 4), players, you, isOpen)
+    this.large!.draw(sheets, unit, Math.round(x - gap + 4), Math.round(Math.max(...columns.map((c, i) => c.length * title + heights[i] * unit)) + 4), players, you, hunter, isOpen)
   }
 }

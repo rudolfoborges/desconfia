@@ -211,6 +211,7 @@ input::placeholder { color: #6b5a62; }
 .legend .jailed::before { background: repeating-linear-gradient(90deg, var(--bone) 0 3px, var(--night) 3px 5px); outline: 2px solid #ff8d78; }
 .legend .hidden::before { opacity: 0.5; clip-path: polygon(50% 0, 100% 40%, 78% 100%, 18% 92%, 0 34%); }
 .legend .shut::before { height: 5px; background: var(--mustard); }
+.legend .killer::before { background: #ff5a3c; opacity: 0.75; clip-path: polygon(50% 100%, 0 20%, 25% 4%, 50% 0, 75% 4%, 100% 20%); }
 .go { display: flex; flex-wrap: wrap; gap: 8px; }
 .go .quiet { min-height: 52px; }
 .mates li { justify-content: flex-end; font-size: 15px; text-shadow: 0 1px 3px var(--night), 0 0 8px var(--night); }

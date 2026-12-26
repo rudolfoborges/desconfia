@@ -1,5 +1,6 @@
 import * as THREE from 'three'
 import { Killer } from './killer'
+import type { Hunter } from './map'
 import { nameTag } from './models'
 import type { Plan } from './plan'
 import { scene, towards } from './stage'
@@ -10,9 +11,21 @@ const SIGHT = 7
 const HALF = (110 / 2) * (Math.PI / 180)
 const RAYS = 30
 
+/** A borda do que ele enxerga, com as paredes já descontadas; d é a distância até ele. */
+function sightEdge(plan: Plan, spot: Spot, yaw: number) {
+  return Array.from({ length: RAYS + 1 }, (_, i) => {
+    const a = yaw - HALF + (2 * HALF * i) / RAYS
+    const [dx, dz] = [-Math.sin(a), -Math.cos(a)]
+    const d = plan.sight(spot, dx, dz, SIGHT)
+    return { x: spot.x + dx * d, z: spot.z + dz * d, d }
+  })
+}
+
 /** O assassino solto na casa: corpo, resmungos e o leque no chão que mostra até onde ele enxerga. */
 export class Prowler {
   readonly killer = new Killer()
+  /** Onde ele está e até onde enxerga, para o mapa. Fora da casa, não existe. */
+  hunter?: Hunter
   private lift = new THREE.Group()
   private fan: THREE.Mesh<THREE.BufferGeometry, THREE.MeshBasicMaterial>
   private speech?: { sprite: THREE.Sprite; until: number }
@@ -51,6 +64,7 @@ export class Prowler {
     if (this.speech) this.speech.sprite.visible = !!k
     if (!k) {
       killer.visible = this.fan.visible = false
+      this.hunter = undefined
       return
     }
     const fresh = !killer.visible
@@ -66,21 +80,20 @@ export class Prowler {
     this.lift.position.y += (height - this.lift.position.y) * (fresh ? 1 : Math.min(1, dt * 14))
     killer.update(dt, moving, k.fall, k.sniff)
 
-    this.fan.visible = !k.blind && sees(k.f)
-    if (this.fan.visible) this.spread(plan, spot, k.yaw, height)
+    const edge = k.blind ? [] : sightEdge(plan, spot, k.yaw)
+    this.hunter = { ...spot, fall: k.fall, edge }
+    this.fan.visible = edge.length > 0 && sees(k.f)
+    if (this.fan.visible) this.spread(spot, edge, height)
   }
 
-  private spread(plan: Plan, spot: Spot, yaw: number, height: number) {
+  private spread(spot: Spot, edge: ReturnType<typeof sightEdge>, height: number) {
     const [pos, tint] = [this.fan.geometry.attributes.position, this.fan.geometry.attributes.color]
     pos.setXYZ(0, spot.x, height + 0.03, spot.z)
     tint.setW(0, 0.75)
-    for (let i = 0; i <= RAYS; i++) {
-      const a = yaw - HALF + (2 * HALF * i) / RAYS
-      const [dx, dz] = [-Math.sin(a), -Math.cos(a)]
-      const d = plan.sight(spot, dx, dz, SIGHT)
-      pos.setXYZ(i + 1, spot.x + dx * d, height + 0.03, spot.z + dz * d)
+    edge.forEach(({ x, z, d }, i) => {
+      pos.setXYZ(i + 1, x, height + 0.03, z)
       tint.setW(i + 1, 0.75 - (d / SIGHT) * 0.6)
-    }
+    })
     pos.needsUpdate = tint.needsUpdate = true
   }
 }

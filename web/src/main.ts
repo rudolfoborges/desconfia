@@ -1272,6 +1272,7 @@ function drawHud(self: PlayerState) {
     urgent: advice(self, coming),
     players: s.players.map((p) => ({ ...p, talking: voice.talking(p.id), place: p.f === me.f ? '' : floorName(p.f) })),
     you,
+    hunter: prowler.hunter,
     isOpen: (door) => world!.plan.isOpen(door),
     closet: !!self.closet,
     hidden: !!self.hide,

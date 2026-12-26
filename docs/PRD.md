@@ -74,13 +74,16 @@ RB pediu os dois depois da primeira partida com o sabotador. Está decidido:
 
 - **Um mapa pequeno no canto direito** mostra onde está a pessoa e onde estão os outros.
 - **Quem está preso no armário aparece com uma marca diferente**, para o grupo saber aonde ir soltar.
+- **O assassino aparece no mapa enquanto está na casa**, para dar tempo de fugir quando ele chega perto.
 - **Uma lista traz o nome de cada pessoa**, com um sinal de som ao lado de quem está falando.
 
 Os detalhes são proposta:
 
 - **O mapa pequeno mostra só o andar em que a pessoa está.** Quem está em outro andar aparece na lista, com o nome do andar.
 - **Tocar no mapa, ou apertar M, abre os quatro andares**, com o nome dos cômodos. O jogo continua correndo enquanto ele está aberto.
-- **O assassino não aparece no mapa.** Saber onde ele está acabaria com o medo.
+- **O mapa mostra também o pedaço de chão que o assassino está vendo**, para a pessoa saber por que lado passar. Caído ou comemorando, ele não vê ninguém, e essa parte some.
+- **Se ele está em outro andar**, a cabeça dele fica no canto do mapa pequeno, com uma seta para cima ou para baixo.
+- **Na contagem, ele ainda não aparece.** Até entrar, só o barulho entrega de onde ele vem.
 - **Cada pessoa tem a cor do personagem**, igual no mapa e na lista.
 
 ### Narrador
@@ -506,6 +509,7 @@ RB decidiu pôr o sabotador nesta versão, sem o teste sem código que estava pr
 - Dez segundos bastam para achar um esconderijo livre, também para quem joga pelo celular? A casa cresceu, então vale observar de novo.
 - O riso de verdade passa do limite do microfone, e a conversa baixinha não? Só dá para acertar com gente rindo em aparelhos diferentes.
 - O sino é castigo suficiente para o sabotador, e leve o bastante para um inocente? Os 45 segundos dão para conversar com 6 pessoas? Observar jogando.
+- Ver o assassino no mapa deixa a fuga mais divertida, ou fácil demais? Se ninguém mais for pego, tirar do mapa o chão que ele vê e deixar só a cabeça. Observar jogando.
 - O mapa ajuda a achar os amigos sem tirar o medo? Ele também mostra quem anda sozinho, o que pode dificultar demais a vida do sabotador. Observar jogando.
 - O sabotador ganha vezes demais, ou de menos? Contar nas primeiras partidas com 4 pessoas ou mais.
 - O nome está livre como marca? Falta buscar no INPI, caso o jogo vá a público. Já existe um jogo de mesa de blefe com nome parecido, [Desconfio: Mentime que me gusta!](https://rpggeek.com/wiki/page/thing:477402).

@@ -3,7 +3,7 @@ import { image } from './assets'
 import { characterOf, characters } from './characters'
 import { button, el } from './dom'
 import { bellCard, MeetingBar, roleCard, tallyCard } from './meeting'
-import { HouseMap } from './map'
+import { HouseMap, type Hunter } from './map'
 import { discCard, pianoCard, seatsCard, type DiscCard, type PianoCard, type SeatsCard } from './dinner'
 import { letterCard, lieNote, memoList, NotebookPanel, type CaseView } from './notebook'
 import type { Place } from './scenarios'
@@ -526,7 +526,7 @@ export class Ui {
     this.closePanel(false)
   }
 
-  updateHud(s: { left: number; paused: boolean; urgent: string; players: Mate[]; you: number; isOpen: (door: string) => boolean; closet: boolean; hidden: boolean }) {
+  updateHud(s: { left: number; paused: boolean; urgent: string; players: Mate[]; you: number; hunter?: Hunter; isOpen: (door: string) => boolean; closet: boolean; hidden: boolean }) {
     // Cada minuto do relógio da tela é um minuto de verdade, e o último mostra os segundos.
     const left = Math.max(0, Math.ceil(s.left))
     const two = (n: number) => String(n).padStart(2, '0')
@@ -540,7 +540,7 @@ export class Ui {
     }
     this.slats.classList.toggle('on', s.closet)
     this.hud.classList.toggle('hiding', s.hidden)
-    this.map.update(s.players, s.you, s.isOpen, this.panelKind === 'mapa')
+    this.map.update(s.players, s.you, s.hunter, s.isOpen, this.panelKind === 'mapa')
     const key = s.players.map((p) => `${p.id}${p.on}${p.talking}${p.place}${!!p.closet}${p.soup}${p.bell}${p.name}`).join()
     if (key !== this.matesKey) {
       this.matesKey = key
