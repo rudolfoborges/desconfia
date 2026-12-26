@@ -145,7 +145,7 @@ export const seance: PlotLook = {
   verbs: { bola: 'Chamar o falecido' },
   props: {
     vela: candle, bola: crystalBall, album: photoBook(0x46568a), grimorio: grimoire, ladrilho: danceTile,
-    tabuleiro: letterBoard({ w: 0.86, h: 0.5, flat: true, back: '#c79257', front: '#2a1520', pointer: color.mustard }),
+    tabuleiro: letterBoard({ w: 0.86, h: 0.5, flat: true, back: '#c79257', front: '#000', pointer: color.mustard }),
   },
   panels: {
     bola: { title: 'A bola de cristal', text: 'Pergunte ao falecido. Ele mente quando quer, e só quem está com o álbum aberto percebe.', leave: 'Desligar do além' },

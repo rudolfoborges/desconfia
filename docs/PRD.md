@@ -457,7 +457,7 @@ O jogo roda no navegador e a API é em Go, que combina bem com muitas salas pequ
 
 **A entrada é um convite.** RB achou a primeira tela simples demais, com o formulário em um canto. Agora ela é um convite de papel no meio do hall, com o assassino espiando por cima, os seis personagens em volta e o apelido escrito na linha da assinatura. Com a tela em pé, a cena é outra, feita para esse formato (proposta).
 
-**Carregamento na entrada.** Está decidido que o jogo abre com uma tela de carregamento, porque os modelos, as imagens e os sons vão pesar. A pessoa só entra na casa com tudo pronto, para nada aparecer pela metade no meio de um susto. Como proposta, a tela mostra o quanto falta e uma frase engraçada do assassino, e a pessoa já pode digitar o nome enquanto espera.
+**Carregamento na entrada.** Está decidido que o jogo abre com uma tela de carregamento, porque os modelos, as imagens e os sons vão pesar. A pessoa só entra na casa com tudo o que se vê pronto, para nada aparecer pela metade no meio de um susto. As falas compridas do mordomo chegam depois, por trás; se uma atrasar, a legenda conta (proposta). Como proposta, a tela mostra o quanto falta e uma frase engraçada do assassino, e a pessoa já pode digitar o nome enquanto espera.
 
 **Voz dentro do jogo.** Está decidido que ninguém precisa instalar Discord nem outro app para conversar. Os detalhes abaixo são proposta:
 
@@ -498,7 +498,8 @@ RB decidiu pôr o sabotador nesta versão, sem o teste sem código que estava pr
 
 ## Em aberto
 
-- Dá para trocar de cenário entre uma partida e outra, sem mandar um link novo? Decidir quando existir o segundo.
+- Dá para trocar de cenário entre uma partida e outra, sem mandar um link novo? Hoje é preciso criar outra sala. Decidir depois que o grupo jogar nos dois.
+- Carimbar pela casa cansa? É o enigma em que mais se anda: os robôs, que correm sem errar o caminho, levaram uns 5 minutos entre ler os bilhetes e carimbar. Observar jogando.
 - A voz dentro do jogo funciona bem em iPhone e Android, sem eco e junto com a música? Testar antes de juntar a família.
 - As pistas dão assunto ou viram leitura em voz alta? Sem sabotador, ninguém tem motivo para mentir, então vale observar se o crime já diverte sozinho.
 - De quanto em quanto tempo o assassino passa? Se ele aparecer pouco, não assusta; se aparecer demais, ninguém resolve nada. Hoje a primeira passagem é aos 2 minutos, e as outras vêm a cada 2 minutos e pouco.

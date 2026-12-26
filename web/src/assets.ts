@@ -66,8 +66,9 @@ async function download(url: string, onBytes: (n: number) => void) {
 
 const done = new Set<string>()
 
-/** As falas compridas do mordomo, do falecido e do papagaio: chegam depois, por trás. Sem elas, a legenda já conta tudo. */
-const late = (url: string) => /^\/audio\/(dica|fantasma|papagaio)-/.test(url)
+/** As falas compridas do mordomo, do falecido e do papagaio: chegam depois, por trás. Sem elas, a legenda já conta tudo.
+ * As que abrem a partida e as do apagão não esperam. */
+const late = (url: string) => /^\/audio\/(dica-(?!apagao|falta-lugar|comeco|sabotador)|fantasma-|papagaio-)/.test(url)
 
 async function loadLate() {
   const queue = Object.keys(__ASSETS__).filter((url) => late(url) && !done.has(url))

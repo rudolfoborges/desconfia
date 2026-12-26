@@ -27,7 +27,7 @@ export function blob(g: THREE.Object3D, tint: number, x: number, y: number, z: n
 
 const written = new Map<string, THREE.MeshLambertMaterial>()
 /** Uma plaquinha com letras. O mesmo texto usa sempre a mesma textura. */
-export function lettering(text: string, w: number, h: number, { back = '#f1e6cf', front = '#2a1a2e', grid = 0 } = {}) {
+export function lettering(text: string, w: number, h: number, { back = '#f1e6cf', front = '#000', grid = 0 } = {}) {
   const key = `${text}:${w}:${h}:${back}:${front}:${grid}`
   let m = written.get(key)
   if (!m) {
@@ -105,7 +105,7 @@ export function rubberStamp(g: THREE.Group, o: Thing): Prop {
   const tint = tints[[...o.id].reduce((n, c) => n + c.charCodeAt(0), 0) % tints.length]
   const owner = o.label.replace(/^o carimbo d[aeo]s? ?/, '')
   g.add(part(box(0.26, 0.025, 0.2), dark(), [-0.02, 0.012, 0.02]), part(box(0.21, 0.02, 0.15), paint(tint, 0.35), [-0.02, 0.026, 0.02]))
-  const plate = lettering(owner[0].toUpperCase() + owner.slice(1), 0.3, 0.09)
+  const plate = lettering(owner[0].toUpperCase() + owner.slice(1), 0.34, 0.1)
   plate.position.set(-0.02, 0.05, 0.135)
   plate.rotation.x = -0.35
   g.add(plate)

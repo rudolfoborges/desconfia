@@ -79,9 +79,11 @@ O script gera só o que falta em `web/public` e `modelos`. Para refazer um asset
 
 ### Falas
 
-Falas de personagem ficam em `web/src/lines.json`, que alimenta a legenda e a voz. O campo `by` diz quem fala; sem ele, é o assassino. As dicas do mordomo começam com `dica-`: no navegador, use `hint()`; no servidor, `g.note()`.
+Falas de personagem ficam em `web/src/lines.json`, que alimenta a legenda e a voz. O campo `by` diz quem fala; sem ele, é o assassino. Voz nova entra em `voices`, no `tools/assets.mjs`, e quem não é gente passa por um filtro em `filters`. As dicas do mordomo começam com `dica-`: no navegador, use `hint()`; no servidor, `g.note()`.
 
 As falas `lugar-*` dizem o cômodo de cada esconderijo e tocam em sequência no apagão (`narrateAll`, em `audio.ts`). O nome vem de `rooms`, em `mansion.ts`: cômodo novo com esconderijo precisa dos dois. `tools/assets.mjs` corta o silêncio delas (`trim`), para a lista caber nos 10 segundos.
+
+A tela de carregamento não espera as falas `dica-*`, `fantasma-*` e `papagaio-*` (`late`, em `assets.ts`): elas são a maior parte dos sons e chegam por trás. Fala do mordomo que precisa tocar na hora, como a do apagão, entra na exceção de `late`.
 
 ## Git
 
