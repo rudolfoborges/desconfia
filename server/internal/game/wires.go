@@ -26,7 +26,7 @@ func (g *Game) shuffleWires() {
 // panelOf diz qual quadro o objeto é.
 func (g *Game) panelOf(id string) int {
 	side := 0
-	for _, o := range g.scenario.house.Objects {
+	for _, o := range g.plot.Objects {
 		if o.Kind != kindPanel {
 			continue
 		}
@@ -91,9 +91,14 @@ func (g *Game) pull(p *player, key int) {
 	g.solve(puzzleWires, p, other)
 }
 
-// leavePanel tira a pessoa do quadro. Sem os dois, a sequência recomeça.
+// leavePanel tira a pessoa do quadro ou do gramofone. Sem os dois quadros, a sequência recomeça.
 func (g *Game) leavePanel(p *player) {
 	if p.panel == "" {
+		return
+	}
+	if p.panel == kindDisc {
+		p.panel = ""
+		g.stopDisc()
 		return
 	}
 	if side := g.panelOf(p.panel); g.wires.at[side] == p.id {

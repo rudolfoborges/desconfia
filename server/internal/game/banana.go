@@ -29,16 +29,30 @@ func (g *Game) takePeel(p *player) {
 		g.note(p, "casca-na-mao", "")
 		return
 	}
+	if p.busy() {
+		g.note(p, "maos-cheias", "")
+		return
+	}
 	p.peel = true
 	g.peels = slices.DeleteFunc(g.peels, func(c Peel) bool { return c.Owner == p.id })
 	g.all(Event{Kind: "peel", Who: p.id})
 	g.note(p, "casca", "")
 }
 
-func (g *Game) dropPeel(p *player) {
-	if !p.peel || !p.free() {
-		return
+// drop larga o que a pessoa tem na mão.
+func (g *Game) drop(p *player) {
+	switch {
+	case !p.free():
+	case p.holding:
+		g.spill(p)
+	case p.item != "":
+		g.dropItem(p)
+	case p.peel:
+		g.dropPeel(p)
 	}
+}
+
+func (g *Game) dropPeel(p *player) {
 	at := g.house.settle(Vec{p.pos.X - math.Sin(p.yaw)*peelAhead, p.pos.Z - math.Cos(p.yaw)*peelAhead, p.pos.F})
 	if g.house.blocked(at, bodyRadius) || g.house.crosses(p.pos, at, Box.solid) {
 		at = p.pos
@@ -65,6 +79,7 @@ func (g *Game) slip(p *player) {
 			owner.tricks++
 		}
 		g.all(Event{Kind: "slip", Who: p.id, F: c.At.F, X: c.At.X, Z: c.At.Z})
+		g.spill(p)
 		return
 	}
 }

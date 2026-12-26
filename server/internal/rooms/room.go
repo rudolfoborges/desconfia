@@ -123,6 +123,7 @@ func (t *table) join(s *Seat, v Visitor) error {
 	if !ok {
 		return ErrFull
 	}
+	t.game.Remember(id, v.Plays)
 	if old := t.person[id]; old != nil {
 		delete(t.seats, old)
 		old.conn.Deliver(Moved{})

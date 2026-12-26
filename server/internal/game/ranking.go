@@ -17,13 +17,14 @@ type stats struct {
 	pages, falls, bangs, shocks                 int
 	tricks, toppled                             int // tombos que as cascas dela causaram, e quantos foram do assassino
 	giggles, sips                               int // vezes em que o assassino a ouviu, e goles de sopa
+	broken, burps                               int // bandejas que derrubou, e ingredientes que o caldeirão cuspiu
 	walked                                      float64
 	right                                       bool // votou na resposta certa
 	sharp                                       bool // acusou o sabotador na reunião
 }
 
 func (s stats) score() int {
-	total := 100*s.solved + 50*s.freed + 20*s.hid + 10*s.escaped - 30*s.caught - 20*s.cuckoo + 20*s.toppled
+	total := 100*s.solved + 50*s.freed + 20*s.hid + 10*s.escaped - 30*s.caught - 20*s.cuckoo - 10*s.broken + 20*s.toppled
 	if s.right {
 		total += 50
 	}
@@ -61,6 +62,8 @@ var titles = []struct {
 	{"Dono da quitanda", func(p *player) float64 { return float64(p.tricks) }},
 	{"Riso solto", func(p *player) float64 { return float64(p.giggles) }},
 	{"Para-raios da casa", func(p *player) float64 { return float64(p.shocks) }},
+	{"Inimigo da louça", func(p *player) float64 { return float64(p.broken) }},
+	{"Chef cuspido", func(p *player) float64 { return float64(p.burps) }},
 	{"Crítico gastronômico", func(p *player) float64 { return float64(p.sips) }},
 	{"Baterista de porta", func(p *player) float64 { return float64(p.bangs) }},
 	{"Dois pés esquerdos", func(p *player) float64 { return float64(p.falls) }},

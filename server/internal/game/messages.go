@@ -13,6 +13,7 @@ type Welcome struct {
 	You      int
 	Max      int
 	Scenario Scenario
+	Plot     Plot
 	House    House
 	Finds    []Object
 	At       Vec
@@ -20,9 +21,10 @@ type Welcome struct {
 	End      *End // só quando a pessoa chega depois do fim
 }
 
-// Start abre uma partida. Finds são os livros, cartas e rabiscos sorteados.
+// Start abre uma partida. Finds são os livros, papéis e o mais que foi sorteado.
 type Start struct {
 	Round int
+	Plot  Plot
 	Finds []Object
 }
 
@@ -30,6 +32,14 @@ type Start struct {
 type Progress struct {
 	Puzzles []PuzzleState
 	Doors   []string // as que já abriram
+	Pot     []string // o que já está na sopa
+	Strewn  []Strewn // os ingredientes que largaram fora do lugar
+}
+
+type Strewn struct {
+	ID   string
+	F    int
+	X, Z float64
 }
 
 type PuzzleState struct {
@@ -81,11 +91,15 @@ type Tally struct {
 
 type Accusation struct{ From, To int }
 
-// Open abre o painel de um enigma. Size é quantas casas a resposta tem.
+// Open abre o painel de um enigma. Size é quantas casas a resposta tem, e Names, as opções que mudam por partida.
 type Open struct {
-	Kind string
-	Size int
+	Kind  string
+	Size  int
+	Names []string
 }
+
+// Tune é a música do disco, que só vai para quem gira a manivela.
+type Tune struct{ Notes []string }
 
 // Wires é o que um quadro de luz mostra. Key é a chave que o outro quadro precisa puxar, ou -1.
 type Wires struct {
@@ -137,7 +151,7 @@ func (g *Game) Drain() []Out {
 }
 
 func (g *Game) welcome(p *player) {
-	w := Welcome{You: p.id, Max: MaxPlayers, Scenario: g.scenario, House: g.scenario.house, Finds: g.finds, At: p.pos, Progress: g.progress()}
+	w := Welcome{You: p.id, Max: MaxPlayers, Scenario: g.scenario, Plot: g.plot, House: g.scenario.house, Finds: g.finds, At: p.pos, Progress: g.progress()}
 	if g.phase == Over {
 		w.End = &g.result
 	}

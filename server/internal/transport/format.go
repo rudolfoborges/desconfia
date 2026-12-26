@@ -11,9 +11,10 @@ import (
 // O formato das mensagens, igual ao de web/src/types.ts. O campo "t" diz o tipo.
 
 type hello struct {
-	T     string `json:"t"`
-	Name  string `json:"name"`
-	Token string `json:"token"`
+	T     string         `json:"t"`
+	Name  string         `json:"name"`
+	Token string         `json:"token"`
+	Plays map[string]int `json:"plays"`
 }
 
 // action é tudo que o navegador pode pedir.
@@ -39,12 +40,24 @@ type signal struct {
 	Data string `json:"data"`
 }
 
+// scenario ainda leva os enigmas e o crime para as páginas abertas antes dos enredos. Quem é novo usa plot.
 type scenario struct {
 	ID        string     `json:"id"`
 	Name      string     `json:"name"`
 	Puzzles   []puzzle   `json:"puzzles"`
 	Questions []question `json:"questions"`
 	Clues     []clue     `json:"clues"`
+}
+
+type plot struct {
+	ID        string     `json:"id"`
+	Name      string     `json:"name"`
+	Light     string     `json:"light"`
+	Letter    string     `json:"letter"`
+	Puzzles   []puzzle   `json:"puzzles"`
+	Questions []question `json:"questions"`
+	Clues     []clue     `json:"clues"`
+	Objects   []object   `json:"objects"`
 }
 
 type question struct {
@@ -121,6 +134,7 @@ type welcome struct {
 	You      int      `json:"you"`
 	Max      int      `json:"max"`
 	Scenario scenario `json:"scenario"`
+	Plot     plot     `json:"plot"`
 	House    house    `json:"house"`
 	Finds    []object `json:"finds"`
 	F        int      `json:"f"`
@@ -142,6 +156,16 @@ type progress struct {
 	T       string        `json:"t"`
 	Puzzles []puzzleState `json:"puzzles"`
 	Doors   []string      `json:"doors"`
+	Pot     []string      `json:"pot,omitempty"`
+	Strewn  []strewn      `json:"strewn,omitempty"`
+}
+
+// strewn é um ingrediente largado fora do lugar.
+type strewn struct {
+	ID string  `json:"id"`
+	F  int     `json:"f"`
+	X  float64 `json:"x"`
+	Z  float64 `json:"z"`
 }
 
 type notebook struct {
@@ -174,6 +198,7 @@ type clueState struct {
 type start struct {
 	T     string   `json:"t"`
 	Round int      `json:"round"`
+	Plot  plot     `json:"plot"`
 	Finds []object `json:"finds"`
 }
 
@@ -208,9 +233,15 @@ type accusation struct {
 }
 
 type open struct {
-	T    string `json:"t"`
-	Kind string `json:"k"`
-	Size int    `json:"size,omitempty"`
+	T     string   `json:"t"`
+	Kind  string   `json:"k"`
+	Size  int      `json:"size,omitempty"`
+	Names []string `json:"names,omitempty"`
+}
+
+type tune struct {
+	T     string   `json:"t"`
+	Notes []string `json:"notes"`
 }
 
 type wires struct {
@@ -283,6 +314,9 @@ type person struct {
 	Peel      bool    `json:"peel"`
 	Soup      string  `json:"soup"`
 	Bell      bool    `json:"bell"`
+	Item      string  `json:"item,omitempty"`
+	Tray      bool    `json:"tray,omitempty"`
+	Sway      float64 `json:"sway,omitempty"`
 }
 
 type meeting struct {
@@ -319,6 +353,7 @@ type state struct {
 	Hides   []string `json:"hides"`
 	Lever   int      `json:"lever"`
 	Hands   int      `json:"hands"`
+	Disc    int      `json:"disc,omitempty"`
 	Players []person `json:"players"`
 	Peels   []peel   `json:"peels"`
 	Killer  *killer  `json:"killer"`
@@ -347,14 +382,23 @@ func endOf(e game.End) end {
 }
 
 func progressOf(p game.Progress) progress {
-	return progress{"progress", each(p.Puzzles, func(s game.PuzzleState) puzzleState { return puzzleState(s) }), p.Doors}
+	return progress{"progress", each(p.Puzzles, func(s game.PuzzleState) puzzleState { return puzzleState(s) }), p.Doors,
+		p.Pot, each(p.Strewn, func(s game.Strewn) strewn { return strewn(s) })}
+}
+
+func plotOf(p game.Plot) plot {
+	return plot{p.ID, p.Name, p.Light, p.Letter,
+		each(p.Puzzles, func(z game.Puzzle) puzzle { return puzzle(z) }),
+		each(p.Questions, func(q game.Question) question { return question(q) }),
+		each(p.Clues, func(c game.Clue) clue { return clue{c.ID, c.Label, c.Puzzle, c.Question} }),
+		objects(p.Objects)}
 }
 
 // encode escreve uma mensagem da sala no formato do navegador.
 func encode(msg any) ([]byte, error) {
 	switch m := msg.(type) {
 	case game.State:
-		return json.Marshal(state{"s", string(m.Phase), m.Left, m.Total, m.Paused, m.Dark, m.Coming, m.Hides, m.Lever, m.Hands,
+		return json.Marshal(state{"s", string(m.Phase), m.Left, m.Total, m.Paused, m.Dark, m.Coming, m.Hides, m.Lever, m.Hands, m.Disc,
 			each(m.Players, func(p game.PlayerState) person { return person(p) }),
 			each(m.Peels, func(c game.PeelState) peel { return peel(c) }), (*killer)(m.Killer), (*meeting)(m.Meeting)})
 	case game.Event:
@@ -370,7 +414,9 @@ func encode(msg any) ([]byte, error) {
 	case game.Tally:
 		return json.Marshal(tally{"tally", m.Who, each(m.Votes, func(a game.Accusation) accusation { return accusation(a) })})
 	case game.Open:
-		return json.Marshal(open{"open", m.Kind, m.Size})
+		return json.Marshal(open{"open", m.Kind, m.Size, m.Names})
+	case game.Tune:
+		return json.Marshal(tune{"tune", m.Notes})
 	case game.Wires:
 		return json.Marshal(wires{"wires", m.Step, m.Total, m.Alone, m.Yours, m.Key})
 	case game.Notebook:
@@ -379,20 +425,16 @@ func encode(msg any) ([]byte, error) {
 	case game.Progress:
 		return json.Marshal(progressOf(m))
 	case game.Welcome:
-		h := m.House
+		h, p := m.House, plotOf(m.Plot)
 		w := welcome{
 			T: "welcome", You: m.You, Max: m.Max,
-			Scenario: scenario{
-				m.Scenario.ID, m.Scenario.Name,
-				each(m.Scenario.Puzzles, func(p game.Puzzle) puzzle { return puzzle(p) }),
-				each(m.Scenario.Questions, func(q game.Question) question { return question(q) }),
-				each(m.Scenario.Clues, func(c game.Clue) clue { return clue{c.ID, c.Label, c.Puzzle, c.Question} }),
-			},
+			Scenario: scenario{m.Scenario.ID, m.Scenario.Name, p.Puzzles, p.Questions, p.Clues},
+			Plot:     p,
 			House: house{
 				each(h.Floors, func(f game.Floor) floor { return floor(f) }),
 				each(h.Stairs, func(s game.Stair) stair { return stair(s) }),
 				each(h.Boxes, func(b game.Box) box { return box(b) }),
-				objects(h.Objects),
+				append(objects(h.Objects), p.Objects...),
 			},
 			Finds: objects(m.Finds), F: m.At.F, X: m.At.X, Z: m.At.Z, Progress: progressOf(m.Progress),
 		}
@@ -402,7 +444,7 @@ func encode(msg any) ([]byte, error) {
 		}
 		return json.Marshal(w)
 	case game.Start:
-		return json.Marshal(start{"start", m.Round, objects(m.Finds)})
+		return json.Marshal(start{"start", m.Round, plotOf(m.Plot), objects(m.Finds)})
 	case game.End:
 		return json.Marshal(endOf(m))
 	case rooms.Signal:

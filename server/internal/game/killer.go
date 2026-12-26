@@ -234,4 +234,5 @@ func (g *Game) endPass() {
 		}
 	}
 	g.all(Event{Kind: "light"})
+	g.tidy()
 }

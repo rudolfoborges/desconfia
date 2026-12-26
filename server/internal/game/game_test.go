@@ -557,8 +557,8 @@ func TestEveryLineHasText(t *testing.T) {
 			t.Errorf("%s: a dica %q não está em lines.json", where, id)
 		}
 	}
-	eachScenario(t, func(t *testing.T, s Scenario) {
-		for _, r := range s.routes {
+	eachPlot(t, func(t *testing.T, scenario Scenario, s Plot) {
+		for _, r := range scenario.routes {
 			need(s.ID, "entrou-"+r.ID)
 		}
 		for id, needs := range s.doors {

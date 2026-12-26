@@ -24,10 +24,10 @@ type meeting struct {
 
 func (m meeting) active() bool { return m.left > 0 }
 
-// placeBell escolhe um móvel em que nenhum achado desta partida ficou.
+// placeBell escolhe um móvel em que nada mais desta partida ficou.
 func (g *Game) placeBell() Object {
 	free := slices.DeleteFunc(slices.Clone(g.scenario.bells), func(o Object) bool {
-		return slices.ContainsFunc(g.finds, func(f Object) bool { return f.pos() == o.pos() })
+		return slices.ContainsFunc(slices.Concat(g.finds, g.plot.Objects), func(f Object) bool { return dist(f.pos(), o.pos()) < 0.4 })
 	})
 	o := free[g.rng.IntN(len(free))]
 	o.ID, o.Kind, o.Label = kindBell, kindBell, "o sino"
@@ -61,6 +61,7 @@ func (g *Game) gather(p *player) {
 	circle := g.scenario.circle
 	for i, q := range g.players {
 		g.leavePanel(q)
+		q.tray = tray{}
 		q.closet, q.hide, q.run, q.fall, q.budget = "", "", false, false, 0
 		q.pos = circle.seat(i, len(g.players))
 		q.yaw = heading(q.pos, circle.At)

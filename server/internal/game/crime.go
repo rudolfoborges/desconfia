@@ -33,16 +33,16 @@ type crime struct {
 	lies  map[string]string // o mesmo texto com uma mentira, para o sabotador
 }
 
-func (s Scenario) drawCrime(r *rand.Rand) crime {
+func (p Plot) drawCrime(r *rand.Rand) crime {
 	c := crime{pages: map[string]page{}, lies: map[string]string{}}
-	for _, q := range s.Questions {
+	for _, q := range p.Questions {
 		order := r.Perm(len(q.Options))
 		c.truth = append(c.truth, order[0])
 		// Cada pista deixa três opções de pé, e a única em comum é a certa.
 		standing := [][]int{{order[0], order[1], order[2]}, {order[0], order[3], order[4]}}
 		// A mentira cruza com a outra pista em uma opção só, e é a errada.
 		lie := []int{order[1], order[3], order[5]}
-		for _, clue := range s.Clues {
+		for _, clue := range p.Clues {
 			if clue.Question != q.ID {
 				continue
 			}
@@ -84,8 +84,8 @@ func newCase(c crime) caseFile {
 	return caseFile{crime: c, owner: map[string]int{}, open: map[string]bool{}, vote: vote{marks: map[int][]int{}}}
 }
 
-func (s Scenario) clue(id string) Clue {
-	return s.Clues[slices.IndexFunc(s.Clues, func(c Clue) bool { return c.ID == id })]
+func (p Plot) clue(id string) Clue {
+	return p.Clues[slices.IndexFunc(p.Clues, func(c Clue) bool { return c.ID == id })]
 }
 
 // loose diz se a pista já apareceu e ainda não tem dono.
@@ -95,11 +95,11 @@ func (g *Game) loose(c Clue) bool {
 
 // takeClue dá a pista a quem pegou. Cada pessoa leva no máximo uma de cada enigma.
 func (g *Game) takeClue(p *player, id string) {
-	clue := g.scenario.clue(id)
+	clue := g.plot.clue(id)
 	if !g.loose(clue) {
 		return
 	}
-	for _, other := range g.scenario.Clues {
+	for _, other := range g.plot.Clues {
 		if other.Puzzle == clue.Puzzle && g.file.owner[other.ID] == p.id {
 			g.note(p, "uma-pista-so", "")
 			return
@@ -124,9 +124,9 @@ func (g *Game) share(id string, who int) {
 	g.all(Event{Kind: "shared", Who: who, ID: id})
 }
 
-// readLetter usa a carta da arca, uma vez por partida, para todos conferirem uma pista que alguém pegou.
+// readLetter usa a carta do último enigma, uma vez por partida, para todos conferirem uma pista que alguém pegou.
 func (g *Game) readLetter(p *player, id string) {
-	if !g.file.voting || g.file.letter || !p.free() || !g.near(p, kindChest) || g.file.owner[id] == 0 || g.file.open[id] {
+	if !g.file.voting || g.file.letter || !p.free() || !g.near(p, g.plot.Letter) || g.file.owner[id] == 0 || g.file.open[id] {
 		return
 	}
 	g.file.letter = true
@@ -136,7 +136,7 @@ func (g *Game) readLetter(p *player, id string) {
 
 // openAbandoned abre as pistas de quem caiu e não voltou, para ninguém ficar sem elas.
 func (g *Game) openAbandoned() {
-	for _, c := range g.scenario.Clues {
+	for _, c := range g.plot.Clues {
 		id := g.file.owner[c.ID]
 		if id == 0 || g.file.open[c.ID] {
 			continue
@@ -159,7 +159,7 @@ func (g *Game) tellCase() {
 func (g *Game) notebook(p *player) Notebook {
 	f := g.file
 	n := Notebook{Voting: f.voting, Letter: f.letter, Voted: []int{}, Tied: append([]string{}, f.tied...), Mine: f.marks[p.id], Memos: append([]Memo{}, p.memos...)}
-	for _, c := range g.scenario.Clues {
+	for _, c := range g.plot.Clues {
 		s := ClueState{ID: c.ID, Out: g.done.done[c.Puzzle], Owner: f.owner[c.ID], Open: f.open[c.ID]}
 		if s.Open || s.Owner == p.id {
 			s.Text = f.pages[c.ID].Text

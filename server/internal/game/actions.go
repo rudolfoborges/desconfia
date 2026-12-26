@@ -48,7 +48,7 @@ func (g *Game) Handle(id int, a Action) {
 	case "unhide":
 		g.leaveHide(p)
 	case "drop":
-		g.dropPeel(p)
+		g.drop(p)
 	case "noise":
 		g.noise(p)
 	case "bang":
@@ -59,6 +59,10 @@ func (g *Game) Handle(id int, a Action) {
 		g.tryCode(p, a.Code)
 	case "symbols":
 		g.trySymbols(p, a.Code)
+	case "seats":
+		g.trySeats(p, a.Code)
+	case "key":
+		g.play(p, a.Turn)
 	case "letter":
 		g.readLetter(p, a.ID)
 	case "vote":
@@ -89,12 +93,14 @@ func (g *Game) move(p *player, a Action) {
 	if a.Fall && !p.fall {
 		p.falls++
 	}
+	turn := turned(p.yaw, a.Yaw)
 	p.budget -= d
 	p.walked += d
 	p.pos, p.yaw, p.run, p.fall = next, a.Yaw, a.Run, a.Fall
 	if d > 0 {
 		g.slip(p)
 	}
+	g.wobble(p, d, turn)
 	if p.bell && int(p.walked) != int(p.walked-d) { // de metro em metro, porque medir a casa custa
 		g.chime(p)
 	}
@@ -122,6 +128,10 @@ func (g *Game) use(p *player, id string) {
 	if !ok || !p.free() || !g.near(p, id) {
 		return
 	}
+	if p.holding && o.Kind != kindTable && o.Kind != kindDoor && o.Kind != kindHide {
+		g.note(p, "maos-cheias", "")
+		return
+	}
 	switch o.Kind {
 	case kindBook, kindLetter, kindMark, kindPoem:
 		g.readPage(p, id)
@@ -146,7 +156,19 @@ func (g *Game) use(p *player, id string) {
 	case kindFruit:
 		g.takePeel(p)
 	case kindSoup:
-		g.drink(p)
+		g.useSoup(p)
+	case kindSeats:
+		g.useSeats(p)
+	case kindDisc:
+		g.useDisc(p)
+	case kindPiano:
+		g.usePiano(p)
+	case kindTray:
+		g.takeTray(p)
+	case kindTable:
+		g.serve(p)
+	case kindItem:
+		g.takeItem(p, id)
 	case kindBell:
 		g.useBell(p)
 	}

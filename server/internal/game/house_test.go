@@ -2,14 +2,15 @@ package game
 
 import (
 	"math"
+	"slices"
 	"testing"
 )
 
 // opened é a casa com todas as portas abertas, do jeito que fica no fim.
 func opened(s Scenario) House {
 	open := map[string]bool{}
-	for id := range s.doors {
-		open[id] = true
+	for _, b := range s.house.Boxes {
+		open[b.ID] = b.ID != ""
 	}
 	return s.house.without(open)
 }
@@ -54,7 +55,11 @@ func TestEverythingIsReachable(t *testing.T) {
 			}
 			return false
 		}
-		for _, o := range append(append([]Object{}, s.house.Objects...), s.slots...) {
+		places := slices.Concat(s.house.Objects, s.bells)
+		for _, p := range s.Plots {
+			places = slices.Concat(places, p.Objects, p.slots)
+		}
+		for _, o := range places {
 			if !near(o) {
 				t.Errorf("ninguém alcança %s %q (andar %d, %.1f, %.1f)", o.Kind, o.ID, o.F, o.X, o.Z)
 			}

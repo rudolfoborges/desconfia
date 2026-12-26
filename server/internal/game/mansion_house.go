@@ -57,6 +57,13 @@ func thing(id, kind, label string, x, y, z float64) Object {
 	return Object{ID: id, Kind: kind, Label: label, X: x, Y: y, Z: z}
 }
 
+// place é thing com o andar, para o que um enredo põe na casa.
+func place(f int, id, kind, label string, x, y, z float64) Object {
+	o := thing(id, kind, label, x, y, z)
+	o.F = f
+	return o
+}
+
 func mansionHouse() House {
 	const t = halfWall
 	h := House{Stairs: []Stair{
@@ -118,17 +125,7 @@ func mansionHouse() House {
 		wall(16.85, 18.05, 21.65, 18.2), wall(21.5, 18.2, 21.65, 20-t),
 		door("porta-porao", 16.85, 18.2, 17, 19.85), lintel(16.85, 18.2, 17, 19.85),
 	}, []Object{
-		thing("relogio", kindClock, "o relógio", 5.1, 1.7, 0.75),
-		thing("alavanca", kindLever, "a alavanca", 0.45, 1.2, 8.5),
-		thing("cofre", kindSafe, "o cofre", 23.1, 0.7, 5.2),
-		thing("quadro", kindPoem, "o quadro", 14.6, 1.7, 9.8),
 		thing("porta-porao", kindDoor, "a porta do porão", 16.8, 1.1, 19),
-
-		// Pistas do crime: uma de cada lado do enigma, para cada pessoa que ajudou achar a sua
-		thing("retrato", kindClue, "o retrato riscado", 6.4, 1.6, 0.18),
-		thing("bilhete", kindClue, "o bilhete do mordomo", 0.18, 1.5, 9.3),
-		thing("diario", kindClue, "o diário do assassino", 21.2, 0.86, 6.5),
-		thing("arvore", kindClue, "a árvore genealógica", 23.82, 1.6, 6.7),
 
 		// Para aprontar com os outros
 		thing("fruteira-jantar", kindFruit, "a fruteira", 6.1, 0.8, 16.4),
@@ -197,7 +194,6 @@ func mansionHouse() House {
 		item("caixas", 11.5, 7.4, 13.5, 9, 1.6),
 		item("caixas", 19.5, 6.6, 21.5, 8.5, 1.7),
 	}, []Object{
-		thing("arca", kindChest, "a arca", 15.5, 0.8, 5.45),
 		thing("manequins", kindHide, "entre os manequins", 10.4, 1.4, 1.95),
 	})
 
@@ -214,10 +210,6 @@ func mansionHouse() House {
 		item("pilar", 17, 15, 17.6, 15.6, wallTall),
 		item("pilar", 21, 14, 21.6, 14.6, wallTall),
 	}, []Object{
-		thing("quadro-adega", kindPanel, "o quadro de luz da adega", 6.45, 1.4, 12.1),
-		thing("quadro-caldeira", kindPanel, "o quadro de luz da caldeira", 23.55, 1.4, 10.6),
-		thing("planta", kindClue, "a planta rasgada", 23.82, 1.5, 12.3),
-		thing("caixa", kindClue, "a caixa de ferramentas", 6.6, 0.25, 13.7),
 		thing("barril", kindHide, "dentro do barril", 15.5, 0.8, 18.65),
 	})
 	return h

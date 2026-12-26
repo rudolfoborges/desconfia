@@ -115,6 +115,14 @@ const (
 	kindFruit  = "fruteira"
 	kindSoup   = "caldeirao"
 	kindBell   = "sino"
+
+	// Do Jantar do general. O objeto que é único tem o ID igual ao tipo.
+	kindSeats = "lugares"
+	kindDisc  = "gramofone"
+	kindPiano = "piano"
+	kindTray  = "bandeja"
+	kindTable = "mesa-posta"
+	kindItem  = "ingrediente"
 )
 
 // settle acerta o andar de quem está em uma escada.

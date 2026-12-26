@@ -2,29 +2,14 @@ package game
 
 import "slices"
 
-// A mansão: enigmas, caminhos do assassino e começo da partida.
-// A planta fica em mansion_house.go, os textos dos enigmas em mansion_mystery.go e o crime em mansion_crime.go.
+// A mansão: caminhos do assassino e começo da partida. A planta fica em mansion_house.go.
+// Cada enredo tem os seus arquivos: mansion_crime*.go é o Crime à meia-noite, e mansion_dinner*.go, O jantar do general.
 
 var mansion = Scenario{
-	ID:   "mansao",
-	Name: "A mansão",
-	Puzzles: []Puzzle{
-		{ID: puzzleClock, Label: "Relógio", Clues: "cartas",
-			Goal: "Descubram nas cartas dos quartos a que horas o relógio do hall parou. Um segura a alavanca e outro acerta os ponteiros."},
-		{ID: puzzleSafe, Label: "Cofre", Clues: "livros",
-			Goal: "Achem os livros com número e abram o cofre da biblioteca. O quadro do poema dá a ordem."},
-		{ID: puzzleWires, Label: "Luz", Needs: []string{puzzleClock},
-			Goal: "Desçam ao porão pela cozinha e religuem a luz, com uma pessoa em cada quadro."},
-		{ID: puzzleChest, Label: "Arca", Clues: "rabiscos", Needs: []string{puzzleSafe, puzzleWires},
-			Goal: "Achem os rabiscos nas paredes e abram a arca do sótão, na ordem dos números."},
-	},
-	Questions: mansionQuestions,
-	Clues:     mansionClues,
-	house:     mansionHouse(),
-	doors: map[string][]string{
-		"porta-porao": {puzzleClock},
-		"porta-sotao": {puzzleSafe, puzzleWires},
-	},
+	ID:     "mansao",
+	Name:   "A mansão",
+	Plots:  []Plot{crimePlot, dinnerPlot},
+	house:  mansionHouse(),
 	spawns: on(0, 6, 7.6, 7.4, 7.2, 4.6, 7.2, 6.8, 6.2, 5.2, 8.8, 3.4, 7.8),
 	routes: mansionRoutes,
 	closetFronts: map[string]Vec{
@@ -32,10 +17,8 @@ var mansion = Scenario{
 		"armario-4": {1.6, 15.95, 0}, "armario-5": {22.4, 17.55, 0},
 		"armario-6": {6.4, 5.95, 1}, "armario-7": {14.6, 6.15, 1},
 	},
-	slots:   mansionSlots(),
-	bells:   slices.Concat(strayBookSlots, countessSlots, generalSlots),
-	circle:  Circle{Vec{6.2, 7.5, 0}, 1.6},
-	mystery: mansionMystery,
+	bells:  slices.Concat(strayBookSlots, countessSlots, generalSlots),
+	circle: Circle{Vec{6.2, 7.5, 0}, 1.6},
 }
 
 // on monta uma lista de pontos de um andar a partir de pares x, z.

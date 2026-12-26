@@ -11,7 +11,7 @@ import (
 func openCase(t *testing.T, players int) *Game {
 	t.Helper()
 	g := newTestGame(t, players)
-	for _, z := range g.scenario.Puzzles {
+	for _, z := range g.plot.Puzzles {
 		g.solve(z.ID, g.players[0])
 	}
 	g.Drain()
@@ -31,7 +31,7 @@ func (n Notebook) clue(id string) ClueState {
 
 // Lendo só o texto das pistas, sobra uma resposta para cada pergunta, e ela é a certa.
 func TestCluesLeaveOneAnswer(t *testing.T) {
-	eachScenario(t, func(t *testing.T, s Scenario) {
+	eachPlot(t, func(t *testing.T, _ Scenario, s Plot) {
 		seen := map[string]bool{}
 		for seed := range uint64(300) {
 			c := s.drawCrime(rand.New(rand.NewPCG(seed, 5)))
@@ -82,12 +82,12 @@ func TestCluesLeaveOneAnswer(t *testing.T) {
 
 // Cada enigma, menos o último, solta duas pistas de perguntas diferentes, e cada uma tem o seu objeto.
 func TestCluesFollowPuzzles(t *testing.T) {
-	eachScenario(t, func(t *testing.T, s Scenario) {
+	eachPlot(t, func(t *testing.T, _ Scenario, s Plot) {
 		asks := map[string][]string{}
 		for _, c := range s.Clues {
 			asks[c.Puzzle] = append(asks[c.Puzzle], c.Question)
-			if !slices.ContainsFunc(s.house.Objects, func(o Object) bool { return o.ID == c.ID && o.Kind == kindClue }) {
-				t.Errorf("a pista %q não tem objeto na casa", c.ID)
+			if !slices.ContainsFunc(s.Objects, func(o Object) bool { return o.ID == c.ID && o.Kind == kindClue }) {
+				t.Errorf("a pista %q não tem objeto no enredo", c.ID)
 			}
 		}
 		for _, z := range s.Puzzles[:len(s.Puzzles)-1] {

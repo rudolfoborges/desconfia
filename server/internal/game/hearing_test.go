@@ -89,7 +89,7 @@ func TestNoiseThatDoesNotCount(t *testing.T) {
 func TestDetoursAreClear(t *testing.T) {
 	eachScenario(t, func(t *testing.T, s Scenario) {
 		g := newTestGame(t, 2)
-		for door := range s.doors {
+		for door := range s.Plots[0].doors {
 			g.done.open[door] = true
 		}
 		g.rebuild()

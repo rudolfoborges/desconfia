@@ -5,6 +5,7 @@ package game
 import (
 	"math"
 	"math/rand/v2"
+	"slices"
 )
 
 const (
@@ -39,6 +40,7 @@ type Game struct {
 	cfg      Config
 	rng      *rand.Rand
 	scenario Scenario
+	plot     Plot  // o enredo da partida de agora, ou o da última
 	house    House // a planta com as portas que já abriram
 	objects  map[string]Object
 	finds    []Object // livros, cartas e rabiscos desta partida
@@ -57,6 +59,8 @@ type Game struct {
 	lever   int // id de quem segura, 0 se ninguém
 	hands   int
 	wires   wires
+	band    band
+	stew    stew
 	hides   []string // os esconderijos que valem neste apagão
 	peels   []Peel   // cascas de banana no chão
 	killer  killer
@@ -69,7 +73,7 @@ type Game struct {
 }
 
 func New(cfg Config, s Scenario, rng *rand.Rand) *Game {
-	return &Game{cfg: cfg, rng: rng, scenario: s, house: s.house, done: newProgress(), phase: Lobby, left: cfg.Duration}
+	return &Game{cfg: cfg, rng: rng, scenario: s, plot: s.Plots[0], house: s.house, stew: newStew(), done: newProgress(), phase: Lobby, left: cfg.Duration}
 }
 
 func (g *Game) Phase() Phase { return g.phase }
@@ -84,20 +88,25 @@ func (g *Game) start() {
 	g.round++
 	g.phase = Playing
 	g.left = g.cfg.Duration
-	g.mystery, g.finds = g.scenario.mystery(g.rng, len(g.players))
-	g.file = newCase(g.scenario.drawCrime(g.rng))
+	g.plot = g.pickPlot()
+	g.mystery, g.finds = g.plot.mystery(g.rng, len(g.players))
+	g.file = newCase(g.plot.drawCrime(g.rng))
 	g.done, g.lever, g.hands, g.wires, g.hides, g.peels = newProgress(), 0, 0, wires{}, nil, nil
+	g.band, g.stew = band{}, newStew()
 	g.shuffleWires()
 	g.meeting = meeting{}
 	if g.saboteur = g.drawSaboteur(); g.saboteur != 0 {
 		g.finds = append(g.finds, g.placeBell())
 	}
-	g.setHouse()
 	g.killer = killer{state: resting, timer: g.cfg.FirstPass}
 	for i, p := range g.players {
-		*p = player{id: p.id, name: p.name, character: p.character, chose: p.chose, token: p.token, connected: true, knows: map[string]bool{}, pos: g.scenario.spawns[i%len(g.scenario.spawns)]}
+		if p.plays != nil {
+			p.plays[g.plot.ID] = min(p.plays[g.plot.ID]+1, manyPlays)
+		}
+		*p = player{id: p.id, name: p.name, character: p.character, chose: p.chose, token: p.token, connected: true, knows: map[string]bool{}, plays: p.plays, pos: g.scenario.spawns[i%len(g.scenario.spawns)]}
 	}
-	g.all(Start{Round: g.round, Finds: g.finds})
+	g.setHouse()
+	g.all(Start{Round: g.round, Plot: g.plot, Finds: g.finds})
 	g.all(g.progress())
 	g.tellCase()
 	for _, p := range g.players {
@@ -106,13 +115,14 @@ func (g *Game) start() {
 	}
 }
 
-// setHouse põe os achados na casa e abre as portas que já destrancaram.
+// setHouse põe o enredo e os achados na casa e abre as portas que já destrancaram.
 func (g *Game) setHouse() {
 	g.rebuild()
 	g.objects = map[string]Object{}
-	for _, o := range append(append([]Object{}, g.house.Objects...), g.finds...) {
+	for _, o := range slices.Concat(g.house.Objects, g.plot.Objects, g.finds) {
 		g.objects[o.ID] = o
 	}
+	g.layAll()
 }
 
 func (g *Game) finish(won bool) {
@@ -121,8 +131,9 @@ func (g *Game) finish(won bool) {
 	g.killer.state = resting
 	for _, p := range g.players {
 		p.hide, p.closet, p.panel, p.peel, p.soup = "", "", "", false, soup{}
+		p.tray, p.item = tray{}, ""
 	}
-	g.result = End{Won: won, Left: g.left, Solved: len(g.done.done), Total: len(g.scenario.Puzzles), Crime: g.verdicts(), Ranking: g.ranking(won), Saboteur: g.saboteur}
+	g.result = End{Won: won, Left: g.left, Solved: len(g.done.done), Total: len(g.plot.Puzzles), Crime: g.verdicts(), Ranking: g.ranking(won), Saboteur: g.saboteur}
 	if !won {
 		g.result.Answer = g.answer()
 	}
@@ -165,6 +176,7 @@ func (g *Game) Tick(dt float64) {
 	}
 	g.help(dt)
 	g.digest(dt)
+	g.steady(dt)
 	g.moveKiller(dt)
 	g.countVotes()
 }

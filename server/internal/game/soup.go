@@ -29,6 +29,12 @@ func (g *Game) drink(p *player) {
 		g.note(p, "sopa-calma", "")
 		return
 	}
+	p.sips++
+	g.pour(p)
+}
+
+// pour serve um gole, por vontade própria ou não.
+func (g *Game) pour(p *player) {
 	var menu []string
 	for _, s := range soups {
 		if s != p.last {
@@ -37,7 +43,6 @@ func (g *Game) drink(p *player) {
 	}
 	taste := menu[g.rng.IntN(len(menu))]
 	p.soup = soup{taste: taste, last: taste, left: soupLasts, hic: hicMin}
-	p.sips++
 	g.all(Event{Kind: "soup", Who: p.id, ID: taste})
 	g.note(p, "sopa-"+taste, "")
 }

@@ -533,5 +533,130 @@
     "by": "mordomo",
     "text": "Você já sabe demais sobre isso. Deixe para outra pessoa.",
     "voice": "[suspicious] Você já sabe demais sobre isso. Deixe para outra pessoa."
+  },
+  "dica-comeco-jantar": {
+    "by": "mordomo",
+    "text": "O general convidou vocês para jantar. São quatro enigmas, e um crime de sobremesa.",
+    "voice": "[announcing] O general convidou vocês para jantar. São quatro enigmas... [deadpan] e um crime de sobremesa."
+  },
+  "dica-resolvido-mesa": {
+    "by": "mordomo",
+    "text": "Todos sentados, e ninguém sangrando! Embaixo de um prato estava a chave do porão.",
+    "voice": "[surprised] Todos sentados, e ninguém sangrando! Embaixo de um prato, estava a chave do porão."
+  },
+  "dica-resolvido-orquestra": {
+    "by": "mordomo",
+    "text": "Que música horrível! O piano cuspiu a chave do sótão, só para vocês pararem.",
+    "voice": "[disgusted] Que música horrível! O piano cuspiu a chave do sótão... só para vocês pararem."
+  },
+  "dica-resolvido-brinde": {
+    "by": "mordomo",
+    "text": "As taças chegaram inteiras! Perdi uma aposta.",
+    "voice": "[surprised] As taças chegaram inteiras! [disappointed] Perdi uma aposta."
+  },
+  "dica-resolvido-sopa": {
+    "by": "mordomo",
+    "text": "A sopa está pronta! No fundo do caldeirão tem uma carta. Eu não provaria.",
+    "voice": "[surprised] A sopa está pronta! No fundo do caldeirão tem uma carta. [disgusted] Eu não provaria."
+  },
+  "dica-porta-porao-mesa": {
+    "by": "mordomo",
+    "text": "O porão está trancado. O general só entrega a chave com todos sentados no lugar certo.",
+    "voice": "[sighs] O porão está trancado. O general só entrega a chave... com todos sentados no lugar certo."
+  },
+  "dica-porta-sotao-orquestra": {
+    "by": "mordomo",
+    "text": "O sótão está trancado. A chave caiu dentro do piano, e ele só devolve com música.",
+    "voice": "[tired] O sótão está trancado. A chave caiu dentro do piano, e ele só devolve com música."
+  },
+  "dica-ajuda-mesa-achar": {
+    "by": "mordomo",
+    "text": "Os convidados se odeiam, e alguém anotou tudo. Procurem as fofocas no andar de baixo.",
+    "voice": "[whispers] Os convidados se odeiam, e alguém anotou tudo. Procurem as fofocas no andar de baixo."
+  },
+  "dica-ajuda-mesa-usar": {
+    "by": "mordomo",
+    "text": "Vocês já leram todas as fofocas. Falta arrumar os lugares, no quarto do general.",
+    "voice": "[impatient] Vocês já leram todas as fofocas. Falta arrumar os lugares, no quarto do general."
+  },
+  "dica-ajuda-orquestra-usar": {
+    "by": "mordomo",
+    "text": "Um gira o gramofone da biblioteca e imita os bichos. Outro procura no piano. Sem vergonha.",
+    "voice": "[tired] Um gira o gramofone da biblioteca, e imita os bichos. Outro procura no piano. [amused] Sem vergonha."
+  },
+  "dica-ajuda-brinde-usar": {
+    "by": "mordomo",
+    "text": "A bandeja está na adega. Devagar, com alguém do lado, e parem quando ela balançar.",
+    "voice": "[stern] A bandeja está na adega. Devagar, com alguém do lado, e parem quando ela balançar."
+  },
+  "dica-ajuda-sopa-achar": {
+    "by": "mordomo",
+    "text": "A receita da sopa virou página solta. Procurem no andar de cima e no corredor.",
+    "voice": "[sighs] A receita da sopa virou página solta. Procurem no andar de cima, e no corredor."
+  },
+  "dica-ajuda-sopa-usar": {
+    "by": "mordomo",
+    "text": "Vocês já têm a receita. Cada um leva um ingrediente ao caldeirão, na ordem das páginas.",
+    "voice": "[impatient] Vocês já têm a receita. Cada um leva um ingrediente ao caldeirão, na ordem das páginas."
+  },
+  "dica-mesa-errada": {
+    "by": "mordomo",
+    "text": "Lugar errado! {quem} começou uma guerra de pratos.",
+    "voice": "[exasperated] Lugar errado! Começou uma guerra de pratos."
+  },
+  "dica-mesa-pronta": {
+    "by": "mordomo",
+    "text": "Todos no lugar. Não mexa, que a briga acorda.",
+    "voice": "[whispers] Todos no lugar. Não mexa, que a briga acorda."
+  },
+  "dica-disco-parado": {
+    "by": "mordomo",
+    "text": "O disco já descansa. Os meus ouvidos também.",
+    "voice": "[relieved sigh] O disco já descansa. Os meus ouvidos também."
+  },
+  "dica-disco-ocupado": {
+    "by": "mordomo",
+    "text": "{quem} já está girando o disco. Vá para o piano.",
+    "voice": "[annoyed] Já tem gente girando o disco. Vá para o piano."
+  },
+  "dica-piano-cansado": {
+    "by": "mordomo",
+    "text": "O piano pediu aposentadoria.",
+    "voice": "[deadpan] O piano pediu aposentadoria."
+  },
+  "dica-bandeja": {
+    "by": "mordomo",
+    "text": "Cristal da condessa. Ande devagar, e pare quando balançar.",
+    "voice": "[nervously] Cristal da condessa. Ande devagar, e pare quando balançar."
+  },
+  "dica-bandeja-fora": {
+    "by": "mordomo",
+    "text": "{quem} saiu com a bandeja. Reze.",
+    "voice": "[deadpan] A bandeja já saiu daqui. Reze."
+  },
+  "dica-bandeja-caiu": {
+    "by": "mordomo",
+    "text": "{quem} quebrou o cristal da condessa. Tem outra bandeja na adega.",
+    "voice": "[sighs] Lá se foi o cristal da condessa. Tem outra bandeja na adega."
+  },
+  "dica-maos-cheias": {
+    "by": "mordomo",
+    "text": "Você só tem duas mãos, e as duas estão ocupadas.",
+    "voice": "[annoyed] Você só tem duas mãos, e as duas estão ocupadas."
+  },
+  "dica-sopa-cedo": {
+    "by": "mordomo",
+    "text": "A sopa vem depois da música e do brinde. Somos finos.",
+    "voice": "[haughty] A sopa vem depois da música e do brinde. Somos finos."
+  },
+  "dica-sopa-cuspiu": {
+    "by": "mordomo",
+    "text": "O caldeirão cuspiu em {quem}. Não era isso, ou não era agora.",
+    "voice": "[amused] O caldeirão cuspiu! Não era isso... ou não era agora."
+  },
+  "dica-arrumou": {
+    "by": "mordomo",
+    "text": "O assassino guardou o que estava no chão. Mata, mas é organizado.",
+    "voice": "[impressed] O assassino guardou o que estava no chão. Mata, mas é organizado."
   }
 }

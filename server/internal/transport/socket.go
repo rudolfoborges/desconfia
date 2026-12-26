@@ -50,7 +50,7 @@ func (a *api) connect(w http.ResponseWriter, req *http.Request) {
 		conn.Close(websocket.StatusPolicyViolation, "apresentação inválida")
 		return
 	}
-	seat, err := a.hub.Enter(ctx, req.URL.Query().Get("sala"), rooms.Visitor{Name: hi.Name, Token: hi.Token}, s)
+	seat, err := a.hub.Enter(ctx, req.URL.Query().Get("sala"), rooms.Visitor{Name: hi.Name, Token: hi.Token, Plays: hi.Plays}, s)
 	switch {
 	case errors.Is(err, rooms.ErrGone):
 		s.refuse(ctx, `{"t":"gone"}`)

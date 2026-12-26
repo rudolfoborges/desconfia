@@ -13,11 +13,11 @@ type vote struct {
 
 // castVote guarda a resposta de uma pessoa, um algarismo por pergunta. Dá para mudar até o último votar.
 func (g *Game) castVote(p *player, code string) {
-	if !g.file.voting || len(code) != len(g.scenario.Questions) {
+	if !g.file.voting || len(code) != len(g.plot.Questions) {
 		return
 	}
 	marks := make([]int, len(code))
-	for i, q := range g.scenario.Questions {
+	for i, q := range g.plot.Questions {
 		marks[i] = int(code[i]) - '0'
 		if marks[i] < 0 || marks[i] >= len(q.Options) {
 			return
@@ -45,7 +45,7 @@ func (g *Game) countVotes() {
 		}
 	}
 	f.tied, f.said = nil, nil
-	for i, q := range g.scenario.Questions {
+	for i, q := range g.plot.Questions {
 		tally := make([]int, len(q.Options))
 		for _, b := range ballots {
 			tally[b[i]]++
@@ -72,7 +72,7 @@ func (g *Game) countVotes() {
 // verdicts conta o crime de verdade ao lado do que o grupo respondeu.
 func (g *Game) verdicts() []Verdict {
 	var out []Verdict
-	for i, q := range g.scenario.Questions {
+	for i, q := range g.plot.Questions {
 		v := Verdict{Label: q.Label, Truth: q.Options[g.file.truth[i]]}
 		if g.file.said != nil {
 			v.Said = q.Options[g.file.said[i]]

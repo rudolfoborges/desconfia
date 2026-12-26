@@ -88,6 +88,7 @@ func (g *Game) enterHide(p *player, o Object) {
 		g.note(other, "visita", p.name)
 		return
 	}
+	g.spill(p) // não cabe uma bandeja aí dentro
 	p.back, p.hide, p.pos = p.pos, o.ID, o.pos()
 	p.run, p.fall = false, false
 }
@@ -140,6 +141,8 @@ func (g *Game) lock(p *player) {
 	if best == "" {
 		return
 	}
+	g.spill(p)
+	g.dropItem(p)
 	p.closet, p.lockedPass = best, g.killer.pass
 	p.hidNow, p.loose = false, false
 	p.caught++

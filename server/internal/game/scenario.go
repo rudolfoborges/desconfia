@@ -1,36 +1,20 @@
 package game
 
-import (
-	"math"
-	"math/rand/v2"
-)
+import "math"
 
-// Scenario é tudo que muda de um lugar para outro. As regras da partida são as mesmas em todos.
+// Scenario é um lugar para jogar: a casa e o que não muda entre um enredo e outro.
+// As regras da partida são as mesmas em todos.
 type Scenario struct {
-	ID        string
-	Name      string
-	Puzzles   []Puzzle // na ordem em que aparecem na tela; resolver o último libera a resposta final
-	Questions []Question
-	Clues     []Clue
+	ID    string
+	Name  string
+	Plots []Plot // o primeiro é o de quem nunca jogou
 
 	house        House
-	doors        map[string][]string // os enigmas que destrancam cada porta
-	spawns       []Vec               // onde cada pessoa começa
-	routes       []Route             // os caminhos do assassino
-	closetFronts map[string]Vec      // o ponto livre na frente da porta de cada armário
-	slots        []Object            // lugares onde um achado sorteado pode aparecer
-	bells        []Object            // os móveis em que o sino pode aparecer
-	circle       Circle              // onde todos ficam na reunião do sino
-	mystery      func(r *rand.Rand, people int) (Mystery, []Object)
-}
-
-// Puzzle é um enigma do cenário.
-type Puzzle struct {
-	ID    string
-	Label string
-	Goal  string   // o que fazer, em uma linha
-	Clues string   // o nome das pistas, no plural; vazio quando não há o que contar
-	Needs []string // os enigmas que vêm antes
+	spawns       []Vec          // onde cada pessoa começa
+	routes       []Route        // os caminhos do assassino
+	closetFronts map[string]Vec // o ponto livre na frente da porta de cada armário
+	bells        []Object       // os móveis em que o sino pode aparecer
+	circle       Circle         // onde todos ficam na reunião do sino
 }
 
 // Route é um caminho do assassino. O ID dá nome ao barulho e à fala do mordomo que avisam a chegada.
@@ -66,5 +50,3 @@ func FindScenario(id string) (Scenario, bool) {
 	}
 	return Scenario{}, false
 }
-
-func (s Scenario) final() string { return s.Puzzles[len(s.Puzzles)-1].ID }

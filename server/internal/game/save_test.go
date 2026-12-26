@@ -46,7 +46,7 @@ func fill(v reflect.Value, n *int) {
 // Um campo novo que Save ou Restore esquecer quebra este teste.
 func TestSaveKeepsEverything(t *testing.T) {
 	g, n := newTestGame(t, 2), 0
-	for _, part := range []any{&g.round, &g.left, &g.nextID, &g.lever, &g.hands, &g.hides, &g.peels, &g.finds, &g.mystery, &g.file, &g.done, &g.wires, &g.killer, &g.result, &g.saboteur, &g.meeting, g.players[0], g.players[1]} {
+	for _, part := range []any{&g.round, &g.left, &g.nextID, &g.lever, &g.hands, &g.hides, &g.peels, &g.finds, &g.mystery, &g.file, &g.done, &g.wires, &g.band, &g.stew, &g.killer, &g.result, &g.saboteur, &g.meeting, g.players[0], g.players[1]} {
 		fill(reflect.ValueOf(part).Elem(), &n)
 	}
 	g.killer.route = g.scenario.routes[1]
@@ -58,7 +58,7 @@ func TestSaveKeepsEverything(t *testing.T) {
 	for i := range was.NumField() {
 		name := was.Type().Field(i).Name
 		switch name {
-		case "rng", "scenario", "house", "objects", "walks", "toHide", "out": // refeitos a partir do resto
+		case "rng", "scenario", "plot", "house", "objects", "walks", "toHide", "out": // refeitos a partir do resto
 			continue
 		}
 		read := func(v reflect.Value) any {
@@ -107,6 +107,20 @@ func TestRestoredGameGoesOn(t *testing.T) {
 	}
 	if r.left >= left {
 		t.Fatal("a partida não andou")
+	}
+}
+
+// As salas guardadas antes dos enredos continuam no Crime à meia-noite.
+func TestSavesWithoutAPlotGoOn(t *testing.T) {
+	s := newTestGame(t, 2).Save()
+	s.Plot, s.Strewn, s.Players[0].Plays = "", nil, nil
+	r, err := Restore(Default, s, rand.New(rand.NewPCG(1, 2)))
+	if err != nil || r.plot.ID != "crime" || r.objects["relogio"].ID == "" {
+		t.Fatal("a sala antiga não voltou", err)
+	}
+	s.Plot = "lua"
+	if _, err := Restore(Default, s, nil); err != ErrSaved {
+		t.Fatalf("aceitou um enredo que não existe: %v", err)
 	}
 }
 

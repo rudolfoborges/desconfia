@@ -41,7 +41,7 @@ func TestHidesAreMostlyFarFromTheKiller(t *testing.T) {
 		surprises := 0
 		for _, r := range s.routes {
 			g := newTestGame(t, 3)
-			for door := range s.doors {
+			for door := range s.Plots[0].doors {
 				g.done.open[door] = true
 			}
 			g.rebuild()

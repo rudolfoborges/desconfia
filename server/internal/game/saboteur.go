@@ -30,7 +30,7 @@ func (g *Game) lieFor(p *player, clue string) string {
 // sameQuestion diz se a pessoa já tem a outra pista da mesma pergunta. Com sabotador,
 // uma pessoa só não fica com as duas, senão ninguém teria como desmentir.
 func (g *Game) sameQuestion(p *player, clue Clue) bool {
-	for _, other := range g.scenario.Clues {
+	for _, other := range g.plot.Clues {
 		if g.saboteur != 0 && other.Question == clue.Question && g.file.owner[other.ID] == p.id {
 			return true
 		}

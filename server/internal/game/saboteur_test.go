@@ -32,7 +32,7 @@ func TestSaboteurChanges(t *testing.T) {
 // solveFor resolve um enigma e devolve as duas pistas dele.
 func solveFor(g *Game, puzzle string) []Clue {
 	g.solve(puzzle, g.players[0])
-	return slices.DeleteFunc(slices.Clone(g.scenario.Clues), func(c Clue) bool { return c.Puzzle != puzzle })
+	return slices.DeleteFunc(slices.Clone(g.plot.Clues), func(c Clue) bool { return c.Puzzle != puzzle })
 }
 
 func TestOnlyTheSaboteurGetsALie(t *testing.T) {
@@ -76,7 +76,7 @@ func TestOnlyTheSaboteurGetsALie(t *testing.T) {
 
 // A mentira nunca cita a verdade, e cruzada com a outra pista deixa uma resposta só, a errada.
 func TestLiesPointToOneWrongAnswer(t *testing.T) {
-	eachScenario(t, func(t *testing.T, s Scenario) {
+	eachPlot(t, func(t *testing.T, _ Scenario, s Plot) {
 		r := rand.New(rand.NewPCG(5, 6))
 		for range 200 {
 			c := s.drawCrime(r)
@@ -109,8 +109,8 @@ func TestNobodyHoldsBothCluesOfAQuestion(t *testing.T) {
 	for _, people := range []int{3, 4} {
 		g := newTestGame(t, people)
 		var pair []Clue
-		for _, c := range g.scenario.Clues {
-			if c.Question == g.scenario.Questions[0].ID {
+		for _, c := range g.plot.Clues {
+			if c.Question == g.plot.Questions[0].ID {
 				pair = append(pair, c)
 			}
 		}

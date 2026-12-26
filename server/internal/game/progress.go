@@ -25,14 +25,17 @@ func newProgress() progress {
 }
 
 func (g *Game) progress() Progress {
-	p := Progress{Doors: []string{}}
-	for _, z := range g.scenario.Puzzles {
+	p := Progress{Doors: []string{}, Pot: slices.Clone(g.stew.pot)}
+	for _, z := range g.plot.Puzzles {
 		p.Puzzles = append(p.Puzzles, PuzzleState{z.ID, g.done.done[z.ID], g.ready(z), len(g.done.found[z.ID]), g.mystery.clues(z.ID)})
 	}
 	for _, b := range g.scenario.house.Boxes {
 		if b.ID != "" && g.done.open[b.ID] {
 			p.Doors = append(p.Doors, b.ID)
 		}
+	}
+	for id, at := range g.stew.strewn {
+		p.Strewn = append(p.Strewn, Strewn{id, at.F, round2(at.X), round2(at.Z)})
 	}
 	return p
 }
@@ -102,7 +105,7 @@ func (g *Game) solve(id string, actors ...*player) {
 			p.solved++
 		}
 	}
-	if id == g.scenario.final() {
+	if id == g.plot.final() {
 		g.file.voting = true
 	}
 	g.all(Event{Kind: "solved", ID: id, Who: actors[0].id})
@@ -112,7 +115,7 @@ func (g *Game) solve(id string, actors ...*player) {
 
 // answer é a resposta que faltou, para o grupo lamentar no fim.
 func (g *Game) answer() string {
-	for _, z := range g.scenario.Puzzles {
+	for _, z := range g.plot.Puzzles {
 		if !g.done.done[z.ID] && g.mystery.answers[z.ID] != "" {
 			return g.mystery.answers[z.ID]
 		}
@@ -127,10 +130,10 @@ func (g *Game) help(dt float64) {
 	}
 	g.done.idle = firstHelp - nextHelp
 	var tips []string
-	if slices.ContainsFunc(g.scenario.Clues, g.loose) {
+	if slices.ContainsFunc(g.plot.Clues, g.loose) {
 		tips = append(tips, "ajuda-pista")
 	}
-	for _, z := range g.scenario.Puzzles {
+	for _, z := range g.plot.Puzzles {
 		if g.ready(z) && !g.done.done[z.ID] {
 			tips = append(tips, helpID(z.ID, len(g.done.found[z.ID]) < g.mystery.clues(z.ID)))
 		}
@@ -155,7 +158,7 @@ func (g *Game) useDoor(p *player, id string) {
 	if g.done.open[id] {
 		return
 	}
-	if puzzle := g.missing(g.scenario.doors[id]); puzzle != "" {
+	if puzzle := g.missing(g.plot.doors[id]); puzzle != "" {
 		g.note(p, id+"-"+puzzle, "")
 		return
 	}

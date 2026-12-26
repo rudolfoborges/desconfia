@@ -18,6 +18,7 @@ var ErrSaved = errors.New("partida guardada em um formato que não dá para cont
 type Saved struct {
 	Version  int
 	Scenario string
+	Plot     string // vazio nas salas guardadas antes dos enredos
 	Phase    Phase
 	Round    int
 	Left     float64
@@ -31,6 +32,10 @@ type Saved struct {
 	Code      string
 	RightTime int
 	Symbols   []int
+	Guests    []string
+	Seats     []int
+	Keys      []int
+	Recipe    []string
 	Answers   map[string]string
 	Truth     []int
 	Clues     map[string]SavedPage
@@ -47,6 +52,11 @@ type Saved struct {
 	WiresAt     [2]int
 	WiresOrder  []int
 	WiresStep   int
+	Crank       int
+	Tune        []int
+	Played      []int
+	Pot         []string
+	Strewn      map[string]Vec
 	Owners      map[string]int
 	OpenClues   map[string]bool
 	Letter      bool
@@ -90,6 +100,11 @@ type SavedPlayer struct {
 	Taste, LastTaste             string
 	TasteLeft, Hic               float64
 	Bell, Sharp                  bool
+	Item                         string
+	Plays                        map[string]int
+	Tray                         bool
+	Sway, Rest                   float64
+	Broken, Burps                int
 }
 
 type SavedKiller struct {
@@ -111,8 +126,10 @@ type SavedKiller struct {
 func (g *Game) Save() Saved {
 	f, k := g.file, g.killer
 	s := Saved{
-		Version: savedVersion, Scenario: g.scenario.ID, Phase: g.phase, Round: g.round, Left: g.left, NextID: g.nextID, Result: g.result,
+		Version: savedVersion, Scenario: g.scenario.ID, Plot: g.plot.ID, Phase: g.phase, Round: g.round, Left: g.left, NextID: g.nextID, Result: g.result,
 		Finds: slices.Clone(g.finds), Pages: savePages(g.mystery.pages), Code: g.mystery.code, RightTime: g.mystery.hands,
+		Guests: slices.Clone(g.mystery.guests), Seats: slices.Clone(g.mystery.seats), Keys: slices.Clone(g.mystery.keys), Recipe: slices.Clone(g.mystery.recipe),
+		Crank: g.band.crank, Tune: slices.Clone(g.band.tune), Played: slices.Clone(g.band.played), Pot: slices.Clone(g.stew.pot), Strewn: maps.Clone(g.stew.strewn),
 		Symbols: slices.Clone(g.mystery.symbols), Answers: maps.Clone(g.mystery.answers), Truth: slices.Clone(f.truth), Clues: savePages(f.pages),
 		Lies: maps.Clone(f.lies), Saboteur: g.saboteur, Meeting: g.meeting.left, Accusations: maps.Clone(g.meeting.votes),
 		Done: maps.Clone(g.done.done), Doors: maps.Clone(g.done.open), Found: map[string]map[string]bool{}, Idle: g.done.idle, Turn: g.done.turn,
@@ -139,6 +156,7 @@ func (g *Game) Save() Saved {
 			Bangs: p.bangs, Shocks: p.shocks, Walked: p.walked, Right: p.right,
 			Tricks: p.tricks, Toppled: p.toppled, Giggles: p.giggles, Sips: p.sips, Peel: p.peel,
 			Taste: p.taste, LastTaste: p.last, TasteLeft: p.soup.left, Hic: p.hic, Bell: p.bell, Sharp: p.sharp,
+			Item: p.item, Plays: maps.Clone(p.plays), Tray: p.holding, Sway: p.sway, Rest: p.rest, Broken: p.broken, Burps: p.burps,
 		})
 	}
 	return s
@@ -164,11 +182,17 @@ func load(cfg Config, s Saved, rng *rand.Rand) (*Game, error) {
 	if !ok || s.Version != savedVersion {
 		return nil, ErrSaved
 	}
+	plot, ok := scenario.plot(s.Plot)
+	if !ok {
+		return nil, ErrSaved
+	}
 	k := s.Killer
 	g := New(cfg, scenario, rng)
+	g.plot = plot
 	g.phase, g.round, g.left, g.nextID, g.result = s.Phase, s.Round, s.Left, s.NextID, s.Result
 	g.finds, g.hides, g.peels, g.lever, g.hands = s.Finds, s.Hides, s.Peels, s.Lever, s.Hands
-	g.mystery = Mystery{pages: loadPages(s.Pages), code: s.Code, hands: s.RightTime, symbols: s.Symbols, answers: s.Answers}
+	g.mystery = Mystery{pages: loadPages(s.Pages), code: s.Code, hands: s.RightTime, symbols: s.Symbols, guests: s.Guests, seats: s.Seats, keys: s.Keys, recipe: s.Recipe, answers: s.Answers}
+	g.band, g.stew = band{crank: s.Crank, tune: s.Tune, played: s.Played}, stew{pot: s.Pot, strewn: filled(s.Strewn)}
 	g.done = progress{done: filled(s.Done), open: filled(s.Doors), found: filled(s.Found), idle: s.Idle, turn: s.Turn}
 	g.saboteur, g.meeting = s.Saboteur, meeting{left: s.Meeting, votes: s.Accusations}
 	g.wires = wires{at: s.WiresAt, order: s.WiresOrder, step: s.WiresStep}
@@ -186,10 +210,10 @@ func load(cfg Config, s Saved, rng *rand.Rand) (*Game, error) {
 			id: p.ID, name: p.Name, character: p.Character, token: p.Token, chose: p.Chose, connected: p.Connected, gone: p.Gone,
 			pos: p.Pos, back: p.Back, yaw: p.Yaw, budget: p.Budget, grace: p.Grace, run: p.Run, fall: p.Fall, loose: p.Loose, hidNow: p.HidNow,
 			hide: p.Hide, closet: p.Closet, panel: p.Panel, lockedPass: p.LockedPass, knows: filled(p.Knows), memos: p.Memos,
-			peel: p.Peel, bell: p.Bell, soup: soup{taste: p.Taste, last: p.LastTaste, left: p.TasteLeft, hic: p.Hic},
+			peel: p.Peel, bell: p.Bell, item: p.Item, plays: p.Plays, tray: tray{holding: p.Tray, sway: p.Sway, rest: p.Rest}, soup: soup{taste: p.Taste, last: p.LastTaste, left: p.TasteLeft, hic: p.Hic},
 			stats: stats{solved: p.Solved, freed: p.Freed, hid: p.Hid, escaped: p.Escaped, caught: p.Caught, cuckoo: p.Cuckoo, pages: p.Pages, falls: p.Falls,
 				bangs: p.Bangs, shocks: p.Shocks, walked: p.Walked, right: p.Right,
-				tricks: p.Tricks, toppled: p.Toppled, giggles: p.Giggles, sips: p.Sips, sharp: p.Sharp},
+				tricks: p.Tricks, toppled: p.Toppled, giggles: p.Giggles, sips: p.Sips, sharp: p.Sharp, broken: p.Broken, burps: p.Burps},
 		})
 	}
 	if g.phase != Lobby {

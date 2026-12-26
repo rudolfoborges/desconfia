@@ -43,7 +43,7 @@ func receive[T any](t *testing.T, f *fake) T {
 	}
 }
 
-func visitor(name string) Visitor { return Visitor{name, strings.Repeat(name[:1], 20)} }
+func visitor(name string) Visitor { return Visitor{Name: name, Token: strings.Repeat(name[:1], 20)} }
 
 func openRoom(t *testing.T) (*Hub, string) {
 	t.Helper()
@@ -109,7 +109,7 @@ func TestWhoCannotEnter(t *testing.T) {
 	if err := enter("ZZZZZ", visitor("y")); !errors.Is(err, ErrGone) {
 		t.Errorf("sala que não existe: %v", err)
 	}
-	if err := enter(code, Visitor{"x", "curto"}); !errors.Is(err, ErrToken) {
+	if err := enter(code, Visitor{Name: "x", Token: "curto"}); !errors.Is(err, ErrToken) {
 		t.Errorf("token curto: %v", err)
 	}
 	if _, err := h.Create("lua"); !errors.Is(err, ErrScenario) {

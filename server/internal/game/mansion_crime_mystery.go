@@ -6,7 +6,7 @@ import (
 	"strings"
 )
 
-// O que muda a cada partida na mansão: respostas, textos e onde cada achado aparece.
+// O que muda a cada partida no Crime à meia-noite: respostas, textos e onde cada achado aparece.
 
 func slot(f int, x, y, z float64) Object { return Object{F: f, X: x, Y: y, Z: z} }
 
@@ -35,7 +35,7 @@ var markSlots = []Object{
 	slot(1, 15.5, 1.5, 0.18), slot(1, 23.82, 1.5, 3), slot(1, 0.18, 1.5, 5.4), slot(1, 8.18, 1.5, 10.6), slot(1, 23.82, 1.5, 6),
 }
 
-func mansionSlots() []Object {
+func crimeSlots() []Object {
 	var all []Object
 	for _, list := range [][]Object{shelfSlots, strayBookSlots, countessSlots, generalSlots, cellarMarkSlots, markSlots} {
 		all = append(all, list...)
@@ -80,7 +80,7 @@ func deal(r *rand.Rand, slots []Object) func() Object {
 	}
 }
 
-func mansionMystery(r *rand.Rand, people int) (Mystery, []Object) {
+func crimeMystery(r *rand.Rand, people int) (Mystery, []Object) {
 	m := Mystery{pages: map[string]page{}, answers: map[string]string{}}
 	type find struct {
 		at Object

@@ -1,6 +1,7 @@
 package transport
 
 import (
+	"encoding/json"
 	"strings"
 	"testing"
 
@@ -27,12 +28,20 @@ func TestMessageFormat(t *testing.T) {
 		`{"t":"note","id":"armario-vazio"}`:                              game.Note{ID: "armario-vazio"},
 		`{"t":"ev","k":"dark"}`:                                          game.Event{Kind: "dark"},
 		`{"t":"ev","k":"point","who":2,"text":"vaso","f":1,"x":1,"y":2}`: game.Event{Kind: "point", Who: 2, Text: "vaso", F: 1, X: 1, Y: 2},
-		`{"t":"start","round":2,"finds":[]}`:                             game.Start{Round: 2, Finds: []game.Object{}},
-		`{"t":"moved"}`:                                                  rooms.Moved{},
+		`{"t":"start","round":2,"plot":{"id":"jantar","name":"O jantar","light":"","letter":"caldeirao","puzzles":[{"id":"mesa","label":"Mesa","goal":"Arrumem.","clues":"fofocas","needs":["sopa"]}],"questions":[{"id":"quem","label":"Quem","options":["o bispo"]}],"clues":[{"id":"cartao","label":"Cartão","puzzle":"mesa","question":"quem"}],"objects":[{"id":"piano","kind":"piano","label":"o piano","f":0,"x":1,"y":2,"z":3}]},"finds":[]}`: game.Start{Round: 2, Finds: []game.Object{}, Plot: game.Plot{
+			ID: "jantar", Name: "O jantar", Letter: "caldeirao",
+			Puzzles:   []game.Puzzle{{ID: "mesa", Label: "Mesa", Goal: "Arrumem.", Clues: "fofocas", Needs: []string{"sopa"}}},
+			Questions: []game.Question{{ID: "quem", Label: "Quem", Options: []string{"o bispo"}}},
+			Clues:     []game.Clue{{ID: "cartao", Label: "Cartão", Puzzle: "mesa", Question: "quem"}},
+			Objects:   []game.Object{{ID: "piano", Kind: "piano", Label: "o piano", X: 1, Y: 2, Z: 3}}}},
+		`{"t":"open","k":"lugares","size":2,"names":["o bispo","a sogra"]}`:                                    game.Open{Kind: "lugares", Size: 2, Names: []string{"o bispo", "a sogra"}},
+		`{"t":"tune","notes":["vaca","pato"]}`:                                                                 game.Tune{Notes: []string{"vaca", "pato"}},
+		`{"t":"progress","puzzles":[],"doors":[],"pot":["pato"],"strewn":[{"id":"coroa","f":-1,"x":1,"z":2}]}`: game.Progress{Puzzles: []game.PuzzleState{}, Doors: []string{}, Pot: []string{"pato"}, Strewn: []game.Strewn{{ID: "coroa", F: -1, X: 1, Z: 2}}},
+		`{"t":"moved"}`: rooms.Moved{},
 		`{"t":"end","won":true,"left":9,"solved":4,"total":4,"answer":"era","crime":[{"label":"Quem","truth":"o general","said":""}],"ranking":[{"id":1,"name":"Ana","character":"chef","score":100,"title":"X"}],"saboteur":1}`: game.End{Won: true, Left: 9, Solved: 4, Total: 4, Answer: "era", Crime: []game.Verdict{{Label: "Quem", Truth: "o general"}}, Ranking: []game.Rank{{ID: 1, Name: "Ana", Character: "chef", Score: 100, Title: "X"}}, Saboteur: 1},
-		`{"t":"s","phase":"playing","left":1,"total":2,"paused":false,"dark":true,"coming":3,"hides":["sofa"],"lever":0,"hands":0,"players":[{"id":1,"name":"Ana","character":"chef","chose":true,"on":true,"f":1,"x":1,"z":2,"yaw":3,"run":true,"fall":false,"hide":"sofa","closet":"","peel":true,"soup":"fina","bell":true}],"peels":[{"who":1,"f":0,"x":3,"z":4}],"killer":{"f":2,"x":1,"z":2,"yaw":3,"fall":false,"blind":true,"sniff":true},"meeting":{"left":9,"voted":[1]}}`: game.State{
-			Phase: game.Playing, Left: 1, Total: 2, Dark: true, Coming: 3, Hides: []string{"sofa"},
-			Players: []game.PlayerState{{ID: 1, Name: "Ana", Character: "chef", Chose: true, On: true, F: 1, X: 1, Z: 2, Yaw: 3, Run: true, Hide: "sofa", Peel: true, Soup: "fina", Bell: true}},
+		`{"t":"s","phase":"playing","left":1,"total":2,"paused":false,"dark":true,"coming":3,"hides":["sofa"],"lever":0,"hands":0,"disc":4,"players":[{"id":1,"name":"Ana","character":"chef","chose":true,"on":true,"f":1,"x":1,"z":2,"yaw":3,"run":true,"fall":false,"hide":"sofa","closet":"","peel":true,"soup":"fina","bell":true,"item":"pato","tray":true,"sway":0.5}],"peels":[{"who":1,"f":0,"x":3,"z":4}],"killer":{"f":2,"x":1,"z":2,"yaw":3,"fall":false,"blind":true,"sniff":true},"meeting":{"left":9,"voted":[1]}}`: game.State{
+			Phase: game.Playing, Left: 1, Total: 2, Dark: true, Coming: 3, Disc: 4, Hides: []string{"sofa"},
+			Players: []game.PlayerState{{ID: 1, Name: "Ana", Character: "chef", Chose: true, On: true, F: 1, X: 1, Z: 2, Yaw: 3, Run: true, Hide: "sofa", Peel: true, Soup: "fina", Bell: true, Item: "pato", Tray: true, Sway: 0.5}},
 			Peels:   []game.PeelState{{Who: 1, X: 3, Z: 4}},
 			Killer:  &game.KillerState{F: 2, X: 1, Z: 2, Yaw: 3, Blind: true, Sniff: true},
 			Meeting: &game.MeetingState{Left: 9, Voted: []int{1}},
@@ -52,6 +61,10 @@ func TestActionFormat(t *testing.T) {
 	a, err := decode([]byte(`{"t":"move","x":1,"z":2,"yaw":3,"run":true,"fall":true}`))
 	if want := (game.Action{Kind: "move", X: 1, Z: 2, Yaw: 3, Run: true, Fall: true}); err != nil || a != want {
 		t.Errorf("veio %+v (%v)", a, err)
+	}
+	var hi hello
+	if err := json.Unmarshal([]byte(`{"t":"hello","name":"Ana","token":"x","plays":{"crime":2}}`), &hi); err != nil || hi.Plays["crime"] != 2 {
+		t.Errorf("a apresentação perdeu os enredos: %+v (%v)", hi, err)
 	}
 	if _, err := decode([]byte(strings.Repeat("x", 9))); err == nil {
 		t.Error("aceitou um pedido que não é JSON")

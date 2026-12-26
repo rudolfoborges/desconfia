@@ -8,6 +8,10 @@ type Mystery struct {
 	code    string            // do cofre
 	hands   int               // hora certa, em minutos a partir das 12:00
 	symbols []int             // os da arca, na ordem
+	guests  []string          // quem veio jantar
+	seats   []int             // o convidado de cada cadeira, da porta para o piano
+	keys    []int             // o som de cada tecla do piano
+	recipe  []string          // os ingredientes da sopa, na ordem
 	answers map[string]string // a resposta de cada enigma, contada só no fim
 }
 

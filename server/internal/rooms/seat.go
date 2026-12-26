@@ -19,7 +19,10 @@ type Conn interface {
 type Moved struct{}
 
 // Visitor é quem pede para entrar. O token devolve a pessoa ao mesmo lugar.
-type Visitor struct{ Name, Token string }
+type Visitor struct {
+	Name, Token string
+	Plays       map[string]int // quantas vezes o aparelho já jogou cada enredo
+}
 
 func (v Visitor) valid() bool {
 	other := func(r rune) bool { return (r < 'a' || r > 'z') && (r < 'A' || r > 'Z') && (r < '0' || r > '9') }
