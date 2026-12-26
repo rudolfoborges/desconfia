@@ -299,6 +299,7 @@ kbd { font: 700 15px/1 var(--body); padding: 7px 10px; background: var(--mustard
 
 @media (pointer: coarse) {
   .prompt { bottom: 30%; }
+  .noise { bottom: 39%; } /* por cima do aviso da mira, e não em cima dele */
   .caption { left: 42%; width: 40vw; } /* deixa livre o botão de apontar */
   .hiding .prompt { visibility: hidden; } /* o botão grande já diz como sair, e a barra de barulho fica aqui */
   .gathered .pointer { right: var(--edge); }
