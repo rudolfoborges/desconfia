@@ -1,5 +1,6 @@
 import * as THREE from 'three'
 import { hasModel } from './assets'
+import { emptyHands } from './carried'
 import { characterOf } from './characters'
 import { Guest } from './guest'
 import { Doll, nameTag, peekingEyes } from './models'
@@ -80,7 +81,7 @@ export class People {
       const p = mate.state
       if (phase !== 'playing') {
         // Fora da partida, todo mundo se reúne no hall; no fim, dança.
-        if (mate.doll instanceof Guest) mate.doll.dress(false, '', phase === 'over' && p.bell)
+        if (mate.doll instanceof Guest) mate.doll.dress(emptyHands, '', phase === 'over' && p.bell)
         const [x, z] = look.lobby.seats[i++ % look.lobby.seats.length]
         const moved = towards(mate.doll.root, x, z, -0.35, dt)
         mate.lift.position.y = 0
@@ -95,7 +96,7 @@ export class People {
       mate.eyes.visible = id !== you && !!p.hide && sees(p.f)
       if (mate.eyes.visible) this.peek(mate, plan, look)
       if (mate.doll instanceof Guest) {
-        mate.doll.dress(p.peel, p.soup, p.bell)
+        mate.doll.dress(p, p.soup, p.bell)
         mate.tag.position.y = mate.top + mate.doll.tall
       }
       mate.tag.material.depthTest = !p.bell // de quem anda com o sino, o nome atravessa a parede

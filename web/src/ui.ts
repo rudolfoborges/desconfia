@@ -4,6 +4,7 @@ import { characterOf, characters } from './characters'
 import { button, el } from './dom'
 import { bellCard, MeetingBar, roleCard, tallyCard } from './meeting'
 import { HouseMap } from './map'
+import { discCard, pianoCard, seatsCard, type DiscCard, type PianoCard, type SeatsCard } from './dinner'
 import { letterCard, lieNote, memoList, NotebookPanel, type CaseView } from './notebook'
 import type { Place } from './scenarios'
 import type { End, House, Kind, MeetingState, PlayerState, Puzzle, PuzzleState, Tally, Wires } from './types'
@@ -21,8 +22,8 @@ const welcome = 'Podem entrar. Limpem os pés.'
 /** Controles do jeito de cada aparelho. */
 function controls() {
   const rows = isTouch
-    ? [['Polegar esquerdo', 'anda; até o fim, corre'], ['Polegar direito', 'olha em volta'], ['Botão grande', 'faz a ação; segure para a alavanca'], ['Largar a casca', 'aparece com uma banana na mão'], ['Caderno', 'mostra as pistas e a votação'], ['Mapa', 'toque nele para ver a casa inteira']]
-    : [['W A S D', 'anda; Shift corre'], ['Mouse', 'olha em volta'], ['E ou clique', 'faz a ação; segure para a alavanca'], ['Q', 'aponta para o grupo'], ['B', 'larga a casca de banana'], ['C', 'abre o caderno de pistas e a votação'], ['1 a 4', 'mostra o que fazer em cada enigma'], ['M', 'abre o mapa da casa'], ['V', 'liga e desliga a sua voz']]
+    ? [['Polegar esquerdo', 'anda; até o fim, corre'], ['Polegar direito', 'olha em volta'], ['Botão grande', 'faz a ação; segure para a alavanca'], ['Largar', 'aparece quando você tem algo na mão'], ['Caderno', 'mostra as pistas e a votação'], ['Mapa', 'toque nele para ver a casa inteira']]
+    : [['W A S D', 'anda; Shift corre'], ['Mouse', 'olha em volta'], ['E ou clique', 'faz a ação; segure para a alavanca'], ['Q', 'aponta para o grupo'], ['B', 'larga o que está na mão'], ['C', 'abre o caderno de pistas e a votação'], ['1 a 4', 'mostra o que fazer em cada enigma'], ['M', 'abre o mapa da casa'], ['V', 'liga e desliga a sua voz']]
   const list = el('dl', 'controls')
   for (const [key, what] of rows) list.append(el('dt', '', key), el('dd', '', what))
   return list
@@ -92,12 +93,18 @@ export interface UiActions {
   press(): void
   release(): void
   point(): void
-  /** Larga a casca de banana que está na mão. */
+  /** Larga o que está na mão. */
   drop(): void
   code(code: string): void
   /** Os desenhos da arca, um algarismo para cada. */
   symbols(code: string): void
   pull(key: number): void
+  /** Um algarismo por cadeira, da porta para o piano. */
+  seats(code: string): void
+  /** Aperta uma tecla do piano. */
+  key(key: number): void
+  /** Toca o som de um bicho do disco, só para quem está nele. */
+  beast(name: string): void
   turn(minutes: number): void
   ring(): void
   notebook(): void
@@ -140,13 +147,19 @@ export class Ui {
   private book: NotebookPanel
   private case?: CaseView
   private chestSlots?: { clear(): void; card: HTMLElement }
+  private seatsPanel?: SeatsCard
+  private discPanel?: DiscCard
+  private pianoPanel?: PianoCard
+  /** A ordem em que a pessoa deixou os convidados, para não refazer tudo a cada visita. */
+  private seating: number[] = []
   private mates = el('ul', 'mates')
   private caption = el('p', 'caption')
   private prompt = el('div', 'prompt')
   private act = el('button', 'act')
   private pointer = el('button', 'pointer', 'Apontar')
-  private toss = el('button', 'toss', 'Largar', el('br'), 'a casca')
-  private noise = el('div', 'noise', el('span', '', 'Seu barulho'), el('i', '', el('b')))
+  private toss = el('button', 'toss')
+  private meterName = el('span')
+  private meter = el('div', 'noise', this.meterName, el('i', '', el('b')))
   private cross = el('div', 'cross')
   private slats = el('div', 'slats')
   private count = el('div', 'count')
@@ -168,7 +181,7 @@ export class Ui {
   private meeting: MeetingBar
   stick = el('div', 'stick')
   knob = el('div', 'knob')
-  panelKind: '' | 'read' | 'cofre' | 'relogio' | 'disjuntor' | 'arca' | 'caderno' | 'carta' | 'fim' | 'papel' | 'sino' | 'contagem' | 'mapa' = ''
+  panelKind: '' | 'read' | 'cofre' | 'relogio' | 'disjuntor' | 'arca' | 'caderno' | 'carta' | 'fim' | 'papel' | 'sino' | 'contagem' | 'mapa' | 'lugares' | 'gramofone' | 'piano' = ''
 
   constructor(root: HTMLElement, private actions: UiActions, private muted: () => boolean) {
     this.book = new NotebookPanel({ ...this.caseActions, close: () => this.closePanel() })
@@ -184,7 +197,6 @@ export class Ui {
     this.stick.append(this.knob)
     this.act.type = this.pointer.type = this.toss.type = 'button'
     if (isTouch) this.toss.classList.add('round')
-    else this.toss.replaceChildren(el('kbd', '', 'B'), 'Largar a casca')
     this.act.addEventListener('pointerdown', (e) => {
       e.preventDefault()
       this.act.setPointerCapture(e.pointerId)
@@ -204,7 +216,7 @@ export class Ui {
     const left = el('div', 'hud-left', el('div', 'top', this.clock, this.caseChip), this.chips, this.goal)
     const right = el('div', 'hud-right', el('div', 'switches', this.micButton, this.soundButton()), el('div', 'whereabouts', this.mates, this.map.corner))
     this.setMic('off')
-    this.hud.append(this.slats, left, right, el('div', 'panic', this.count, this.shelters), this.cross, this.prompt, this.noise, this.toss, this.caption, this.meeting.box)
+    this.hud.append(this.slats, left, right, el('div', 'panic', this.count, this.shelters), this.cross, this.prompt, this.meter, this.toss, this.caption, this.meeting.box)
     if (isTouch) this.hud.append(this.stick, this.act, this.pointer)
     this.caption.setAttribute('aria-live', 'polite')
     this.feed.setAttribute('aria-live', 'polite')
@@ -513,6 +525,7 @@ export class Ui {
   /** Partida nova: o caderno perde os riscos da anterior. */
   newCase() {
     this.book.reset()
+    this.seating = []
   }
 
   /** O que se sabe do crime. Mexe no botão do caderno, no objetivo e no painel que estiver aberto. */
@@ -581,7 +594,7 @@ export class Ui {
     const loose = this.puzzles.filter(({ info }) => this.case?.clues.some((c) => c.puzzle === info.id && book!.clues.some((s) => s.id === c.id && s.out && !s.owner)))
     const left = loose.length ? el('strong', '', ` Pista sem dono: ${loose.map((p) => p.info.label).join(', ')}.`) : ''
     if (book?.voting && !this.urgent && (!p || p.now.done)) {
-      this.goal.replaceChildren(book.letter ? '' : 'A carta da arca confirma uma pista. ', 'Respondam no caderno quem, onde e como.', left)
+      this.goal.replaceChildren(book.letter ? '' : `A carta ${this.case!.letter.from} confirma uma pista. `, 'Respondam no caderno quem, onde e como.', left)
       return
     }
     if (this.urgent || !p) {
@@ -620,17 +633,21 @@ export class Ui {
     list.forEach((s, i) => (this.arrows[i].style.transform = `rotate(${s.turn}rad)`))
   }
 
-  /** Mostra que há uma casca de banana na mão, pronta para largar. */
-  setPeel(on: boolean) {
-    this.toss.classList.toggle('on', on)
+  /** O que a pessoa pode largar, já com o artigo: "a casca". Vazio esconde o botão. */
+  setHeld(what: string) {
+    if (this.toss.dataset.what === what) return
+    this.toss.dataset.what = what
+    this.toss.classList.toggle('on', !!what)
+    this.toss.replaceChildren(...(isTouch ? ['Largar', el('br'), what.length > 10 ? 'isto' : what] : [el('kbd', '', 'B'), `Largar ${what}`]))
   }
 
-  /** O barulho de quem está escondido: em 1, o assassino ouve. undefined esconde a barra. */
-  setNoise(level?: number) {
-    this.noise.classList.toggle('on', level !== undefined)
+  /** Uma barra que não pode encher: o barulho de quem está escondido ou o balanço da bandeja. undefined esconde. */
+  setMeter(name: string, level?: number) {
+    this.meter.classList.toggle('on', level !== undefined)
     if (level === undefined) return
-    this.noise.classList.toggle('loud', level >= 1)
-    this.noise.style.setProperty('--level', String(Math.min(1, level * 0.7)))
+    if (this.meterName.textContent !== name) this.meterName.textContent = name
+    this.meter.classList.toggle('loud', level >= 1)
+    this.meter.style.setProperty('--level', String(Math.min(1, level * 0.7)))
   }
 
   setAction(text: string) {
@@ -686,7 +703,8 @@ export class Ui {
     if (!this.panelKind) return
     const kind = this.panelKind
     this.panelKind = ''
-    this.clockFace = this.wiresCard = this.chestSlots = undefined
+    this.discPanel?.stop()
+    this.clockFace = this.wiresCard = this.chestSlots = this.seatsPanel = this.discPanel = this.pianoPanel = undefined
     this.panel.classList.remove('on')
     this.panel.replaceChildren()
     if (tell) this.actions.closed(kind)
@@ -846,6 +864,47 @@ export class Ui {
     this.chestSlots?.card.animate([{ transform: 'none' }, { transform: 'translateX(-14px) rotate(-1.5deg)' }, { transform: 'translateX(12px) rotate(1deg)' }, { transform: 'none' }], { duration: 260, iterations: 2 })
   }
 
+  /** O plano da mesa do general. */
+  seats(names: string[]) {
+    if (this.seating.length !== names.length) this.seating = names.map((_, i) => i)
+    this.seatsPanel = seatsCard(names, this.seating, {
+      side: (heading, text) => this.crib(heading, text, ['carta'], this.closeButton('Sair da mesa')),
+      tap: this.actions.tap,
+      serve: this.actions.seats,
+    })
+    this.openPanel('lugares', this.seatsPanel.card)
+  }
+
+  /** Os convidados brigaram. */
+  riot() {
+    this.seatsPanel?.riot()
+  }
+
+  disc() {
+    this.discPanel = discCard(this.closeButton('Largar a manivela'), this.actions.beast, this.muted())
+    this.openPanel('gramofone', this.discPanel.card)
+  }
+
+  /** A música que só esta pessoa escuta. */
+  tune(notes: string[]) {
+    this.discPanel?.play(notes)
+  }
+
+  piano(size: number) {
+    this.pianoPanel = pianoCard(size, this.closeButton('Sair do piano'), this.actions.key)
+    this.openPanel('piano', this.pianoPanel.card)
+  }
+
+  /** Alguém apertou uma tecla, e saiu um bicho. */
+  heardKey(beast: string) {
+    this.pianoPanel?.echo(beast)
+  }
+
+  /** Quem está no gramofone, ou vazio. */
+  updatePiano(holder: string) {
+    this.pianoPanel?.update(holder)
+  }
+
   turnClock() {
     const svg = document.createElementNS(NS, 'svg')
     svg.setAttribute('viewBox', '-100 -100 200 200')
@@ -892,7 +951,7 @@ export class Ui {
     this.clockFace.status.classList.toggle('ok', !!holder)
   }
 
-  end(e: End, you: number) {
+  end(e: End, you: number, plot: string) {
     const answered = e.crime.some((c) => c.said)
     const mine = e.saboteur === you
     const culprit = e.ranking.find((r) => r.id === e.saboteur)
@@ -910,6 +969,7 @@ export class Ui {
     this.openPanel('fim', el('div', `card end ${e.won ? 'won' : 'lost'}`,
       el('div', 'end-text',
         el('h2', '', title),
+        el('p', 'small', plot),
         e.saboteur > 0 && el('p', 'reveal', reveal),
         el('dl', 'verdict', ...e.crime.flatMap((c) => [
           el('dt', '', c.label),

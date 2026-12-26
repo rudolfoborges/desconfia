@@ -360,6 +360,30 @@ kbd { font: 700 15px/1 var(--body); padding: 7px 10px; background: var(--mustard
 .chest .crib { width: 340px; }
 .pictures { flex-wrap: wrap; gap: 5px; }
 .pictures span { width: 44px; height: 44px; font-size: 22px; color: #7c6680; }
+/* O jantar do general: plano da mesa, gramofone e piano */
+.seats, .disc, .piano { display: flex; gap: 28px; align-items: center; }
+.seats .crib { width: 280px; }
+.chairs { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 96px); gap: 5px; }
+.card .chair { min-height: 0; padding: 0 0 7px; display: grid; justify-items: center; gap: 5px; font-size: 14px; line-height: 1.1; background: #330822; }
+.card .chair:hover { background: #4a1433; }
+.chair img { display: block; width: 100%; aspect-ratio: 1; }
+.chair b { font-weight: 650; }
+.card .chair[aria-pressed='true'] { background: var(--mustard); color: var(--ink); translate: 0 -8px; }
+.ends { display: flex; justify-content: space-between; width: 100%; padding-top: 5px; border-top: 6px solid #7d4a35; font-weight: 650; color: var(--mustard); }
+.tune { display: grid; grid-template-columns: repeat(3, 84px); gap: 10px 14px; }
+.tune:has(li:nth-child(4):last-child) { grid-template-columns: repeat(2, 84px); }
+.tune li { position: relative; height: 84px; display: grid; place-items: center; font: 400 19px/1 var(--display); text-align: center; background: #160d1c; color: var(--bone); clip-path: circle(42px); }
+.tune li:empty::after { content: ''; width: 24px; height: 24px; background: var(--wine); clip-path: circle(12px); }
+.tune li.on { background: var(--mustard); color: var(--ink); }
+.tune li.on:empty::after { background: var(--ink); }
+.disc .turns { width: 304px; }
+.disc .turns button { padding-inline: 8px; }
+.echo { min-height: 1.1em; font: 400 40px/1.1 var(--display); color: var(--mustard); }
+.ivories { display: flex; gap: 4px; padding: 10px 10px 12px; background: #160d1c; clip-path: var(--facet); }
+.card .ivory { width: 62px; height: clamp(120px, 42vh, 190px); padding: 0 0 8px; display: grid; align-items: end; justify-items: center; background: var(--bone); color: var(--ink); clip-path: polygon(0 0, 100% 0, 100% calc(100% - 7px), calc(100% - 8px) 100%, 7px calc(100% - 2px), 0 calc(100% - 10px)); touch-action: manipulation; }
+.card .ivory:hover { background: #fff6e0; }
+.card .ivory:active { background: var(--mustard); translate: 0 4px; }
+.ivory small { color: inherit; opacity: 0.6; }
 /* Caderno: à esquerda o conteúdo, à direita as abas e o voto */
 .notes .memos { display: block; columns: 2; column-gap: 8px; max-height: min(74vh, 560px); }
 .notes li { break-inside: avoid; margin-bottom: 8px; }
@@ -421,7 +445,8 @@ kbd { font: 700 15px/1 var(--body); padding: 7px 10px; background: var(--mustard
   .bubble { left: calc(38% + var(--peek) * 0.42); bottom: calc(100% + 14px); max-width: calc(58% - var(--peek) * 0.36); padding: 9px 12px 11px 22px; font-size: clamp(16px, 4.6vw, 24px); }
   .title { font-size: min(15vw, 80px); }
   .lobby { width: 100%; padding-right: 20px; background: rgb(29 20 38 / 0.86); }
-  .safe, .dial, .wires, .chest, .letter, .atlas { flex-direction: column; }
+  .safe, .dial, .wires, .chest, .letter, .atlas, .seats, .disc, .piano { flex-direction: column; }
+  .card .ivory { width: 12vw; height: 24vh; }
   .notebook, .clue-page { grid-template-columns: 1fr; }
   .card .crib, .dial-side, .wires-text, .wires-side { width: 100%; }
   .crib .memos { max-height: 24vh; }
@@ -490,7 +515,14 @@ kbd { font: 700 15px/1 var(--body); padding: 7px 10px; background: var(--mustard
   .crib:has(.memos) > p { display: none; }
   .crib .memos, .notes .memos { max-height: 62vh; }
   .memos li { padding: 5px 11px 7px; font-size: 14px; line-height: 1.25; }
-  .safe, .dial, .chest { gap: 16px; padding-inline: 20px; }
+  .safe, .dial, .chest, .seats { gap: 16px; padding-inline: 20px; }
+  .seats .crib { width: min(280px, 31vw); }
+  .chairs { grid-auto-columns: minmax(0, 84px); gap: 4px; }
+  .card .chair { font-size: 13px; }
+  .disc, .piano { gap: 20px; }
+  .tune { gap: 6px 14px; }
+  .tune li { height: 80px; }
+  .echo { font-size: 30px; }
   .pad { gap: 8px; }
   .slots span { height: 44px; font-size: 28px; }
   .keys button { min-height: 48px; }

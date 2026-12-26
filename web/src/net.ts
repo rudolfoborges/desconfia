@@ -32,6 +32,24 @@ function tokenFor(code: string): string {
   return token
 }
 
+const PLAYED = 'desconfia:enredos'
+
+/** Quantas vezes este aparelho já jogou cada enredo. O servidor escolhe o que o grupo jogou menos. */
+export function plays(): Record<string, number> {
+  const saved = localStorage.getItem(PLAYED)
+  if (saved) return JSON.parse(saved)
+  // Quem já entrou em alguma sala antes de existir esta conta só pode ter jogado o primeiro enredo.
+  const old = Object.keys(localStorage).some((k) => /^desconfia:[A-Z]{5}:/.test(k))
+  const first: Record<string, number> = old ? { crime: 1 } : {}
+  localStorage.setItem(PLAYED, JSON.stringify(first)) // daqui em diante, entrar em uma sala não conta como já ter jogado
+  return first
+}
+
+export function countPlay(plot: string) {
+  const all = plays()
+  localStorage.setItem(PLAYED, JSON.stringify({ ...all, [plot]: (all[plot] ?? 0) + 1 }))
+}
+
 export class Connection {
   private ws?: WebSocket
   private wait = 400
@@ -54,10 +72,11 @@ export class Connection {
   private open() {
     clearTimeout(this.timer)
     this.ws?.close()
+    const known = plays() // antes de guardar o token desta sala, que marcaria um aparelho novo como antigo
     const ws = new WebSocket(`${socket}/ws?sala=${this.code}`)
     this.ws = ws
     ws.onopen = () => {
-      ws.send(JSON.stringify({ t: 'hello', name: this.name, token: tokenFor(this.code) }))
+      ws.send(JSON.stringify({ t: 'hello', name: this.name, token: tokenFor(this.code), plays: known }))
     }
     ws.onmessage = (e) => {
       if (this.ws !== ws) return

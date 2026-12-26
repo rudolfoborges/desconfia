@@ -102,8 +102,13 @@ const faces = {
   chef: [560, 235, 330], magico: [640, 190, 0], fortao: [560, 235, 85],
 }
 
-// Os símbolos da arca saem de uma folha só, para terem o mesmo traço. A ordem é a de symbolNames, em mansion_mystery.go.
-const symbolSheet = { file: 'arte/simbolos.png', count: 8, prompt: 'A sheet of exactly eight separate icons in a strict grid of 4 columns and 2 rows, every icon perfectly centred in its equal square cell with wide empty margins, nothing touching the cell borders, no grid lines. Top row, left to right: a set of false teeth, a pineapple, a duck, a sock with a hole in it. Bottom row, left to right: a curly moustache, a royal crown, a skull, an open umbrella. Style: rough charcoal and bone white chalk doodles scratched on a flat uniform dark aubergine wall, bold thick lines, funny, instantly readable at small size. No text, no letters, no numbers.' }
+// Desenhos que saem de uma folha só, para terem o mesmo traço. Cada quadro da grade vira um arquivo.
+const sheets = {
+  // Os símbolos da arca, que também são os ingredientes da sopa. A ordem é a de symbolNames, em mansion_crime_mystery.go.
+  simbolos: { columns: 4, names: [0, 1, 2, 3, 4, 5, 6, 7].map((n) => `simbolo-${n}`), prompt: 'A sheet of exactly eight separate icons in a strict grid of 4 columns and 2 rows, every icon perfectly centred in its equal square cell with wide empty margins, nothing touching the cell borders, no grid lines. Top row, left to right: a set of false teeth, a pineapple, a duck, a sock with a hole in it. Bottom row, left to right: a curly moustache, a royal crown, a skull, an open umbrella. Style: rough charcoal and bone white chalk doodles scratched on a flat uniform dark aubergine wall, bold thick lines, funny, instantly readable at small size. No text, no letters, no numbers.' },
+  // Os convidados do jantar. A ordem é a de dinnerQuestions, em mansion_dinner.go.
+  convidados: { columns: 3, names: ['general', 'soprano', 'dentista', 'sogra', 'bispo', 'magico'].map((n) => `convidado-${n}`), prompt: `A sheet of exactly six separate head and shoulders portraits in a strict grid of 3 columns and 2 rows, every portrait perfectly centred in its equal square cell with the whole head, hat and hair visible and wide empty margins, nothing touching the cell borders, no grid lines. Everybody looks straight ahead with a very silly expression. Top row, left to right: a pompous old general with an enormous moustache, a uniform and far too many medals; a huge opera soprano singing with her mouth wide open, wearing a horned viking helmet with blonde braids; a skinny dentist with a head mirror and a gigantic smile that shows far too many teeth. Bottom row, left to right: a terrifying tiny mother-in-law with grey hair in a tight bun, crossed eyebrows and round glasses; a fat sleepy bishop with a very tall crooked mitre and a double chin; a shabby stage magician with a collapsed top hat and a pigeon sitting on it. Plain flat uniform dark aubergine background, exactly the same in every cell. ${look}` },
+}
 
 // Vozes de catálogo, brasileiras. Vozes clonadas da conta ficam de fora.
 const voices = { assassino: 'V4EwucLeOdud0GK978gm', mordomo: 'RGbeQtiShYRDVCrd9b9w' }
@@ -235,18 +240,19 @@ function makeFace(name, [side, x, y]) {
   execFileSync('ffmpeg', ['-v', 'error', '-y', ...raw, '-s', `${size}x${size}`, '-i', '-', '-vf', 'scale=192:192:flags=area', '-q:v', '3', to], { input: px })
 }
 
-async function makeSymbols({ file, count, prompt }) {
+async function makeSheet(file, { columns, names, prompt }) {
   const res = await call('https://api.openai.com/v1/images/generations',
     { authorization: `Bearer ${process.env.OPENAI_APIKEY}` },
     { model: 'gpt-image-2.6-sunburst', prompt, size: '1536x1024', quality: 'high', output_format: 'png' })
   const { data } = await res.json()
   await mkdir(new URL('../arte/', root), { recursive: true })
   await writeFile(new URL(`../${file}`, root), Buffer.from(data[0].b64_json, 'base64'))
-  for (let i = 0; i < count; i++) {
-    const [x, y] = [(i % 4) * 384, Math.floor(i / 4) * 512 + 64]
-    const to = new URL(`public/img/simbolo-${i}.jpg`, root).pathname
-    execFileSync('ffmpeg', ['-v', 'error', '-y', '-i', new URL(`../${file}`, root).pathname, '-vf', `crop=384:384:${x}:${y},scale=192:192:flags=area`, '-q:v', '3', to])
-  }
+  const [w, h] = [1536 / columns, 1024 / Math.ceil(names.length / columns)]
+  const side = Math.min(w, h)
+  names.forEach((name, i) => {
+    const [x, y] = [(i % columns) * w + (w - side) / 2, Math.floor(i / columns) * h + (h - side) / 2]
+    execFileSync('ffmpeg', ['-v', 'error', '-y', '-i', new URL(`../${file}`, root).pathname, '-vf', `crop=${side}:${side}:${x}:${y},scale=192:192:flags=area`, '-q:v', '3', new URL(`public/img/${name}.jpg`, root).pathname])
+  })
 }
 
 const eleven = { 'xi-api-key': process.env.ELEVENLABS_APIKEY }
@@ -302,11 +308,12 @@ imageJobs.push(...Object.entries(covers)
     () => report.push(`capa ${name}`),
     (e) => report.push(`FALHOU capa ${name}: ${e.message}`))))
 
-if (wanted('simbolo', `../${symbolSheet.file}`)) {
-  imageJobs.push(makeSymbols(symbolSheet).then(
-    () => report.push('símbolos da arca'),
-    (e) => report.push(`FALHOU símbolos: ${e.message}`)))
-}
+imageJobs.push(...Object.entries(sheets)
+  .map(([name, spec]) => [name, `arte/${name}.png`, spec])
+  .filter(([name, file]) => wanted(name, `../${file}`))
+  .map(([name, file, spec]) => makeSheet(file, spec).then(
+    () => report.push(`folha ${name}`),
+    (e) => report.push(`FALHOU folha ${name}: ${e.message}`))))
 
 await Promise.all(imageJobs)
 for (const [name, crop] of Object.entries(faces)) {

@@ -9,6 +9,8 @@ export interface CaseView {
   book: Notebook
   you: number
   players: { id: number; name: string; on: boolean }[]
+  /** De onde vem a carta que confirma uma pista, e o que precisa acontecer antes da votação. */
+  letter: { from: string; after: string }
   /** undefined quando a partida não tem sabotador. */
   saboteur?: boolean
 }
@@ -194,8 +196,8 @@ export class NotebookPanel {
   }
 
   private ballot() {
-    const { questions, book, players, you } = this.view!
-    if (!book.voting) return [el('p', 'status ok', 'Risque o que as pistas eliminam. A resposta só vale depois que a arca do sótão abrir.')]
+    const { questions, book, players, you, letter } = this.view!
+    if (!book.voting) return [el('p', 'status ok', `Risque o que as pistas eliminam. A resposta só vale depois que ${letter.after}.`)]
     const ready = questions.every((_, i) => this.choice[i] !== undefined)
     const sent = book.voted.includes(you)
     const same = sent && questions.every((_, i) => this.choice[i] === book.mine?.[i])
@@ -212,7 +214,7 @@ export class NotebookPanel {
   }
 }
 
-/** A carta da arca: o grupo escolhe uma pista para todos lerem o original. */
+/** A carta do último enigma: o grupo escolhe uma pista para todos lerem o original. */
 export function letterCard({ clues, questions, book, you, players }: CaseView, actions: CaseActions) {
   const found = clues.filter((c) => book.clues.some((s) => s.id === c.id && s.owner && !s.open))
   const close = button('Decidir depois', 'quiet', () => actions.close())

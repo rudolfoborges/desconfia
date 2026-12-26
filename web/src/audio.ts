@@ -14,6 +14,7 @@ export class Sound {
   private talk?: GainNode
   private ducked = false
   private steps?: { gain: GainNode; pan: StereoPannerNode }
+  private glasses?: GainNode
   muted = localStorage.getItem('desconfia:mudo') === '1'
 
   /** Precisa nascer de um toque ou clique, senão o navegador bloqueia. */
@@ -171,23 +172,34 @@ export class Sound {
     round()
   }
 
+  /** Um som que não para, começando mudo. */
+  private loop(name: string) {
+    const buffer = audio(name)
+    if (!this.ctx || !buffer) return
+    const src = this.ctx.createBufferSource()
+    src.buffer = buffer
+    src.loop = true
+    const gain = this.ctx.createGain()
+    gain.gain.value = 0
+    const pan = this.ctx.createStereoPanner()
+    src.connect(gain).connect(pan).connect(this.master)
+    src.start()
+    return { gain, pan }
+  }
+
   /** Passos do assassino, mais altos quanto mais perto. */
   footsteps(volume: number, pan: number) {
-    const buffer = audio('passos')
-    if (!this.ctx || !buffer) return
-    if (!this.steps) {
-      const src = this.ctx.createBufferSource()
-      src.buffer = buffer
-      src.loop = true
-      const gain = this.ctx.createGain()
-      gain.gain.value = 0
-      const panner = this.ctx.createStereoPanner()
-      src.connect(gain).connect(panner).connect(this.master)
-      src.start()
-      this.steps = { gain, pan: panner }
-    }
+    this.steps ??= this.loop('passos')
+    if (!this.ctx || !this.steps) return
     this.steps.gain.gain.setTargetAtTime(volume, this.ctx.currentTime, 0.12)
     this.steps.pan.pan.setTargetAtTime(pan, this.ctx.currentTime, 0.12)
+  }
+
+  /** As taças da bandeja batendo uma na outra, de 0 a 1. */
+  rattle(sway: number) {
+    if (!sway && !this.glasses) return
+    this.glasses ??= this.loop('balanco')?.gain
+    if (this.ctx) this.glasses?.gain.setTargetAtTime(sway < 0.08 ? 0 : 0.15 + sway * 0.85, this.ctx.currentTime, 0.1)
   }
 
   private tone(type: OscillatorType, from: number, to: number, seconds: number, volume: number, delay = 0) {

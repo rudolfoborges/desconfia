@@ -1,7 +1,7 @@
 import * as THREE from 'three'
 import { ball, color, paint, part, tube } from './models'
 import type { Plan } from './plan'
-import { camera, scene } from './stage'
+import { scene } from './stage'
 import type { PeelState } from './types'
 
 // O que as pessoas usam para aprontar umas com as outras: a fruteira e a casca de banana.
@@ -57,22 +57,11 @@ export function fruitBowl() {
   return g
 }
 
-/** As cascas largadas no chão, e a que está na mão de quem olha. */
+/** As cascas largadas no chão. */
 export class Peels {
   private floor: THREE.Group[] = []
-  private hand = peelModel()
 
-  constructor() {
-    this.hand.position.set(0.24, -0.225, -0.42)
-    this.hand.rotation.set(0.5, 0.4, -0.2)
-    this.hand.scale.setScalar(0.5)
-    this.hand.visible = false
-    camera.add(this.hand)
-  }
-
-  draw(list: PeelState[], holding: boolean, plan: Plan, sees: (f: number) => boolean) {
-    this.hand.visible = holding
-    this.hand.position.y = -0.225 + Math.sin(performance.now() / 420) * 0.004
+  draw(list: PeelState[], plan: Plan, sees: (f: number) => boolean) {
     while (this.floor.length < list.length) {
       const g = peelModel()
       g.scale.setScalar(1.15)

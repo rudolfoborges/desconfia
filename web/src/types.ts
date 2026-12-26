@@ -2,7 +2,7 @@
 
 export type Kind =
   | 'livro' | 'carta' | 'marca' | 'quadro' | 'cofre' | 'alavanca' | 'relogio' | 'disjuntor' | 'arca' | 'porta' | 'esconderijo' | 'armario' | 'pista'
-  | 'fruteira' | 'caldeirao' | 'sino'
+  | 'fruteira' | 'caldeirao' | 'sino' | 'lugares' | 'gramofone' | 'piano' | 'bandeja' | 'mesa-posta' | 'ingrediente'
 
 /** Um ponto no piso. f é o andar: 0 é o térreo e -1 é o porão. */
 export interface Spot {
@@ -73,12 +73,25 @@ export interface Clue {
   question: string
 }
 
+/** A casa. A mesma serve para vários enredos. */
 export interface Scenario {
   id: string
   name: string
+}
+
+/** O mistério da partida: muda de uma para a outra, sem trocar de casa. */
+export interface Plot {
+  id: string
+  name: string
+  /** O enigma que acende o porão e o sótão; vazio se eles já começam acesos. */
+  light: string
+  /** Onde fica a carta que confirma uma pista. */
+  letter: string
   puzzles: Puzzle[]
   questions: Question[]
   clues: Clue[]
+  /** O que este enredo põe na casa, além do que é dela. */
+  objects: Thing[]
 }
 
 export interface ClueState {
@@ -127,6 +140,10 @@ export interface Progress {
   t: 'progress'
   puzzles: PuzzleState[]
   doors: string[]
+  /** Os ingredientes que já foram para a sopa, na ordem. */
+  pot?: string[]
+  /** Os que alguém largou fora do lugar. */
+  strewn?: (Spot & { id: string })[]
 }
 
 export interface PlayerState extends Spot {
@@ -145,6 +162,12 @@ export interface PlayerState extends Spot {
   soup: Soup
   /** Anda com o sino, que toca a cada passo. */
   bell: boolean
+  /** O ingrediente que está levando. */
+  item?: string
+  /** Leva a bandeja do brinde. */
+  tray?: boolean
+  /** Quanto a bandeja balança, de 0 a 1. Em 1, tudo cai. */
+  sway?: number
 }
 
 /** O efeito da sopa do caldeirão; vazio para quem não bebeu. */
@@ -177,6 +200,8 @@ export interface State {
   hides: string[]
   lever: number
   hands: number
+  /** Quem está girando o gramofone. */
+  disc?: number
   players: PlayerState[]
   peels: PeelState[]
   killer: KillerState | null
@@ -234,6 +259,7 @@ export interface GameEvent {
     | 'dark' | 'light' | 'cue' | 'enter' | 'trip' | 'say' | 'caught' | 'freed' | 'opened' | 'allLocked' | 'bang' | 'point'
     | 'buzz' | 'solved' | 'help' | 'door' | 'lever' | 'twang' | 'tick' | 'cuckoo' | 'switch' | 'shock' | 'sneeze' | 'clue' | 'shared' | 'tie'
     | 'peel' | 'drop' | 'slip' | 'soup' | 'hic' | 'heard' | 'sniff' | 'laughed' | 'meet'
+    | 'riot' | 'key' | 'tray' | 'crash' | 'take' | 'burp' | 'plop' | 'tidy'
   who?: number
   id?: string
   text?: string
@@ -248,6 +274,7 @@ export interface Welcome extends Spot {
   you: number
   max: number
   scenario: Scenario
+  plot: Plot
   house: House
   finds: Thing[] | null
   progress: Progress
@@ -262,12 +289,13 @@ export type Incoming =
   | Progress
   | Notebook
   | Wires
-  | { t: 'start'; round: number; finds: Thing[] }
+  | { t: 'start'; round: number; plot: Plot; finds: Thing[] }
   | ({ t: 'fix' } & Spot)
   | Tally
   | { t: 'role'; saboteur: boolean }
   | { t: 'read'; title: string; text: string; lie?: string }
-  | { t: 'open'; k: 'cofre' | 'relogio' | 'disjuntor' | 'arca' | 'carta' | 'sino'; size?: number }
+  | { t: 'open'; k: 'cofre' | 'relogio' | 'disjuntor' | 'arca' | 'carta' | 'sino' | 'lugares' | 'gramofone' | 'piano'; size?: number; names?: string[] }
+  | { t: 'tune'; notes: string[] }
   | { t: 'note'; id: string; who?: string }
   | { t: 'signal'; from: number; data: string }
   | { t: 'full' }

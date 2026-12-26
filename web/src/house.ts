@@ -2,12 +2,14 @@ import * as THREE from 'three'
 import { handBell } from './bell'
 import { piece } from './assets'
 import { bake } from './bake'
+import { itemModel } from './carried'
 import { flame, makers, shelfBelow } from './furniture'
 import { doorLeaf, gadgets, type Gadget, type Mood } from './gadgets'
 import { color, paint, part } from './models'
 import { STORY } from './plan'
 import { fruitBowl } from './pranks'
-import type { Box, House, Spot, Thing } from './types'
+import type { PlotLook } from './scenarios'
+import type { Box, House, Plot, Spot, Thing } from './types'
 
 /** Quantas luzes de verdade a casa acende ao mesmo tempo: as mais perto de quem olha. */
 const REAL_LIGHTS = 3
@@ -19,12 +21,9 @@ interface Lamp extends Spot {
 }
 
 /** O que a casa precisa saber a cada quadro. */
-export interface Scene {
+export interface Scene extends Omit<Mood, 'dt' | 'time' | 'lit'> {
   me: Spot
   dark: boolean
-  lever: boolean
-  hands: number
-  done: Set<string>
   doors: string[]
 }
 
@@ -66,7 +65,13 @@ export class HouseView {
   private finds = new Map<number, THREE.Group>()
   private found = new Map<string, THREE.Group>()
   private clues = new Map<string, { f: number; g: THREE.Group; star: THREE.Object3D }>()
-  private gadgets: Gadget[] = []
+  /** Os móveis que se mexem, que são da casa e servem a qualquer enredo. */
+  private machines: { kind: string; f: number; x: number; z: number; gadget: Gadget }[] = []
+  /** As peças do enredo da partida, uma camada por andar. */
+  private props = new Map<number, THREE.Group>()
+  private propGadgets: Gadget[] = []
+  /** O enigma que acende o porão e o sótão. */
+  private light = ''
   private byId = new Map<string, Gadget>()
   /** O que está na mão de quem lê. */
   private held?: { g: THREE.Object3D; id: string; from: THREE.Vector3; turn: THREE.Quaternion; to: THREE.Vector3; face: THREE.Quaternion; t: number; back: boolean }
@@ -80,11 +85,12 @@ export class HouseView {
   constructor(readonly house: House) {
     for (const f of house.floors) {
       const g = new THREE.Group()
-      const finds = new THREE.Group()
-      finds.userData.moves = true
+      const [finds, props] = [new THREE.Group(), new THREE.Group()]
+      finds.userData.moves = props.userData.moves = true
       g.position.y = f.f * STORY
-      g.add(finds)
+      g.add(finds, props)
       this.finds.set(f.f, finds)
+      this.props.set(f.f, props)
       this.floors.set(f.f, g)
       this.root.add(g)
     }
@@ -129,12 +135,7 @@ export class HouseView {
       makers[b.kind]?.(fw, b.h, fd, g)
       return
     }
-    const gadget = maker(fw, b.h, fd, g)
-    this.gadgets.push(gadget)
-    const own = this.house.objects
-      .filter((o) => o.f === b.f && (o.kind === b.kind || o.id === b.kind || (o.kind === 'caldeirao' && b.kind === 'fogao')))
-      .sort((p, q) => Math.hypot(p.x - g.position.x, p.z - g.position.z) - Math.hypot(q.x - g.position.x, q.z - g.position.z))[0]
-    if (own) this.byId.set(own.id, gadget)
+    this.machines.push({ kind: b.kind, f: b.f, x: g.position.x, z: g.position.z, gadget: maker(fw, b.h, fd, g) })
   }
 
   /** Lustre no teto, ou uma lâmpada pendurada nos andares sem luxo. */
@@ -168,6 +169,7 @@ export class HouseView {
       if (o.kind === 'marca') this.scribble(g, o)
       else if (o.kind === 'carta') this.letter(g, o, i)
       else if (o.kind === 'sino') this.bell(g, o)
+      else if (o.kind === 'ingrediente') this.item(g, o, i)
       else this.book(g, o, i)
       this.finds.get(o.f)!.add(g)
       this.found.set(o.id, g)
@@ -178,6 +180,25 @@ export class HouseView {
     g.add(handBell())
     const shelf = this.shelfAt(o)
     g.position.y = shelf || o.y - 0.06
+  }
+
+  /** Um ingrediente no chão, com uma estrela pequena para não passar por enfeite. */
+  private item(g: THREE.Group, o: Thing, i: number) {
+    g.userData.fixed = true
+    const body = itemModel(o.id)
+    body.rotation.y = i * 1.9
+    const star = part(new THREE.OctahedronGeometry(0.05), paint(color.mustard, 0.9), [0, 0.62, 0])
+    g.add(body, star)
+  }
+
+  /** Um ingrediente mudou de lugar. Sem ponto, ele está com alguém ou na sopa. `y` é contado do piso do andar. */
+  moveItem(id: string, at?: Spot & { y: number }) {
+    const g = this.found.get(id)
+    if (!g) return
+    g.visible = !!at
+    if (!at) return
+    g.position.set(at.x, at.y, at.z)
+    this.finds.get(at.f)!.add(g)
   }
 
   /** O sino tocou e sumiu do lugar. */
@@ -252,19 +273,53 @@ export class HouseView {
     this.markRead(h.id)
   }
 
-  /** Desenha as pistas do crime, que só entram na casa quando showClues mandar. */
-  addClues(makers: Record<string, (g: THREE.Group) => void>) {
-    for (const o of this.house.objects) {
-      if (o.kind !== 'pista') continue
+  /** Troca as peças e as pistas da casa pelas do enredo desta partida. */
+  setPlot(plot: Plot, look: PlotLook) {
+    this.light = plot.light
+    this.propGadgets = []
+    this.byId.clear()
+    for (const { g } of this.clues.values()) discard(g)
+    this.clues.clear()
+    for (const layer of this.props.values()) for (const g of [...layer.children]) discard(g)
+    for (const o of plot.objects) {
+      if (o.kind === 'pista') {
+        this.addClue(o, look.clues[o.id])
+        continue
+      }
+      const draw = look.props[o.kind]
+      if (!draw) continue
       const g = new THREE.Group()
-      g.position.set(o.x, o.y, o.z)
-      if (o.y > 1) this.faceRoom(g, o)
-      makers[o.id](g)
-      // Uma estrela por cima, para achar de longe.
-      const star = part(new THREE.OctahedronGeometry(0.09), paint(color.mustard, 0.9))
-      g.add(star)
-      this.clues.set(o.id, { f: o.f, g, star })
+      const { turn, y = o.y, gadget } = draw(g)
+      g.position.set(o.x, y, o.z)
+      if (turn === undefined) this.faceRoom(g, o)
+      else g.rotation.y = turn
+      bake(g)
+      this.props.get(o.f)!.add(g)
+      if (!gadget) continue
+      this.propGadgets.push(gadget)
+      this.byId.set(o.id, gadget)
     }
+    // Cada máquina responde pelo objeto mais perto dela: há dois quadros de luz e vários armários.
+    for (const m of this.machines) {
+      const far = (o: Spot) => Math.hypot(o.x - m.x, o.z - m.z)
+      const own = [...this.house.objects, ...plot.objects]
+        .filter((o) => o.f === m.f && (o.kind === m.kind || o.id === m.kind || (o.kind === 'caldeirao' && m.kind === 'fogao')))
+        .sort((p, q) => far(p) - far(q))[0]
+      if (own) this.byId.set(own.id, m.gadget)
+    }
+  }
+
+  /** Uma pista do crime, que só entra na casa quando showClues mandar. */
+  private addClue(o: Thing, draw: (g: THREE.Group) => void) {
+    const g = new THREE.Group()
+    g.position.set(o.x, o.y, o.z)
+    if (o.y > 1) this.faceRoom(g, o)
+    draw(g)
+    bake(g)
+    // Uma estrela por cima, para achar de longe.
+    const star = part(new THREE.OctahedronGeometry(0.09), paint(color.mustard, 0.9))
+    g.add(star)
+    this.clues.set(o.id, { f: o.f, g, star })
   }
 
   /** As pistas que estão soltas na casa agora. */
@@ -339,15 +394,16 @@ export class HouseView {
     // Uma piscada antes de apagar e outra ao acender
     const flicker = this.power > 0.04 && this.power < 0.9 ? (Math.sin(this.time * 47) > 0 ? 1 : 0.25) : 1
     const breath = 1 + Math.sin(this.time * 9) * 0.03 + Math.sin(this.time * 23) * 0.02
-    const lit = s.done.has('luz')
+    const lit = !this.light || s.done.has(this.light)
     flame.emissiveIntensity = 1.2 * this.power * flicker
     this.lateBulb.emissiveIntensity = lit ? 1.2 * this.power * flicker : 0
     this.shine(dt, me, lit, this.power * flicker * breath)
     const gloom = !lit && this.lamps.some((l) => l.f === me.f && l.late) ? 0.4 : 1
     this.ambient.intensity += (0.4 + 1.5 * this.power * gloom - this.ambient.intensity) * Math.min(1, dt * 6)
 
-    const mood: Mood = { dt, time: this.time, done: s.done, lever: s.lever, hands: s.hands }
-    for (const g of this.gadgets) g.update(mood)
+    const mood: Mood = { ...s, dt, time: this.time, lit }
+    for (const { gadget } of this.machines) gadget.update(mood)
+    for (const gadget of this.propGadgets) gadget.update(mood)
     for (const { star } of this.clues.values()) {
       star.position.y = 0.62 + Math.sin(this.time * 3) * 0.06
       star.rotation.y = this.time * 2
@@ -387,6 +443,12 @@ function glowing(o: THREE.Object3D, light: number, tint: THREE.ColorRepresentati
     mesh.frustumCulled = true
   })
   return o
+}
+
+/** Tira uma peça da cena e devolve a memória das malhas dela. Os materiais são de todos. */
+function discard(g: THREE.Object3D) {
+  g.removeFromParent()
+  g.traverse((o) => o instanceof THREE.Mesh && o.geometry.dispose())
 }
 
 function gap(r: { x1: number; x2: number; z1: number; z2: number }, p: Spot) {

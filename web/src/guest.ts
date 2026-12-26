@@ -1,8 +1,8 @@
 import * as THREE from 'three'
 import { collarBell } from './bell'
+import { emptyHands, Hands, type Load } from './carried'
 import { characterOf } from './characters'
 import { Legs } from './legs'
-import { peelModel } from './pranks'
 import { elbow, Rig } from './rig'
 import type { Soup } from './types'
 
@@ -41,8 +41,10 @@ export class Guest {
   private big = new Spring()
   private thin = new Spring()
   private soup: Soup = ''
-  private peel = peelModel()
+  private load = emptyHands
+  private hands = new Hands()
   private grip = new THREE.Vector3()
+  private other = new THREE.Vector3()
   private bell = collarBell()
 
   constructor(id: string) {
@@ -50,15 +52,13 @@ export class Guest {
     this.legs = new Legs(this.rig, { planted: 0.52, lift: 0.17 })
     this.body.add(this.rig.model)
     this.root.rotation.order = 'YXZ' // cai para onde está olhando
-    this.peel.scale.setScalar(0.8)
-    this.peel.visible = false
     this.bell.visible = false
-    this.root.add(this.body, this.peel, this.bell)
+    this.root.add(this.body, this.hands.root, this.bell)
   }
 
-  /** O que muda no corpo: a casca na mão, o efeito da sopa e o sino no pescoço. */
-  dress(peel: boolean, soup: Soup, bell: boolean) {
-    this.peel.visible = peel
+  /** O que muda no corpo: o que está nas mãos, o efeito da sopa e o sino no pescoço. */
+  dress(load: Load, soup: Soup, bell: boolean) {
+    this.load = load
     this.bell.visible = bell
     this.soup = soup
   }
@@ -136,7 +136,9 @@ export class Guest {
       let x = loose * (1 - panic) + (0.1 + wave * 0.35) * panic
       let z = (0.52 - Math.abs(hop) * 0.5) * (1 - panic) + (2.05 + wave * 0.35) * panic
       let bend = 0.18 + Math.max(0, -drag) * 0.3 + Math.abs(swing) * 0.5 + hop * 0.5 + Math.sin(clock * 13 + lag * 7 - 1.1) * 0.15 * panic
-      if (side === 'R' && this.pointing > 0) [x, z, bend] = [1.35, 0.45, 0.05]
+      if (this.load.tray) [x, z, bend] = [0.75 + hop * 0.1, 0.12, 0.85]
+      else if (side === 'R' && this.pointing > 0) [x, z, bend] = [1.35, 0.45, 0.05]
+      else if (side === 'R' && this.load.item) [x, z, bend] = [0.8 + hop * 0.2, 0.2, 0.7]
       rig.turn(`${side}_Upperarm`, x * up + tip * 2.7, 0, out * (z * up - tip * 0.25) + sway * 0.5)
       rig.bend(`${side}_Forearm`, elbow[side], Math.max(-0.1, bend) * up + tip * 0.25)
       rig.turn(`${side}_Hand`, (drag * 0.6 + wave * 0.4 * panic + hop * 0.5) * up, 0, out * hop * 0.4)
@@ -149,9 +151,24 @@ export class Guest {
       this.bell.position.copy(this.root.worldToLocal(this.grip)).y -= 0.13 // o osso da cabeça começa no queixo
       this.bell.rotation.set(-drag * 0.4, 0, sway * 0.9 + hop * 0.5)
     }
-    if (!this.peel.visible) return
+    this.carry(dt, sway, drag)
+  }
+
+  /** Leva a carga até a mão, ou entre as duas, se for a bandeja. */
+  private carry(dt: number, sway: number, drag: number) {
+    const { load, rig } = this
+    const { root } = this.hands
+    this.hands.show(dt, load)
+    if (!load.peel && !load.item && !load.tray) return
     rig.bone('R_Hand')?.getWorldPosition(this.grip)
-    this.peel.position.copy(this.root.worldToLocal(this.grip)).y -= 0.12
-    this.peel.rotation.set(sway * 0.6, 0, drag)
+    if (load.tray) {
+      rig.bone('L_Hand')?.getWorldPosition(this.other)
+      this.grip.add(this.other).multiplyScalar(0.5)
+    }
+    root.position.copy(this.root.worldToLocal(this.grip))
+    root.position.y += load.tray ? 0.05 : load.item ? -0.05 : -0.12
+    if (load.tray) root.position.z -= 0.12
+    root.rotation.set(load.tray ? 0 : sway * 0.6, load.item ? Math.PI : 0, load.tray ? 0 : drag)
+    root.scale.setScalar(load.peel ? 0.8 : 1.1)
   }
 }

@@ -14,6 +14,12 @@ export interface Mood {
   lever: boolean
   /** Ponteiros do relógio, em minutos desde o meio-dia. */
   hands: number
+  /** O porão e o sótão têm luz. */
+  lit: boolean
+  /** Alguém está girando o gramofone. */
+  disc: boolean
+  /** Alguém está levando a bandeja. */
+  tray: boolean
 }
 
 export interface Gadget {
@@ -120,9 +126,8 @@ export const gadgets: Record<string, Maker> = {
     let zap = 0
     return {
       startle: () => (zap = 0.9),
-      update({ dt, time, done }) {
+      update({ dt, time, lit: on }) {
         zap = Math.max(0, zap - dt)
-        const on = done.has('luz')
         lamp.emissive.set(zap ? 0xbfe0ff : on ? 0x3dff8a : 0xff3b1f)
         lamp.emissiveIntensity = zap ? 2 + Math.sin(time * 90) * 2 : on ? 1.1 : 0.5 + Math.sin(time * 4) * 0.35
         bulb.scale.setScalar(1 + zap * 0.8)

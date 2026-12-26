@@ -4,20 +4,21 @@ import './style.css'
 import * as THREE from 'three'
 import { loadAll } from './assets'
 import { Sound } from './audio'
+import { emptyHands, OwnHands } from './carried'
 import { FullScreen } from './fullscreen'
 import { HouseView } from './house'
 import { Input, isTouch } from './input'
 import linesJson from './lines.json'
 import { HideMarks, Pointers, shelterName } from './marks'
-import { Connection, createRoom, voiceServers } from './net'
+import { Connection, countPlay, createRoom, voiceServers } from './net'
 import type { CaseView } from './notebook'
 import { People } from './people'
 import { Peels } from './pranks'
 import { Plan, STORY } from './plan'
 import { Prowler } from './prowler'
-import { sceneries, type Scenery } from './scenarios'
+import { sceneries, type PlotLook, type Scenery } from './scenarios'
 import { camera, makeRoom, renderer, scene, torch, warmUp } from './stage'
-import type { Clue, GameEvent, Incoming, Notebook, PlayerState, Progress, Puzzle, Question, Spot, State, Tally, Thing, Welcome } from './types'
+import type { GameEvent, Incoming, Notebook, PlayerState, Plot, Progress, Spot, State, Tally, Thing, Welcome } from './types'
 import { Ui, type Shelter } from './ui'
 import { Voice } from './voice'
 
@@ -37,9 +38,9 @@ interface World {
   view: HouseView
   look: Scenery
   hides: HideMarks
-  puzzles: Puzzle[]
-  questions: Question[]
-  clues: Clue[]
+  /** O mistério desta partida e os desenhos dele. */
+  plot: Plot
+  cast: PlotLook
 }
 
 let world: World | undefined
@@ -84,6 +85,7 @@ const people = new People()
 const pointers = new Pointers()
 const prowler = new Prowler()
 const peels = new Peels()
+const hands = new OwnHands()
 const sound = new Sound()
 const voice = new Voice(sound, (to, data) => connection?.send({ t: 'signal', to, data }))
 const input = new Input(renderer.domElement, { press, release, point, drop, close: () => ui.closePanel(), pick: (n) => ui.pickPuzzle(n), mute: toggleMic, notebook: toggleNotebook, map: toggleMap, fill: () => full.enter() })
@@ -103,6 +105,9 @@ const ui = new Ui(document.querySelector('#ui')!, {
   code: (code) => connection?.send({ t: 'code', code }),
   symbols: (code) => connection?.send({ t: 'symbols', code }),
   pull: (turn) => connection?.send({ t: 'pull', turn }),
+  seats: (code) => connection?.send({ t: 'seats', code }),
+  key: (turn) => connection?.send({ t: 'key', turn }),
+  beast: (name) => sound.play(`bicho-${name}`, 0.9),
   turn: (turn) => connection?.send({ t: 'turn', turn }),
   ring: () => connection?.send({ t: 'ring' }),
   notebook: toggleNotebook,
@@ -113,7 +118,7 @@ const ui = new Ui(document.querySelector('#ui')!, {
   accuse: (id) => connection?.send({ t: 'accuse', turn: id }),
   closed: (kind) => {
     world?.view.putBack()
-    if (kind === 'disjuntor') connection?.send({ t: 'leave' })
+    if (kind === 'disjuntor' || kind === 'gramofone') connection?.send({ t: 'leave' })
     input.setEnabled(playing())
   },
   tap: () => sound.click(),
@@ -124,12 +129,15 @@ const full = new FullScreen(() => voice.status === 'asking', (on) => ui.setFull(
 const playing = () => state?.phase === 'playing' && !ui.panelKind
 const mine = () => state?.players.find((p) => p.id === you)
 const nameOf = (id?: number) => (id === you ? 'Você' : state?.players.find((p) => p.id === id)?.name ?? 'Alguém')
-const thing = (id?: string) => world?.plan.house.objects.find((o) => o.id === id)
+/** Tudo em que dá para mexer agora: o que é da casa, o que é do enredo e o que foi sorteado. */
+const things = () => (world ? [...world.plan.house.objects, ...world.plot.objects, ...finds] : [])
+const thing = (id?: string) => things().find((o) => o.id === id)
+const inHand = (id: string) => !!state?.players.some((p) => p.item === id)
 
 /** Mostra e fala uma dica do mordomo. Nomes aparecem só no texto, porque a voz já vem gravada. */
 function hint(id: string, { who = '', loud = false, wait = 0 } = {}) {
   // No meio da frase, "Você" perde a maiúscula.
-  const text = lines[`dica-${id}`].text.replace('{quem}', (_, at: number) => (at && who === 'Você' ? 'você' : who))
+  const text = lines[`dica-${id}`].text.replace(/(^|[.!?] )?\{quem\}/, (_, start?: string) => (start === undefined && who === 'Você' ? 'você' : (start ?? '') + who))
   if (loud) ui.alert(text)
   else ui.toast(text)
   if (wait) setTimeout(() => playing() && sound.narrate(`dica-${id}`), wait)
@@ -192,6 +200,8 @@ function receive(m: Incoming) {
       onNotebook(m)
       break
     case 'start':
+      countPlay(m.plot.id)
+      setPlot(m.plot)
       setFinds(m.finds)
       input.yaw = input.pitch = 0
       stumble = hop = 0
@@ -201,7 +211,7 @@ function receive(m: Incoming) {
       fresh = true
       ui.newCase()
       ui.game()
-      hint('comeco', { loud: true })
+      hint(world!.cast.start, { loud: true })
       break
     case 'fix':
       me = { x: m.x, z: m.z, f: m.f }
@@ -224,8 +234,14 @@ function receive(m: Incoming) {
         else if (m.k === 'disjuntor') ui.wires()
         else if (m.k === 'carta') ui.letter()
         else if (m.k === 'sino') ui.bell()
+        else if (m.k === 'lugares') ui.seats(m.names ?? [])
+        else if (m.k === 'gramofone') ui.disc()
+        else if (m.k === 'piano') ui.piano(m.size ?? 6)
         else ui.chest(m.size ?? 4)
       })
+      break
+    case 'tune':
+      ui.tune(m.notes)
       break
     case 'wires':
       ui.updateWires(m)
@@ -249,7 +265,7 @@ function receive(m: Incoming) {
       sound.play(won ? 'vitoria' : 'grito', 0.9)
       const last = m.saboteur ? (won ? 'fim-cumplice-falhou' : 'fim-cumplice') : won ? 'fim-salvou' : m.crime.some((c) => c.said) ? 'fim-errou' : 'fim-perdeu'
       setTimeout(() => sound.play(last, 0.9), won ? 3800 : 3300)
-      setTimeout(() => state?.phase === 'over' && ui.end(m, you), won ? 1600 : 900)
+      setTimeout(() => state?.phase === 'over' && ui.end(m, you, world!.plot.name), won ? 1600 : 900)
       break
     }
     case 'full':
@@ -271,16 +287,18 @@ function welcome(m: Welcome) {
   maxPlayers = m.max
   if (!world) {
     const look = sceneries[m.scenario.id]
-    const view = new HouseView(m.house)
+    // O servidor repete as peças do enredo na casa, para as páginas de antes dos enredos.
+    const house = { ...m.house, objects: m.house.objects.filter((o) => !m.plot.objects.some((p) => p.id === o.id)) }
+    const view = new HouseView(house)
     look.dress(view)
-    view.addClues(look.clues)
     view.settle()
     scene.add(view.root)
-    const plan = new Plan(m.house)
-    world = { plan, view, look, hides: new HideMarks(plan), puzzles: m.scenario.puzzles, questions: m.scenario.questions, clues: m.scenario.clues }
-    ui.setHouse(m.house, look.places)
+    const plan = new Plan(house)
+    world = { plan, view, look, hides: new HideMarks(plan), plot: m.plot, cast: look.plots[m.plot.id] }
+    ui.setHouse(house, look.places)
+    setPlot(m.plot)
     warmUp()
-  }
+  } else if (world.plot.id !== m.plot.id) setPlot(m.plot)
   setFinds(m.finds ?? [])
   onProgress(m.progress)
   me = { x: m.x, z: m.z, f: m.f }
@@ -289,7 +307,7 @@ function welcome(m: Welcome) {
   void voice.autoStart().then(() => ui.setMic(voice.status))
   if (m.end) {
     ui.game()
-    ui.end(m.end, you)
+    ui.end(m.end, you, m.plot.name)
   }
 }
 
@@ -299,21 +317,51 @@ function openPanel(open: () => void) {
   open()
 }
 
+/** Troca o mistério sem trocar de casa. */
+function setPlot(plot: Plot) {
+  world!.plot = plot
+  world!.cast = world!.look.plots[plot.id]
+  world!.view.setPlot(plot, world!.cast)
+}
+
 function setFinds(list: Thing[]) {
   finds = list
   world?.view.setFinds(list)
+  laid = ''
+}
+
+/** Os ingredientes mudam de lugar durante a partida: vão na mão de alguém, caem no chão ou entram na sopa. */
+let laid = ''
+function layItems() {
+  const { pot = [], strewn = [] } = progress
+  const key = JSON.stringify([pot, strewn, state!.players.map((p) => p.item)])
+  if (key === laid) return
+  laid = key
+  for (const o of finds) {
+    if (o.kind !== 'ingrediente') continue
+    const gone = pot.includes(o.id) || inHand(o.id)
+    const at = placeOf(o)
+    // Na escada, o chão sobe.
+    world!.view.moveItem(o.id, gone ? undefined : { ...at, y: world!.plan.height(at) - at.f * STORY })
+  }
+}
+
+/** Onde um objeto está agora: no lugar dele ou onde o largaram. */
+const placeOf = (o: Thing): Thing => {
+  const moved = o.kind === 'ingrediente' && progress.strewn?.find((s) => s.id === o.id)
+  return moved ? { ...o, f: moved.f, x: moved.x, z: moved.z } : o
 }
 
 function onProgress(p: Progress) {
   progress = p
   solved = new Set(p.puzzles.filter((z) => z.done).map((z) => z.id))
   world?.plan.open(p.doors)
-  if (world) ui.updatePuzzles(world.puzzles, p.puzzles)
+  if (world) ui.updatePuzzles(world.plot.puzzles, p.puzzles)
 }
 
 function caseView(): CaseView {
-  const { questions, clues, puzzles } = world!
-  return { questions, clues, puzzles, book, you, players: state?.players ?? [], saboteur }
+  const { plot: { questions, clues, puzzles }, cast: { letter } } = world!
+  return { questions, clues, puzzles, letter, book, you, players: state?.players ?? [], saboteur }
 }
 
 function onNotebook(m: Notebook) {
@@ -349,7 +397,7 @@ function takeAndRead(title: string, text: string, lie?: string) {
 }
 
 function readClue(id: string) {
-  const clue = world?.clues.find((c) => c.id === id)
+  const clue = world?.plot.clues.find((c) => c.id === id)
   const now = book.clues.find((c) => c.id === id)
   if (clue && now?.text) openPanel(() => ui.read(clue.label, now.text, now.lie))
 }
@@ -373,7 +421,7 @@ function showRole() {
   if (!fresh || role === undefined || !playing()) return
   fresh = false
   openPanel(() => ui.role(role))
-  sound.narrateAll(['dica-comeco', 'dica-sabotador'])
+  sound.narrateAll([`dica-${world!.cast.start}`, 'dica-sabotador'])
 }
 
 /** Todos chegam ao hall olhando para o meio da roda. */
@@ -543,7 +591,7 @@ function onEvent(e: GameEvent) {
       sound.tick()
       break
     case 'shock':
-      for (const o of world.plan.house.objects) if (o.kind === 'disjuntor') world.view.startle(o.id)
+      for (const o of world.plot.objects) if (o.kind === 'disjuntor') world.view.startle(o.id)
       playAt('choque', state?.players.find((p) => p.id === e.who), 1.2)
       if (self) tumble(0.95)
       hint('choque', { who, wait: 900 })
@@ -593,14 +641,14 @@ function onEvent(e: GameEvent) {
       hint('reuniao', { wait: 1700 })
       break
     case 'clue': {
-      const clue = world.clues.find((c) => c.id === e.id)!
-      const asks = world.questions.find((q) => q.id === clue.question)!.label.toLowerCase()
+      const clue = world.plot.clues.find((c) => c.id === e.id)!
+      const asks = world.plot.questions.find((q) => q.id === clue.question)!.label.toLowerCase()
       sound.open()
       if (!self) ui.toast(`${who} pegou uma pista de ${asks}. Perguntem!`)
       break
     }
     case 'shared': {
-      const { label } = world.clues.find((c) => c.id === e.id)!
+      const { label } = world.plot.clues.find((c) => c.id === e.id)!
       if (!e.who) {
         ui.toast(`${label}: quem tinha a pista não voltou, e agora todos podem ler no caderno.`)
         break
@@ -624,17 +672,56 @@ function onEvent(e: GameEvent) {
       if (self) ui.shakeOff()
       hint('arca-errada', { who, wait: 1500 })
       break
+    case 'riot':
+      sound.play('pratos', self ? 1 : 0.7)
+      if (self) ui.riot()
+      hint('mesa-errada', { who, wait: 1200 })
+      break
+    case 'key':
+      world.view.startle('piano')
+      if (self) ui.heardKey(e.id!)
+      playAt(`bicho-${e.id}`, thing('piano'), self ? 1 : 0.8)
+      break
+    case 'tray':
+      sound.play('tintim', 0.35)
+      if (!self) ui.toast(`${who} pegou a bandeja. Quem anda do lado ajuda a segurar.`)
+      break
+    case 'crash':
+      playAt('cristal', { x: e.x ?? 0, z: e.z ?? 0, f: e.f ?? 0 }, 1.2)
+      hint('bandeja-caiu', { who, wait: 1200 })
+      break
+    case 'take':
+      sound.click()
+      if (!self) ui.toast(`${who} pegou ${place?.label ?? 'um ingrediente'}.`)
+      break
+    case 'burp':
+      world.view.startle('caldeirao')
+      playAt('arroto', thing('caldeirao'), 1.3)
+      hint('sopa-cuspiu', { who, wait: 1300 })
+      break
+    case 'plop':
+      playAt('plop', thing('caldeirao'), 1.2)
+      ui.toast(`Era isso mesmo! Entrou na sopa: ${place?.label ?? 'um ingrediente'}.`)
+      break
+    case 'tidy':
+      hint('arrumou')
+      break
   }
 }
+
+/** Os painéis de um enigma, quando não têm o nome dele. */
+const panelsOf: Record<string, string[]> = { luz: ['disjuntor'], mesa: ['lugares'], orquestra: ['gramofone', 'piano'] }
 
 function onSolved(id: string) {
   sound.open()
   holding = false
-  if (ui.panelKind === id || (id === 'luz' && ui.panelKind === 'disjuntor')) ui.closePanel()
+  if (ui.panelKind === id || panelsOf[id]?.includes(ui.panelKind)) ui.closePanel()
   if (id === 'luz') sound.play('luz-volta', 0.9)
   if (id === 'relogio') sound.play('cuco', 0.4)
+  if (id === 'brinde') sound.play('tintim', 1)
+  if (id === 'orquestra') ['vaca', 'galo', 'burro'].forEach((b, i) => setTimeout(() => sound.play(`bicho-${b}`, 0.5), i * 260)) // a orquestra inteira
   hint(`resolvido-${id}`, { loud: true, wait: 1100 })
-  if (told || !world!.clues.some((c) => c.puzzle === id)) return
+  if (told || !world!.plot.clues.some((c) => c.puzzle === id)) return
   told = true
   setTimeout(() => {
     if (!playing()) return
@@ -664,7 +751,13 @@ function release() {
 
 function drop() {
   const self = mine()
-  if (playing() && !state!.meeting && self?.peel && !self.closet && !self.hide) connection?.send({ t: 'drop' })
+  if (playing() && self && held(self)) connection?.send({ t: 'drop' })
+}
+
+/** O que a pessoa pode largar agora. */
+function held(self: PlayerState) {
+  if (self.closet || self.hide || state!.meeting) return ''
+  return self.peel ? 'a casca' : self.tray ? 'a bandeja' : self.item ? (thing(self.item)?.label ?? 'isto') : ''
 }
 
 const ray = new THREE.Raycaster()
@@ -679,7 +772,7 @@ function point() {
 
 const verbs: Record<Thing['kind'], (t: Thing) => string> = {
   livro: (t) => (world?.view.wasRead(t.id) ? 'Reler o livro' : 'Ler o livro'),
-  carta: (t) => (world?.view.wasRead(t.id) ? 'Reler a carta' : 'Ler a carta'),
+  carta: (t) => `${world?.view.wasRead(t.id) ? 'Reler' : 'Ler'} ${t.label.replace(/^um /, 'o ').replace(/^uma /, 'a ')}`,
   marca: (t) => (world?.view.wasRead(t.id) ? 'Rever o rabisco' : 'Ver o rabisco'),
   quadro: () => 'Ler o quadro',
   cofre: () => (solved.has('cofre') ? 'Ler o bilhete do cofre' : 'Abrir o cofre'),
@@ -690,7 +783,17 @@ const verbs: Record<Thing['kind'], (t: Thing) => string> = {
   pista: (t) => `Pegar ${t.label}`,
   porta: (t) => `Abrir ${t.label}`,
   fruteira: () => 'Comer uma banana',
-  caldeirao: () => 'Provar a sopa',
+  caldeirao: () => {
+    const item = thing(mine()?.item)
+    if (item) return `Jogar ${item.label} na sopa`
+    return world!.plot.letter === 'caldeirao' && book.voting && !book.letter ? 'Ler a carta do fundo' : 'Provar a sopa'
+  },
+  lugares: () => 'Arrumar os lugares',
+  gramofone: () => 'Girar o gramofone',
+  piano: () => 'Tocar o piano',
+  bandeja: () => 'Pegar a bandeja',
+  'mesa-posta': () => 'Servir o brinde',
+  ingrediente: (t) => `Pegar ${t.label}`,
   sino: () => 'Pegar o sino',
   esconderijo: (t) => `Esconder-se ${t.label}`,
   armario: (t) => `Soltar ${state?.players.find((p) => p.closet === t.id)?.name}`,
@@ -703,6 +806,9 @@ function offered(o: Thing) {
   if (o.kind === 'porta') return !world!.plan.isOpen(o.id)
   if (o.kind === 'pista') return book.clues.some((c) => c.id === o.id && c.out && !c.owner)
   if (o.kind === 'alavanca') return !solved.has('relogio')
+  if (o.kind === 'bandeja') return !solved.has('brinde') && !state?.players.some((p) => p.tray)
+  if (o.kind === 'mesa-posta') return !!mine()?.tray
+  if (o.kind === 'ingrediente') return !inHand(o.id) && !progress.pot?.includes(o.id)
   return true
 }
 
@@ -711,7 +817,7 @@ function findTarget() {
   let best: Thing | undefined
   let bestScore = 0.5
   const [fx, fz] = [-Math.sin(input.yaw), -Math.cos(input.yaw)]
-  for (const o of [...world!.plan.house.objects, ...finds]) {
+  for (const o of things().map(placeOf)) {
     if (o.f !== me.f || !offered(o)) continue
     const [dx, dz] = [o.x - me.x, o.z - me.z]
     const d = Math.hypot(dx, dz)
@@ -882,8 +988,9 @@ function advice(self: PlayerState, coming: number) {
 function listen(dt: number, self: PlayerState) {
   if (!state!.killer?.sniff) sniffed = false
   const level = self.hide ? voice.noise(dt) : undefined
-  ui.setNoise(level)
   const now = performance.now()
+  if (level !== undefined) ui.setMeter('Seu barulho', level)
+  else ui.setMeter('A bandeja', self.tray ? (self.sway ?? 0) / 0.7 : undefined) // a barra cheia é a hora de cair
   if (level === undefined || !state!.killer || !voice.gaveAway || now - noiseAt < 700) return
   noiseAt = now
   connection?.send({ t: 'noise' })
@@ -901,7 +1008,7 @@ function drawHud(self: PlayerState) {
   if (coming && coming !== counted) sound.play('batida', 0.2 + 0.8 * (1 - s.coming / 10) ** 2) // cada batida mais alta que a anterior
   counted = coming
   ui.countdown(coming)
-  ui.setPeel(self.peel && !self.closet && !self.hide && !s.meeting)
+  ui.setHeld(held(self))
   ui.updateShelters(shelters(self))
   ui.updateHud({
     left: s.left,
@@ -914,6 +1021,7 @@ function drawHud(self: PlayerState) {
     hidden: !!self.hide,
   })
   if (ui.panelKind === 'relogio') ui.updateClock(s.hands, s.lever && s.lever !== you ? nameOf(s.lever) : '')
+  if (ui.panelKind === 'piano') ui.updatePiano(s.disc ? nameOf(s.disc) : '')
 }
 
 let last = performance.now()
@@ -927,13 +1035,16 @@ function frame(now: number) {
     if (!self.closet && !self.hide) walk(dt)
     drawHud(self)
     listen(dt, self)
+    layItems()
   }
   placeCamera(dt)
   const { view, plan, look, hides } = world
-  view.update(dt, { me, dark: state.dark, lever: state.lever !== 0, hands: state.hands, done: solved, doors: progress.doors })
+  view.update(dt, { me, dark: state.dark, lever: state.lever !== 0, hands: state.hands, done: solved, doors: progress.doors, disc: !!state.disc, tray: state.players.some((p) => p.tray) })
   people.draw(dt, state.phase, you, plan, look, (f) => view.sees(f))
   drawKiller(dt)
-  peels.draw(state.phase === 'playing' ? state.peels : [], state.phase === 'playing' && !!self?.peel && !self.closet && !self.hide, plan, (f) => view.sees(f))
+  peels.draw(state.phase === 'playing' ? state.peels : [], plan, (f) => view.sees(f))
+  hands.draw(dt, state.phase === 'playing' && self && !self.closet && !self.hide ? self : emptyHands)
+  sound.rattle(state.phase === 'playing' && self?.tray ? (self.sway ?? 0) : 0)
   hides.draw(dt, state, me)
   pointers.draw(dt)
   voice.place(state.players, me, input.yaw, state.phase === 'playing')
