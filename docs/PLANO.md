@@ -29,7 +29,7 @@ O teste com três pessoas em casas diferentes fica para quando a família puder.
 
 **Por que a casa cresce antes dos móveis.** RB achou a casa pequena, com um pavimento só. Fechar a planta em blocos primeiro sai de graça, mostra o tamanho certo e diz quais móveis cada cômodo pede. Só então vale gastar no Tripo.
 
-**Quanto dá para gastar.** Os créditos são estimativa pela tabela do Tripo, no Smart Mesh P2: cerca de 130 por personagem com esqueleto e 110 por móvel. Dos 3.950, os seis personagens levam uns 780. Os quatro primeiros móveis levaram uns 440, os cinco objetos seguintes, uns 550, e os dez móveis dos cômodos, uns 1.100. RB comprou mais, e o saldo foi a 2.080. Os quinze móveis do hotel levaram uns 1.540, então restam uns 540: dá para mais 4 peças.
+**Quanto dá para gastar.** Os créditos são estimativa pela tabela do Tripo, no Smart Mesh P2: cerca de 130 por personagem com esqueleto e 110 por móvel. Dos 3.950, os seis personagens levam uns 780. Os quatro primeiros móveis levaram uns 440, os cinco objetos seguintes, uns 550, e os dez móveis dos cômodos, uns 1.100. RB comprou mais, e o saldo foi a 2.080. Os quinze móveis do hotel levaram uns 1.540. Os últimos 540 foram para cinco peças que as duas casas usam (caldeira, cristaleira, mesa, bancada e barris), e delas saíram, sem gastar, a mesa de jantar, o aparador e a despensa. **Os créditos acabaram.** Continuam em formas simples, sobretudo na mansão: estantes, adega, baú, manequins, caixas, biombo, pia e vaso.
 
 **ElevenLabs.** Restam cerca de 50.000 créditos. Os dois enredos novos da mansão e o hotel inteiro, com quatro enredos, música, efeitos e quase 200 falas, custaram uns 7.500.
 

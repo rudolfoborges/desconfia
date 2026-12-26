@@ -13,7 +13,6 @@ const dark = () => paint(color.woodDark)
 const light = () => paint(color.woodLight)
 const gold = () => paint(color.mustard, 0.15)
 const bone = () => paint(color.bone)
-const iron = () => paint(color.iron)
 const hole = () => paint(0x160d1c)
 
 export type Maker = (w: number, h: number, d: number, g: THREE.Group) => void
@@ -24,14 +23,11 @@ function candle(g: THREE.Group, x: number, y: number, z: number) {
   g.add(stick, part(new THREE.ConeGeometry(0.03, 0.1, 5), flame, [x + 0.01, y + 0.375, z]))
 }
 
-function legs(g: THREE.Group, w: number, h: number, d: number, inset = 0.1, thick = 0.06) {
-  for (const x of [-1, 1]) for (const z of [-1, 1]) g.add(part(tube(thick, thick * 0.65, h, 5), light(), [x * (w / 2 - inset), h / 2, z * (d / 2 - inset)]))
-}
-
-const table: Maker = (w, h, d, g) => {
-  g.add(part(box(w, 0.08, d), wood(), [0, h - 0.04, 0]), part(box(w - 0.16, 0.14, d - 0.16), dark(), [0, h - 0.15, 0]))
-  legs(g, w, h - 0.1, d)
-  candle(g, w / 2 - w * 0.1, h, 0) // na ponta, para sobrar lugar para um livro
+/** O modelo esticado até a medida que a planta pede. Só serve para o que não tem nada redondo. */
+function stretched(name: string, x: number, z: number) {
+  const o = piece(name)
+  o.scale.set(x, 1, z)
+  return o
 }
 
 let seed = 7
@@ -79,20 +75,22 @@ function shelves(w: number, h: number, d: number, g: THREE.Group, free: boolean)
   return rows
 }
 
-function barrel(g: THREE.Group, x: number, y: number, z: number, r: number, h: number, open = false) {
-  g.add(
-    part(tube(r * 0.86, r, h / 2, 9), wood(), [x, y + h * 0.75, z]),
-    part(tube(r, r * 0.86, h / 2, 9), wood(), [x, y + h * 0.25, z]),
-    part(tube(r * 0.95, r * 0.95, 0.06, 9), iron(), [x, y + h * 0.78, z]),
-    part(tube(r * 0.95, r * 0.95, 0.06, 9), iron(), [x, y + h * 0.22, z]),
-    part(tube(r * 0.78, r * 0.78, 0.03, 9), open ? hole() : light(), [x, y + h + 0.005, z]),
-  )
-}
-
 export const makers: Record<string, Maker> = {
   ...hotelFurniture,
-  mesa: table,
-  aparador: table,
+
+  mesa(w, h, d, g) {
+    // Conforme a parede mais perto, o comprimento vem em w ou em d.
+    const along = w >= d
+    const table = along ? stretched('mesa', w / 1.8, d / 1.2) : stretched('mesa', d / 1.8, w / 1.2)
+    if (!along) table.rotation.y = Math.PI / 2
+    g.add(table)
+    candle(g, w * 0.4, h, 0) // na ponta, para sobrar lugar para um livro
+  },
+
+  aparador(w, h, _d, g) {
+    g.add(piece('aparador'))
+    candle(g, w * 0.4, h, 0)
+  },
 
   sofa: whole('sofa'),
 
@@ -117,8 +115,7 @@ export const makers: Record<string, Maker> = {
   },
 
   'mesa-jantar'(w, h, d, g) {
-    g.add(part(box(w, 0.08, d), wood(), [0, h - 0.04, 0]), part(box(w * 0.94, 0.02, 0.5), paint(color.wine), [0, h + 0.01, 0]))
-    legs(g, w, h - 0.08, d, 0.16, 0.09)
+    g.add(piece('mesa-jantar'), part(box(w * 0.94, 0.02, 0.5), paint(color.wine), [0, h + 0.01, 0]))
     for (const x of [-1.2, 0, 1.2]) candle(g, x, h, 0)
     for (const x of [-1.6, -0.6, 0.6, 1.6]) {
       for (const z of [-1, 1]) {
@@ -132,13 +129,7 @@ export const makers: Record<string, Maker> = {
     }
   },
 
-  cristaleira(w, h, d, g) {
-    shelves(w, h, d, g, false)
-    for (let i = 0; i < 26; i++) {
-      const [x, row] = [-w / 2 + 0.25 + (i % 13) * ((w - 0.5) / 12), 1 + Math.floor(i / 13)]
-      g.add(part(tube(0.08, 0.05, 0.14, 7), i % 5 ? bone() : gold(), [x, 0.16 + row * ((h - 0.1) / Math.floor(h / 0.5)), 0.05]))
-    }
-  },
+  cristaleira: whole('cristaleira'),
 
   piano(w, h, d, g) {
     g.add(piece('piano'))
@@ -146,28 +137,21 @@ export const makers: Record<string, Maker> = {
     g.add(part(ball(0.14), bone(), [-0.5, h + 0.13, -d * 0.2]), part(box(0.5, 0.36, 0.02), bone(), [0, 0.76, 0.27], [-0.1, 0, 0]))
   },
 
-
   bancada(w, h, d, g) {
-    g.add(part(box(w - 0.08, h - 0.08, d - 0.08), wood(), [0, (h - 0.08) / 2, 0]), part(box(w, 0.08, d), paint(0x8d8496), [0, h - 0.04, 0]))
-    for (let x = -w / 2 + 0.4; x < w / 2 - 0.2; x += 0.8) for (const z of [-1, 1]) g.add(part(ball(0.035, 0), gold(), [x, h * 0.62, z * (d / 2 - 0.02)]))
+    g.add(stretched('bancada', w / 2.6, d))
     g.add(part(tube(0.16, 0.1, 0.14, 8), paint(color.bottle), [-w / 4, h + 0.07, 0]), part(ball(0.09), paint(0xb9552c), [-w / 4, h + 0.16, 0]), part(box(0.36, 0.03, 0.22), light(), [w / 4, h + 0.02, 0.05], [0, 0.4, 0]))
   },
 
   despensa(w, h, d, g) {
-    g.add(part(box(w, h, d - 0.06), wood(), [0, h / 2, -0.03]), part(box(w + 0.06, 0.1, d + 0.06), light(), [0, h - 0.05, 0]))
-    for (const x of [-1, 1]) {
-      g.add(part(box(w / 2 - 0.05, h - 0.3, 0.05), light(), [x * (w / 4), h / 2 - 0.03, d / 2 - 0.02]))
-      g.add(part(box(w / 2 - 0.24, 0.7, 0.02), hole(), [x * (w / 4), h * 0.68, d / 2 + 0.01]), part(ball(0.04, 0), gold(), [x * 0.07, 1.05, d / 2 + 0.04]))
-      for (const y of [-0.18, 0, 0.18]) g.add(part(box(w / 2 - 0.24, 0.03, 0.02), light(), [x * (w / 4), h * 0.68 + y, d / 2 + 0.02]))
-    }
+    g.add(stretched('despensa', w / 1.45, d / 1.25))
     for (const x of [-0.3, 0.1, 0.35]) g.add(part(tube(0.1, 0.1, 0.24, 7), paint(color.bottle), [x, h + 0.12, 0]))
   },
 
   cama: whole('cama'),
 
   criado(w, h, d, g) {
-    g.add(part(box(w, h, d), wood(), [0, h / 2, 0]), part(box(w + 0.05, 0.04, d + 0.05), light(), [0, h, 0]), part(box(w - 0.12, 0.2, 0.02), light(), [0, h * 0.62, d / 2 + 0.01]), part(ball(0.03, 0), gold(), [0, h * 0.62, d / 2 + 0.035]))
-    candle(g, -w / 2 + 0.14, h + 0.02, -d / 2 + 0.14)
+    g.add(stretched('criado-hotel', w / 0.55, d / 0.55))
+    candle(g, -w / 2 + 0.14, h, -d / 2 + 0.14)
   },
 
   penteadeira(_w, _h, _d, g) {
@@ -242,21 +226,13 @@ export const makers: Record<string, Maker> = {
     }
   },
 
-  caldeira(w, h, d, g) {
-    const rust = paint(0x6e4436)
-    g.add(part(tube(d * 0.48, d * 0.52, h - 0.4, 10), iron(), [0, h / 2 - 0.1, 0]), part(new THREE.SphereGeometry(d * 0.48, 10, 4, 0, Math.PI * 2, 0, Math.PI / 2), rust, [0, h - 0.4, 0]))
-    for (const y of [0.5, 1.4]) g.add(part(tube(d * 0.55, d * 0.55, 0.1, 10), rust, [0, y, 0]))
-    g.add(part(box(0.56, 0.4, 0.1), rust, [0, 0.75, d * 0.5]), part(box(0.4, 0.08, 0.04), paint(0xff7a3c, 0.9), [0, 0.8, d * 0.56]), part(box(0.4, 0.08, 0.04), paint(0xff7a3c, 0.9), [0, 0.67, d * 0.56]))
-    // Mostradores que parecem uma cara de sono.
-    for (const x of [-0.22, 0.22]) g.add(part(tube(0.13, 0.13, 0.05, 10), bone(), [x, 1.62, d * 0.45], [Math.PI / 2, 0, 0]), part(box(0.02, 0.1, 0.02), hole(), [x, 1.6, d * 0.48], [0, 0, x * 2]))
-    for (const x of [-1, 1]) g.add(part(tube(0.1, 0.1, 3.2 - 1.1, 7), rust, [x * (w / 2 - 0.12), 1.1 + (3.2 - 1.1) / 2, -0.1]), part(tube(0.1, 0.1, 0.4, 7), rust, [x * (w / 2 - 0.3), 1.1, -0.1], [0, 0, Math.PI / 2]))
+  caldeira(_w, _h, _d, g) {
+    g.add(piece('caldeira'))
+    // Os canos sobem dos tocos até o teto.
+    for (const x of [-0.88, 0.88]) g.add(part(tube(0.1, 0.1, 3.2 - 1.56, 7), paint(0x6e4436), [x, 1.56 + (3.2 - 1.56) / 2, -0.1]))
   },
 
-  barris(w, h, d, g) {
-    barrel(g, w * 0.02, 0, 0.12, 0.48, h * 0.9, true)
-    barrel(g, -w * 0.33, 0, -d * 0.28, 0.24, h * 0.6)
-    barrel(g, w * 0.36, 0, -d * 0.24, 0.24, h * 0.7)
-  },
+  barris: whole('barris'),
 
   pilar(w, h, d, g) {
     const stone = paint(0x4c4760)
