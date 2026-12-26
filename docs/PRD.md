@@ -223,7 +223,7 @@ A mentira nasce da conversa, e a resposta exige dedução. Está decidido que s�
 
 ## Segundo enredo: o jantar do general
 
-O general convidou seis pessoas para jantar, e uma delas não vai chegar à sobremesa. A casa é a mesma, mas o relógio, o cofre, os quadros de luz e a arca viram só decoração. O grupo segue a ordem de um jantar: sentar, ouvir música, brindar e tomar a sopa. Os detalhes são proposta.
+O general convidou seis pessoas para jantar, e uma delas não vai chegar à sobremesa. A casa é a mesma, mas o relógio, o cofre, os quadros de luz e a arca viram só decoração. O grupo segue a ordem de um jantar: sentar, ouvir música, brindar e tomar a sopa. Os detalhes são proposta, e já estão no jogo.
 
 ```mermaid
 flowchart TD
@@ -241,14 +241,15 @@ flowchart TD
 
 | Enigma | Como é | O que muda a cada partida | O que dá errado |
 | --- | --- | --- | --- |
-| Mesa | Fofocas espalhadas pela casa dizem quem não pode sentar perto de quem. Alguém arruma os lugares no plano, na escrivaninha do general | Os convidados, os lugares e as fofocas | Os convidados brigam, e voa prato |
-| Orquestra | O disco toca bichos, e só quem gira a manivela escuta. Essa pessoa imita, e a outra procura o mesmo som no piano, do outro lado da casa | A música e o som de cada tecla | Quem solta a manivela troca a música |
+| Mesa | Fofocas espalhadas pela casa dizem quem não pode sentar perto de quem. No plano da mesa, no quarto do general, alguém toca em dois convidados para trocar um pelo outro | Os convidados (de 4 a 6, conforme o grupo), os lugares e as fofocas | Os convidados brigam, e voa prato |
+| Orquestra | O disco toca de 4 a 6 bichos, e só quem gira a manivela escuta. Essa pessoa imita, e a outra procura o mesmo som em seis teclas sem nome, no piano, do outro lado da casa | A música e o som de cada tecla | Quem solta a manivela troca a música |
 | Brinde | Uma pessoa leva a bandeja, que balança a cada passo. Parar acalma, e ter alguém ao lado ajuda | O caminho, que depende das cascas de banana no chão | As taças caem, e outra bandeja aparece na adega |
-| Sopa | As páginas da receita são charadas. Cada pessoa carrega um ingrediente por vez | A receita, a ordem e onde está cada coisa | O caldeirão cospe o ingrediente e serve um gole a quem errou |
+| Sopa | As páginas da receita são charadas. Cada pessoa carrega um ingrediente por vez, à vista de todos, e há ingredientes que não entram na sopa | A receita, a ordem e onde está cada coisa | O caldeirão devolve o ingrediente ao lugar dele e serve um gole a quem errou |
 
 - **O assassino é organizado.** Antes de ir embora, ele devolve ao lugar tudo o que largaram pelo chão. Assim, o sabotador pode esconder um ingrediente, mas não por muito tempo.
 - **Há sempre um ingrediente no porão e outro no sótão**, para ninguém terminar a sopa antes de abrir as portas.
-- **Quem está com a bandeja e se esconde quebra as taças.** Quem é pego, escorrega ou corre também.
+- **Quem está com a bandeja e se esconde quebra as taças.** Quem é pego, escorrega ou larga a bandeja também. Correr balança quatro vezes mais do que andar, e ter alguém a menos de 2,6 m corta o balanço pela metade. Uma barra na tela mostra quanto falta para cair.
+- **Quem joga sem som também gira o disco.** Um botão mostra o barulho de cada bicho por escrito.
 
 O crime tem outras opções:
 

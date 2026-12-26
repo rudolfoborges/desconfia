@@ -12,7 +12,8 @@ Entre mais bonito, mais difícil e mais engraçado, vence o mais engraçado.
 
 - **O servidor guarda os segredos.** Código do cofre, hora certa, texto dos livros, pistas, papéis e tokens só saem do servidor para quem tem direito de ver. `TestSecretsStayOnTheServer` cobre isso; amplie o teste a cada segredo novo.
 - **A planta da casa vem do servidor.** O navegador desenha o que recebe. Depois de mover parede ou móvel, rode os testes: em cada cenário, eles conferem se tudo é alcançável, se a ronda do assassino está livre e se há esconderijo para todos.
-- **O que é de um cenário fica nos arquivos dele.** No servidor (`server/internal/game`): `mansion_house.go` tem planta, escadas, portas, esconderijos e rotas; `mansion_mystery.go` tem os textos dos enigmas; `mansion_crime.go` tem as opções e as pistas do crime; `mansion.go` junta tudo. No navegador, `web/src/mansion.ts` tem papel de parede, enfeites, luzes, a vista de dentro de cada esconderijo, o aviso de cada rota e o desenho de cada pista do crime (`clues`). Um cenário novo entra em `Scenarios` (`scenario.go`) e em `sceneries` (`scenarios.ts`) com o mesmo id.
+- **O que é de um cenário fica nos arquivos dele.** No servidor (`server/internal/game`), `mansion_house.go` tem planta, escadas, portas, esconderijos e rotas, e `mansion.go` junta a casa aos enredos dela. No navegador, `web/src/mansion.ts` tem papel de parede, enfeites, luzes, a vista de dentro de cada esconderijo e o aviso de cada rota. Um cenário novo entra em `Scenarios` (`scenario.go`) e em `sceneries` (`scenarios.ts`) com o mesmo id.
+- **O que é de um enredo fica nos arquivos dele.** Enredo é a história que se joga em uma casa: os enigmas, os objetos deles, o crime e as falas. No servidor são dois arquivos, como `mansion_dinner.go` (enigmas, objetos e crime) e `mansion_dinner_mystery.go` (sorteio e textos); no navegador, um, como `mansion-dinner.ts` (`props` são os objetos, `clues` são as pistas). Um enredo novo entra em `Plots` do cenário e em `plots` da mansão com o mesmo id. A regra de cada tipo de enigma fica à parte (`seats.go`, `band.go`), para outro enredo poder usar. O servidor escolhe o que o grupo jogou menos, pela conta que cada aparelho manda em `plays`.
 - **Toda posição leva o andar** (`f`: −1 porão, 0 térreo, 1 andar de cima, 2 sótão). A escada é uma rampa, e na metade dela a pessoa troca de andar. As regras de parede, escada e visão existem dos dois lados, em `house.go` e `web/src/plan.ts`: mexeu em uma, mexa na outra.
 - **Computador, celular e tablet são iguais.** Toda ação nova precisa funcionar com teclado e mouse e com toque, na tela deitada de um celular.
 - **A pista do crime é de quem pegou.** O texto só vai para essa pessoa (`notebook`, em `crime.go`), até a carta da arca ou a saída dela abrirem para todos. Pista nova precisa de um objeto na planta, do texto e do desenho, e `TestCluesLeaveOneAnswer` confere se ainda sobra uma resposta só.
@@ -41,6 +42,7 @@ O servidor segue Clean Architecture, a pedido do RB: cada camada só conhece a d
 
 - **Móvel com modelo do Tripo** entra por `piece()`, em `assets.ts`, com o GLB já em metros, frente para +z e base no chão. O que se mexe precisa ser um nó separado, com a origem no eixo.
 - **Móvel parado** vai em `furniture.ts` (`whole('nome')`, quando é só o modelo); **o que se mexe** (relógio, cofre, porta, armário, caldeirão) vai em `gadgets.ts`, em um grupo com `userData.moves = true`. O resto da casa é fundido por andar em `bake.ts`, para o celular desenhar pouco.
+- **O que a pessoa carrega** (bandeja, ingrediente, banana) é desenhado em `carried.ts`, para ela e para os outros.
 - **Livro e carta vêm até a mão** de quem lê (`take()`, em `house.ts`). O que fica preso na parede leva `userData.fixed`.
 - **Luz custa caro no celular.** Só 3 luzes de verdade existem, e elas andam para os lustres mais próximos. Lustre novo entra com `lamp()`.
 - **Voz:** cada navegador liga direto para os outros (`voice.ts`), e o servidor só repassa os sinais. Os servidores STUN e TURN entram na variável `ICE` da API.
@@ -80,6 +82,10 @@ O script gera só o que falta em `web/public` e `modelos`. Para refazer um asset
 Falas de personagem ficam em `web/src/lines.json`, que alimenta a legenda e a voz. O campo `by` diz quem fala; sem ele, é o assassino. As dicas do mordomo começam com `dica-`: no navegador, use `hint()`; no servidor, `g.note()`.
 
 As falas `lugar-*` dizem o cômodo de cada esconderijo e tocam em sequência no apagão (`narrateAll`, em `audio.ts`). O nome vem de `rooms`, em `mansion.ts`: cômodo novo com esconderijo precisa dos dois. `tools/assets.mjs` corta o silêncio delas (`trim`), para a lista caber nos 10 segundos.
+
+## Git
+
+O repositório no GitHub é **público**: confira cada commit antes de mandar, porque chave, token e dado pessoal ficam fora dele. RB deixou o Git por conta de quem programa, sem precisar aprovar PR.
 
 ## Publicar
 
