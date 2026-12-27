@@ -42,7 +42,7 @@ func main() {
 
 	store, err := openStore()
 	if err != nil {
-		fail("não abriu o banco", err)
+		fail("could not open the database", err)
 	}
 	hub := rooms.NewHub(cfg, store)
 	handler := transport.NewHandler(hub, transport.Options{WebDir: *web, ICE: list(*ice), Origins: list(*origins)})
@@ -53,7 +53,7 @@ func main() {
 	go func() {
 		slog.Info("(Des)Confia no ar", "endereco", *addr)
 		if err := server.ListenAndServe(); !errors.Is(err, http.ErrServerClosed) {
-			fail("o servidor não ficou no ar", err)
+			fail("the server did not stay up", err)
 		}
 	}()
 	<-quit.Done()

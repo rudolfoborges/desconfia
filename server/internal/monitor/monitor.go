@@ -26,7 +26,7 @@ func Start(dsn string) (stop func()) {
 	err := sentry.Init(options(dsn))
 	slog.SetDefault(slog.New(&handler{Handler: text, sent: &sent{at: map[string]time.Time{}}}))
 	if err != nil {
-		slog.Warn("sem Sentry", "erro", err)
+		slog.Warn("no Sentry", "erro", err)
 	}
 	return func() { sentry.Flush(2 * time.Second) }
 }
@@ -34,7 +34,7 @@ func Start(dsn string) (stop func()) {
 func options(dsn string) sentry.ClientOptions {
 	return sentry.ClientOptions{
 		Dsn:         dsn,
-		ServerName:  "servidor", // otherwise it is the name of the machine
+		ServerName:  "backend", // otherwise it is the name of the machine
 		Release:     os.Getenv("RAILWAY_DEPLOYMENT_ID"),
 		Environment: os.Getenv("RAILWAY_ENVIRONMENT_NAME"),
 	}
@@ -49,7 +49,7 @@ func Guard(next http.Handler) http.Handler {
 				return
 			}
 			if err != http.ErrAbortHandler {
-				slog.Error("uma rota falhou", "rota", r.Pattern, "erro", err)
+				slog.Error("a route broke", "route", r.Pattern, "erro", err)
 			}
 			panic(http.ErrAbortHandler)
 		}()

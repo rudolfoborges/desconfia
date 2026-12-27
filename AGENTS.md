@@ -5,7 +5,7 @@ Escape room 3D no navegador para 2 a 6 pessoas. O [PRD](docs/PRD.md) é a fonte 
 ## Idioma
 
 - **Em português do Brasil:** tudo o que a pessoa lê ou ouve no jogo, os documentos e as mensagens de commit.
-- **Em inglês, tudo o que for novo no projeto:** código, comentários, testes, ids e nomes de arquivos e assets (imagens, sons, modelos).
+- **Em inglês, tudo o que for novo no projeto:** código, comentários, testes, ids, mensagens de log, nomes de arquivos e assets (imagens, sons, modelos) e os nomes que damos em ferramentas de fora, como os projetos do Sentry.
 - **O que já está em português fica como está.** Os ids antigos vão nas salas guardadas no banco, e trocar um deles estraga partida em andamento. Prefixo de que o código depende, como `dica-` e `lugar-`, continua, e só o resto do nome vem em inglês: `dica-cabin-locked`.
 
 ## Como escolher

@@ -112,7 +112,7 @@ npm --prefix web run publica
 
 Se a mudança mexer nas mensagens entre os dois, publique a API primeiro.
 
-**Erros no Sentry.** O que quebra no servidor e no aparelho de quem joga vai para o Sentry, no plano grátis. Os dois endereços abaixo só dão direito a mandar erro, não a ler:
+**Erros no Sentry.** O que quebra no servidor e no aparelho de quem joga vai para o Sentry, na organização `desconfia`, no plano grátis: o projeto `backend` é a API, e o `game`, a página. Os dois endereços abaixo só dão direito a mandar erro, não a ler:
 
 | Onde | Variável | Sem ela |
 | --- | --- | --- |

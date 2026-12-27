@@ -42,21 +42,21 @@ func TestOnlyErrorsGoToSentry(t *testing.T) {
 	slog.Info("sala retomada", "sala", "ABCDE")
 	slog.Warn("sala guardada não serve mais", "sala", "ABCDE")
 	if len(*events) != 0 {
-		t.Fatalf("%d eventos, e nenhum era erro", len(*events))
+		t.Fatalf("%d events, and none of them was an error", len(*events))
 	}
 	slog.With("sala", "ABCDE").Error("não gravou a sala", "erro", errors.New("sem banco"))
 	if len(*events) != 1 {
-		t.Fatalf("%d eventos, quero 1", len(*events))
+		t.Fatalf("%d events, want 1", len(*events))
 	}
 	e := (*events)[0]
 	if x := e.Exception[0]; x.Type != "não gravou a sala" || x.Value != "sem banco" || e.Tags["room"] != "ABCDE" {
-		t.Errorf("evento %q: %q, sala %q", x.Type, x.Value, e.Tags["room"])
+		t.Errorf("event %q: %q, room %q", x.Type, x.Value, e.Tags["room"])
 	}
 	if f := last(e); f.Function != "TestOnlyErrorsGoToSentry" {
-		t.Errorf("a pilha termina em %s, e não em quem escreveu o erro", f.Function)
+		t.Errorf("the stack ends in %s, and not where the error was written", f.Function)
 	}
-	if e.ServerName != "servidor" {
-		t.Errorf("o nome da máquina foi junto: %q", e.ServerName)
+	if e.ServerName != "backend" {
+		t.Errorf("the name of the machine went along: %q", e.ServerName)
 	}
 }
 
@@ -67,11 +67,11 @@ func TestSameFailureWaits(t *testing.T) {
 	}
 	slog.Error("não gravou a sala", "sala", "FGHIJ", "erro", "sem banco")
 	if len(*events) != 2 {
-		t.Errorf("%d eventos, quero um por sala", len(*events))
+		t.Errorf("%d events, want one per room", len(*events))
 	}
 	s, now := &sent{at: map[string]time.Time{}}, time.Now()
 	if !s.first("a", now) || s.first("a", now.Add(quiet-1)) || !s.first("a", now.Add(quiet)) {
-		t.Error("a mesma falha precisa voltar a ser enviada depois da espera")
+		t.Error("the same failure must be sent again after the wait")
 	}
 }
 
@@ -84,19 +84,19 @@ func TestGuardReportsARouteThatBroke(t *testing.T) {
 	func() {
 		defer func() {
 			if err := recover(); err != http.ErrAbortHandler {
-				t.Errorf("saiu %v, e o net/http escreveria a falha outra vez", err)
+				t.Errorf("got %v, and net/http would write the failure again", err)
 			}
 		}()
 		Guard(mux).ServeHTTP(httptest.NewRecorder(), httptest.NewRequest("GET", "/broken/secret?token=secret", nil))
 	}()
 	if len(*events) != 1 {
-		t.Fatalf("%d eventos, quero 1", len(*events))
+		t.Fatalf("%d events, want 1", len(*events))
 	}
 	e := (*events)[0]
 	if f := last(e); f.Function != "explode" {
-		t.Errorf("a pilha termina em %s, e não onde quebrou", f.Function)
+		t.Errorf("the stack ends in %s, and not where it broke", f.Function)
 	}
-	if route := e.Tags["rota"]; route != "GET /broken/{code}" || strings.Contains(route, "secret") {
-		t.Errorf("rota %q", route)
+	if route := e.Tags["route"]; route != "GET /broken/{code}" || strings.Contains(route, "secret") {
+		t.Errorf("route %q", route)
 	}
 }
