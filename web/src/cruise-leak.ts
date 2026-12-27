@@ -1,7 +1,8 @@
 import * as THREE from 'three'
-import { ease, moving } from './gadgets'
+import { piece } from './assets'
+import { ease, hinged, moving } from './gadgets'
 import { ball, box, paint, part, tube } from './models'
-import { dark, gold, iron, lettering } from './props'
+import { iron, lettering } from './props'
 import type { Prop } from './scenarios'
 import type { Thing } from './types'
 
@@ -58,15 +59,11 @@ export function hole(g: THREE.Group, o: Thing): Prop {
 export function pump(g: THREE.Group, o: Thing): Prop {
   const body = new THREE.Group()
   body.rotation.y = -Math.PI / 2 // its back is to the wall of the hold
-  body.add(part(box(0.9, 0.12, 0.7), dark(), [0, 0.06, 0]), part(tube(0.26, 0.3, 0.8, 11), paint(0xb23350, 0.1), [0, 0.5, 0]), part(tube(0.29, 0.29, 0.08, 11), gold(), [0, 0.9, 0]), part(tube(0.05, 0.05, 0.4, 7), iron(), [0, 1.08, 0]))
-  body.add(part(tube(0.08, 0.08, 1.9, 8), iron(), [-0.34, 1, -0.24]), part(tube(0.08, 0.08, 0.5, 8), iron(), [-0.34, 1.95, -0.05], [Math.PI / 2, 0, 0]))
-  const sign = lettering('Segure e sue', 0.62, 0.16, { back: '#e9e4ee', front: '#23365c' })
-  sign.position.set(0, 0.5, 0.31)
-  body.add(sign)
+  const sign = lettering('Segure e sue', 0.5, 0.16, { back: '#e9e4ee', front: '#23365c' })
+  sign.position.set(0, 0.5, 0.295)
+  body.add(piece('bilge-pump'), sign)
   g.add(body)
-  const beam = moving(body, 0, 1.28, 0)
-  beam.add(part(box(1.5, 0.07, 0.07), iron()))
-  for (const s of [-1, 1]) beam.add(part(tube(0.035, 0.035, 0.34, 7), paint(0xeab13c, 0.3), [s * 0.74, 0, 0], [Math.PI / 2, 0, 0]))
+  const beam = hinged(body, 'bilge-pump', 'beam')
   const sea = new THREE.MeshLambertMaterial({ color: 0x2f8fae, emissive: 0x14506a, emissiveIntensity: 0.7, transparent: true, opacity: 0.62, depthWrite: false })
   const [w, d] = [HOLD.x2 - HOLD.x1, HOLD.z2 - HOLD.z1]
   const water = moving(g, (HOLD.x1 + HOLD.x2) / 2 - o.x, 0, (HOLD.z1 + HOLD.z2) / 2 - o.z)

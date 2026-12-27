@@ -420,7 +420,7 @@ Nos três, o primeiro enigma abre o andar de serviço, o segundo abre a sala da 
 
 ## Terceiro cenário: o cruzeiro
 
-O *Inafundável II* faz a sua primeira viagem, e a tripulação muda de assunto quando alguém pergunta do *Inafundável I*. O mar está bravo, o porto está longe, e o assassino embarcou com pacote completo. O navio e os quatro enredos estão decididos, e os detalhes são proposta. A planta em blocos e a onda estão no ar desde 27/12/2026. Os quatro enredos também estão no ar desde esse dia, e o provisório saiu do sorteio. Os móveis só do navio continuam em blocos.
+O *Inafundável II* faz a sua primeira viagem, e a tripulação muda de assunto quando alguém pergunta do *Inafundável I*. O mar está bravo, o porto está longe, e o assassino embarcou com pacote completo. O navio e os quatro enredos estão decididos, e os detalhes são proposta. A planta em blocos e a onda estão no ar desde 27/12/2026. Os quatro enredos também estão no ar desde esse dia, e o provisório saiu do sorteio. Os móveis só do navio, que eram blocos, viraram modelos também em 27/12/2026. Falta a música.
 
 | Piso | Cômodos |
 | --- | --- |
@@ -535,7 +535,7 @@ O que muda a cada partida é sorteado, como nos outros cenários: onde está o b
 
 ### Móveis e custo do navio
 
-O navio aproveita o que já existe: armário, mesa, cadeira, balcão, bancada, fogão, freezer, piano, barris, malas, prateleira e banco. São 14 modelos novos, por estimativa de 110 créditos cada:
+O navio aproveita o que já existe: armário, mesa, cadeira, balcão, bancada, fogão, freezer, piano, barris, malas, prateleira e banco. São 14 modelos novos, todos no jogo, por estimativa de 110 créditos cada:
 
 | Modelo | Arquivo | Para quê |
 | --- | --- | --- |
@@ -554,7 +554,8 @@ O navio aproveita o que já existe: armário, mesa, cadeira, balcão, bancada, f
 | Bar do convés | `deck-bar` | Convés |
 | Espreguiçadeira | `deck-chair` | Convés |
 
-- **Tripo:** uns 1.540 créditos. Dos 2.000 que RB já colocou, sobram uns 460 para refazer o que sair ruim ou fazer mais quatro peças.
+- **Tripo:** uns 1.540 créditos, com uma geração por peça. Dos 2.000 que RB colocou, sobram uns 460, que dão para mais quatro peças.
+- **Peso:** as 14 peças somam 1,2 MB para baixar. O navio pede até 18% menos chamadas de desenho do que pedia com os blocos.
 - **ElevenLabs:** de 5 a 7 mil créditos, dos cerca de 50 mil que restam.
 - **Ordem:** a planta em blocos e a onda vêm primeiro e não gastam nada. Os modelos só começam depois que RB andar pelo navio e gostar do balanço.
 

@@ -1,9 +1,10 @@
 import * as THREE from 'three'
+import { piece } from './assets'
 import { waterAt } from './cruise-sea'
-import { ease, moving } from './gadgets'
+import { ease, hinged, moving } from './gadgets'
 import { ball, box, paint, part, tube } from './models'
 import { STORY } from './plan'
-import { blob, dark, gold, ink, iron, lettering, pale, wood } from './props'
+import { blob, gold, ink, iron, lettering } from './props'
 import type { Prop } from './scenarios'
 import type { Lookout, Thing } from './types'
 
@@ -91,16 +92,12 @@ function gull(g: THREE.Object3D) {
 }
 
 export function helm(g: THREE.Group, o: Thing): Prop {
-  g.add(part(tube(0.2, 0.28, 0.14, 9), dark(), [-0.62, 0.07, 0]), part(tube(0.1, 0.14, 0.95, 8), wood(), [-0.62, 0.6, 0]), part(box(0.24, 0.24, 0.26), pale(), [-0.62, 1.12, 0]))
-  const wheel = moving(g, -0.44, 1.14, 0)
-  wheel.rotation.y = Math.PI / 2
-  const spin = new THREE.Group()
-  spin.add(part(new THREE.TorusGeometry(0.4, 0.035, 6, 20), pale()), part(tube(0.09, 0.09, 0.08, 10), gold(), [0, 0, 0], [Math.PI / 2, 0, 0]))
-  for (let i = 0; i < 8; i++) {
-    const a = (i * Math.PI) / 4
-    spin.add(part(tube(0.018, 0.026, 0.58, 6), i ? wood() : paint(0xe0533d, 0.3), [-Math.sin(a) * 0.29, Math.cos(a) * 0.29, 0], [0, 0, a]))
-  }
-  wheel.add(spin)
+  const stand = new THREE.Group()
+  stand.position.x = -0.62
+  stand.rotation.y = Math.PI / 2 // whoever steers looks at the bow
+  stand.add(piece('helm'))
+  g.add(stand)
+  const wheel = hinged(stand, 'helm', 'wheel')
   const dirt = moving(g)
   droppings(dirt, o)
   const bird = moving(g, 2.7 - o.x, 1.02, 7.8 - o.z)
@@ -137,7 +134,7 @@ export function helm(g: THREE.Group, o: Thing): Prop {
       update({ dt, time, things, done }) {
         const t = things.get(o.id)
         turned = ease(turned, (t?.x ?? 0) * 2.6, dt * 6)
-        spin.rotation.z = turned
+        wheel.rotation.z = turned
         const over = done.has('helm')
         dirt.visible = !over
         bird.position.y = 1.02 + Math.abs(Math.sin(time * 2.1)) * 0.02

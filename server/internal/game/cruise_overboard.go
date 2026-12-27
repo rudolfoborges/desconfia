@@ -55,9 +55,9 @@ var overboardPlot = Plot{
 		place(-1, "hole-7", kindHole, "o buraco", 14.2, 0, 10.4),
 		place(-1, "hole-8", kindHole, "o buraco", 19.4, 0, 4),
 
-		place(2, "whistle", kindClue, "o apito", 19.8, 1.21, 5),
+		place(2, "whistle", kindClue, "o apito", 20.6, 1.21, 5),
 		place(2, "buoy", kindClue, "a boia com recado", 14.4, 0.05, 2.6),
-		place(0, "napkin", kindClue, "o guardanapo", 15.6, 0.95, 10.7),
+		place(0, "napkin", kindClue, "o guardanapo", 15.3, 0.95, 10.42),
 		place(1, "ticket", kindClue, "o bilhete", 29.6, 0.96, 6.4),
 		place(-1, "label", kindClue, "a etiqueta", 21.2, 0.05, 4.4),
 		place(-1, "wrench", kindClue, "a chave inglesa", 13.6, 0.05, 6.4),

@@ -1,5 +1,5 @@
 import * as THREE from 'three'
-import { flame } from './furniture'
+import { piece } from './assets'
 import { ease, moving } from './gadgets'
 import { ball, box, paint, part, tube } from './models'
 import { bone, dark, gold, ink, iron, lettering } from './props'
@@ -15,21 +15,20 @@ const screen = (on: number, off: number) => {
 
 export function machine(g: THREE.Group, o: Thing): Prop {
   // It stands against the wall of the ship and looks at the port side.
-  g.add(part(box(0.92, 1.5, 0.42), paint(0x7a4a9c, 0.25), [0, 0.75, -0.3]), part(box(1.04, 0.12, 0.52), gold(), [0, 0.06, -0.28]), part(box(1.02, 0.34, 0.4), paint(0xb23350, 0.35), [0, 1.66, -0.3]))
-  const name = lettering('Karaokê 3000', 0.92, 0.25, { back: '#b23350', front: '#ffffff' })
-  name.position.set(0, 1.66, -0.09)
-  g.add(name)
-  for (let i = 0; i < 9; i++) g.add(part(ball(0.035), flame, [-0.48 + i * 0.12, 1.86, -0.12]))
-  for (const s of [-1, 1]) g.add(part(tube(0.15, 0.15, 0.04, 12), ink(), [s * 0.24, 0.42, -0.08], [Math.PI / 2, 0, 0]), part(tube(0.055, 0.055, 0.06, 8), iron(), [s * 0.24, 0.42, -0.07], [Math.PI / 2, 0, 0]))
+  const body = piece('karaoke')
+  body.position.z = -0.28
+  const name = lettering('Karaokê 3000', 0.84, 0.23, { back: '#b23350', front: '#ffffff' })
+  name.position.set(-0.045, 1.66, -0.065)
+  g.add(body, name)
   const glass = screen(0x4fc4ac, 0x17262b)
-  g.add(part(box(0.76, 0.5, 0.03), glass, [0, 1.12, -0.08]))
+  g.add(part(box(0.72, 0.48, 0.01), glass, [0, 1.125, -0.131]))
   const bars = Array.from({ length: 7 }, (_, i) => {
-    const b = moving(g, -0.27 + i * 0.09, 0.9, -0.055)
+    const b = moving(g, -0.27 + i * 0.09, 0.92, -0.122)
     b.add(part(box(0.06, 0.4, 0.012), paint([0xeab13c, 0xe79ab0, 0xf1e6cf][i % 3], 0.9), [0, 0.2, 0]))
     return b
   })
   const slot = lettering('Ficha: 1 alma', 0.34, 0.09, { back: '#eab13c' })
-  slot.position.set(0, 0.7, -0.085)
+  slot.position.set(0, 0.73, -0.13)
   g.add(slot)
 
   // The light that came through the trapdoor, and what the audience throws

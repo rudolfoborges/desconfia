@@ -23,7 +23,9 @@ export const image = (name: string) => need(images, name)
 export const model = (name: string) => need(models, name)
 /** Uma peça do modelo, pelo nome que ela tem no GLB. Os móveis já vêm em metros, de frente para +z. */
 export function piece(file: string, name = file) {
-  const found = model(file).getObjectByName(name)
+  // The loader renames a piece that has the name of the file, and leaves the original name in userData.
+  let found: THREE.Object3D | undefined
+  model(file).traverse((o) => { if (o.userData.name === name) found ??= o })
   if (!found) throw new Error(`${file}.glb não tem a peça ${name}`)
   return found.clone()
 }

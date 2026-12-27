@@ -1,4 +1,5 @@
 import * as THREE from 'three'
+import { piece } from './assets'
 import { waterAt } from './cruise-sea'
 import { ease, moving } from './gadgets'
 import { ball, box, paint, part, tube } from './models'
@@ -16,6 +17,8 @@ const HALF = (9 * Math.PI) / 180 // the same angle as beamHalf, in server/intern
 const FLOATERS = 7
 /** How far to the left of the person the lamp stands, out of the way of the eyes. The buoy hangs on the other side. */
 const ASIDE = -0.62
+/** The lamp is close to the eyes, and at full size it covers a third of the sea. */
+const SMALL = 0.85
 
 /** From the world to the group of an object on the deck. */
 const local = (o: Thing, x: number, y: number, z: number) => new THREE.Vector3(x - o.x, y - DECK * STORY, z - o.z)
@@ -91,14 +94,16 @@ const cast = [dummy, swimmer, mermaid, fisherman]
 
 /** The light, the wedge it opens in the dark and who shows up in it. */
 export function searchlight(g: THREE.Group, o: Thing): Prop {
-  g.add(part(tube(0.2, 0.26, 0.1, 9), dark(), [ASIDE, 0.05, 0]), part(tube(0.05, 0.07, 1.1, 7), iron(), [ASIDE, 0.6, 0]))
-  const head = moving(g, ASIDE, 1.38, 0)
-  head.add(part(tube(0.24, 0.17, 0.42, 11), gold(), [0, 0, 0.02], [-Math.PI / 2, 0, 0]), part(ball(0.17), iron(), [0, 0, 0.22]))
-  for (const s of [-1, 1]) head.add(part(box(0.04, 0.44, 0.08), iron(), [s * 0.27, -0.12, 0]), part(tube(0.022, 0.022, 0.22, 5), dark(), [s * 0.2, 0, 0.34], [Math.PI / 2, 0, 0]))
+  // The lamp fits between the arms of the fork, so the whole stand turns with it. The front of the model is the glass.
+  const stand = moving(g, ASIDE)
+  stand.scale.setScalar(SMALL)
+  const head = piece('searchlight', 'head')
+  head.rotation.x = 0.12
   const lens = new THREE.MeshBasicMaterial({ color: 0x5a5648 })
-  head.add(part(new THREE.CircleGeometry(0.21, 14), lens, [0, 0, -0.2], [0, Math.PI, 0]))
+  head.add(part(new THREE.CircleGeometry(0.19, 14), lens, [0, 0.0275, 0.28]))
+  stand.add(piece('searchlight'), head)
   const glow = new THREE.MeshBasicMaterial({ color: 0xffe9b0, transparent: true, opacity: 0, depthWrite: false, fog: false, side: THREE.DoubleSide, blending: THREE.AdditiveBlending })
-  const beam = moving(g, ASIDE, 1.38, 0)
+  const beam = moving(g, ASIDE, 1.38 * SMALL, 0)
   const cone = part(new THREE.ConeGeometry(Math.tan(HALF) * REACH, REACH, 18, 1, true).translate(0, -REACH / 2, 0), glow, [0, 0, 0], [Math.PI / 2, 0, 0])
   const tilt = new THREE.Group()
   tilt.rotation.x = -0.12 // down to the water
@@ -127,7 +132,8 @@ export function searchlight(g: THREE.Group, o: Thing): Prop {
         stain.position.copy(local(o, x, waterAt(x, z) + 0.45, z))
         stain.rotation.y = yaw
         // The lamp is not where the person is, so it turns a bit more to light the same place.
-        head.rotation.y = beam.rotation.y = Math.atan2(ASIDE - stain.position.x, -stain.position.z)
+        beam.rotation.y = Math.atan2(ASIDE - stain.position.x, -stain.position.z)
+        stand.rotation.y = beam.rotation.y + Math.PI
         stain.scale.set(1.5, 1, 6)
         for (const f of afloat) {
           const t = things.get(f.id)

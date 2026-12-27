@@ -1,4 +1,5 @@
 import * as THREE from 'three'
+import { piece } from './assets'
 import { ease, moving } from './gadgets'
 import { ball, box, paint, part, tube } from './models'
 import { dark, gold, ink, iron, lettering } from './props'
@@ -15,16 +16,6 @@ const [WIDE, THICK] = [0.42, 0.34] // of the giant cheese
 /** Where each lever takes the hook, on the floor plan. */
 export const ways: Record<string, [number, number]> = { 'crane-w': [-1, 0], 'crane-e': [1, 0], 'crane-n': [0, 1], 'crane-s': [0, -1] }
 const tints: Record<string, number> = { 'crane-w': 0xe0533d, 'crane-e': 0x4fc4ac, 'crane-n': 0xeab13c, 'crane-s': 0x8c9dff }
-
-function cheese(g: THREE.Object3D) {
-  const rind = () => paint(0xf2c14a, 0.3)
-  g.add(part(tube(WIDE, WIDE, THICK, 18), rind(), [0, THICK / 2, 0]), part(tube(WIDE + 0.008, WIDE + 0.008, 0.07, 18), paint(0xc2452f, 0.2), [0, THICK / 2, 0]))
-  const holes = () => paint(0xc98a24, 0.15)
-  for (const [x, z, r] of [[-0.2, 0.1, 0.07], [0.1, 0.22, 0.05], [0.22, -0.08, 0.075], [-0.08, -0.24, 0.055]]) g.add(part(tube(r, r, 0.012, 9), holes(), [x, THICK, z]))
-  for (let i = 0; i < 5; i++) g.add(part(ball(0.05), holes(), [Math.sin(i * 1.3) * (WIDE - 0.015), i % 2 ? 0.07 : 0.27, Math.cos(i * 1.3) * (WIDE - 0.015)]))
-  // The hat makes it a gentleman.
-  g.add(part(tube(0.17, 0.17, 0.018, 12), ink(), [0, THICK + 0.01, 0]), part(tube(0.11, 0.12, 0.17, 12), ink(), [0, THICK + 0.1, 0]), part(tube(0.123, 0.123, 0.04, 12), paint(0xb23350, 0.3), [0, THICK + 0.05, 0]))
-}
 
 function lever(g: THREE.Group, o: Thing): Prop {
   const turn = o.x < 20 ? Math.PI / 2 : -Math.PI / 2
@@ -61,12 +52,12 @@ function lever(g: THREE.Group, o: Thing): Prop {
 
 function claw(g: THREE.Group, o: Thing): Prop {
   // The button, on the crate
-  g.add(part(box(0.44, 0.5, 0.16), paint(0xeab13c, 0.2), [0, 1.16, 0]), part(tube(0.13, 0.13, 0.05, 12), iron(), [0, 1.2, -0.09], [Math.PI / 2, 0, 0]))
+  g.add(part(box(0.44, 0.5, 0.16), paint(0xeab13c, 0.2), [0, 1.38, 0]), part(tube(0.13, 0.13, 0.05, 12), iron(), [0, 1.42, -0.09], [Math.PI / 2, 0, 0]))
   const plate = lettering('Garra', 0.34, 0.11, { back: '#23365c', front: '#ffffff' })
-  plate.position.set(0, 1.0, -0.085)
+  plate.position.set(0, 1.22, -0.085)
   plate.rotation.y = Math.PI
   g.add(plate)
-  const knob = moving(g, 0, 1.2, -0.13)
+  const knob = moving(g, 0, 1.42, -0.13)
   knob.add(part(tube(0.095, 0.105, 0.06, 12), paint(0xe0533d, 0.5), [0, 0, 0], [Math.PI / 2, 0, 0]))
 
   // From here on, everything is in the coordinates of the ship.
@@ -104,7 +95,7 @@ function claw(g: THREE.Group, o: Thing): Prop {
   const wheels = [0, 1].map(() => {
     const spot = moving(hold)
     const body = moving(spot, 0, 0, 0)
-    cheese(body)
+    body.add(piece('giant-cheese')) // the hat makes it a gentleman
     spot.visible = false
     return { spot, body, x: 0, y: 0, z: 0, vy: 0, roll: 0, on: false }
   })
@@ -209,7 +200,7 @@ export function chute(g: THREE.Group): Prop {
   const lamp = new THREE.MeshLambertMaterial({ color: 0x2a4a35, emissive: 0x4fe08a, emissiveIntensity: 0 })
   g.add(part(ball(0.06), lamp, [0, 1.36, 0.88]))
   const load = moving(g)
-  cheese(load)
+  load.add(piece('giant-cheese'))
   let fall = 9
   return {
     turn: 0,

@@ -54,7 +54,7 @@ var rehearsalPlot = Plot{
 		place(-1, "panel-engine", kindPanel, "o quadro de luz das máquinas", 4.2, 1.4, 6.4),
 
 		place(0, "whistle", kindClue, "o apito", 17.2, 0.86, 1.6),
-		place(0, "napkin", kindClue, "o guardanapo", 15.6, 0.95, 10.7),
+		place(0, "napkin", kindClue, "o guardanapo", 15.3, 0.95, 10.42),
 		place(1, "ticket", kindClue, "o bilhete", 29.6, 0.96, 6.4),
 		place(2, "buoy", kindClue, "a boia", 16, 0.05, 3.2),
 		place(-1, "label", kindClue, "a etiqueta", 21.2, 0.05, 4.4),

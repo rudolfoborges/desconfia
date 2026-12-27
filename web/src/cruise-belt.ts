@@ -1,9 +1,10 @@
 import * as THREE from 'three'
+import { piece } from './assets'
 import { colors, contents } from './bags'
 import { flame } from './furniture'
 import { ease, moving } from './gadgets'
 import { ball, box, paint, part, tube } from './models'
-import { dark, gold, ink, iron, lettering } from './props'
+import { dark, gold, iron, lettering } from './props'
 import type { Prop } from './scenarios'
 import type { Thing, ThingState } from './types'
 
@@ -82,8 +83,9 @@ export function belt(g: THREE.Group, o: Thing): Prop {
   })
   // The bags come out of a tunnel and go into another.
   for (const [x, name] of [[right + 0.1, 'Raio X'], [left - 0.1, 'Porão']] as const) {
-    g.add(part(box(0.5, 0.12, 0.76), iron(), [x, 1.86, 0]), part(box(0.5, 0.7, 0.06), iron(), [x, 1.5, -0.35]), part(box(0.5, 0.7, 0.06), iron(), [x, 1.5, 0.35]), part(box(0.02, 0.6, 0.66), ink(), [x + (x > 0 ? 0.2 : -0.2), 1.5, 0]))
-    for (let i = 0; i < 5; i++) g.add(part(box(0.012, 0.42, 0.11), paint(0x3c3548), [x + (x > 0 ? -0.24 : 0.24), 1.6, -0.25 + i * 0.125]))
+    const tunnel = piece('x-ray', 'tunnel')
+    tunnel.position.set(x, 1.15, 0)
+    g.add(tunnel)
     for (const s of [-1, 1]) {
       const plate = lettering(name, 0.42, 0.13, { back: '#eab13c' })
       plate.position.set(x, 1.72, s * 0.385)
@@ -173,14 +175,11 @@ export function belt(g: THREE.Group, o: Thing): Prop {
 }
 
 export function scanner(g: THREE.Group): Prop {
-  const steel = () => paint(0x9fb0b8, 0.1)
-  g.add(part(box(0.9, 0.08, 0.42), steel(), [0, 0.86, 0.06]), part(box(0.8, 0.8, 0.34), iron(), [0, 0.43, 0.04]), part(box(0.82, 0.62, 0.32), paint(0xe8e2d2, 0.12), [0, 1.24, 0.02]))
   const glass = new THREE.MeshLambertMaterial({ color: 0x10241f, emissive: 0x4fe0b4, emissiveIntensity: 0.05 })
   g.add(part(box(0.6, 0.42, 0.02), glass, [-0.05, 1.27, 0.19]))
-  for (const y of [1.4, 1.27, 1.14]) g.add(part(tube(0.028, 0.028, 0.03, 8), gold(), [0.34, y, 0.19], [Math.PI / 2, 0, 0]))
-  const sign = lettering('Raio X de malas.\nNão olhe para o dentista.', 0.78, 0.2, { back: '#eab13c' })
-  sign.position.set(0, 0.62, 0.215)
-  g.add(sign, part(tube(0.01, 0.01, 0.4, 4), iron(), [0.28, 1.74, 0]), part(ball(0.03), paint(0xe0533d, 0.6), [0.28, 1.95, 0]))
+  const sign = lettering('Raio X de malas.\nNão olhe para o dentista.', 0.46, 0.13, { back: '#eab13c' })
+  sign.position.set(0.03, 0.73, 0.235)
+  g.add(piece('x-ray'), sign)
   const bars = Array.from({ length: 3 }, (_, i) => {
     const b = moving(g, -0.2 + i * 0.16, 1.25, 0.204)
     b.add(part(box(0.1, 0.13, 0.006), paint(0x9ff7d0, 0.9)), part(box(0.05, 0.03, 0.006), paint(0x9ff7d0, 0.9), [0, 0.08, 0]))

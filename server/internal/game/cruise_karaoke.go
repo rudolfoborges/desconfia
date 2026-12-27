@@ -52,7 +52,7 @@ var karaokePlot = Plot{
 		place(0, "fan", kindClue, "o leque", 7, 0.05, 4),
 		place(0, "setlist", kindClue, "o roteiro do show", 2.4, 0.86, 0.5),
 		place(0, "coaster", kindClue, "o porta-copos", 17.3, 0.86, 1.5),
-		place(2, "tab", kindClue, "a comanda", 21.1, 1.21, 5),
+		place(2, "tab", kindClue, "a comanda", 20.6, 1.21, 5),
 		place(-1, "cable", kindClue, "a etiqueta do fio", 13.8, 0.05, 9.4),
 		place(-1, "confetti", kindClue, "o saco de confete", 21.2, 0.05, 4.4),
 	},

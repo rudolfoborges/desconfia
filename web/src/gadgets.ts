@@ -48,6 +48,15 @@ export function moving(parent: THREE.Object3D, x = 0, y = 0, z = 0) {
   return g
 }
 
+/** A piece of a model that turns: the origin it brings from the file is its axis. */
+export function hinged(parent: THREE.Object3D, file: string, name: string) {
+  const p = piece(file, name)
+  const g = moving(parent, ...p.position.toArray())
+  p.position.set(0, 0, 0)
+  g.add(p)
+  return g
+}
+
 export const ease = (from: number, to: number, rate: number) => from + (to - from) * Math.min(1, rate)
 
 type Maker = (w: number, h: number, d: number, g: THREE.Group) => Gadget
@@ -107,10 +116,7 @@ export const gadgets: Record<string, Maker> = {
   },
 
   cofre(_w, _h, _d, g) {
-    const leaf = piece('cofre', 'porta')
-    const door = moving(g, ...leaf.position.toArray()) // a origem da porta fica na dobradiça
-    leaf.position.set(0, 0, 0)
-    door.add(leaf)
+    const door = hinged(g, 'cofre', 'porta')
     g.add(piece('cofre', 'corpo'))
     return { update: ({ dt, done }) => void (door.rotation.y = ease(door.rotation.y, done.has('cofre') ? -1.9 : 0, dt * 5)) }
   },
@@ -149,10 +155,7 @@ export const gadgets: Record<string, Maker> = {
     g.add(letter)
     // As rodinhas dos desenhos ficam na frente.
     for (let i = 0; i < 6; i++) g.add(part(tube(0.085, 0.085, 0.06, 8), i % 2 ? iron() : gold(), [-0.5 + i * 0.2, 0.32, 0.45], [Math.PI / 2, 0, 0]))
-    const top = piece('arca', 'tampa')
-    const lid = moving(g, ...top.position.toArray()) // a origem da tampa fica na dobradiça
-    top.position.set(0, 0, 0)
-    lid.add(top)
+    const lid = hinged(g, 'arca', 'tampa')
     let sneeze = 0
     return {
       startle: () => (sneeze = 1.4),
