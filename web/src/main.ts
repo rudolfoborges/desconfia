@@ -18,6 +18,7 @@ import { hanging } from './cruise-glasses'
 import { sight } from './cruise-helm'
 import { silly, surprise } from './cruise-stash'
 import { HideMarks, Pointers, shelterName } from './marks'
+import { Meter } from './meter'
 import { Connection, countPlay, createRoom, voiceServers } from './net'
 import type { CaseView } from './notebook'
 import { People } from './people'
@@ -2037,9 +2038,13 @@ function drawHud(self: PlayerState) {
   if (ui.panelKind === 'piano') ui.updatePiano(s.disc ? nameOf(s.disc) : '')
 }
 
+/** Only for whoever is building the game: the published page is built without it. */
+const meter = import.meta.env.MODE !== 'publicado' && new URLSearchParams(location.search).has('fps') ? new Meter(renderer) : null
+
 let last = performance.now()
 function frame(now: number) {
   requestAnimationFrame(frame)
+  meter?.begin(now)
   const dt = Math.min((now - last) / 1000, 0.05)
   last = now
   if (!world || !state) return
@@ -2070,6 +2075,7 @@ function frame(now: number) {
   voice.place(state.players, me, input.yaw, state.phase === 'playing')
   torch.intensity = state.phase === 'playing' ? (state.dark ? 9 + Math.sin(now / 60) : 11) : 5
   renderer.render(scene, camera)
+  meter?.end()
 }
 requestAnimationFrame(frame)
 

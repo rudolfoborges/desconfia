@@ -66,6 +66,20 @@ Vão depois de `go run .`, dentro de `server`:
 | `-ice stun:endereco:3478` | Servidores de apoio da voz, separados por vírgula | nenhum |
 | `-origens jogo.exemplo.com` | Endereços de página que podem usar esta API, separados por vírgula | só o próprio |
 
+## Ver o FPS
+
+Abra o jogo local com `?fps` no endereço, como em <http://localhost:8080/?fps>. Em um link de sala vale o mesmo: `/s/CODIGO?fps`, ou `/s/CODIGO?eu=2&fps`. O contador fica no canto de baixo e se renova a cada segundo:
+
+| Número | O que diz |
+| --- | --- |
+| fps | Quadros por segundo. O máximo é o da tela, em geral 60 |
+| pior quadro | O quadro mais demorado do segundo. Acima de 50 ms, dá para sentir o engasgo |
+| cálculo | Quanto o código do jogo gasta por quadro, sem contar a placa de vídeo. Em 60 fps, cabem 16 ms |
+| desenhos e triângulos | O que a placa de vídeo desenha por quadro |
+| formas na memória | Se só cresce de uma partida para outra, algo não foi descartado |
+
+O site publicado é montado sem ele.
+
 ## Desenvolver
 
 Com o servidor rodando, `npm run dev` dentro de `web` atualiza a tela a cada mudança.
