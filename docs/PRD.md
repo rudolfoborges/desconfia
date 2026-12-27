@@ -167,7 +167,11 @@ Os detalhes são proposta:
 
 ### Segundo cenário: hotel na neve
 
-RB escolheu um hotel isolado na neve para vir depois da mansão (decidido). As regras dele estão em [Segundo cenário: o hotel na neve](#segundo-cenário-o-hotel-na-neve). Três ideias ficam guardadas para um terceiro cenário: um trem noturno de luxo, um museu à noite e um navio na tempestade.
+RB escolheu um hotel isolado na neve para vir depois da mansão (decidido). As regras dele estão em [Segundo cenário: o hotel na neve](#segundo-cenário-o-hotel-na-neve).
+
+### Terceiro cenário: o cruzeiro
+
+RB escolheu um navio de cruzeiro que balança (decidido em 26/12/2026). A proposta está em [Terceiro cenário: o cruzeiro](#terceiro-cenário-o-cruzeiro-1) e espera a aprovação dele. Ficam guardados para depois um estúdio de novela em que o cenário gira, um trem noturno de luxo e um museu à noite.
 
 ## Primeiro cenário: crime à meia-noite
 
@@ -409,6 +413,115 @@ Nos três, o primeiro enigma abre o andar de serviço, o segundo abre a sala da 
 | Casamento | O noivo, a noiva, o padre, a sogra, o padrinho e a daminha | Recepção, cozinha, lavanderia, copa, quarto 105 e corredor | Buquê explosivo, arroz cru, véu comprido, discurso do tio, bolo de três dias e valsa sem fim |
 | Hóspede secreto | O gerente, a inspetora, o contador, a crítica, o encanador e o papagaio | Copa, restaurante, elevador, quarto 206, lavanderia e recepção | Travesseiro duro, chuveiro gelado, café requentado, toalha em forma de cisne, ar-condicionado assassino e pesquisa de satisfação |
 
+## Terceiro cenário: o cruzeiro
+
+O *Inafundável II* faz a sua primeira viagem, e a tripulação muda de assunto quando alguém pergunta do *Inafundável I*. O mar está bravo, o porto está longe, e o assassino embarcou com pacote completo. O navio e os quatro enredos estão decididos; os detalhes são proposta, e nada disso está construído.
+
+| Piso | Cômodos |
+| --- | --- |
+| Convés | Piscina, bar e botes, a céu aberto. A ponte de comando fica atrás de uma porta trancada |
+| Cabines | Corredor, cabines 1 a 8 e cabine do capitão |
+| Salão | Recepção, palco, camarim, buffet e cozinha |
+| Casa de máquinas | Motor, porão de carga e frigorífico, atrás de uma porta trancada |
+
+### O balanço
+
+A novidade é a onda. O chão inclina, e tudo o que não está preso escorrega para o mesmo lado.
+
+- **Ela avisa antes.** A cada 1 ou 2 minutos, o navio apita e os lustres pendem. Três segundos depois, o chão inclina por 4 segundos.
+- **Dá para se defender.** Quem anda contra a inclinação fica no lugar, e quem para encostado em uma parede se segura. Quem corre a favor cai. Não há botão novo, então vale igual no celular.
+- **Vale para o que se carrega.** A bandeja balança mais, e as cascas de banana no chão mudam de lugar.
+- **Vale para o assassino.** Ele também escorrega. Às vezes enjoa, larga a busca e corre para o balde mais próximo. Enquanto está ocupado, não vê ninguém.
+- **Ela não decide a partida.** Não vem onda na contagem do apagão, vem no máximo uma enquanto o assassino está a bordo, e ninguém escorrega para fora do esconderijo nem do painel de um enigma.
+- **É a desculpa perfeita do sabotador.** "Foi a onda" serve para inocente e para culpado.
+- **Não pode enjoar quem joga.** A vista inclina pouco, e uma opção deixa a tela reta. Quem pede menos movimento no aparelho já entra com ela ligada. O empurrão continua igual para todos.
+- **Não pesa no celular.** O que inclina é a vista e o mar lá fora. Os móveis não se mexem.
+
+### O que muda no navio
+
+- **Esconderijos:** armários das cabines, embaixo dos beliches, botes cobertos de lona, baú de coletes, cortina do palco e um barril no porão.
+- **Por onde o assassino entra:** a passarela, o alçapão do palco, a chaminé, o elevador de pratos da cozinha, um bote que sobe pela lateral e a casa de máquinas, quando ela abrir.
+- **O sino** é o do navio, e a reunião acontece no salão.
+- **Ninguém cai no mar.** A amurada segura todo mundo, menos a dignidade.
+
+### Os quatro enredos
+
+Quem nunca jogou no navio começa pelo *Homem ao mar*, em que todos os enigmas são novos. Nos quatro, os dois primeiros enigmas ficam abertos desde o início. O primeiro abre a casa de máquinas, o segundo abre a ponte de comando, e o último libera a resposta e a carta.
+
+| Enredo | História | Enigmas, na ordem |
+| --- | --- | --- |
+| *Homem ao mar* | Alguém vai cair na água à meia-noite, e não vai ser acidente | Bandeiras, contrapeso, vazamento e leme |
+| *A noite do karaokê* | O show não pode parar, e um dos convidados não chega ao refrão | Passagem de som, mesa do capitão, holofotes e karaokê |
+| *Queijo clandestino* | Há contrabando a bordo, e dá para sentir de longe | Faro, raio X, queijão e alfândega |
+| *A ilha que não está no mapa* | O navio encalhou onde não existe nada, e o assassino diz que já esteve lá | Mapa rasgado, tripulação, farol e desencalhe |
+
+```mermaid
+flowchart TD
+    bandeiras["<b>Bandeiras</b> (aberto desde o início)<br/>Um vê o sinal na luneta, outro tem o livro<br/>Pistas: quem e onde"]
+    contrapeso["<b>Contrapeso</b> (aberto desde o início)<br/>Um olha o nível, os outros empurram as caixas<br/>Pistas: como e quem"]
+    vazamento["<b>Vazamento</b><br/>Tampar os furos enquanto alguém bombeia<br/>Pistas: onde e como"]
+    leme["<b>Leme</b><br/>Quem pilota não vê nada, quem vê não pilota<br/>Carta: todos conferem uma pista"]
+    final["<b>Salvar a vítima antes da meia-noite</b>"]
+
+    bandeiras -->|chave da casa de máquinas| vazamento
+    contrapeso -->|chave da ponte de comando| leme
+    vazamento --> leme
+    leme -->|libera a resposta| final
+```
+
+| Enredo | Enigma | Como é | O que dá errado | De onde vem |
+| --- | --- | --- | --- | --- |
+| Homem ao mar | Bandeiras | Quem está na luneta do convés vê as bandeiras do navio vizinho. Quem está na cabine do capitão tem o livro que diz o que cada uma significa. Juntos, escolhem a resposta | O vizinho entende uma ofensa e responde à altura | Novo |
+| | Contrapeso | O navio está torto. Só quem está no salão vê o nível, e os outros empurram as caixas do convés de um lado para o outro. Cada caixa pesa diferente | A próxima onda leva as caixas que estavam soltas | Novo |
+| | Vazamento | Cada furo precisa de alguém em cima, e uma pessoa gira a bomba. O número de furos segue o tamanho do grupo; com sabotador, vale com um furo a menos | Quem sai do lugar leva um jato, e a água volta a subir | Novo |
+| | Leme | O vidro da ponte está coberto de gaivota. Quem está no convés vê as pedras e grita bombordo ou boreste para quem está no leme | O navio bate, todo mundo cai, e o trecho recomeça | Novo |
+| Karaokê | Passagem de som | Só quem está na mesa de som ouve o instrumento. Essa pessoa imita, e outra procura o mesmo som no palco | Microfonia no navio inteiro | Orquestra |
+| | Mesa do capitão | Fofocas das cabines dizem quem não pode sentar perto de quem | Guerra de pãezinhos | Mesa |
+| | Holofotes | Cada refletor esfria em menos de um minuto. O grupo se divide para deixar todos acesos de uma vez | Eles apagam, um por um | Velas |
+| | Karaokê | Quem está na ponte vê a letra e dita. Quem está no palco escolhe a próxima palavra no ritmo. Cantar de verdade só rende aplauso | A plateia vaia, e a música volta ao começo | Novo |
+| Queijo clandestino | Faro | Quem sente o cheiro não aguenta chegar perto. Quem está com o prendedor no nariz pega o queijo, mas não sente nada. Um guia o outro | O queijo passa mal, e o cheiro muda de lugar | Novo |
+| | Raio X | Quem está na tela vê a silhueta do que há nas malas, sem a cor. Quem está na esteira vê a cor, sem o que há dentro. Juntos, separam as proibidas | A mala errada abre, e o dono aparece para reclamar | Novo |
+| | Queijão | Duas pessoas levam o queijo gigante do porão até a cozinha | Ele rola de volta | Caixão |
+| | Alfândega | O grupo soma o peso das etiquetas espalhadas e digita o total | O fiscal pede tudo em três vias | Conta |
+| Ilha | Mapa rasgado | Cada pessoa vê só os pedaços que pegou. O grupo combina a ordem por voz e monta o mapa virado para baixo | O mapa mostra outra ilha, também errada | Novo |
+| | Tripulação | Só quem está no quadro da recepção vê qual marinheiro dormiu. Os outros correm para bater na cabine certa | Ele vira para o outro lado | Despertar |
+| | Farol | Duas pessoas em quadros diferentes, um no convés e outro na casa de máquinas. Cada uma vê a chave que a outra precisa puxar | Tudo apaga, e o mordomo culpa o vento | Quadros de luz |
+| | Desencalhe | O grupo faz a própria onda. Quem está na ponte vê a maré e dá o ritmo, e os outros correm juntos de um lado para o outro do convés. Com sabotador, vale com uma pessoa fora do ritmo | O navio assenta na areia, e a contagem recomeça | Novo |
+
+A resposta de cada enigma é sorteada a cada partida, como nos outros cenários. As letras do karaokê são inventadas por nós, para não usar música de ninguém.
+
+| Enredo | Quem | Onde | Como |
+| --- | --- | --- | --- |
+| Homem ao mar | O capitão, a salva-vidas, o náufrago, a sereia do show, o pescador e o fiscal de boia | Piscina, bote, casa de máquinas, buffet, cabine 7 e ponte de comando | Âncora no pé, boia furada, peixe vencido, prancha ensaboada, apito no ouvido e gaivota treinada |
+| Karaokê | A diva, o DJ, o apresentador, a jurada, o cunhado afinado e o tio do violão | Palco, camarim, bar, cozinha, cabine 3 e piscina | Agudo fatal, microfone em curto, globo espelhado, confete demais, refrão grudento e salto quinze |
+| Queijo clandestino | A queijeira, o cozinheiro, a fiscal, o garçom, o clandestino e o rato de estimação | Cozinha, buffet, porão de carga, frigorífico, cabine 5 e bar | Queijo rolante, maionese ao sol, panela de pressão, camarão suspeito, palito de dente e buffet livre |
+| Ilha | O imediato, a cartógrafa, o pirata aposentado, a botânica, o guia perdido e o papagaio do pirata | Ponte de comando, bote, porão de carga, salão, cabine 2 e recepção | Coco na cabeça, areia movediça, mapa de ponta-cabeça, canhão de festa, caranguejo bravo e maldição parcelada |
+
+### Móveis e custo do navio
+
+O navio aproveita o que já existe: armário, mesa, cadeira, balcão, bancada, fogão, freezer, piano, barris, malas, prateleira e banco. São 14 modelos novos, por estimativa de 110 créditos cada:
+
+| Modelo | Arquivo | Para quê |
+| --- | --- | --- |
+| Bote com lona | `lifeboat` | Esconderijo e entrada do assassino |
+| Baú de coletes | `vest-chest` | Esconderijo |
+| Beliche | `bunk` | Esconderijo e cabines |
+| Leme | `helm` | Enigma; a roda gira |
+| Luneta | `spyglass` | Enigma |
+| Bomba de água | `bilge-pump` | Enigma; a manivela gira |
+| Caixa de carga | `crate` | Enigma e porão |
+| Raio X com esteira | `x-ray` | Enigma |
+| Queijo gigante | `giant-cheese` | Enigma |
+| Máquina de karaokê | `karaoke` | Enigma e palco |
+| Motor | `engine` | Casa de máquinas |
+| Buffet com escultura de gelo | `buffet` | Salão |
+| Bar do convés | `deck-bar` | Convés |
+| Espreguiçadeira | `deck-chair` | Convés |
+
+- **Tripo:** uns 1.540 créditos. Dos 2.000 que RB vai colocar, sobram uns 460 para refazer o que sair ruim ou fazer mais quatro peças.
+- **ElevenLabs:** de 5 a 7 mil créditos, dos cerca de 50 mil que restam.
+- **Ordem:** a planta em blocos e a onda vêm primeiro e não gastam nada. Os modelos só começam depois que RB andar pelo navio e gostar do balanço.
+
 ## O sabotador
 
 O sabotador é cúmplice do assassino: joga junto, parece ajudar e vence se a vítima não for salva. Ele entra a partir de 4 pessoas. As regras abaixo são proposta.
@@ -527,4 +640,5 @@ RB decidiu pôr o sabotador nesta versão, sem o teste sem código que estava pr
 - Ver o assassino no mapa deixa a fuga mais divertida, ou fácil demais? Se ninguém mais for pego, tirar do mapa o chão que ele vê e deixar só a cabeça. Observar jogando.
 - O mapa ajuda a achar os amigos sem tirar o medo? Ele também mostra quem anda sozinho, o que pode dificultar demais a vida do sabotador. Observar jogando.
 - O sabotador ganha vezes demais, ou de menos? Contar nas primeiras partidas com 4 pessoas ou mais.
+- O balanço do navio diverte ou enjoa? Testar com a planta em blocos, antes de gastar com modelos, em computador e em celular.
 - O nome está livre como marca? Falta buscar no INPI, caso o jogo vá a público. Já existe um jogo de mesa de blefe com nome parecido, [Desconfio: Mentime que me gusta!](https://rpggeek.com/wiki/page/thing:477402).
