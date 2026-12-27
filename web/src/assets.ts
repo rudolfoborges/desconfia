@@ -1,6 +1,7 @@
 import * as THREE from 'three'
 import { MeshoptDecoder } from 'three/addons/libs/meshopt_decoder.module.js'
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js'
+import lines from './lines.json'
 
 /** Tudo o que existe em public/audio, public/img e public/models, com o tamanho em bytes. Vem do vite.config.ts. */
 declare const __ASSETS__: Record<string, number>
@@ -8,6 +9,12 @@ declare const __ASSETS__: Record<string, number>
 const images = new Map<string, HTMLImageElement>()
 const models = new Map<string, THREE.Object3D>()
 const sounds = new Map<string, AudioBuffer>()
+/** The lines and the music stay as they came, compressed. All of them open take half a gigabyte, too much for a phone. */
+const packed = new Map<string, ArrayBuffer>()
+const isPacked = (name: string) => name in lines || name.startsWith('music')
+/** The last ones that were opened: two songs, and the line that comes next. */
+const opened = new Map<string, Promise<AudioBuffer | undefined>>()
+const OPEN = 4
 
 const gltf = new GLTFLoader().setMeshoptDecoder(MeshoptDecoder)
 const decoder = new OfflineAudioContext(1, 1, 44100) // decodifica antes do primeiro toque, sem precisar de permissão
@@ -33,11 +40,25 @@ export function piece(file: string, name = file) {
 export const whole = (name: string) => (_w: number, _h: number, _d: number, g: THREE.Object3D) => void g.add(piece(name))
 
 export const hasModel = (name: string) => models.has(name)
+/** An effect. They are always open, because they have to sound at once. */
 export const audio = (name: string) => sounds.get(name)
+export const hasAudio = (name: string) => sounds.has(name) || packed.has(name)
+/** A line or a music, opened now. Nothing comes if it has not arrived yet or came broken. */
+export function openAudio(name: string): Promise<AudioBuffer | undefined> {
+  const data = packed.get(name)
+  if (!data) return Promise.resolve(sounds.get(name))
+  // Decoding empties what it is given, so it gets a copy.
+  const buffer = opened.get(name) ?? decoder.decodeAudioData(data.slice(0)).catch(() => undefined)
+  opened.delete(name)
+  opened.set(name, buffer)
+  if (opened.size > OPEN) opened.delete(opened.keys().next().value!)
+  return buffer
+}
 
 const keep: Record<string, (name: string, data: ArrayBuffer) => Promise<unknown>> = {
   async audio(name, data) {
-    sounds.set(name, await decoder.decodeAudioData(data))
+    if (isPacked(name)) packed.set(name, data)
+    else sounds.set(name, await decoder.decodeAudioData(data))
   },
   async img(name, data) {
     const img = new Image()

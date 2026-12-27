@@ -1,4 +1,4 @@
-import { audio } from './assets'
+import { audio, hasAudio, openAudio } from './assets'
 
 /** Sons prontos vêm de /audio; os curtinhos são feitos aqui mesmo, sem arquivo. */
 export type MusicName = 'musica-casa' | 'musica-hotel' | 'music-cruise' | 'musica-perigo'
@@ -11,6 +11,9 @@ export class Sound {
   private said = new Map<string, number>()
   private waiting: string[] = []
   private speaking?: AudioBufferSourceNode
+  /** The number of the line on the air, 0 with nobody speaking. It counts from the moment the line starts to open. */
+  private line = 0
+  private lines = 0
   private talk?: GainNode
   private ducked = false
   private rival = 0
@@ -86,7 +89,7 @@ export class Sound {
 
   private level(seconds: number) {
     if (!this.ctx) return
-    const volume = document.hidden || this.noMusic ? 0 : this.speaking || this.ducked ? 0.14 : 0.32
+    const volume = document.hidden || this.noMusic ? 0 : this.line || this.ducked ? 0.14 : 0.32
     this.music.gain.setTargetAtTime(volume * (1 - this.rival), this.ctx.currentTime, seconds)
   }
 
@@ -105,7 +108,13 @@ export class Sound {
   /** Toca um arquivo. pan vai de -1 (esquerda) a 1 (direita). */
   play(name: string, volume = 1, pan = 0) {
     const buffer = audio(name)
-    if (!this.ctx || !buffer || volume <= 0.01) return
+    if (!this.ctx || volume <= 0.01) return
+    if (buffer) this.emit(buffer, volume, pan)
+    else void openAudio(name).then((b) => b && this.emit(b, volume, pan))
+  }
+
+  private emit(buffer: AudioBuffer, volume: number, pan: number) {
+    if (!this.ctx) return
     const src = this.ctx.createBufferSource()
     src.buffer = buffer
     const gain = this.ctx.createGain()
@@ -118,46 +127,54 @@ export class Sound {
 
   /** O narrador fala uma coisa por vez e abaixa a música. `now` corta o que ele estiver dizendo; sem isso, a fala espera a vez. */
   narrate(name: string, now = true) {
-    if (!this.ctx || !audio(name)) return
+    if (!this.ctx || !hasAudio(name)) return
     // Quem insiste no mesmo botão não ouve a mesma frase sem parar.
     const time = performance.now()
     if (time - (this.said.get(name) ?? -Infinity) < 7000) return
     this.said.set(name, time)
-    if (now) {
-      this.waiting = [name]
-      if (this.speaking) this.speaking.stop() // onended chama a próxima
-      else this.speakNext()
-      return
-    }
+    if (now) return this.cut([name])
     this.waiting = [...this.waiting, name].slice(-2)
-    if (!this.speaking) this.speakNext()
+    if (!this.line) this.speakNext()
   }
 
   /** Várias falas emendadas, na ordem. Corta o que o narrador estiver dizendo. */
   narrateAll(names: string[]) {
     if (!this.ctx) return
-    this.waiting = names.filter((n) => audio(n))
-    if (this.speaking) this.speaking.stop()
-    else this.speakNext()
+    this.cut(names.filter(hasAudio))
+  }
+
+  /** Whoever is speaking stops, and these are the next lines. */
+  private cut(names: string[]) {
+    this.waiting = names
+    if (this.speaking) {
+      this.speaking.onended = null
+      this.speaking.stop()
+    }
+    this.speakNext()
   }
 
   private speakNext() {
     const name = this.waiting.shift()
-    const ctx = this.ctx!
     this.speaking = undefined
-    if (!name) return this.level(0.15)
-    const src = ctx.createBufferSource()
-    src.buffer = audio(name)!
-    src.connect(this.master)
-    src.onended = () => this.speakNext()
-    src.start()
-    this.speaking = src
+    const line = (this.line = name ? ++this.lines : 0)
     this.level(0.15)
+    if (!name) return
+    void openAudio(name).then((buffer) => {
+      if (line !== this.line) return // another line took its place while this one opened
+      if (!buffer) return this.speakNext()
+      const src = this.ctx!.createBufferSource()
+      src.buffer = buffer
+      src.connect(this.master)
+      src.onended = () => this.speakNext()
+      src.start()
+      this.speaking = src
+    })
+    if (this.waiting[0]) void openAudio(this.waiting[0]) // the next one opens during this one, and there is no gap between them
   }
 
   hush() {
-    this.waiting = []
-    this.speaking?.stop()
+    if (this.line) this.cut([])
+    else this.waiting = []
   }
 
   playMusic(name: MusicName | null) {
@@ -176,11 +193,15 @@ export class Sound {
     gain.connect(this.music)
     const track = { name, gain, timer: 0 }
     this.track = track
-    const buffer = audio(name)
-    if (!buffer) return
+    void openAudio(name).then((buffer) => {
+      if (buffer && this.track === track) this.goRound(track, buffer)
+    })
+  }
+
+  private goRound(track: NonNullable<Sound['track']>, buffer: AudioBuffer) {
     // Emenda uma volta na outra com um cruzamento, porque mp3 tem silêncio nas pontas.
     const cross = 1.6
-    const ctx = this.ctx
+    const ctx = this.ctx!
     const round = (t: number) => {
       const src = ctx.createBufferSource()
       const fade = ctx.createGain()
@@ -189,13 +210,13 @@ export class Sound {
       fade.gain.linearRampToValueAtTime(1, t + cross)
       fade.gain.setValueAtTime(1, t + buffer.duration - cross)
       fade.gain.linearRampToValueAtTime(0.001, t + buffer.duration)
-      src.connect(fade).connect(gain)
+      src.connect(fade).connect(track.gain)
       src.start(t)
       return t + buffer.duration - cross
     }
     // The next round is set by the clock of the sound, which stops with the page hidden. By the clock of the page,
     // two rounds would play together after a pause, and a late timer would trip the waltz.
-    let next = round(now)
+    let next = round(ctx.currentTime)
     const watch = () => {
       if (this.track !== track) return
       if (next - ctx.currentTime < 3) next = round(Math.max(next, ctx.currentTime))
