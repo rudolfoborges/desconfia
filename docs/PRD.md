@@ -171,7 +171,7 @@ RB escolheu um hotel isolado na neve para vir depois da mansão (decidido). As r
 
 ### Terceiro cenário: o cruzeiro
 
-RB escolheu um navio de cruzeiro que balança (decidido em 26/12/2026). A proposta está em [Terceiro cenário: o cruzeiro](#terceiro-cenário-o-cruzeiro-1) e espera a aprovação dele. Ficam guardados para depois um estúdio de novela em que o cenário gira, um trem noturno de luxo e um museu à noite.
+RB escolheu um navio de cruzeiro que balança (decidido em 26/12/2026). A proposta está em [Terceiro cenário: o cruzeiro](#terceiro-cenário-o-cruzeiro-1) e espera o sim de RB. Ficam guardados para depois um estúdio de novela em que o cenário gira, um trem noturno de luxo e um museu à noite.
 
 ## Primeiro cenário: crime à meia-noite
 
