@@ -64,6 +64,8 @@ export interface Prop {
   gadget?: Gadget
   /** Anda pela casa: vai para onde o servidor disser que está a peça de mesmo id. */
   roams?: boolean
+  /** Goes fast, and has to be right where the server says. */
+  quick?: boolean
 }
 
 /** A cara de um cenário: acabamento, enfeites, luzes e pontos de vista. */

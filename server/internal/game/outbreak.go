@@ -187,6 +187,7 @@ func (g *Game) explain(p *player) {
 func (g *Game) sneeze(p *player) {
 	g.all(Event{Kind: "achoo", Who: p.id, F: p.pos.F, X: p.pos.X, Z: p.pos.Z})
 	g.noise(p)
+	g.tremor(p)
 	if !p.free() {
 		return
 	}

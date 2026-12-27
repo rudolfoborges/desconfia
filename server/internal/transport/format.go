@@ -286,7 +286,6 @@ type show struct {
 	Text  string   `json:"text,omitempty"`
 }
 
-// lookout is the sea ahead, only for who is on the open deck. The rocks go as x, z and radius.
 type torn struct {
 	T     string `json:"t"`
 	Title string `json:"title"`
@@ -305,6 +304,14 @@ type smell struct {
 	Level int    `json:"level"`
 }
 
+// painted is the paint on the walls: each piece has four corners, with x, y and z.
+type painted struct {
+	T      string        `json:"t"`
+	F      int           `json:"f"`
+	Pieces [][12]float64 `json:"pieces"`
+}
+
+// lookout is the sea ahead, only for who is on the open deck. The rocks go as x, z and radius.
 type lookout struct {
 	T     string       `json:"t"`
 	Rocks [][3]float64 `json:"rocks"`
@@ -416,6 +423,7 @@ type person struct {
 	Sheet     bool    `json:"sheet,omitempty"`
 	Ill       string  `json:"ill,omitempty"`
 	Reading   bool    `json:"reading,omitempty"`
+	Shape     string  `json:"shape,omitempty"`
 }
 
 type meeting struct {
@@ -549,6 +557,8 @@ func encode(msg any) ([]byte, error) {
 		return json.Marshal(draft{"draft", m.Code})
 	case game.Show:
 		return json.Marshal(show{"show", m.Kind, m.Nums, m.Names, m.Text})
+	case game.Paint:
+		return json.Marshal(painted{"paint", m.F, m.Pieces})
 	case game.Lookout:
 		return json.Marshal(lookout{"lookout", append([][3]float64{}, each(m.Rocks, func(r game.Rock) [3]float64 { return [3]float64{r.X, r.Z, r.R} })...), m.Sail, m.Side})
 	case game.Torn:

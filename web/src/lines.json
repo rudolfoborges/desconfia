@@ -2474,16 +2474,6 @@
     "text": "Ele saiu de uma gaveta da câmara fria. Descansado.",
     "voice": "[whispers] Ele saiu de uma gaveta da câmara fria. [deadpan] Descansado."
   },
-  "dica-door-basement-despertar": {
-    "by": "mordomo",
-    "text": "O subsolo está trancado. A chave está com um paciente que dorme desde 1994.",
-    "voice": "[sighs] O subsolo está trancado. A chave está com um paciente... que dorme desde mil novecentos e noventa e quatro."
-  },
-  "dica-door-upper-velas": {
-    "by": "mordomo",
-    "text": "A ala fechada está fechada. Com esta luz, nem eu leio a placa. Acendam as velas.",
-    "voice": "[sighs] A ala fechada... está fechada. Com esta luz, nem eu leio a placa. Acendam as velas."
-  },
   "dica-outbreak": {
     "by": "mordomo",
     "text": "Atenção: surto no hospital. Pega encostando, e só sara quem passa adiante. Que gentileza.",
@@ -2508,71 +2498,6 @@
     "by": "mordomo",
     "text": "Você pegou sonolência. Quando o olho fechar, balance a cabeça.",
     "voice": "[yawns] Você pegou sonolência. Quando o olho fechar, balance a cabeça."
-  },
-  "dica-resolvido-despertar@checkup": {
-    "by": "mordomo",
-    "text": "Todos acordados! O paciente de 1994 devolveu a chave do subsolo e pediu o jantar. De 1994.",
-    "voice": "[surprised] Todos acordados! O paciente de mil novecentos e noventa e quatro devolveu a chave do subsolo... e pediu o jantar. [deadpan] De mil novecentos e noventa e quatro."
-  },
-  "dica-pronto-despertar@checkup": {
-    "by": "mordomo",
-    "text": "Os pacientes já acordaram. Não cobrem a diária.",
-    "voice": "[dry] Os pacientes já acordaram. Não cobrem a diária."
-  },
-  "dica-despertar-sem-quadro@checkup": {
-    "by": "mordomo",
-    "text": "Acordar quem? Só o painel da recepção sabe.",
-    "voice": "[dry] Acordar quem? Só o painel da recepção sabe."
-  },
-  "dica-dormiu@checkup": {
-    "by": "mordomo",
-    "text": "Demoraram, e ele virou para o lado. Perderam um paciente. De sono.",
-    "voice": "[yawns] Demoraram, e ele virou para o lado. Perderam um paciente. [deadpan] De sono."
-  },
-  "dica-ajuda-despertar-achar@checkup": {
-    "by": "mordomo",
-    "text": "Um fica no painel da recepção e grita a cama. Os outros esperam no primeiro andar, e correm para acordar.",
-    "voice": "Um fica no painel da recepção e grita a cama. Os outros esperam no primeiro andar, e correm para acordar."
-  },
-  "dica-ajuda-despertar-usar@checkup": {
-    "by": "mordomo",
-    "text": "Um fica no painel da recepção e grita a cama. Os outros esperam no primeiro andar, e correm para acordar.",
-    "voice": "Um fica no painel da recepção e grita a cama. Os outros esperam no primeiro andar, e correm para acordar."
-  },
-  "dica-resolvido-velas@checkup": {
-    "by": "mordomo",
-    "text": "Todas acesas! Agora dá para ler a placa da ala fechada. Dizia: empurre.",
-    "voice": "[proud] Todas acesas! Agora dá para ler a placa da ala fechada. [deadpan] Dizia: empurre."
-  },
-  "dica-resolvido-caixao@checkup": {
-    "by": "mordomo",
-    "text": "A encomenda chegou ao refeitório! Não perguntem o que tem hoje no almoço.",
-    "voice": "[relieved] A encomenda chegou ao refeitório! [deadpan] Não perguntem o que tem hoje no almoço."
-  },
-  "dica-pronto-caixao@checkup": {
-    "by": "mordomo",
-    "text": "A encomenda já está no refeitório. Não abram.",
-    "voice": "[whispers] A encomenda já está no refeitório. Não abram."
-  },
-  "dica-caixao-cheio@checkup": {
-    "by": "mordomo",
-    "text": "Duas pessoas bastam. Aqui, três já é junta médica.",
-    "voice": "[dry] Duas pessoas bastam. Aqui, três já é junta médica."
-  },
-  "dica-caixao-tombo@checkup": {
-    "by": "mordomo",
-    "text": "Derrubaram a encomenda! Estava escrito frágil. Agora está quebrado.",
-    "voice": "[shocked] Derrubaram a encomenda! Estava escrito frágil. [deadpan] Agora está quebrado."
-  },
-  "dica-ajuda-caixao-usar@checkup": {
-    "by": "mordomo",
-    "text": "A encomenda está no subsolo. Dois levam até o refeitório, juntinhos e sem correr. E longe de quem espirra.",
-    "voice": "A encomenda está no subsolo. Dois levam até o refeitório, juntinhos e sem correr. E longe de quem espirra."
-  },
-  "dica-ajuda-luz-usar@checkup": {
-    "by": "mordomo",
-    "text": "Um quadro de luz fica na diretoria, e o outro no gerador. Cada um mostra a chave do outro, então conversem.",
-    "voice": "Um quadro de luz fica na diretoria, e o outro no gerador. Cada um mostra a chave do outro, então conversem."
   },
   "lugar-waiting-room": {
     "by": "mordomo",
@@ -2663,5 +2588,120 @@
     "by": "mordomo",
     "text": "Na câmara fria!",
     "voice": "[shouts] Na câmara fria!"
+  },
+  "dica-door-basement-ram": {
+    "by": "mordomo",
+    "text": "O subsolo abriu! Bater com a cabeça funcionou. O arquivo morto fica lá embaixo.",
+    "voice": "[surprised] O subsolo abriu! [deadpan] Bater com a cabeça funcionou. O arquivo morto fica lá embaixo."
+  },
+  "dica-door-upper-scrawl": {
+    "by": "mordomo",
+    "text": "Remédios entregues, e o andar de cima abriu. Podem subir. Devagar, que é hospital.",
+    "voice": "[pleased] Remédios entregues, e o andar de cima abriu. Podem subir. [deadpan] Devagar... que é hospital."
+  },
+  "dica-ajuda-ram-achar": {
+    "by": "mordomo",
+    "text": "A porta do subsolo emperrou. Na ambulância tem uma maca com rodinhas. Pensem comigo.",
+    "voice": "[sighs] A porta do subsolo emperrou. Na ambulância tem uma maca com rodinhas... [mischievously] Pensem comigo."
+  },
+  "dica-ajuda-ram-usar": {
+    "by": "mordomo",
+    "text": "Um deita na maca, outro empurra correndo, e o resto tira a tralha do caminho. É assim que se abre porta aqui.",
+    "voice": "[instructing] Um deita na maca, outro empurra correndo, e o resto tira a tralha do caminho. [deadpan] É assim que se abre porta aqui."
+  },
+  "dica-resolvido-ram": {
+    "by": "mordomo",
+    "text": "A porta caiu! O paciente passa bem. A porta, não.",
+    "voice": "[excited] A porta caiu! O paciente passa bem. [deadpan] A porta, não."
+  },
+  "dica-pronto-ram": {
+    "by": "mordomo",
+    "text": "A porta já caiu. Deixem a maca descansar.",
+    "voice": "[tired] A porta já caiu. Deixem a maca descansar."
+  },
+  "dica-ajuda-scrawl-achar": {
+    "by": "mordomo",
+    "text": "Alguém pintou uma receita nas paredes do primeiro andar, aos pedaços. Letra de médico, claro.",
+    "voice": "[sighs] Alguém pintou uma receita nas paredes do primeiro andar, aos pedaços. [deadpan] Letra de médico, claro."
+  },
+  "dica-ajuda-scrawl-usar": {
+    "by": "mordomo",
+    "text": "Os riscos só fazem sentido de um lugar. Andem até virar um rosto, e contem como ele é para quem está na farmácia.",
+    "voice": "[instructing] Os riscos só fazem sentido de um lugar. Andem até virar um rosto... e contem como ele é para quem está na farmácia."
+  },
+  "dica-resolvido-scrawl": {
+    "by": "mordomo",
+    "text": "Todos os remédios certos! É a primeira vez que alguém entende essa letra.",
+    "voice": "[amazed] Todos os remédios certos! [deadpan] É a primeira vez que alguém entende essa letra."
+  },
+  "dica-pronto-scrawl": {
+    "by": "mordomo",
+    "text": "Os remédios já foram entregues. Os que sobraram, eu não tomaria.",
+    "voice": "[dry] Os remédios já foram entregues. Os que sobraram... eu não tomaria."
+  },
+  "dica-ajuda-shelves-achar": {
+    "by": "mordomo",
+    "text": "O arquivo morto fica no subsolo. As estantes andam em trilhos, e só cabe um corredor aberto.",
+    "voice": "[explaining] O arquivo morto fica no subsolo. As estantes andam em trilhos, e só cabe um corredor aberto."
+  },
+  "dica-ajuda-shelves-usar": {
+    "by": "mordomo",
+    "text": "Um gira a manivela, e outro entra no corredor. Quem gira olha antes se tem alguém dentro. Ou não olha.",
+    "voice": "[instructing] Um gira a manivela, e outro entra no corredor. Quem gira olha antes se tem alguém dentro. [mischievously] Ou não olha."
+  },
+  "dica-resolvido-shelves": {
+    "by": "mordomo",
+    "text": "Todas as fichas na mão! Estavam procurando a primeira desde 1994.",
+    "voice": "[relieved] Todas as fichas na mão! [deadpan] Estavam procurando a primeira desde mil novecentos e noventa e quatro."
+  },
+  "dica-pronto-shelves": {
+    "by": "mordomo",
+    "text": "As fichas já apareceram. Deixem as estantes quietas, elas passaram anos se empurrando.",
+    "voice": "[tired] As fichas já apareceram. Deixem as estantes quietas... elas passaram anos se empurrando."
+  },
+  "dica-shelves-early": {
+    "by": "mordomo",
+    "text": "A manivela está trancada. Primeiro, abram a porta do subsolo do jeito combinado.",
+    "voice": "[dry] A manivela está trancada. Primeiro, abram a porta do subsolo do jeito combinado."
+  },
+  "dica-flat-hands": {
+    "by": "mordomo",
+    "text": "Você está da espessura de uma folha. Espere encher para segurar alguma coisa.",
+    "voice": "[amused] Você está da espessura de uma folha. [deadpan] Espere encher para segurar alguma coisa."
+  },
+  "dica-ajuda-surgery-achar": {
+    "by": "mordomo",
+    "text": "No centro cirúrgico, lá em cima, tem um boneco que engoliu o que não devia. Tirem de dentro, por favor.",
+    "voice": "[sighs] No centro cirúrgico, lá em cima, tem um boneco que engoliu o que não devia. Tirem de dentro, por favor."
+  },
+  "dica-ajuda-surgery-usar": {
+    "by": "mordomo",
+    "text": "Um opera com a pinça, e os outros seguram a luz. Em silêncio: cada risada treme a mão de quem opera.",
+    "voice": "[whispers] Um opera com a pinça, e os outros seguram a luz. Em silêncio... cada risada treme a mão de quem opera."
+  },
+  "dica-resolvido-surgery": {
+    "by": "mordomo",
+    "text": "O boneco teve alta! No fundo da panela há uma carta, que mostra uma pista para todos. Depois, é com vocês.",
+    "voice": "[excited] O boneco teve alta! No fundo da panela há uma carta, que mostra uma pista para todos. [ominously] Depois, é com vocês."
+  },
+  "dica-pronto-surgery": {
+    "by": "mordomo",
+    "text": "O boneco já teve alta. Ele pediu para ninguém mais encostar nele.",
+    "voice": "[dry] O boneco já teve alta. Ele pediu para ninguém mais encostar nele."
+  },
+  "dica-surgery-early": {
+    "by": "mordomo",
+    "text": "Sem os remédios e sem as fichas, ninguém opera. Até aqui existe regra.",
+    "voice": "[sternly] Sem os remédios e sem as fichas, ninguém opera. [deadpan] Até aqui existe regra."
+  },
+  "dica-ram-taken": {
+    "by": "mordomo",
+    "text": "{quem} já deitou. Se quer ajudar, empurre.",
+    "voice": "[dry] A maca já tem dono. Se quer ajudar... empurre."
+  },
+  "dica-ram-dark": {
+    "by": "mordomo",
+    "text": "No escuro, ninguém deita. Primeiro, se esconda.",
+    "voice": "[urgent whisper] No escuro, ninguém deita. Primeiro... se esconda."
   }
 }

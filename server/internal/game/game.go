@@ -136,6 +136,9 @@ func (g *Game) start() {
 	g.all(Start{Round: g.round, Scenario: g.scenario.ID, House: g.scenario.house, Plot: g.plot, Finds: g.finds})
 	g.all(g.progress())
 	g.tellCase()
+	if g.toys.Scrawl.On {
+		g.all(g.painted())
+	}
 	for _, p := range g.players {
 		g.tellRole(p)
 		g.fix(p)
@@ -213,6 +216,7 @@ func (g *Game) Tick(dt float64) {
 	g.steady(dt)
 	g.roll(dt)
 	g.spread(dt)
+	g.tickShapes(dt)
 	g.tickToys(dt)
 	g.moveKiller(dt)
 	g.watchPanels(dt) // depois do assassino, para quem foi preso soltar o painel na hora

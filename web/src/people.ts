@@ -26,9 +26,12 @@ export class People {
   private mates = new Map<number, Mate>()
   /** There is only one sheet in the house. */
   private ghost = new Ghost()
+  private spot = new THREE.Vector3()
   private pops: { id: number; sprite: THREE.Sprite; age: number }[] = []
   /** At the end, the crown waits for the ranking: on somebody's head, it would tell who the saboteur was. */
   coronation = true
+  /** Who is lying on something that rolls, and the thing. Face down, and head first. */
+  aboard?: { id: number; on: THREE.Object3D; feet: number; top: number }
 
   constructor() {
     scene.add(this.ghost.root)
@@ -167,11 +170,15 @@ export class People {
       mate.eyes.visible = id !== you && !!p.hide && sees(p.f)
       if (mate.eyes.visible) this.peek(mate, plan!, look!)
       if (mate.doll instanceof Guest) {
-        mate.doll.dress(p, p.soup, p.bell, p.ill)
+        mate.doll.dress(p, p.soup, p.bell, p.ill, p.shape)
         mate.tag.position.y = mate.top + mate.doll.tall
       }
       mate.tag.material.depthTest = !p.bell // de quem anda com o sino, o nome atravessa a parede
       if (!seen) continue
+      if (this.aboard?.id === id) {
+        this.lie(mate, dt)
+        continue
+      }
       const moved = towards(mate.doll.root, p.x, p.z, p.yaw, dt)
       const { x, z } = mate.doll.root.position
       mate.lift.position.y += (plan!.height({ x, z, f: p.f }) - mate.lift.position.y) * Math.min(1, dt * 16)
@@ -193,6 +200,19 @@ export class People {
       mate.doll.update(dt, moved, p.fall || !p.on)
     }
     this.ghost.root.visible = veiled
+  }
+
+  private lie(mate: Mate, dt: number) {
+    const { on, feet, top } = this.aboard!
+    const { root } = mate.doll
+    on.getWorldPosition(this.spot)
+    root.position.x = this.spot.x + feet
+    root.position.z = this.spot.z
+    root.rotation.y = Math.PI / 2
+    root.visible = true
+    mate.lift.position.y = this.spot.y + top - 0.2
+    mate.tag.scale.set(1.5, 0.28, 1)
+    mate.doll.update(dt, 0, true)
   }
 
   /** De quem está escondido só aparecem os olhos. */

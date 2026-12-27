@@ -46,6 +46,8 @@ export class Guest {
   private thin = new Spring()
   private soup: Soup = ''
   private ill = ''
+  private shape = ''
+  private paper = new Spring()
   private wobble = new Spring()
   private drowse = 0
   private nose = 0
@@ -72,8 +74,9 @@ export class Guest {
   }
 
   /** O que muda no corpo: o que está nas mãos, o efeito da sopa e o sino no pescoço. */
-  dress(load: Load, soup: Soup, bell: boolean, ill = '') {
+  dress(load: Load, soup: Soup, bell: boolean, ill = '', shape = '') {
     this.ill = ill
+    this.shape = shape
     this.load = load
     this.bell.visible = bell
     this.soup = soup
@@ -156,6 +159,11 @@ export class Guest {
     this.body.position.x = Math.sin(clock * 4.6 + 0.8) * 0.13 * jelly
     this.body.rotation.z = Math.sin(clock * 4.6) * 0.17 * jelly
     this.body.scale.y *= 1 + Math.sin(clock * 9.2) * 0.06 * jelly
+    // Thin as paper, and a bit wider: what a shelf took from one side came out on the other.
+    const paper = this.paper.step(step, this.shape === 'flat' ? 1 : 0, 110, 8)
+    this.body.scale.z *= Math.max(0.05, 1 - paper * 0.95)
+    this.body.scale.x *= 1 + paper * 0.35
+    this.body.rotation.y = Math.sin(clock * 3.1) * 0.12 * paper
     this.legs.pose(this.cycle, stride, walk, drop, tip)
     if (tip > 0.5) rig.turn('L_Foot', Math.sin(clock * 16) * 0.5 - tip * 0.6) // caído, o pé de cima ainda treme
 

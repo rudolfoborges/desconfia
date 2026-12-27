@@ -39,6 +39,10 @@ type Toys struct {
 	Sand     Sand
 	Magnet   Magnet
 	Refloat  Refloat
+	Ram      Ram
+	Scrawl   Scrawl
+	Shelves  Shelves
+	Surgery  Surgery
 }
 
 func newToys() Toys {
@@ -59,6 +63,9 @@ func newToys() Toys {
 		Map:     TornMap{Seen: map[int][]string{}, Held: map[string]float64{}},
 		Sand:    Sand{Wrong: map[int]int{}, Feet: map[int]Foot{}},
 		Magnet:  Magnet{Told: map[int]int{}, Near: map[int]bool{}, Held: map[string]float64{}},
+		Ram:     Ram{Crew: map[int]float64{}, Grudge: map[int]float64{}},
+		Scrawl:  Scrawl{Seen: map[int]bool{}},
+		Surgery: Surgery{Hands: map[int]int{}, Calm: map[int]float64{}, Shook: map[int]int{}, Crew: map[int]bool{}},
 	}
 }
 
@@ -75,6 +82,8 @@ func (t Toys) filled() Toys {
 	t.Map.Seen, t.Map.Held, t.Sand.Wrong, t.Sand.Feet = filled(t.Map.Seen), filled(t.Map.Held), filled(t.Sand.Wrong), filled(t.Sand.Feet)
 	t.Magnet.Told, t.Magnet.Near, t.Magnet.Held = filled(t.Magnet.Told), filled(t.Magnet.Near), filled(t.Magnet.Held)
 	t.Mirrors.Hot, t.Crane.Tired = filled(t.Mirrors.Hot), filled(t.Crane.Tired)
+	t.Ram.Crew, t.Ram.Grudge, t.Scrawl.Seen = filled(t.Ram.Crew), filled(t.Ram.Grudge), filled(t.Scrawl.Seen)
+	t.Surgery.Hands, t.Surgery.Calm, t.Surgery.Shook, t.Surgery.Crew = filled(t.Surgery.Hands), filled(t.Surgery.Calm), filled(t.Surgery.Shook), filled(t.Surgery.Crew)
 	return t
 }
 
@@ -252,6 +261,20 @@ func (g *Game) useToy(p *player, o Object) {
 		g.useMotor(p)
 	case kindTide:
 		g.useTide(p)
+	case kindRam:
+		g.useRam(p)
+	case kindClutter:
+		g.useClutter(p, o.ID)
+	case kindBottles:
+		g.useBottles(p)
+	case kindCrank:
+		g.useCrank(p)
+	case kindFolder:
+		g.takeFolder(p, o.ID)
+	case kindDummy:
+		g.useDummy(p)
+	case kindSurgeryLamp:
+		g.useSurgeryLamp(p, o.ID)
 	}
 }
 
@@ -286,6 +309,12 @@ func (g *Game) handleToy(p *player, a Action) {
 		g.answerCall(p, a.Turn)
 	case "lay":
 		g.layPiece(p, a.Turn)
+	case "bottle":
+		g.takeBottle(p, a.Turn)
+	case "crank":
+		g.crank(p, a.Turn)
+	case "tweezers":
+		g.tweezers(p, a.X, a.Y)
 	}
 }
 
@@ -315,6 +344,10 @@ func (g *Game) tickToys(dt float64) {
 	g.tickSand(dt)
 	g.tickMagnet(dt)
 	g.tickRefloat(dt)
+	g.tickRam(dt)
+	g.tickScrawl(dt)
+	g.tickShelves(dt)
+	g.tickSurgery(dt)
 }
 
 // buttonUp is somebody letting go of what only works while it is held.
@@ -324,6 +357,7 @@ func (g *Game) buttonUp(p *player) {
 		g.toys.Leak.Pump = 0
 	}
 	g.toys.Crane.letGo(p.id)
+	delete(g.toys.Surgery.Hands, p.id)
 }
 
 // leaveToy limpa o que dependia de a pessoa estar no painel.
@@ -378,7 +412,8 @@ func (g *Game) things() []ThingState {
 	return slices.Concat(list, g.rescueThings(), g.melonThings(), g.leakThings(), g.helmThings(),
 		g.statueThings(), g.glassThings(), g.mirrorThings(), g.karaokeThings(),
 		g.xrayThings(), g.craneThings(), g.customsThings(),
-		g.mapThings(), g.sandThings(), g.magnetThings())
+		g.mapThings(), g.sandThings(), g.magnetThings(),
+		g.ramThings(), g.scrawlThings(), g.shelfThings(), g.surgeryThings())
 }
 
 // layToys acerta o lugar das peças que andam, depois que a casa foi montada de novo.
@@ -390,6 +425,7 @@ func (g *Game) layToys() {
 		g.layLoad()
 	}
 	g.layMap()
+	g.layRam()
 	for _, id := range g.toys.Magnet.In {
 		delete(g.objects, id)
 	}

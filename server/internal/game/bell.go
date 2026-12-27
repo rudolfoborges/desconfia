@@ -59,6 +59,7 @@ func (g *Game) gather(p *player) {
 	}
 	g.meeting = meeting{left: talkTime, votes: map[int]int{}}
 	g.still()
+	g.toys.Ram.Rider = 0 // everybody gets up
 	circle := g.scenario.circle
 	for _, q := range g.players {
 		q.watch = "" // ninguém herda a vez

@@ -171,5 +171,8 @@ func (g *Game) welcome(p *player) {
 		g.tellRole(p)
 		g.tellSheet(p)
 		g.to(p.id, g.notebook(p))
+		if g.toys.Scrawl.On {
+			g.to(p.id, g.painted())
+		}
 	}
 }

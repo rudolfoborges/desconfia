@@ -77,6 +77,14 @@ addEventListener('resize', resize)
 new ResizeObserver(([{ target }]) => target.clientWidth + target.clientHeight * 1e5 !== drawn && resize()).observe(renderer.domElement)
 resize()
 
+/** How the world looks to somebody thin as paper: 1 is as always, and less is narrower. */
+export function squeeze(by: number) {
+  camera.updateProjectionMatrix()
+  if (by === 1) return
+  camera.projectionMatrix.elements[0] *= by
+  camera.projectionMatrixInverse.copy(camera.projectionMatrix).invert()
+}
+
 /** Manda materiais e imagens para a placa de vídeo antes da partida, para ninguém chegar junto com uma travada. */
 export function warmUp(reflects = false) {
   const hidden: THREE.Object3D[] = []

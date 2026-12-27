@@ -19,7 +19,7 @@ const rod = (g: G, r: number, h: number, m: THREE.Material, x: number, y: number
 const wheel = (g: G, r: number, x: number, z: number) => void g.add(part(new THREE.TorusGeometry(r, r * 0.22, 4, 12), ink(), [x, r, z], [0, Math.PI / 2, 0]))
 
 /** A flat top on four legs with little wheels. `long` runs along x or z, whichever is bigger. */
-function trolley(g: G, w: number, h: number, d: number) {
+export function trolley(g: G, w: number, h: number, d: number) {
   put(g, w, 0.05, d, steel(), 0, h - 0.2, 0)
   for (const x of [-1, 1]) for (const z of [-1, 1]) {
     rod(g, 0.022, h - 0.28, steel(), x * (w / 2 - 0.08), h / 2 - 0.06, z * (d / 2 - 0.08))
@@ -28,13 +28,13 @@ function trolley(g: G, w: number, h: number, d: number) {
 }
 
 /** A mattress with a sheet that hangs, on the longer side. */
-function bedding(g: G, w: number, h: number, d: number) {
+export function bedding(g: G, w: number, h: number, d: number) {
   const along = w > d
   put(g, w - 0.06, 0.14, d - 0.06, sheet(), 0, h - 0.08, 0)
   put(g, along ? 0.34 : w * 0.7, 0.1, along ? d * 0.7 : 0.34, bone(), along ? -w / 2 + 0.26 : 0, h + 0.03, along ? 0 : -d / 2 + 0.26, along ? [0, 0, 0.12] : [-0.12, 0, 0])
 }
 
-function label(g: G, text: string, w: number, h: number, x: number, y: number, z: number, { back = '#1f3d37', front = '#eab13c', turn = 0, tilt = 0 } = {}) {
+export function label(g: G, text: string, w: number, h: number, x: number, y: number, z: number, { back = '#1f3d37', front = '#eab13c', turn = 0, tilt = 0 } = {}) {
   const face = lettering(text, w, h, { back, front })
   face.position.set(x, y, z)
   face.rotation.set(tilt, turn, 0)

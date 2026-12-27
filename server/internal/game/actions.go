@@ -62,6 +62,7 @@ func (g *Game) Handle(id int, a Action) {
 		g.wearSheet(p)
 	case "noise":
 		g.noise(p)
+		g.tremor(p)
 	case "bang":
 		g.bang(p)
 	case "point":
@@ -100,6 +101,10 @@ func (g *Game) Handle(id int, a Action) {
 
 func (g *Game) move(p *player, a Action) {
 	if !p.free() || !finite(a.X, a.Z, a.Yaw) {
+		return
+	}
+	if g.riding(p) {
+		p.yaw = a.Yaw // the gurney does the walking
 		return
 	}
 	next := g.house.settle(Vec{a.X, a.Z, p.pos.F})
@@ -144,6 +149,9 @@ func finite(vs ...float64) bool {
 func (g *Game) use(p *player, id string) {
 	o, ok := g.objects[id]
 	if !ok || !p.free() || !g.near(p, id) {
+		return
+	}
+	if g.riding(p) && o.Kind != kindRam {
 		return
 	}
 	if p.panel != id && p.watch != id {

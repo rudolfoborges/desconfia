@@ -4,6 +4,7 @@ import { piece } from './assets'
 import { bake } from './bake'
 import { itemModel } from './carried'
 import { bucket, cruiseGadgets } from './cruise-furniture'
+import { hospitalGadgets } from './hospital-shelves'
 import { flame, makers, shelfBelow } from './furniture'
 import { doorLeaf, gadgets, type Gadget, type Mood } from './gadgets'
 import { Gloom } from './gloom'
@@ -33,6 +34,7 @@ interface Walker {
   f: number
   rest: number
   home?: Thing
+  quick?: boolean
 }
 
 /** O que a casa precisa saber a cada quadro. */
@@ -99,6 +101,8 @@ export class HouseView {
   private findGadgets: Gadget[] = []
   /** As peças que andam pela casa. */
   private walkers: Walker[] = []
+  /** The same, for what the plot puts in the house. */
+  private carts: Walker[] = []
   /** Onde o que se leva em dupla precisa chegar. */
   private stand?: Thing
   private cast?: PlotLook
@@ -190,6 +194,11 @@ export class HouseView {
       this.doors.push({ id: b.id!, swing: doorLeaf(g, d, b.h, hinge, hinge * away * 1.4) })
       return
     }
+    if (b.kind in hospitalGadgets) {
+      Object.assign(g.userData, { moves: true, id: b.id }) // it slides instead of going away
+      this.machines.push({ kind: b.kind, f: b.f, x: g.position.x, z: g.position.z, gadget: hospitalGadgets[b.kind](w, b.h, d, g) })
+      return
+    }
     if (b.id) {
       g.userData.moves = true // it may not be in this plot
       this.leaving.push({ id: b.id, o: g })
@@ -269,8 +278,8 @@ export class HouseView {
   /** Um achado que o enredo desenha: vela, ladrilho, enfeite de quarto. */
   private drawn(g: THREE.Group, o: Thing) {
     g.userData.fixed = true
-    const { turn, y = this.rest(o), gadget, roams } = this.cast!.props[o.kind]!(g, o)
-    if (roams) this.walkers.push({ id: o.id, g, f: o.f, rest: y, home: o.kind === 'caixao' ? this.stand : undefined })
+    const { turn, y = this.rest(o), gadget, roams, quick } = this.cast!.props[o.kind]!(g, o)
+    if (roams) this.walkers.push({ id: o.id, g, f: o.f, rest: y, quick, home: o.kind === 'caixao' ? this.stand : undefined })
     g.position.y = y
     if (turn === undefined) this.faceRoom(g, o)
     else g.rotation.y = turn
@@ -383,6 +392,7 @@ export class HouseView {
     this.light = plot.light
     this.cast = look
     this.propGadgets = []
+    this.carts = []
     this.stand = plot.objects.find((o) => o.kind === 'velorio')
     this.byId.clear()
     for (const { g } of this.clues.values()) discard(g)
@@ -397,7 +407,8 @@ export class HouseView {
       const draw = look.props[o.kind]
       if (!draw) continue
       const g = new THREE.Group()
-      const { turn, y = this.rest(o), gadget } = draw(g, o)
+      const { turn, y = this.rest(o), gadget, roams, quick } = draw(g, o)
+      if (roams) this.carts.push({ id: o.id, g, f: o.f, rest: y, quick })
       g.position.set(o.x, y, o.z)
       if (turn === undefined) this.faceRoom(g, o)
       else g.rotation.y = turn
@@ -523,6 +534,7 @@ export class HouseView {
     for (const gadget of this.propGadgets) gadget.update(mood)
     for (const gadget of this.findGadgets) gadget.update(mood)
     for (const w of this.walkers) this.roam(w, dt, s)
+    for (const w of this.carts) this.roam(w, dt, s)
     for (const { star } of this.clues.values()) {
       star.position.y = 0.62 + Math.sin(this.time * 3) * 0.06
       star.rotation.y = this.time * 2
@@ -533,6 +545,11 @@ export class HouseView {
     const all = this.house.floors.map((f) => f.f)
     for (const { f, move } of this.gates) move(dt, s.lift.open === f, s.lift.at, Math.min(...all), Math.max(...all))
     this.cabin.position.y = s.lift.at * STORY
+  }
+
+  /** Where something of the plot that moves is drawn now. */
+  cart(id: string) {
+    return this.carts.find((c) => c.id === id)?.g
   }
 
   /** Leva uma peça que anda até onde o servidor disse, sem pular. Trocar de andar troca também a camada em que ela aparece. */
@@ -548,7 +565,7 @@ export class HouseView {
     }
     const goal = s.ground(t) - t.f * STORY + (arrived ? arrived.y : w.rest)
     if (Math.hypot(t.x - g.position.x, t.z - g.position.z) > 3) g.position.set(t.x, goal, t.z)
-    const pull = Math.min(1, dt * 12)
+    const pull = Math.min(1, dt * (w.quick ? 20 : 12))
     g.position.x += (t.x - g.position.x) * pull
     g.position.z += (t.z - g.position.z) * pull
     g.position.y += (goal - g.position.y) * pull

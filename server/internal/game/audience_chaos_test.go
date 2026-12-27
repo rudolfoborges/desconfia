@@ -214,6 +214,12 @@ func (c *chaos) rightAnswer(kind string) (Action, bool) {
 		if _, on := c.toys.Karaoke.line(); on {
 			return Action{Kind: "sing", Turn: slices.Index(c.toys.Karaoke.Order, 0)}, true
 		}
+	case kindBottles:
+		return Action{Kind: "bottle", Turn: slices.IndexFunc(c.toys.Scrawl.Bottles, func(b []int) bool { return slices.Equal(b, c.toys.Scrawl.Face) })}, true
+	case kindCrank:
+		return Action{Kind: "crank", Turn: 1 - 2*c.rng.IntN(2)}, true
+	case kindDummy:
+		return Action{Kind: "tweezers", X: float64(c.rng.IntN(100)), Y: float64(c.rng.IntN(50))}, true
 	}
 	return Action{}, false
 }
@@ -290,6 +296,9 @@ func (c *chaos) step(spots []string) {
 		if c.scenario.sails {
 			kinds = append(kinds, "sing", "answer", "bag", "lay")
 		}
+		if c.scenario.catches {
+			kinds = append(kinds, "bottle", "crank", "tweezers")
+		}
 		send(Action{Kind: kinds[r.IntN(len(kinds))], Code: "0000", Turn: r.IntN(6)})
 	}
 }
@@ -324,6 +333,16 @@ func TestAudienceSurvivesChaos(t *testing.T) {
 						if plot.has(puzzleCustoms) {
 							g.toys.Customs.On = true
 							g.newRound(dt)
+						}
+					}
+					if s.catches { // half of the matches at the start, and half with only the last puzzle left
+						late := seed/2%2 == 0
+						for i, z := range plot.Puzzles {
+							if last := i == len(plot.Puzzles)-1; last == late {
+								for _, id := range z.Needs {
+									g.done.done[id] = true
+								}
+							}
 						}
 					}
 					for range 500 {

@@ -1034,6 +1034,10 @@ export class Ui {
     this.toyPanel?.tick?.(dt, things, players)
   }
 
+  joltToy(kind: string, dx?: number, dy?: number) {
+    this.toyPanel?.jolt?.(kind, dx, dy)
+  }
+
   /** Errou: sacode o painel que estiver aberto. */
   shakeToy() {
     this.toyPanel?.card.animate([{ transform: 'none' }, { transform: 'translateX(-14px) rotate(-1.5deg)' }, { transform: 'translateX(12px) rotate(1deg)' }, { transform: 'none' }], { duration: 240, iterations: 2 })

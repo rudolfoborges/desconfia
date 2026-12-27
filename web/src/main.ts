@@ -11,6 +11,9 @@ import { CaseFile } from './casefile'
 import { Foyer } from './foyer'
 import { FullScreen } from './fullscreen'
 import { Germs, type Host } from './germ'
+import { tellHospital } from './hospital-events'
+import { hospitalPuzzles } from './hospital-puzzles'
+import { LYING } from './hospital-ram'
 import { HouseView } from './house'
 import { Input, isTouch } from './input'
 import linesJson from './lines.json'
@@ -32,7 +35,8 @@ import { Peels } from './pranks'
 import { Plan, STORY } from './plan'
 import { Prowler } from './prowler'
 import { sceneries, type PlotLook, type Scenery } from './scenarios'
-import { camera, darken, makeRoom, renderer, scene, torch, warmUp } from './stage'
+import { Scrawl } from './scrawl'
+import { camera, darken, makeRoom, renderer, scene, squeeze, torch, warmUp } from './stage'
 import { toyCards } from './toys'
 import { statement } from './toys-ship'
 import type { GameEvent, House, Incoming, Notebook, PlayerState, Plot, Progress, Spot, State, Tally, Thing, ThingState, Toy, Venues, Welcome } from './types'
@@ -72,6 +76,8 @@ interface World {
   /** O mistério desta partida e os desenhos dele. */
   plot: Plot
   cast: PlotLook
+  /** What is painted on the walls. */
+  scrawl: Scrawl
 }
 
 let world: World | undefined
@@ -129,6 +135,8 @@ let spun = 0
 let spunBefore = false
 /** The tide pulls the ship to one side: which one, and how much of it is left. */
 const heave = { side: 0, left: 0 }
+/** How narrow the world looks: 1 is as always. */
+let narrow = 1
 
 const people = new People()
 const pointers = new Pointers()
@@ -206,9 +214,9 @@ function fillScreen() {
 }
 
 /** Os painéis dos enigmas: fechar um deles passa a vez para quem estava assistindo. */
-const seated = new Set(['cofre', 'relogio', 'arca', 'lugares', 'piano', 'cavalete', 'montagem', 'caixa', 'disjuntor', 'gramofone', 'medalhao', 'bola', 'album', 'grimorio', 'tabuleiro', 'telefone', 'lavadora', 'caldeira', 'quadro-chaves', 'camera', 'helm', 'karaoke', 'prompter', 'scanner', 'hotline', 'map-table', 'springboard', 'compass', 'tide'])
+const seated = new Set(['cofre', 'relogio', 'arca', 'lugares', 'piano', 'cavalete', 'montagem', 'caixa', 'disjuntor', 'gramofone', 'medalhao', 'bola', 'album', 'grimorio', 'tabuleiro', 'telefone', 'lavadora', 'caldeira', 'quadro-chaves', 'camera', 'helm', 'karaoke', 'prompter', 'scanner', 'hotline', 'map-table', 'springboard', 'compass', 'tide', 'bottles', 'crank', 'dummy'])
 /** What only works with the button down. */
-const firm = new Set<Thing['kind']>(['alavanca', 'launcher', 'pump', 'crane'])
+const firm = new Set<Thing['kind']>(['alavanca', 'launcher', 'pump', 'crane', 'surgery-lamp'])
 const isFirm = (o?: Thing) => !!o && firm.has(o.kind) && o.id !== 'crane-grab'
 
 const playing = () => state?.phase === 'playing' && !ui.panelKind
@@ -431,6 +439,9 @@ function handle(m: Incoming) {
     case 'lookout':
       sight(m)
       break
+    case 'paint':
+      world?.scrawl.paint(m.f, m.pieces)
+      break
     case 'wires':
       ui.updateWires(m)
       break
@@ -562,7 +573,7 @@ function build(id: string, plain: House, plot: Plot) {
   scene.add(view.root)
   const plan = new Plan(house)
   view.sight = (a, b) => plan.clear(a, b)
-  world = { id, plan, view, look, hides: new HideMarks(plan), plot, cast: look.plots[plot.id] }
+  world = { id, plan, view, look, hides: new HideMarks(plan), plot, cast: look.plots[plot.id], scrawl: new Scrawl(view) }
   ui.setHouse(house, look.places)
   document.body.toggleAttribute('data-sails', !!look.sail || !!look.catching)
   ui.setSteady(swell.steady)
@@ -612,6 +623,7 @@ function setPlot(plot: Plot) {
   world!.cast = world!.look.plots[plot.id]
   menu.serving = world!.cast.carry?.tray?.serving ?? 'tacas'
   world!.view.setPlot(plot, world!.cast)
+  world!.scrawl.paint(0, [])
 }
 
 function setFinds(list: Thing[]) {
@@ -636,9 +648,10 @@ function layItems() {
   }
 }
 
+const mobile = new Set<Thing['kind']>(['bicho', 'caixao', 'ram', 'clutter'])
 /** Onde um objeto está agora: no lugar dele ou onde o largaram. */
 const placeOf = (o: Thing): Thing => {
-  const piece = o.kind === 'bicho' || o.kind === 'caixao' ? pieces.get(o.id) : undefined
+  const piece = mobile.has(o.kind) ? pieces.get(o.id) : undefined
   if (piece) return { ...o, f: piece.f, x: piece.x, z: piece.z }
   const moved = o.kind === 'ingrediente' && progress.strewn?.find((s) => s.id === o.id)
   return moved ? { ...o, f: moved.f, x: moved.x, z: moved.z } : o
@@ -887,6 +900,11 @@ function onEvent(e: GameEvent) {
       hint(e.id!)
       break
     case 'door':
+      if (e.id === 'door-basement' && progress.puzzles.some((p) => p.id === 'ram')) {
+        sound.play('door-burst', 1)
+        ui.toast(`${self ? 'Você' : who} abriu a porta do subsolo com a cabeça.`)
+        break
+      }
       playAt('porta-range', place, 1.1)
       ui.toast(self ? 'Você destrancou a porta.' : `${who} destrancou ${place?.label ?? 'uma porta'}.`)
       break
@@ -1554,7 +1572,23 @@ function onIslandEvent(e: GameEvent, who: string, self: boolean, at: Spot) {
       Object.assign(heave, { side: Math.sign(e.x ?? 0), left: HEAVE / 3 })
       ui.toast(e.who ? `${self ? 'Você ficou' : `${who} ficou`} do lado errado, e o navio assentou. De novo!` : 'Pouca gente correu, e o navio assentou de novo.')
       break
+    default:
+      onHospitalEvent(e, who, self, at)
   }
+}
+
+/** What happens in the puzzles of the hospital. */
+function onHospitalEvent(e: GameEvent, who: string, self: boolean, at: Spot) {
+  tellHospital(e, {
+    view: world!.view, who, self, at, thing: thing(e.id), near: at.f === me.f && Math.hypot(at.x - me.x, at.z - me.z) < 9, panel: ui.panelKind, nameOf, tumble,
+    total: (puzzle) => progress.puzzles.find((p) => p.id === puzzle)?.total ?? 0,
+    play: (name, loud) => playAt(name, at, loud),
+    hint: (id, wait) => hint(id, { who, wait }),
+    toast: (text) => ui.toast(text),
+    alert: (text) => ui.alert(text),
+    shake: () => ui.shakeToy(),
+    jolt: (kind, dx, dy) => ui.panelKind === 'dummy' && ui.joltToy(kind, dx, dy),
+  })
 }
 
 const by = (id?: number) => state?.players.find((p) => p.id === id)
@@ -1578,6 +1612,7 @@ const panelsOf: Record<string, string[]> = {
   retrato: ['medalhao', 'cavalete'], fantasma: ['bola', 'album'], danca: ['grimorio'], servico: ['telefone', 'montagem'], meias: ['lavadora'],
   despertar: ['quadro-chaves'], foto: ['camera'], conta: ['caixa'], karaoke: ['prompter'], xray: ['scanner'], customs: ['hotline'],
   map: ['map-table'], sand: ['springboard'], magnet: ['compass'], refloat: ['tide'],
+  scrawl: ['bottles'], shelves: ['crank'], surgery: ['dummy'],
 }
 
 function onSolved(id: string) {
@@ -1645,6 +1680,7 @@ function loosen() {
   if (used.kind === 'launcher' && !(piece && piece.n > 0 && piece.n <= 100)) holding = false
   if (used.kind === 'pump' && !piece?.x) holding = false
   if (used.kind === 'crane' && !piece) holding = false
+  if (used.kind === 'surgery-lamp' && (!hospitalPuzzles.lampOn(used.id, pieces) || Math.hypot(used.x - me.x, used.z - me.z) > REACH + 0.3)) holding = false
 }
 
 function release() {
@@ -1770,6 +1806,13 @@ const verbs: Record<Thing['kind'], (t: Thing) => string> = {
   motor: () => (mine()?.item && !mine()!.item!.startsWith('torn-') ? 'Encaixar a peça' : 'Olhar o motor'),
   pipe: () => '',
   tide: () => 'Ler a maré',
+  ram: () => (hospitalPuzzles.rider(pieces) === you ? 'Descer da maca' : 'Deitar na maca'),
+  clutter: (t) => `Empurrar ${t.label}`,
+  bottles: () => 'Escolher o remédio',
+  crank: () => 'Girar a manivela',
+  folder: (t) => `Pegar ${t.label}`,
+  dummy: () => 'Operar o boneco',
+  'surgery-lamp': (t) => `Segurar ${t.label}`,
   hotline: (t) => `${calls(t.id) === you ? 'Atender' : calls(t.id) ? 'Escutar' : 'Pegar'} ${t.label}`,
 }
 
@@ -1784,7 +1827,7 @@ function pointing([x, z]: [number, number]) {
 const calls = (id: string) => pieces.get(id)?.x ?? 0
 
 /** What to do with the button that is down, while the hand is busy. */
-const busy: Partial<Record<Thing['kind'], string>> = { launcher: 'Solte para jogar', pump: 'Segure! Você está bombeando.', crane: 'Segure. Solte um pouco antes do ponto.' }
+const busy: Partial<Record<Thing['kind'], string>> = { launcher: 'Solte para jogar', pump: 'Segure! Você está bombeando.', crane: 'Segure. Solte um pouco antes do ponto.', 'surgery-lamp': 'Segure! Sem você, fica escuro.' }
 
 /** This person has the searchlight. */
 const onLight = () => pieces.get('searchlight')?.n === you
@@ -1815,6 +1858,7 @@ const puzzleOf: Partial<Record<Thing['kind'], string>> = {
   diva: 'statue', 'glass-tower': 'glasses', prompter: 'karaoke', karaoke: 'karaoke',
   'map-table': 'map', springboard: 'sand', compass: 'magnet', motor: 'magnet', tide: 'refloat',
   stash: 'scent', belt: 'xray', scanner: 'xray', crane: 'crane', radio: 'customs', hotline: 'customs',
+  ram: 'ram', clutter: 'ram', bottles: 'scrawl', crank: 'shelves', folder: 'shelves', dummy: 'surgery', 'surgery-lamp': 'surgery',
 }
 const scenic = new Set<Thing['kind']>(['velorio', 'posicao', 'ladrilho', 'enfeite', 'bucket', 'melon', 'drain', 'hole', 'stage-lamp', 'hatch', 'chute', 'sand', 'pipe'])
 
@@ -1833,6 +1877,7 @@ function offered(o: Thing) {
   if (o.kind === 'pump' && !holding && pieces.get(o.id)?.x) return false
   if (o.kind === 'crane' && !holding && pieces.has(o.id)) return false
   if (o.kind === 'belt' && !aim.bag && (pieces.get(o.id)?.n || [...pieces.keys()].some((id) => id.startsWith('bag-')))) return false // nothing within reach
+  if (hospitalPuzzles.offers(o, me, pieces, you) === false) return false
   if (puzzle) return !solved.has(puzzle) || letterReady(o)
   if (o.kind === 'hospede') return mine()?.tray ? solved.has('servico') === false : world!.plot.puzzles.some((p) => p.id === 'despertar') && !solved.has('despertar')
   if (o.kind === 'elevador') {
@@ -1868,6 +1913,7 @@ function bagInSight() {
 /** O objeto ao alcance que está mais no centro do olhar. */
 function findTarget() {
   if (onLight() && !state!.dark) return thing('searchlight') // with both hands on it, wherever the eyes are
+  if (hospitalPuzzles.rider(pieces) === you) return thing('ram') // there is nothing else to do lying down
   const bag = bagInSight()
   const now = performance.now()
   if (bag) Object.assign(aim, { bag: bag.id, seen: now })
@@ -1941,8 +1987,18 @@ function walk(dt: number) {
   }
 
   me = ailment.carry(dt, me, input.yaw, moving && stumble <= 0, BODY, world!.plan)
+  me = hospitalPuzzles.step(me, pieces, solved, BODY)
 
   running = w.run && moving
+  const now = performance.now()
+  if (now - sentAt >= 66) report(now)
+}
+
+/** Lying on the gurney, only the head moves. */
+function lie() {
+  const ram = pieces.get('ram')!
+  me = { x: ram.x, z: ram.z, f: ram.f }
+  running = false
   const now = performance.now()
   if (now - sentAt >= 66) report(now)
 }
@@ -1959,6 +2015,8 @@ function report(now: number) {
 
 // ---------- Quadro a quadro ----------
 
+/** Where the gurney was in the frame before. */
+let rolled = 0
 /** How far the head is turned to the side in a fall. */
 let roll = 0
 const leaning = new THREE.Quaternion()
@@ -1988,6 +2046,16 @@ function placeCamera(dt: number) {
     eyeLevel = plan.height(me)
     camera.position.set(spot.x - Math.sin(yaw) * ahead, eyeLevel + y + leap * 0.4, spot.z - Math.cos(yaw) * ahead)
     roll = 0
+  } else if (hospitalPuzzles.rider(pieces) === you) {
+    // Face down on the gurney, with the door ahead.
+    input.yaw = Math.max(Math.PI / 2 - 1.3, Math.min(Math.PI / 2 + 1.3, Math.atan2(Math.sin(input.yaw), Math.cos(input.yaw))))
+    world!.view.cart('ram')!.getWorldPosition(camera.position)
+    eyeLevel = plan.height(me)
+    const speed = Math.min(1, Math.hypot(camera.position.x - rolled, 0) / Math.max(dt, 0.001) / 4)
+    rolled = camera.position.x
+    camera.position.x -= LYING.ahead
+    camera.position.y += LYING.y + (swell.steady ? 0 : Math.sin(performance.now() / 23) * 0.012 * speed)
+    roll *= 1 - Math.min(1, dt * 8)
   } else {
     const t = 1 - stumble / fallFor
     // No escorregão, os pés sobem, a pessoa fica olhando o teto e só depois levanta.
@@ -2009,6 +2077,11 @@ function placeCamera(dt: number) {
   const { roll: lean, nod } = ailment.tilt(swell.steady)
   if (lean) camera.rotateZ(lean)
   if (nod) camera.rotateX(nod)
+  const thin = self.shape === 'flat' && !swell.steady ? 0.42 : 1
+  if (narrow !== thin) {
+    narrow = Math.abs(narrow - thin) < 0.004 ? thin : narrow + (thin - narrow) * Math.min(1, dt * 6)
+    squeeze(narrow)
+  }
   crook(dt)
 }
 
@@ -2033,6 +2106,9 @@ function ringing() {
 
 /** What the diva is up to: the group plays by ear, and whoever has no sound reads the screen. */
 let mood = 0
+/** Where the gurney was, and how loud its wheels are. */
+let wheels: number | undefined
+let rolling = 0
 function hearTheShow() {
   const on = state!.phase === 'playing' && !state!.dark && !state!.meeting // at the meeting, only people talk
   const loud = (id: string, range: number) => {
@@ -2060,6 +2136,11 @@ function hearTheShow() {
   sound.hum('belt-hum', pieces.get('belt')?.n ? belt.volume * 0.35 : 0, belt.pan)
   const motor = loud('crane-grab', 14)
   sound.hum('crane-motor', Object.keys(ways).some((id) => pieces.has(id)) ? motor.volume * 0.4 : 0, motor.pan)
+  const gurney = loud('ram', 18)
+  const cart = pieces.get('ram')
+  rolling += ((cart && wheels !== undefined ? Math.min(1, Math.abs(cart.x - wheels) * 4) : 0) - rolling) * 0.12
+  wheels = cart?.x
+  sound.hum('gurney-roll', gurney.volume * rolling, gurney.pan)
   const phone = ringing()
   const bell = phone ? from(phone, 34) : { volume: 0, pan: 0 }
   sound.hum('phone-ring', on && phone ? bell.volume * 0.75 : 0, bell.pan)
@@ -2157,7 +2238,8 @@ function advice(self: PlayerState, coming: number) {
 /** Mede o riso de quem está escondido e conta ao servidor quando passa do limite. */
 function listen(dt: number, self: PlayerState) {
   if (!state!.killer?.sniff) sniffed = false
-  const level = self.hide || self.sheet ? voice.noise(dt) : undefined
+  const hushed = hospitalPuzzles.hushed(me, pieces) && !state!.dark && !state!.meeting && !self.closet
+  const level = self.hide || self.sheet || hushed ? voice.noise(dt) : undefined
   const now = performance.now()
   const water = me.f === HOLD && pieces.get('pump')
   ui.setStench(smell > 0 && !state!.dark && !state!.meeting ? [0, 0.12, 0.32, 0.62, 1][smell] : 0)
@@ -2173,7 +2255,7 @@ function listen(dt: number, self: PlayerState) {
     if (self.load) ui.setMeter(title(carry?.load ?? 'a carga'), (pieces.get('caixao')?.n ?? 0) / 70)
     else ui.setMeter(title(carry?.tray?.name ?? 'a bandeja'), self.tray ? (self.sway ?? 0) / 0.7 : undefined)
   }
-  if (level === undefined || !state!.killer || !voice.gaveAway || now - noiseAt < 700) return
+  if (level === undefined || (!state!.killer && !hushed) || !voice.gaveAway || now - noiseAt < 700) return
   noiseAt = now
   connection?.send({ t: 'noise' })
 }
@@ -2247,7 +2329,9 @@ function frame(now: number) {
   const self = mine()
   world.plan.ride(dt, pieces.get('elevador'))
   if (state.phase === 'playing' && self) {
-    if (!self.closet && !self.hide) walk(dt)
+    const riding = hospitalPuzzles.rider(pieces) === you
+    if (riding) lie()
+    else if (!self.closet && !self.hide) walk(dt)
     drawHud(self)
     listen(dt, self)
     layItems()
@@ -2261,6 +2345,9 @@ function frame(now: number) {
     me, dark: state.dark, lever: state.lever !== 0, hands: state.hands, done: solved, doors: progress.doors, disc: !!state.disc, tray: state.players.some((p) => p.tray),
     loads: state.players.filter((p) => p.load).length, things: pieces, lift: { at: plan.cabin, open: plan.liftAt }, ground: (p) => plan.height(p) })
   ui.tickToy(dt, state.things ?? [], state.players)
+  const cart = view.cart('ram')
+  people.aboard = cart && hospitalPuzzles.rider(pieces) ? { id: hospitalPuzzles.rider(pieces), on: cart, feet: LYING.feet, top: LYING.top } : undefined
+  world.scrawl.update(dt, pieces.get('footprints'))
   people.draw(dt, state.phase, you, look.lobby.seats, (f) => view.sees(f), plan, look)
   drawKiller(dt)
   const { gloom } = view

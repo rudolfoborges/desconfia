@@ -40,6 +40,7 @@ type player struct {
 	plays      map[string]int  // quantas vezes o aparelho dela já jogou cada enredo; nil em página antiga
 	ail        Illness         // what this person has caught, where something is going around
 	gathered   bool            // is done with the ranking and waits in the lobby
+	shape      Shape           // what an accident did to this body, for a while
 	tray
 	soup
 	stats
@@ -100,6 +101,9 @@ func (g *Game) Leave(id int) {
 		p.tray = tray{}
 		if p.load {
 			g.letGo("tombo")
+		}
+		if g.riding(p) {
+			g.getOff()
 		}
 		if g.phase == Playing {
 			g.dropItem(p)

@@ -223,6 +223,21 @@ const filters = {
 }
 
 const effects = {
+  'gurney-lie': [1.2, 'Somebody heavy flops face down on an old hospital gurney, springs squeak, thin vinyl mattress wheezes, wheels tick, comic, starts immediately'],
+  'gurney-roll': [4, 'An old hospital gurney rolls fast on a tiled corridor, small wheels rattle and one squeaks regularly, continuous, seamless loop', true],
+  'gurney-crash': [1.8, 'A hospital gurney crashes into metal junk, bucket and pole clatter, then a cartoon body flies with a slide whistle and lands with a soft thud, starts immediately'],
+  'gurney-bonk': [1.1, 'Cartoon: a head bonks against a thick wooden double door, deep comic knock with a tiny wobble after it, starts immediately'],
+  'junk-shove': [0.9, 'Pushing a small metal thing with wheels aside on a tiled floor, short scrape and rattle, starts immediately'],
+  'door-burst': [2.2, 'A big jammed wooden double door bursts open with a crack, both doors slam on the walls, dust falls, one hinge squeaks at the end, starts immediately'],
+  'potion-wrong': [1.4, 'Cartoon potion going wrong: a cork pops, a rude gurgle and a small puff of gas, starts immediately'],
+  'potion-right': [1.2, 'A cork pops, liquid pours in a small glass, then one bright glass ding, starts immediately'],
+  'shelf-roll': [1.3, 'A huge heavy metal archive shelf rolls on floor rails, low rumble, ends with a solid clunk, starts immediately'],
+  flatten: [1.1, 'Cartoon: somebody is squeezed flat like paper, a short squeaky squish and then a wobbling sheet of thin metal, starts immediately'],
+  'puff-up': [0.9, 'Cartoon: a flat rubber toy inflates back to its shape with a quick puff and a pop, starts immediately'],
+  'dummy-grab': [0.7, 'Metal tweezers click shut on a small plastic object inside a hollow rubber body, starts immediately'],
+  'dummy-scream': [1.6, 'A rubber medical dummy screams in ridiculous high pitched panic, with an electric buzzer under it, cartoon, starts immediately'],
+  'dummy-pop': [1.2, 'Cartoon: a small object is pulled out of a rubber belly with a stretchy squeak and a big wet pop, starts immediately'],
+  'dummy-wobble': [0.6, 'A thin metal tool trembles and tickles on a glass edge, quick nervous rattle, starts immediately'],
   'chega-ambulance-bay': [2.5, 'An old broken ambulance siren drops in pitch and dies, tyres screech, a garage shutter is hit, then a heavy van door slides open, starts immediately'],
   'chega-front-door': [2.5, 'Big old hospital double swing doors are pushed open with a long rusty creak and slap back and forth twice, empty tiled hall echo, starts immediately'],
   'chega-chute': [2.5, 'Something heavy slides and bumps down a long metal laundry chute, then a dull thud on a pile of cloth, echo, starts immediately'],

@@ -2,6 +2,7 @@ import { image } from './assets'
 import { button, el } from './dom'
 import { face, parts, sketch, snapshot, traits } from './faces'
 import { hold, isTouch } from './input'
+import { hospitalCards } from './toys-hospital'
 import { islandCards } from './toys-island'
 import { shipCards } from './toys-ship'
 import type { Kind, PlayerState, Show, Thing, ThingState, Toy } from './types'
@@ -40,6 +41,8 @@ export interface ToyCard {
   mirror?(code: string): void
   /** A cada quadro, com as peças que se mexem na casa. */
   tick?(dt: number, things: ThingState[], players: PlayerState[]): void
+  /** Something in the house pushed the hand of whoever has the panel. */
+  jolt?(kind: string, dx?: number, dy?: number): void
   /** The panel closed. */
   stop?(): void
 }
@@ -107,6 +110,7 @@ function keypad(size: number, tools: ToyTools, done: (code: string) => void) {
 export const toyCards: Record<Toy, Builder> = {
   ...shipCards,
   ...islandCards,
+  ...hospitalCards,
 
   medalhao(tools) {
     const frame = el('div', 'locket')

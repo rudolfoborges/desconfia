@@ -63,8 +63,9 @@ func hospitalHouse() House {
 		row(hallSouth, wellWest+t, e, 10.6, 13.4, 17.4, 18.9, 23.4, 24.9, 26.6, 28.2),
 		column(15, a, hallNorth-t, 3.4, 4.9),
 		column(22, a, hallNorth-t, 2.6, 4.1),
-		column(wellEast, hallSouth+t, s, 9, 10.4),
-		column(26, hallSouth+t, s, 10.6, 12.1),
+		// These two doorways and the basement door are in a straight line, for the gurney of ram.go.
+		column(wellEast, hallSouth+t, s, 10.2, 11.7),
+		column(26, hallSouth+t, s, 10.2, 11.7),
 		[]Box{
 			// The way down, walled in behind its door, and the side of the way up
 			wall(9.85, 9.85, 14.7, 10), wall(9.85, 10, 10, 12),
@@ -101,19 +102,19 @@ func hospitalHouse() House {
 			item("wheelchair", 26.2, 5.6, 26.95, 6.35, 0.95),
 
 			// Canteen
-			item("canteen-table", 18.6, 9.6, 19.5, 12.2, 0.78),
-			item("canteen-table", 21.6, 9.6, 22.5, 12.2, 0.78),
+			item("canteen-table", 19.2, 8.7, 21, 9.5, 0.78),
+			item("canteen-table", 21.3, 8.7, 23.1, 9.5, 0.78),
 			item("buffet-counter", 18, 13.05, 22.8, s, 0.95),
 			item("fogao", 24.2, 13.1, 25.8, s, 0.95),
 			item("coffee-machine", 25.2, 8.4, 25.85, 9.1, 1.8),
-			item("armario", wellEast+t, 11, 17.55, 12.1, 2.3),
+			item("armario", wellEast+t, 12, 17.55, 13.1, 2.3),
 
 			// Ambulance bay
 			item("ambulance", 29.2, 9, 31.4, 13.4, 2.3),
 			item("armario", 26.15, 12.55, 27.05, 13.65, 2.3),
 		}), []Object{
 		thing("door-basement", kindDoor, "a porta do subsolo", 14.8, 1.1, 10.9),
-		thing("fruit-canteen", kindFruit, "a fruteira", 22, 0.78, 10),
+		thing("fruit-canteen", kindFruit, "a fruteira", 21.7, 0.78, 9.1),
 		thing("fruit-triage", kindFruit, "a fruteira", 12.7, 0.8, 2.3),
 		thing("caldeirao", kindSoup, "a panela", 24.64, 1.2, 13.05),
 
@@ -123,13 +124,13 @@ func hospitalHouse() House {
 		thing("pharmacy-counter", kindHide, "atrás do balcão da farmácia", 18.9, 0.6, 3.65),
 		thing("scanner", kindHide, "dentro do tubo do tomógrafo", 26.35, 1, 2.75),
 		thing("gurney", kindHide, "embaixo do lençol da maca", 19.3, 0.4, 7),
-		thing("canteen-table", kindHide, "embaixo da mesa do refeitório", 19.55, 0.5, 11),
+		thing("canteen-table", kindHide, "embaixo da mesa do refeitório", 20.1, 0.5, 9.55),
 		thing("ambulance", kindHide, "dentro da ambulância", 29.15, 1, 11.2),
 
 		thing("closet-triage", kindCloset, "o armário da triagem", 9.6, 1.3, 4.15),
 		thing("closet-pharmacy", kindCloset, "o armário da farmácia", 20.9, 1.3, 0.9),
 		thing("closet-xray", kindCloset, "o armário do raio X", 23.1, 1.3, 0.9),
-		thing("closet-canteen", kindCloset, "o armário do refeitório", 17.6, 1.3, 11.55),
+		thing("closet-canteen", kindCloset, "o armário do refeitório", 17.6, 1.3, 12.55),
 		thing("closet-broom", kindCloset, "o armário de vassouras", 27.1, 1.3, 13.1),
 	})
 
@@ -239,9 +240,8 @@ func hospitalHouse() House {
 		[]Box{
 			item("lado-escada", 10, 9.9, 14.65, 10, 2.4), item("lado-escada", 10, 11.85, 14.65, 11.95, 2.4), item("lado-escada", 14.55, 10, 14.65, 11.85, 3.2),
 
-			// The dead archive
-			item("archive-shelf", 6.2, 1.5, 6.8, 6, 2.3), item("archive-shelf", 8.4, 1.5, 9, 6, 2.3), item("archive-shelf", 10.6, 1.5, 11.2, 6, 2.3),
-			item("archive-shelf", 12.8, 1.5, 13.4, 6, 2.3), item("archive-shelf", 15, 1.5, 15.6, 6, 2.3),
+			// The dead archive. The shelves in the middle run on tracks, and only one aisle is open at a time: see shelves.go.
+			item("archive-shelf", 4+t, 1.5, 4.75, 6, 2.3), item("archive-shelf", 15.4, 1.9, 16, 5.6, 2.3),
 			item("archive-crate", 16.5, 0.3, 17.6, 1.4, 1),
 
 			// The generator
@@ -260,7 +260,7 @@ func hospitalHouse() House {
 			// Cold room
 			item("cold-drawers", 31.05, 8.9, e, 13.2, 2.1),
 			item("gurney", 27, 10.2, 29, 10.95, 0.8),
-		}), []Object{
+		}, trackShelves()), []Object{
 		thing("archive-crate", kindHide, "dentro da caixa de 1987", 17.05, 0.8, 1.45),
 		thing("barrel", kindHide, "dentro do barril do gerador", 30.9, 0.8, 1.55),
 		thing("wheelchairs", kindHide, "atrás das cadeiras de rodas quebradas", 5.75, 0.7, 12),

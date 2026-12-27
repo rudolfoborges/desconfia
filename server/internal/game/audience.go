@@ -49,6 +49,9 @@ var panels = map[string]panel{
 	kindTide:        {puzzle: puzzleRefloat, swap: true},
 	kindMapTable:    {puzzle: puzzleMap, shared: true},
 	kindSpringboard: {puzzle: puzzleSand, swap: true, secret: true},
+	kindBottles:     {puzzle: puzzleScrawl, swap: true},
+	kindCrank:       {puzzle: puzzleShelves, swap: true},
+	kindDummy:       {puzzle: puzzleSurgery, swap: true},
 	kindBoard:       {puzzle: puzzleBoard, shared: true},
 	kindBoiler:      {puzzle: puzzleBoiler, shared: true},
 }

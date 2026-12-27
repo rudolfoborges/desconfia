@@ -12,6 +12,7 @@ export type Kind =
   | 'diva' | 'glass-tower' | 'stage-lamp' | 'hatch' | 'prompter' | 'karaoke'
   | 'stash' | 'belt' | 'scanner' | 'crane' | 'chute' | 'radio' | 'hotline'
   | 'torn' | 'map-table' | 'sand' | 'springboard' | 'compass' | 'motor' | 'pipe' | 'tide'
+  | 'ram' | 'clutter' | 'bottles' | 'crank' | 'folder' | 'dummy' | 'surgery-lamp'
 
 /** Um ponto no piso. f é o andar: 0 é o térreo e -1 é o porão. */
 export interface Spot {
@@ -187,6 +188,8 @@ export interface PlayerState extends Spot {
   sheet?: boolean
   /** What this person has, in the hospital: a key of `illnesses` (outbreak.ts). */
   ill?: string
+  /** What a puzzle did to the body, for a while: 'flat' is thin as paper. */
+  shape?: string
   /** After a match: still at the ranking, and not in the lobby. */
   reading?: boolean
 }
@@ -323,6 +326,9 @@ export interface GameEvent {
     | 'stash' | 'cheese' | 'peg' | 'gag' | 'seized' | 'outrage' | 'smuggled' | 'claw' | 'chute' | 'slip-wheel'
     | 'radio' | 'ringing' | 'stamped' | 'hangup' | 'unanswered' | 'busted'
     | 'lay' | 'wrong-map' | 'gull' | 'sink' | 'misread' | 'part' | 'zap' | 'pulled' | 'heave' | 'aground'
+    | 'ram-on' | 'clutter' | 'clutter-back' | 'ram-over' | 'ram-crash' | 'ram-weak' | 'ram-hit' | 'ram-landed'
+    | 'bottle-wrong' | 'bottle-right' | 'footprints' | 'rolling' | 'shaped' | 'file-wrong' | 'file-right'
+    | 'grabbed' | 'jolt' | 'extracted' | 'tremor'
   who?: number
   id?: string
   text?: string
@@ -338,6 +344,7 @@ export type Toy =
   | 'medalhao' | 'cavalete' | 'bola' | 'album' | 'grimorio' | 'tabuleiro' | 'telefone' | 'montagem' | 'lavadora' | 'caldeira' | 'quadro-chaves' | 'camera' | 'caixa' | 'elevador' | 'helm'
   | 'karaoke' | 'prompter' | 'scanner' | 'hotline'
   | 'map-table' | 'springboard' | 'compass' | 'tide'
+  | 'bottles' | 'crank' | 'dummy'
 
 /** Quem mexe no painel aberto e quem assiste. by é 0 quando ele fechou; idle diz que dá para pegar a vez. */
 export interface Audience {
@@ -405,6 +412,8 @@ export type Incoming =
   | { t: 'open'; k: 'cofre' | 'relogio' | 'disjuntor' | 'arca' | 'carta' | 'sino' | 'lugares' | 'gramofone' | 'piano' | Toy; size?: number; names?: string[]; by?: number; next?: boolean }
   | Audience
   | { t: 'draft'; code: string }
+  /** The paint on the walls of a floor: four corners for each piece, with x, y and z. */
+  | { t: 'paint'; f: number; pieces: number[][] }
   | Show
   | Lookout
   | { t: 'tune'; notes: string[] }
