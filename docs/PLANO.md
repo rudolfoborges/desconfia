@@ -26,7 +26,7 @@ O teste com três pessoas em casas diferentes fica para quando a família puder.
 | 8a | **Pedidos da primeira partida com o sabotador:** o assassino segue o sino, mapa no canto, lista de quem está falando e bilhete que explica a sabotagem | Construído. Falta gente de verdade dizer se dá tempo de virar estátua e se o mapa não tira o medo | 0 |
 | 9 | **Enredos da mansão:** 3 ou 4 histórias na mesma casa, cada uma com os seus enigmas e lugares. Quem joga de novo cai na história que o grupo jogou menos | Construídos os quatro: *Crime à meia-noite*, *O jantar do general*, *O testamento da condessa* e *A sessão espírita*. Robôs ganharam partidas inteiras em todos, só com o que uma pessoa vê ou lê. Falta gente de verdade dizer quais fazem rir | 0: os objetos novos são desenhados em código |
 | 10 | **Segundo cenário, o hotel na neve:** primeiro a planta em blocos, com o elevador; depois os enigmas, os móveis, a música e as falas | Construído, com elevador, música e quatro enredos só dele, também ganhos por robôs do começo ao fim. Os quinze móveis só do hotel têm modelo do Tripo. Falta RB jogar | uns 1.540 |
-| 11 | **Terceiro cenário, o cruzeiro:** a planta em blocos com a onda, depois os quatro enredos, e só então os móveis, a música e as falas | Proposta escrita no [PRD](PRD.md#terceiro-cenário-o-cruzeiro-1). Falta RB aprovar | uns 1.540 previstos |
+| 11 | **Terceiro cenário, o cruzeiro:** a planta em blocos com a onda, depois os quatro enredos, e só então os móveis, a música e as falas | Proposta escrita no [PRD](PRD.md#terceiro-cenário-o-cruzeiro-1). RB liberou em 26/12/2026. A planta em blocos e a onda estão prontas no ramo `cruise`, com um enredo provisório, e esperam RB andar pelo navio. Só vai ao ar com o sim de RB | uns 1.540 previstos |
 
 **Por que a casa cresce antes dos móveis.** RB achou a casa pequena, com um pavimento só. Fechar a planta em blocos primeiro sai de graça, mostra o tamanho certo e diz quais móveis cada cômodo pede. Só então vale gastar no Tripo.
 
@@ -53,7 +53,7 @@ O caminho de cada um: imagem de referência, modelo, esqueleto e animação. RB 
 
 ## O que depende de RB
 
-- Aprovar a proposta do cruzeiro e avisar quando os 2.000 créditos do Tripo entrarem.
+- Andar pelo cruzeiro em blocos, e dizer se a onda diverte ou enjoa. Os 2.000 créditos do Tripo já entraram.
 - Jogar os enredos novos e o hotel, e dizer o que travou e o que fez rir.
 - Testar a voz entre aparelhos diferentes, em `desconfia.code04.dev`.
 - Dizer se `desconfia` é um bom nome para o endereço.

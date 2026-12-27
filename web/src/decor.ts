@@ -1,6 +1,7 @@
 import * as THREE from 'three'
 import type { HouseView } from './house'
 import { box, color, paint, part, tube } from './models'
+import { lettering } from './props'
 import { surface } from './surfaces'
 
 // Enfeites de parede e de chão que servem a qualquer cenário.
@@ -56,4 +57,15 @@ export function rug(view: HouseView, f: number, x: number, z: number, w: number,
   const uv = (mesh.geometry as THREE.BufferGeometry).attributes.uv
   for (let i = 0; i < uv.count; i++) uv.setXY(i, (uv.getX(i) * w) / 1.7, (uv.getY(i) * d) / 1.7)
   view.add(f, mesh)
+}
+
+/** Plaquinha de parede. */
+export function sign(view: HouseView, f: number, text: string, x: number, y: number, z: number, turn: number, w = 0.6, h = 0.24, { back = '#1f3d37', front = '#eab13c' } = {}) {
+  const g = new THREE.Group()
+  g.position.set(x, y, z)
+  g.rotation.y = turn
+  const face = lettering(text, w, h, { back, front })
+  face.position.z = 0.025
+  g.add(part(box(w + 0.06, h + 0.06, 0.03), paint(color.mustard, 0.1)), face)
+  view.add(f, g)
 }

@@ -67,10 +67,10 @@ button:active { transform: translateY(1px); }
 .lead { font-size: clamp(16px, 2.6vh, 19px); line-height: 1.35; text-wrap: balance; }
 .lead span { white-space: nowrap; }
 .start { display: grid; gap: 12px; }
-/* Onde jogar: dois cartões-postais, e o escolhido fica por cima. */
-.venues { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+/* Onde jogar: três cartões-postais, e o escolhido fica por cima. */
+.venues { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 9px; }
 .invitation .venue { position: relative; display: grid; gap: 0; min-height: 0; padding: 5px 5px 0; background: #fffaf0; color: var(--ink); transform: rotate(-1.6deg); box-shadow: 0 2px 5px rgb(42 26 46 / 0.35); opacity: 0.72; transition: transform 0.16s, opacity 0.16s; }
-.invitation .venue:last-child { transform: rotate(1.4deg); }
+.invitation .venue:nth-child(2) { transform: rotate(1.3deg); }
 .invitation .venue:hover:not(:disabled) { background: #fff; opacity: 0.9; }
 .invitation .venue[aria-pressed="true"] { opacity: 1; transform: rotate(0) scale(1.04); outline: 3px solid var(--wine); }
 .venue img { display: block; width: 100%; aspect-ratio: 16 / 9; object-fit: cover; }
@@ -194,6 +194,11 @@ input::placeholder { color: #6b5a62; }
 .fill svg { width: 20px; height: 20px; fill: currentColor; }
 [data-windowed] .fill { display: flex; }
 [data-windowed] .switches { margin-right: calc(var(--fill) + 6px); }
+/* Only a ship leans. */
+body:not([data-sails]) :is(.steady-switch, .at-sea) { display: none; }
+.steady-switch { display: flex; align-items: center; justify-content: center; min-width: 46px; padding-inline: 10px; }
+.steady-switch svg { width: 20px; height: 20px; fill: currentColor; }
+.steady-switch path + path { stroke: var(--night); stroke-width: 2.5; paint-order: stroke; }
 .live { background: #2c6a55; }
 .quiet.live:hover { background: #35806a; }
 .sound.talking { background: var(--mustard); color: var(--ink); }
@@ -234,6 +239,10 @@ kbd { font: 700 15px/1 var(--body); padding: 7px 10px; background: var(--mustard
 
 /* Contagem até o assassino e as setas dos esconderijos */
 .panic { position: absolute; left: 50%; top: max(8px, env(safe-area-inset-top)); transform: translateX(-50%); display: grid; justify-items: center; gap: 6px; }
+.swell { position: absolute; left: 50%; bottom: 28%; display: none; align-items: center; gap: 12px; padding: 8px 22px 9px 14px; transform: translateX(-50%); background: #2f7f97; color: #fff; font-size: 20px; line-height: 1.15; clip-path: var(--facet); white-space: nowrap; }
+.swell.on { display: flex; }
+.swell svg { width: 34px; height: 34px; flex: none; fill: currentColor; }
+.swell.now { background: var(--mustard); color: var(--ink); }
 .shelters { display: flex; flex-wrap: wrap; justify-content: center; gap: 6px; width: max-content; max-width: min(860px, 74vw); }
 .shelters li { display: grid; grid-template-columns: auto auto; column-gap: 10px; align-items: center; padding: 7px 18px 8px 12px; line-height: 1.15; background: var(--mustard); color: var(--ink); clip-path: var(--facet); }
 .shelters svg { grid-row: 1 / 3; width: 38px; height: 38px; fill: var(--ink); }
@@ -307,6 +316,8 @@ kbd { font: 700 15px/1 var(--body); padding: 7px 10px; background: var(--mustard
 
 @media (pointer: coarse) {
   .prompt { bottom: 30%; }
+  .swell { bottom: 27%; font-size: 17px; }
+  .swell.on ~ .prompt { visibility: hidden; } /* o botão grande já diz a ação */
   .noise { bottom: 39%; } /* por cima do aviso da mira, e não em cima dele */
   .caption { left: 42%; width: 40vw; } /* deixa livre o botão de apontar */
   .hiding .prompt { visibility: hidden; } /* o botão grande já diz como sair, e a barra de barulho fica aqui */

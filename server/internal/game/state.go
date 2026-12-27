@@ -18,6 +18,7 @@ type State struct {
 	Peels   []PeelState   // cascas de banana no chão
 	Killer  *KillerState  // nil quando ele não está na casa
 	Meeting *MeetingState // nil fora da reunião do sino
+	Sea     *SeaState     // nil while the sea is calm
 	Things  []ThingState  // as peças dos enigmas que se mexem ou mudam de cara
 }
 
@@ -62,6 +63,7 @@ type KillerState struct {
 	Fall  bool
 	Blind bool // caído ou ocupado com quem acabou de pegar: não enxerga ninguém
 	Sniff bool // farejando um esconderijo
+	Sick  bool // running to a bucket, or bent over it
 }
 
 func (g *Game) State() State {
@@ -78,7 +80,7 @@ func (g *Game) State() State {
 		s.Peels = append(s.Peels, PeelState{c.Owner, c.At.F, round2(c.At.X), round2(c.At.Z)})
 	}
 	if g.phase == Playing {
-		s.Things = g.things()
+		s.Things, s.Sea = g.things(), g.sea()
 	}
 	if s.Dark {
 		s.Hides = append(s.Hides, g.hides...)
@@ -88,7 +90,7 @@ func (g *Game) State() State {
 	}
 	if g.phase == Playing && g.killer.state == walking {
 		k := g.killer
-		s.Killer = &KillerState{k.pos.F, round2(k.pos.X), round2(k.pos.Z), round2(k.yaw), k.fall > 0, k.blind(), k.sniff > 0}
+		s.Killer = &KillerState{k.pos.F, round2(k.pos.X), round2(k.pos.Z), round2(k.yaw), k.fall > 0, k.blind(), k.sniff > 0 || k.sea.Left > 0, k.sea.sick()}
 	}
 	if g.phase == Playing && g.meeting.active() {
 		m := MeetingState{Left: round2(g.meeting.left), Voted: []int{}}

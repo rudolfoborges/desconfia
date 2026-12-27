@@ -17,6 +17,8 @@ export interface Room extends Rect {
   /** Meia parede de madeira com rodateto. */
   panel?: boolean
   beams?: boolean
+  /** Under the sky: no ceiling. */
+  open?: boolean
 }
 
 type Add = (f: number, ...o: THREE.Object3D[]) => void
@@ -90,7 +92,9 @@ function floors(house: House, rooms: Room[], add: Add) {
   const beam = paint(color.woodDark)
   for (const r of rooms) {
     const [below, above] = [house.stairs.filter((s) => s.f === r.f - 1), house.stairs.filter((s) => s.f === r.f)]
-    add(r.f, slab(r, [...below, ...shaftOf(house, r.f - 1)], r.tile, r.floor, 0), slab(r, [...above, ...shaftOf(house, r.f + 1)], 1, ceiling, WALL, true))
+    add(r.f, slab(r, [...below, ...shaftOf(house, r.f - 1)], r.tile, r.floor, 0))
+    if (r.open) continue
+    add(r.f, slab(r, [...above, ...shaftOf(house, r.f + 1)], 1, ceiling, WALL, true))
     if (!r.beams) continue
     for (let x = r.x1 + 2; x < r.x2 - 1; x += 4) {
       const cut = above.find((s) => inside(r, (s.x1 + s.x2) / 2, (s.z1 + s.z2) / 2) && x > s.x1 - 0.2 && x < s.x2 + 0.2)

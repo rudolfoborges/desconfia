@@ -1,12 +1,12 @@
 import * as THREE from 'three'
-import { backDoor, E, moonWindow, N, picture, rug, S, W } from './decor'
+import { backDoor, E, moonWindow, N, picture, rug, S, sign, W } from './decor'
 import { checkout } from './hotel-checkout'
 import { inspector } from './hotel-inspector'
 import { wedding } from './hotel-wedding'
 import { yeti } from './hotel-yeti'
 import type { HouseView } from './house'
 import { box, color, paint, part, tube } from './models'
-import { blob, lettering } from './props'
+import { blob } from './props'
 import type { Scenery } from './scenarios'
 import { raise, type Room } from './shell'
 import { surface } from './surfaces'
@@ -51,17 +51,6 @@ function snowWindow(view: HouseView, f: number, x: number, z: number, turn: numb
   for (let i = 0; i < 5; i++) blob(g, snow, -0.44 + i * 0.22, -0.82 + (i % 2) * 0.03, 0.07, 0.15, 0.09 + (i % 3) * 0.03, 0.09, 0.3)
   for (const [dx, dy] of [[-0.36, 0.3], [-0.12, -0.2], [0.3, -0.35], [0.05, 0.6], [0.42, 0.2]]) g.add(part(new THREE.OctahedronGeometry(0.03), paint(snow, 0.9), [dx, dy, 0.02]))
   if (options.broken) for (let i = 0; i < 5; i++) blob(g, snow, -0.5 + i * 0.25, -1.72, 0.25 + (i % 2) * 0.14, 0.2, 0.05, 0.16, 0.3) // a neve entrou junto
-  view.add(f, g)
-}
-
-/** Plaquinha de parede. */
-function sign(view: HouseView, f: number, text: string, x: number, y: number, z: number, turn: number, w = 0.6, h = 0.24) {
-  const g = new THREE.Group()
-  g.position.set(x, y, z)
-  g.rotation.y = turn
-  const face = lettering(text, w, h, { back: '#1f3d37', front: '#eab13c' })
-  face.position.z = 0.025
-  g.add(part(box(w + 0.06, h + 0.06, 0.03), paint(color.mustard, 0.1)), face)
   view.add(f, g)
 }
 

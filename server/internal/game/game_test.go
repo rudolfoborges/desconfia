@@ -544,7 +544,7 @@ func TestEveryLineHasText(t *testing.T) {
 		t.Fatal(err)
 	}
 	for kind, count := range map[string]int{"resmungo": mutterLines, "tombo": tripLines, "achei": caughtLines,
-		"casca": peelLines, "ouvi": heardLines, "desiste": giveUpLines, "riu": laughLines, "guizo": bellLines} {
+		"casca": peelLines, "ouvi": heardLines, "desiste": giveUpLines, "riu": laughLines, "guizo": bellLines, "seasick": seasickLines} {
 		for i := range count + 1 {
 			_, ok := lines[fmt.Sprintf("%s-%d", kind, i)]
 			if ok != (i < count) {

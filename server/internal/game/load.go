@@ -110,6 +110,9 @@ func (g *Game) haul(dt float64) {
 		return
 	}
 	shake := -loadCalm
+	if g.tilting() {
+		shake = waveShake
+	}
 	for _, p := range hands {
 		if p.run {
 			shake = math.Max(0, shake) + loadRun

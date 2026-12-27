@@ -46,7 +46,7 @@ func fill(v reflect.Value, n *int) {
 // Um campo novo que Save ou Restore esquecer quebra este teste.
 func TestSaveKeepsEverything(t *testing.T) {
 	g, n := newTestGame(t, 2), 0
-	for _, part := range []any{&g.round, &g.left, &g.nextID, &g.lever, &g.hands, &g.hides, &g.peels, &g.finds, &g.mystery, &g.file, &g.done, &g.wires, &g.band, &g.stew, &g.toys, &g.killer, &g.result, &g.saboteur, &g.meeting, g.players[0], g.players[1]} {
+	for _, part := range []any{&g.round, &g.left, &g.nextID, &g.lever, &g.hands, &g.hides, &g.peels, &g.finds, &g.mystery, &g.file, &g.done, &g.wires, &g.band, &g.stew, &g.toys, &g.killer, &g.wave, &g.result, &g.saboteur, &g.meeting, g.players[0], g.players[1]} {
 		fill(reflect.ValueOf(part).Elem(), &n)
 	}
 	g.killer.route = g.scenario.routes[1]

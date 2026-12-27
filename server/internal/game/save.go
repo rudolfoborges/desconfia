@@ -70,6 +70,7 @@ type Saved struct {
 	Hides  []string
 	Peels  []Peel
 	Toys   Toys
+	Wave   Wave
 	Killer SavedKiller
 }
 
@@ -125,6 +126,7 @@ type SavedKiller struct {
 	Sniff            float64
 	Prey, Visits     int
 	Chased, Listen   float64
+	Sea              Queasy
 }
 
 // Save tira um retrato da partida. Nada nele é dividido com a partida, que continua andando.
@@ -145,7 +147,8 @@ func (g *Game) Save() Saved {
 		Peels: slices.Clone(g.peels),
 		Toys:  clone(g.toys),
 		Killer: SavedKiller{int(k.state), k.timer, k.pass, k.cue, k.route.ID, k.pos, k.yaw, k.fall, k.gloat, k.next, k.trip,
-			slices.Clone(k.path), k.detour.next, k.nose, k.sniff, k.prey, k.visits, k.chased, k.listen},
+			slices.Clone(k.path), k.detour.next, k.nose, k.sniff, k.prey, k.visits, k.chased, k.listen, k.sea.copied()},
+		Wave: g.wave,
 	}
 	for id, found := range g.done.found {
 		s.Found[id] = maps.Clone(found)
@@ -199,13 +202,13 @@ func load(cfg Config, s Saved, rng *rand.Rand) (*Game, error) {
 	g.finds, g.hides, g.peels, g.lever, g.hands = s.Finds, s.Hides, s.Peels, s.Lever, s.Hands
 	g.mystery = Mystery{pages: loadPages(s.Pages), code: s.Code, hands: s.RightTime, symbols: s.Symbols, guests: s.Guests, seats: s.Seats, keys: s.Keys, recipe: s.Recipe, answers: s.Answers}
 	g.band, g.stew = band{crank: s.Crank, tune: s.Tune, played: s.Played}, stew{pot: s.Pot, strewn: filled(s.Strewn)}
-	g.toys = s.Toys.filled()
+	g.toys, g.wave = s.Toys.filled(), s.Wave
 	g.done = progress{done: filled(s.Done), open: filled(s.Doors), found: filled(s.Found), idle: s.Idle, turn: s.Turn}
 	g.saboteur, g.meeting = s.Saboteur, meeting{left: s.Meeting, votes: s.Accusations}
 	g.wires = wires{at: s.WiresAt, order: s.WiresOrder, step: s.WiresStep}
 	g.file = caseFile{crime: crime{truth: s.Truth, pages: loadPages(s.Clues), lies: s.Lies}, owner: filled(s.Owners), open: filled(s.OpenClues), letter: s.Letter,
 		vote: vote{voting: s.Voting, marks: filled(s.Marks), tied: s.Tied, said: s.Said}}
-	g.killer = killer{state: killerState(k.State), timer: k.Timer, pass: k.Pass, cue: k.Cue, pos: k.Pos, yaw: k.Yaw, next: k.Next, trip: k.Trip, fall: k.Fall, gloat: k.Gloat,
+	g.killer = killer{state: killerState(k.State), timer: k.Timer, pass: k.Pass, cue: k.Cue, pos: k.Pos, yaw: k.Yaw, next: k.Next, trip: k.Trip, fall: k.Fall, gloat: k.Gloat, sea: k.Sea,
 		detour: detour{path: k.Path, next: k.PathNext, nose: k.Nose, sniff: k.Sniff, prey: k.Prey, visits: k.Visits, chased: k.Chased, listen: k.Listen}}
 	if i := slices.IndexFunc(scenario.routes, func(r Route) bool { return r.ID == k.Route }); i >= 0 {
 		g.killer.route = scenario.routes[i]

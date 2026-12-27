@@ -10,7 +10,7 @@ import type { Thing } from './types'
 const wax = () => paint(0xe9dfc8, 0.25)
 
 /** Uma vela que derrete depressa: fica mais baixa conforme o tempo dela acaba. */
-function candle(g: THREE.Group, o: Thing): Prop {
+export function candle(g: THREE.Group, o: Thing): Prop {
   g.add(part(tube(0.11, 0.08, 0.025, 10), gold(), [0, 0.0125, 0]), part(new THREE.TorusGeometry(0.03, 0.008, 4, 8), gold(), [0.12, 0.025, 0]))
   const stick = moving(g, 0, 0.02, 0)
   stick.add(part(tube(0.038, 0.045, 0.3, 8), wax(), [0, 0.15, 0]), part(ball(0.02), wax(), [0.04, 0.2, 0.01]), part(ball(0.016), wax(), [-0.035, 0.26, 0.02]))

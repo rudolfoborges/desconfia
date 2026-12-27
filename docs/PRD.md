@@ -428,14 +428,14 @@ O *Inafundável II* faz a sua primeira viagem, e a tripulação muda de assunto 
 
 A novidade é a onda. O chão inclina, e tudo o que não está preso escorrega para o mesmo lado.
 
-- **Ela avisa antes.** A cada 1 ou 2 minutos, o navio apita e os lustres pendem. Três segundos depois, o chão inclina por 4 segundos.
+- **Ela avisa antes.** A cada 1 ou 2 minutos, o navio apita e uma seta mostra para onde o chão vai empurrar. Três segundos depois, ele inclina por 4 segundos. A primeira vem com menos de 1 minuto de partida, para ensinar.
 - **Dá para se defender.** Quem anda contra a inclinação fica no lugar, e quem para encostado em uma parede se segura. Quem corre a favor cai. Não há botão novo, então vale igual no celular.
 - **Vale para o que se carrega.** A bandeja balança mais, e as cascas de banana no chão mudam de lugar.
 - **Vale para o assassino.** Ele também escorrega. Às vezes enjoa, larga a busca e corre para o balde mais próximo. Enquanto está ocupado, não vê ninguém.
 - **Ela não decide a partida.** Não vem onda na contagem do apagão, vem no máximo uma enquanto o assassino está a bordo, e ninguém escorrega para fora do esconderijo nem do painel de um enigma.
 - **É a desculpa perfeita do sabotador.** "Foi a onda" serve para inocente e para culpado.
-- **Não pode enjoar quem joga.** A vista inclina pouco, e uma opção deixa a tela reta. Quem pede menos movimento no aparelho já entra com ela ligada. O empurrão continua igual para todos.
-- **Não pesa no celular.** O que inclina é a vista e o mar lá fora. Os móveis não se mexem.
+- **Não pode enjoar quem joga.** A vista inclina pouco, e o botão das ondinhas, ou a tecla O, deixa a tela reta. Quem pede menos movimento no aparelho já entra com ela ligada. O empurrão continua igual para todos.
+- **Não pesa no celular.** O que inclina é a vista e o mar lá fora. Os móveis não se mexem. Só rolam a melancia do salão, a bola do convés e o barril do porão, de enfeite.
 
 ### O que muda no navio
 
@@ -518,7 +518,7 @@ O navio aproveita o que já existe: armário, mesa, cadeira, balcão, bancada, f
 | Bar do convés | `deck-bar` | Convés |
 | Espreguiçadeira | `deck-chair` | Convés |
 
-- **Tripo:** uns 1.540 créditos. Dos 2.000 que RB vai colocar, sobram uns 460 para refazer o que sair ruim ou fazer mais quatro peças.
+- **Tripo:** uns 1.540 créditos. Dos 2.000 que RB já colocou, sobram uns 460 para refazer o que sair ruim ou fazer mais quatro peças.
 - **ElevenLabs:** de 5 a 7 mil créditos, dos cerca de 50 mil que restam.
 - **Ordem:** a planta em blocos e a onda vêm primeiro e não gastam nada. Os modelos só começam depois que RB andar pelo navio e gostar do balanço.
 

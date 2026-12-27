@@ -63,6 +63,11 @@ export class Plan {
     return this.house.stairs.find((s) => (p.f === s.f || p.f === s.f + 1) && p.x > s.x1 && p.x < s.x2 && p.z > s.z1 && p.z < s.z2)
   }
 
+  /** Is there something to hold on to: a wall, a piece of furniture or the handrail of a stair? */
+  holds(p: Spot, reach: number) {
+    return !!this.stairAt(p) || this.house.boxes.some((b) => this.solid(b, p.f) && Math.hypot(p.x - Math.max(b.x1, Math.min(p.x, b.x2)), p.z - Math.max(b.z1, Math.min(p.z, b.z2))) < reach)
+  }
+
   /** Altura do chão no mundo. Na escada, vira uma rampa. */
   height(p: Spot) {
     if (this.aboard(p)) return this.cabin * STORY

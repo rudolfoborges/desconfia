@@ -13,6 +13,7 @@ export interface Actions {
   pick(index: number): void
   mute(): void
   music(): void
+  steady(): void
   map(): void
   fill(): void
   /** Abre ou fecha o caderno de pistas. */
@@ -117,6 +118,7 @@ export class Input {
     if (e.code === 'Escape' && down) this.actions.close()
     if (e.code === 'KeyV' && down && !e.repeat) this.actions.mute()
     if (e.code === 'KeyN' && down && !e.repeat) this.actions.music()
+    if (e.code === 'KeyO' && down && !e.repeat) this.actions.steady()
     if (e.code === 'KeyM' && down && !e.repeat) this.actions.map()
     if (e.code === 'KeyF' && down && !e.repeat && !e.metaKey && !e.ctrlKey) this.actions.fill()
     if (e.code === 'KeyC' && down && !e.repeat) this.actions.notebook()

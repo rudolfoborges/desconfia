@@ -66,6 +66,7 @@ type Game struct {
 	hides   []string // os esconderijos que valem neste apagão
 	peels   []Peel   // cascas de banana no chão
 	killer  killer
+	wave    Wave
 	result  End // da última partida
 
 	saboteur int // 0 se não há
@@ -103,6 +104,7 @@ func (g *Game) start() {
 		g.finds = append(g.finds, g.placeBell())
 	}
 	g.killer = killer{state: resting, timer: g.cfg.FirstPass}
+	g.sail()
 	for i, p := range g.players {
 		if p.plays != nil {
 			p.plays[g.plot.ID] = min(p.plays[g.plot.ID]+1, manyPlays)
@@ -148,7 +150,11 @@ func (g *Game) finish(won bool) {
 // Tick avança a partida em dt segundos.
 func (g *Game) Tick(dt float64) {
 	for _, p := range g.players {
-		p.budget = math.Min(p.budget+runSpeed*1.3*dt, 3)
+		speed := runSpeed * 1.3
+		if g.tilting() {
+			speed += waveDrift
+		}
+		p.budget = math.Min(p.budget+speed*dt, 3)
 		if !p.connected {
 			p.gone += dt
 		}
@@ -177,6 +183,7 @@ func (g *Game) Tick(dt float64) {
 	g.help(dt)
 	g.digest(dt)
 	g.steady(dt)
+	g.roll(dt)
 	g.tickToys(dt)
 	g.moveKiller(dt)
 	g.watchPanels(dt) // depois do assassino, para quem foi preso soltar o painel na hora

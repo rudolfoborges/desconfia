@@ -11,7 +11,7 @@ import { toyCards, type PanelText, type ToyCard } from './toys'
 import type { End, House, Kind, MeetingState, PlayerState, Puzzle, PuzzleState, Show, Tally, Thing, ThingState, Toy, Wires } from './types'
 
 /** Os lugares em que dá para jogar, pelo id do cenário. O retrato é web/public/img/capa-<id>.webp. */
-const venues: [string, string][] = [['mansao', 'A mansão'], ['hotel', 'O hotel na neve']]
+const venues: [string, string][] = [['mansao', 'Mansão'], ['hotel', 'Hotel'], ['cruise', 'Cruzeiro']]
 
 /** Quem cria a sala escolhe o lugar; o mistério, o jogo sorteia. */
 function placePicker(tap: () => void) {
@@ -58,6 +58,7 @@ function controls() {
     : [['W A S D', 'anda; Shift corre'], ['Mouse', 'olha em volta'], ['E ou clique', 'faz a ação; segure para a alavanca'], ['Q', 'aponta para o grupo'], ['B', 'larga o que está na mão'], ['C', 'abre o caderno de pistas e a votação'], ['1 a 4', 'mostra o que fazer em cada enigma'], ['M', 'abre o mapa da casa'], ['V', 'liga e desliga a sua voz'], ['N', 'liga e desliga a música']]
   const list = el('dl', 'controls')
   for (const [key, what] of rows) list.append(el('dt', '', key), el('dd', '', what))
+  list.append(el('dt', 'at-sea', isTouch ? 'Ondinhas' : 'O'), el('dd', 'at-sea', 'deixa a tela reta, se o balanço enjoar'))
   return list
 }
 
@@ -85,6 +86,7 @@ const padlock = 'M6 10V8a6 6 0 0 1 12 0v2h2v12H4V10zm3 0h6V8a3 3 0 0 0-6 0z'
 const tick = 'M3 13l4-4 4 4L19 4l3 4-11 12z'
 const speaker = 'M2 9v6h4l6 5V4L6 9zM14.5 8a5 5 0 0 1 0 8v-2.4a3 3 0 0 0 0-3.2zM14.5 3.5a9 9 0 0 1 0 17v-2.4a6.7 6.7 0 0 0 0-12.2z'
 const note = 'M8 4l13-3v14.5a3.6 3.6 0 1 1-2.6-3.5V6.7L10.6 8.5V19A3.6 3.6 0 1 1 8 15.5z'
+const waves = 'M1 7c3.5-4 7-4 11 0s7.5 4 11 0v3.5c-3.5 4-7 4-11 0s-7.5-4-11 0zm0 8c3.5-4 7-4 11 0s7.5 4 11 0v3.5c-3.5 4-7 4-11 0s-7.5-4-11 0z'
 const slash = 'M2.2 4.4l2-2L22 20l-2 2z'
 const eye = 'M12 5C6.5 5 2.6 9 1 12c1.6 3 5.5 7 11 7s9.4-4 11-7c-1.6-3-5.5-7-11-7zm0 3a4 4 0 1 1 0 8 4 4 0 0 1 0-8zm0 2.2a1.8 1.8 0 1 0 0 3.6 1.8 1.8 0 0 0 0-3.6z'
 
@@ -128,6 +130,8 @@ export interface UiActions {
   sound(): void
   /** Liga ou desliga só a música. */
   music(): void
+  /** Lets the view lean with the ship, or not. */
+  steady(): void
   mic(): void
   /** Pede a tela cheia. */
   fill(): void
@@ -210,6 +214,14 @@ export class Ui {
   private pointer = el('button', 'pointer', 'Apontar')
   private toss = el('button', 'toss')
   private meterName = el('span')
+  /** The wave: where the floor pushes, and what to do about it. */
+  private swellArrow = icon(arrow)
+  private swellText = el('b')
+  private swell = el('div', 'swell', this.swellArrow as unknown as HTMLElement, this.swellText)
+  private steady = button('', 'sound steady-switch', () => {
+    this.actions.steady()
+    this.steady.blur()
+  })
   private meter = el('div', 'noise', this.meterName, el('i', '', el('b')))
   private cross = el('div', 'cross')
   private slats = el('div', 'slats')
@@ -266,9 +278,9 @@ export class Ui {
     for (const b of [this.act, this.pointer, this.toss]) b.addEventListener('contextmenu', (e) => e.preventDefault())
 
     const left = el('div', 'hud-left', el('div', 'top', this.clock, this.caseChip), this.chips, this.goal)
-    const right = el('div', 'hud-right', el('div', 'switches', this.micButton, ...this.audioPair('sound')), el('div', 'whereabouts', this.mates, this.map.corner))
+    const right = el('div', 'hud-right', el('div', 'switches', this.micButton, this.steady, ...this.audioPair('sound')), el('div', 'whereabouts', this.mates, this.map.corner))
     this.setMic('off')
-    this.hud.append(this.slats, left, right, el('div', 'panic', this.count, this.shelters), this.cross, this.prompt, this.meter, this.toss, this.caption, this.meeting.box)
+    this.hud.append(this.slats, left, right, el('div', 'panic', this.count, this.shelters), this.cross, this.swell, this.prompt, this.meter, this.toss, this.caption, this.meeting.box)
     if (isTouch) this.hud.append(this.stick, this.act, this.pointer)
     this.caption.setAttribute('aria-live', 'polite')
     this.feed.setAttribute('aria-live', 'polite')
@@ -333,6 +345,25 @@ export class Ui {
       b.textContent = micText[status]
       b.classList.toggle('live', status === 'on')
     }
+  }
+
+  /** The button that keeps the view straight. It only shows on a ship. */
+  setSteady(on: boolean) {
+    const text = on ? 'Deixar a tela balançar (O)' : 'Deixar a tela reta (O)'
+    this.steady.replaceChildren(icon(waves))
+    if (on) this.steady.firstElementChild!.append(icon(slash).firstElementChild!)
+    this.steady.title = text
+    this.steady.setAttribute('aria-label', text)
+  }
+
+  /** `turn` points the arrow to where the floor pushes, from where the person looks. */
+  setSwell(wave?: { tilting: boolean; turn: number }) {
+    this.swell.classList.toggle('on', !!wave)
+    if (!wave) return
+    this.swell.classList.toggle('now', wave.tilting)
+    const text = wave.tilting ? 'Segure-se!' : 'Onda! Encoste em algo.'
+    if (this.swellText.textContent !== text) this.swellText.textContent = text
+    this.swellArrow.style.transform = `rotate(${wave.turn}rad)`
   }
 
   setFull(on: boolean) {

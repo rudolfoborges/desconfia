@@ -3,6 +3,7 @@ import { handBell } from './bell'
 import { piece } from './assets'
 import { bake } from './bake'
 import { itemModel } from './carried'
+import { bucket, cruiseGadgets } from './cruise-furniture'
 import { flame, makers, shelfBelow } from './furniture'
 import { doorLeaf, gadgets, type Gadget, type Mood } from './gadgets'
 import { liftCabin, liftGate } from './lift'
@@ -41,12 +42,18 @@ export interface Scene extends Omit<Mood, 'dt' | 'time' | 'lit'> {
   ground(p: Spot): number
 }
 
+/** Drawn along the axes of the house, whatever is near. */
+const unturned = new Set(['corrimao', 'biombo', 'pilar', 'varal', 'bulwark', 'pool', 'deck-bar', 'funnel', 'engine', 'buffet', 'crate'])
+
+/** What the house itself keeps in place, in any plot. */
+const standing: Partial<Record<Thing['kind'], () => THREE.Object3D>> = { fruteira: fruitBowl, bucket }
+
 /** Para que lado ficam as costas de um móvel: a parede mais perto. Devolve o giro da frente. */
 function facing(b: Box, house: House) {
   const [w, d] = [b.x2 - b.x1, b.z2 - b.z1]
   const near = { north: Infinity, south: Infinity, west: Infinity, east: Infinity }
   for (const o of house.boxes) {
-    if (o.kind !== 'parede' || o.f !== b.f || o.y > 0) continue
+    if (!(o.kind === 'parede' || o.kind === 'bulwark') || o.f !== b.f || o.y > 0) continue
     if (o.x1 < b.x2 && o.x2 > b.x1) {
       if (o.z2 <= b.z1 + 0.01) near.north = Math.min(near.north, b.z1 - o.z2)
       if (o.z1 >= b.z2 - 0.01) near.south = Math.min(near.south, o.z1 - b.z2)
@@ -125,11 +132,11 @@ export class HouseView {
     this.root.add(this.ambient)
     for (const b of house.boxes) this.furnish(b)
     for (const o of house.objects) {
-      if (o.kind !== 'fruteira') continue
-      const bowl = fruitBowl()
-      bowl.position.set(o.x, o.y, o.z)
-      bowl.rotation.y = o.x * 5
-      this.add(o.f, bowl)
+      const piece = standing[o.kind]?.()
+      if (!piece) continue
+      piece.position.set(o.x, o.kind === 'bucket' ? 0 : o.y, o.z)
+      piece.rotation.y = o.x * 5
+      this.add(o.f, piece)
     }
   }
 
@@ -161,10 +168,10 @@ export class HouseView {
       this.doors.push({ id: b.id!, swing: doorLeaf(g, d, b.h, hinge, hinge * away * 1.4) })
       return
     }
-    const turn = ['corrimao', 'biombo', 'pilar', 'varal'].includes(b.kind) ? 0 : facing(b, this.house)
+    const turn = unturned.has(b.kind) ? 0 : facing(b, this.house)
     g.rotation.y = turn
     const [fw, fd] = Math.abs(Math.sin(turn)) > 0.5 ? [d, w] : [w, d]
-    const maker = gadgets[b.kind]
+    const maker = gadgets[b.kind] ?? cruiseGadgets[b.kind]
     if (!maker) {
       makers[b.kind]?.(fw, b.h, fd, g)
       return

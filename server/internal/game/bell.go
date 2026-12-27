@@ -58,6 +58,7 @@ func (g *Game) gather(p *player) {
 		g.dropLever()
 	}
 	g.meeting = meeting{left: talkTime, votes: map[int]int{}}
+	g.still()
 	circle := g.scenario.circle
 	for _, q := range g.players {
 		q.watch = "" // ninguém herda a vez

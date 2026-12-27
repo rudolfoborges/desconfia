@@ -252,7 +252,7 @@ class Drawing {
 
 const titleSize = Math.min(innerWidth, innerHeight) < 500 ? 17 : 24
 
-const isWall = (b: Box) => b.kind === 'parede'
+const isWall = (b: Box) => b.kind === 'parede' || b.kind === 'bulwark'
 
 export class HouseMap {
   /** O do canto: tocar nele abre o grande. */

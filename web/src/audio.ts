@@ -244,5 +244,15 @@ export class Sound {
   spring() {
     for (let i = 0; i < 7; i++) this.tone('triangle', 260 + (i % 2) * 180, 200 + (i % 2) * 120, 0.09, 0.2 - i * 0.025, i * 0.07)
   }
+  /** The whistle of the ship, a bit out of tune. */
+  horn() {
+    for (const [f, volume] of [[98, 0.16], [124, 0.13], [147.5, 0.1]]) this.tone('sawtooth', f, f * 0.97, 1.9, volume)
+    this.tone('sawtooth', 98, 92, 0.9, 0.12, 1.5)
+  }
+  /** The hull complains. */
+  groan() {
+    this.tone('triangle', 74, 46, 2.6, 0.3)
+    for (let i = 0; i < 5; i++) this.tone('square', 190 + (i % 3) * 60, 150 + (i % 2) * 70, 0.16, 0.022, 0.2 + i * 0.5)
+  }
   flop() { this.tone('sine', 160, 50, 0.2, 0.35); this.tone('square', 1500, 700, 0.16, 0.05, 0.12) }
 }

@@ -30,7 +30,11 @@ export const hotelFurniture: Record<string, Maker> = {
 
   carrinho: whole('carrinho'),
 
-  casacos: whole('casacos'),
+  casacos(w, _h, _d, g) {
+    const rack = piece('casacos')
+    rack.scale.x = w / 2.8
+    g.add(rack)
+  },
 
   esquis: whole('esquis'),
 
@@ -58,10 +62,12 @@ export const hotelFurniture: Record<string, Maker> = {
     g.add(pile)
   },
 
-  prateleira(_w, _h, _d, g) {
+  prateleira(w, _h, _d, g) {
+    const shelf = piece('prateleira')
+    shelf.scale.x = w / 4
     const sign = lettering('Achados e perdidos', 1.3, 0.2)
     sign.position.set(0, 2.06, 0.306)
-    g.add(piece('prateleira'), sign)
+    g.add(shelf, sign)
   },
 
   lavadoras(w, _h, _d, g) {

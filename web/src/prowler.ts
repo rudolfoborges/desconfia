@@ -78,7 +78,7 @@ export class Prowler {
     const spot = { x: killer.root.position.x, z: killer.root.position.z, f: k.f }
     const height = plan.height(spot)
     this.lift.position.y += (height - this.lift.position.y) * (fresh ? 1 : Math.min(1, dt * 14))
-    killer.update(dt, moving, k.fall, k.sniff)
+    killer.update(dt, moving, k.fall, k.sniff, k.sick)
 
     const edge = k.blind ? [] : sightEdge(plan, spot, k.yaw)
     this.hunter = { ...spot, fall: k.fall, edge }

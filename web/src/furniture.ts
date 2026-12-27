@@ -1,5 +1,6 @@
 import * as THREE from 'three'
 import { piece, whole } from './assets'
+import { cruiseFurniture } from './cruise-furniture'
 import { hotelFurniture } from './hotel-furniture'
 import { ball, box, color, paint, part, tube } from './models'
 
@@ -77,6 +78,7 @@ function shelves(w: number, h: number, d: number, g: THREE.Group, free: boolean)
 
 export const makers: Record<string, Maker> = {
   ...hotelFurniture,
+  ...cruiseFurniture,
 
   mesa(w, h, d, g) {
     // Conforme a parede mais perto, o comprimento vem em w ou em d.

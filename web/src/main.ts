@@ -22,6 +22,7 @@ import { toyCards } from './toys'
 import type { GameEvent, Incoming, Notebook, PlayerState, Plot, Progress, Spot, State, Tally, Thing, ThingState, Toy, Welcome } from './types'
 import { Ui, type Shelter } from './ui'
 import { Voice } from './voice'
+import { Swell } from './wave'
 
 const lines = linesJson as Record<string, { text: string }>
 
@@ -92,8 +93,9 @@ const prowler = new Prowler()
 const peels = new Peels()
 const hands = new OwnHands()
 const sound = new Sound()
+const swell = new Swell()
 const voice = new Voice(sound, (to, data) => connection?.send({ t: 'signal', to, data }))
-const input = new Input(renderer.domElement, { press, release, point, drop, close: () => ui.closePanel(), pick: (n) => ui.pickPuzzle(n), mute: toggleMic, music: toggleMusic, notebook: toggleNotebook, map: toggleMap, fill: () => full.enter() })
+const input = new Input(renderer.domElement, { press, release, point, drop, close: () => ui.closePanel(), pick: (n) => ui.pickPuzzle(n), mute: toggleMic, music: toggleMusic, notebook: toggleNotebook, map: toggleMap, fill: () => full.enter(), steady: toggleSteady })
 const ui = new Ui(document.querySelector('#ui')!, {
   create: (name, scenario) => void enter(name, '', scenario),
   join: (name, code) => void enter(name, code),
@@ -102,6 +104,7 @@ const ui = new Ui(document.querySelector('#ui')!, {
   again: () => connection?.send({ t: 'again' }),
   sound: () => sound.toggle(),
   music: toggleMusic,
+  steady: toggleSteady,
   mic: toggleMic,
   fill: () => full.enter(),
   press,
@@ -204,6 +207,13 @@ function toggleMusic() {
   if (sound.muted) return
   sound.toggleMusic()
   ui.paintSound()
+}
+
+/** The view stops leaning with the ship, for who gets sick. */
+function toggleSteady() {
+  if (!world?.look.sail) return
+  swell.toggle()
+  ui.setSteady(swell.steady)
 }
 
 // ---------- Mensagens ----------
@@ -347,6 +357,8 @@ function welcome(m: Welcome) {
     const plan = new Plan(house)
     world = { id: m.scenario.id, plan, view, look, hides: new HideMarks(plan), plot: m.plot, cast: look.plots[m.plot.id] }
     ui.setHouse(house, look.places, look.inside)
+    document.body.toggleAttribute('data-sails', !!look.sail)
+    ui.setSteady(swell.steady)
     setPlot(m.plot)
     warmUp()
   } else if (world.plot.id !== m.plot.id) setPlot(m.plot)
@@ -768,6 +780,20 @@ function onEvent(e: GameEvent) {
       playAt('plop', thing('caldeirao'), 1.2)
       ui.toast(`Era isso mesmo! Entrou na panela: ${place?.label ?? 'um ingrediente'}.`)
       break
+    case 'horn':
+      sound.horn()
+      break
+    case 'wave':
+      sound.groan()
+      sound.play('cristal', 0.25) // somewhere, the buffet lost another plate
+      break
+    case 'seasick':
+      ui.toast('O assassino enjoou e largou a busca!')
+      break
+    case 'bucket':
+      playAt('arroto', killerAt(), 1.3)
+      ui.toast('Ele achou um balde. Não olhem.')
+      break
     case 'tidy':
       hint('arrumou')
       break
@@ -1061,6 +1087,7 @@ const verbs: Record<Thing['kind'], (t: Thing) => string> = {
   posicao: () => '',
   ladrilho: () => '',
   enfeite: () => '',
+  bucket: () => '',
 }
 
 /** O enigma de cada peça: resolvido, não há mais o que fazer nela. */
@@ -1069,7 +1096,7 @@ const puzzleOf: Partial<Record<Thing['kind'], string>> = {
   grimorio: 'danca', tabuleiro: 'tabuleiro', telefone: 'servico', montagem: 'servico', plaquinha: 'quartos', campainha: 'quartos', lavadora: 'meias', caldeira: 'caldeira', aquecedor: 'caldeira',
   'quadro-chaves': 'despertar', camera: 'foto', caixa: 'conta',
 }
-const scenic = new Set<Thing['kind']>(['velorio', 'posicao', 'ladrilho', 'enfeite'])
+const scenic = new Set<Thing['kind']>(['velorio', 'posicao', 'ladrilho', 'enfeite', 'bucket'])
 
 const letterReady = (o: Thing) => o.id === world!.plot.letter && book.voting && !book.letter
 
@@ -1146,6 +1173,13 @@ function walk(dt: number) {
   const dx = (w.x * cos - w.y * sin) * speed * dt
   const dz = (-w.x * sin - w.y * cos) * speed * dt
   const moving = Math.hypot(dx, dz) > 0.0005
+  // Whoever has a hand on a panel holds on to it.
+  const pushed = swell.push(dt, ui.panelKind ? undefined : state!.sea, me, BODY, world!.plan, { z: dz, moving, run: w.run })
+  me = pushed.at
+  if (pushed.fell && stumble <= 0) {
+    tumble(1.5, heading)
+    sound.flop()
+  }
   if (moving) {
     heading = [dx / Math.hypot(dx, dz), dz / Math.hypot(dx, dz)]
     me = world!.plan.slide({ x: me.x + dx, z: me.z + dz, f: me.f }, BODY)
@@ -1178,6 +1212,11 @@ function walk(dt: number) {
 
 // ---------- Quadro a quadro ----------
 
+/** How far the head is turned to the side in a fall. */
+let roll = 0
+const leaning = new THREE.Quaternion()
+const along = new THREE.Vector3(1, 0, 0) // from the bow to the stern
+
 function placeCamera(dt: number) {
   const { plan, look } = world!
   const self = mine()
@@ -1200,7 +1239,7 @@ function placeCamera(dt: number) {
     me = { x: spot.x, z: spot.z, f: spot.f }
     eyeLevel = plan.height(me)
     camera.position.set(spot.x - Math.sin(yaw) * ahead, eyeLevel + y + leap * 0.4, spot.z - Math.cos(yaw) * ahead)
-    camera.rotation.z = 0
+    roll = 0
   } else {
     const t = 1 - stumble / fallFor
     // No escorregão, os pés sobem, a pessoa fica olhando o teto e só depois levanta.
@@ -1209,10 +1248,11 @@ function placeCamera(dt: number) {
     const height = plan.height(me)
     eyeLevel += (height - eyeLevel) * (Math.abs(height - eyeLevel) > 1.5 ? 1 : Math.min(1, dt * 14))
     camera.position.set(me.x, eyeLevel + EYE + Math.abs(Math.sin(bob)) * 0.045 + leap - drop * 1.05, me.z)
-    camera.rotation.z += (drop * (slide ? 0.25 : 0.7) - camera.rotation.z) * Math.min(1, dt * 14)
+    roll += (drop * (slide ? 0.25 : 0.7) - roll) * Math.min(1, dt * 14)
   }
-  camera.rotation.y = input.yaw
-  camera.rotation.x = input.pitch + (1.25 - input.pitch) * lookUp
+  camera.rotation.set(input.pitch + (1.25 - input.pitch) * lookUp, input.yaw, roll)
+  // The person stays up straight, and the ship leans around them.
+  if (look.sail) camera.quaternion.premultiply(leaning.setFromAxisAngle(along, -swell.angle))
 }
 
 function drawKiller(dt: number) {
@@ -1303,6 +1343,8 @@ function drawHud(self: PlayerState) {
   ui.countdown(coming)
   ui.setHeld(held(self))
   ui.updateShelters(shelters(self))
+  const { sea } = s
+  ui.setSwell(sea && !self.closet && !self.hide ? { tilting: sea.tilting, turn: input.yaw + (sea.side > 0 ? Math.PI : 0) } : undefined)
   ui.updateHud({
     left: s.left,
     paused: s.paused,
@@ -1332,8 +1374,10 @@ function frame(now: number) {
     listen(dt, self)
     layItems()
   }
+  swell.update(dt, state.sea)
   placeCamera(dt)
   const { view, plan, look, hides } = world
+  look.sail?.(dt, swell, camera.position)
   view.update(dt, {
     me, dark: state.dark, lever: state.lever !== 0, hands: state.hands, done: solved, doors: progress.doors, disc: !!state.disc, tray: state.players.some((p) => p.tray),
     loads: state.players.filter((p) => p.load).length, things: pieces, lift: { at: plan.cabin, open: plan.liftAt }, ground: (p) => plan.height(p) })

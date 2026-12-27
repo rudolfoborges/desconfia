@@ -6,6 +6,7 @@ export type Kind =
   | 'medalhao' | 'cavalete' | 'bicho' | 'caixao' | 'velorio' | 'carimbo' | 'tabeliao'
   | 'vela' | 'bola' | 'album' | 'grimorio' | 'ladrilho' | 'tabuleiro'
   | 'telefone' | 'montagem' | 'hospede' | 'plaquinha' | 'campainha' | 'enfeite' | 'lavadora' | 'caldeira' | 'aquecedor'
+  | 'bucket'
   | 'quadro-chaves' | 'camera' | 'posicao' | 'caixa' | 'elevador'
 
 /** Um ponto no piso. f é o andar: 0 é o térreo e -1 é o porão. */
@@ -191,6 +192,8 @@ export interface KillerState extends Spot {
   blind: boolean
   /** Parado, cheirando um esconderijo. */
   sniff: boolean
+  /** Seasick: he only thinks of the bucket. */
+  sick?: boolean
 }
 
 export interface State {
@@ -212,6 +215,8 @@ export interface State {
   peels: PeelState[]
   killer: KillerState | null
   meeting: MeetingState | null
+  /** The wave, while the ship whistles or leans. */
+  sea?: SeaState
   things?: ThingState[]
 }
 
@@ -220,6 +225,13 @@ export interface ThingState extends Spot {
   id: string
   yaw: number
   n: number
+}
+
+/** `side` is where the floor pushes: 1 to +z, -1 to -z. `left` counts what is left of the whistle or of the slope. */
+export interface SeaState {
+  side: number
+  left: number
+  tilting: boolean
 }
 
 /** A reunião do sino. voted diz quem já votou, e não em quem. */
@@ -276,6 +288,7 @@ export interface GameEvent {
     | 'riot' | 'key' | 'tray' | 'crash' | 'take' | 'burp' | 'plop' | 'tidy'
     | 'boo' | 'cornered' | 'yap' | 'grab' | 'thud' | 'denied' | 'stamp' | 'lit' | 'puff' | 'ghost' | 'offended' | 'misstep' | 'step' | 'letter' | 'cackle'
     | 'complaint' | 'knock' | 'wrong-room' | 'sign' | 'alarm' | 'splash' | 'pair' | 'hiss' | 'whistle' | 'snore' | 'awake' | 'blurry' | 'snap' | 'till'
+    | 'horn' | 'wave' | 'seasick' | 'bucket'
     | 'call' | 'lift' | 'ding' | 'overweight' | 'doorstop'
   who?: number
   id?: string

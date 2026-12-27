@@ -1,12 +1,14 @@
-import type { Group } from 'three'
+import type { Group, Vector3 } from 'three'
 import type { MusicName } from './audio'
 import type { Serving } from './carried'
+import { cruise } from './cruise'
 import type { Gadget } from './gadgets'
 import { hotel } from './hotel'
 import type { HouseView } from './house'
 import { mansion } from './mansion'
 import type { PanelText } from './toys'
 import type { Kind, Thing, Toy } from './types'
+import type { Swell } from './wave'
 
 /** O que se vê de dentro de um armário ou esconderijo. */
 export interface Nook {
@@ -67,6 +69,8 @@ export interface Scenery {
   soup: string
   music: MusicName
   dress(view: HouseView): void
+  /** Only for a place that sails: moves what is around it, at every frame. */
+  sail?(dt: number, swell: Swell, eye: Vector3): void
   nooks: Record<string, Nook>
   /** O nome de cada cômodo com esconderijo. A voz que anuncia cada um é a fala `lugar-<chave>` de lines.json. */
   rooms: Record<string, string>
@@ -83,4 +87,4 @@ export interface Scenery {
 }
 
 /** Os cenários, pelo mesmo id de server/internal/game/scenario.go. */
-export const sceneries: Record<string, Scenery> = { mansao: mansion, hotel }
+export const sceneries: Record<string, Scenery> = { mansao: mansion, hotel, cruise }

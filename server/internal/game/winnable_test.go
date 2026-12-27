@@ -123,8 +123,13 @@ var solvers = map[string]func(*testing.T, *Game){
 		g.Handle(1, Action{Kind: "code", Code: g.mystery.code})
 	},
 	puzzleWires: func(t *testing.T, g *Game) {
-		use(g, 1, "quadro-adega")
-		use(g, 2, "quadro-caldeira")
+		who := 1
+		for _, o := range g.plot.Objects {
+			if o.Kind == kindPanel {
+				use(g, who, o.ID)
+				who++
+			}
+		}
 		for !g.done.done[puzzleWires] {
 			g.Handle(1+g.wires.step%2, Action{Kind: "pull", Turn: g.wires.order[g.wires.step]})
 		}

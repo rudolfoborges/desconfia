@@ -376,6 +376,14 @@ type killer struct {
 	Fall  bool    `json:"fall"`
 	Blind bool    `json:"blind"`
 	Sniff bool    `json:"sniff"`
+	Sick  bool    `json:"sick,omitempty"`
+}
+
+// sea is the wave: side is 1 or -1, and tilting is false while the ship is only whistling.
+type sea struct {
+	Side    float64 `json:"side"`
+	Left    float64 `json:"left"`
+	Tilting bool    `json:"tilting"`
 }
 
 type state struct {
@@ -394,6 +402,7 @@ type state struct {
 	Peels   []peel   `json:"peels"`
 	Killer  *killer  `json:"killer"`
 	Meeting *meeting `json:"meeting"`
+	Sea     *sea     `json:"sea,omitempty"`
 	Things  []thing  `json:"things,omitempty"`
 }
 
@@ -437,7 +446,7 @@ func encode(msg any) ([]byte, error) {
 	case game.State:
 		return json.Marshal(state{"s", string(m.Phase), m.Left, m.Total, m.Paused, m.Dark, m.Coming, m.Hides, m.Lever, m.Hands, m.Disc,
 			each(m.Players, func(p game.PlayerState) person { return person(p) }),
-			each(m.Peels, func(c game.PeelState) peel { return peel(c) }), (*killer)(m.Killer), (*meeting)(m.Meeting),
+			each(m.Peels, func(c game.PeelState) peel { return peel(c) }), (*killer)(m.Killer), (*meeting)(m.Meeting), (*sea)(m.Sea),
 			each(m.Things, func(t game.ThingState) thing { return thing(t) })})
 	case game.Event:
 		return json.Marshal(event{"ev", m.Kind, m.Who, m.ID, m.Text, m.F, m.X, m.Y, m.Z, m.Turn})

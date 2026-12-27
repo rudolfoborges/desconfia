@@ -46,10 +46,11 @@ type killer struct {
 	trip  int
 	fall  float64
 	gloat float64
+	sea   Queasy
 	detour
 }
 
-func (k killer) blind() bool { return k.fall > 0 || k.gloat > 0 }
+func (k killer) blind() bool { return k.fall > 0 || k.gloat > 0 || k.sea.busy() }
 
 func (g *Game) say(kind string, count int) {
 	g.all(Event{Kind: "say", ID: fmt.Sprintf("%s-%d", kind, g.rng.IntN(count))})
@@ -116,6 +117,15 @@ func (g *Game) moveKiller(dt float64) {
 			k.gloat -= dt
 			return
 		}
+		if g.tilting() && !k.sea.busy() {
+			k.sea = Queasy{Adrift: true, Home: k.pos}
+		}
+		if k.sea.busy() {
+			if g.stagger(dt); k.state == walking {
+				g.slipKiller()
+			}
+			return
+		}
 		switch {
 		case k.listen > 0:
 			k.listen -= dt
@@ -133,7 +143,7 @@ func (g *Game) moveKiller(dt float64) {
 func (g *Game) enterKiller() {
 	k := &g.killer
 	path := k.route.Path
-	k.state, k.pos, k.next, k.fall, k.gloat, k.detour = walking, path[0], 1, 0, 0, detour{}
+	k.state, k.pos, k.next, k.fall, k.gloat, k.sea, k.detour = walking, path[0], 1, 0, 0, Queasy{}, detour{}
 	k.yaw = heading(path[0], path[1])
 	k.trip = 2 + g.rng.IntN(len(path)-4)
 	k.timer = 3
@@ -220,7 +230,7 @@ func (g *Game) look(dt float64) {
 
 func (g *Game) endPass() {
 	k := &g.killer
-	k.state, k.timer, k.fall, k.gloat, k.detour = resting, g.cfg.PassEvery, 0, 0, detour{}
+	k.state, k.timer, k.fall, k.gloat, k.sea, k.detour = resting, g.cfg.PassEvery, 0, 0, Queasy{}, detour{}
 	for _, p := range g.players {
 		switch {
 		case p.hidNow:

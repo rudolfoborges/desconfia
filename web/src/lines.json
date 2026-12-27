@@ -1573,5 +1573,147 @@
     "by": "mordomo",
     "text": "No 206!",
     "voice": "[shouts] No duzentos e seis!"
+  },
+  "dica-entrou-gangway": {
+    "by": "mordomo",
+    "text": "Ele subiu pela passarela. Com passagem comprada.",
+    "voice": "[whispers] Ele subiu pela passarela. [annoyed] Com passagem comprada."
+  },
+  "dica-entrou-trapdoor": {
+    "by": "mordomo",
+    "text": "Ele saiu do alçapão do palco. Ninguém aplauda.",
+    "voice": "[whispers] Ele saiu do alçapão do palco. [stern] Ninguém aplauda."
+  },
+  "dica-entrou-dumbwaiter": {
+    "by": "mordomo",
+    "text": "Ele veio no elevador de pratos. Coube, infelizmente.",
+    "voice": "[whispers] Ele veio no elevador de pratos. [deadpan] Coube, infelizmente."
+  },
+  "dica-entrou-funnel": {
+    "by": "mordomo",
+    "text": "Ele desceu pela chaminé do navio. Vai deixar fuligem.",
+    "voice": "[whispers] Ele desceu pela chaminé do navio. [annoyed] Vai deixar fuligem."
+  },
+  "dica-entrou-raft": {
+    "by": "mordomo",
+    "text": "Ele chegou de bote, pela lateral do convés. Remando mal.",
+    "voice": "[whispers] Ele chegou de bote, pela lateral do convés. [deadpan] Remando mal."
+  },
+  "dica-entrou-porthole": {
+    "by": "mordomo",
+    "text": "Ele entrou pela escotilha da cabine do capitão. Entalou um pouco.",
+    "voice": "[whispers] Ele entrou pela escotilha da cabine do capitão. [deadpan] Entalou um pouco."
+  },
+  "dica-entrou-engine": {
+    "by": "mordomo",
+    "text": "Ele está subindo da casa de máquinas, todo sujo de graxa.",
+    "voice": "[whispers] Ele está subindo da casa de máquinas... todo sujo de graxa."
+  },
+  "dica-door-engine-velas": {
+    "by": "mordomo",
+    "text": "A casa de máquinas está trancada. Com esta luz, nem eu acho a chave. Acendam as velas.",
+    "voice": "[sighs] A casa de máquinas está trancada. Com esta luz, nem eu acho a chave. Acendam as velas."
+  },
+  "dica-door-bridge-despertar": {
+    "by": "mordomo",
+    "text": "A ponte de comando está trancada. A chave está com um marinheiro que não acorda.",
+    "voice": "[sighs] A ponte de comando está trancada. A chave está com um marinheiro... que não acorda."
+  },
+  "dica-wave": {
+    "by": "mordomo",
+    "text": "O apito quer dizer onda. Encostem em uma parede e parem de andar.",
+    "voice": "[alarmed] O apito quer dizer onda! Encostem em uma parede... e parem de andar."
+  },
+  "seasick-0": {
+    "text": "Para o navio que eu quero descer!",
+    "voice": "[nauseous] Para o navio... que eu quero descer!"
+  },
+  "seasick-1": {
+    "text": "Um balde. Pelo amor de Deus, um balde.",
+    "voice": "[nauseous] Um balde. [desperate] Pelo amor de Deus, um balde!"
+  },
+  "seasick-2": {
+    "text": "Eu não devia ter repetido o camarão.",
+    "voice": "[groaning] Eu não devia... ter repetido o camarão."
+  },
+  "lugar-stage": {
+    "by": "mordomo",
+    "text": "No palco!",
+    "voice": "[shouts] No palco!"
+  },
+  "lugar-dressing-room": {
+    "by": "mordomo",
+    "text": "No camarim!",
+    "voice": "[shouts] No camarim!"
+  },
+  "lugar-salon": {
+    "by": "mordomo",
+    "text": "No salão!",
+    "voice": "[shouts] No salão!"
+  },
+  "lugar-buffet": {
+    "by": "mordomo",
+    "text": "No buffet!",
+    "voice": "[shouts] No buffet!"
+  },
+  "lugar-infirmary": {
+    "by": "mordomo",
+    "text": "Na enfermaria!",
+    "voice": "[shouts] Na enfermaria!"
+  },
+  "lugar-deck": {
+    "by": "mordomo",
+    "text": "No convés!",
+    "voice": "[shouts] No convés!"
+  },
+  "lugar-aft": {
+    "by": "mordomo",
+    "text": "No corredor das cabines!",
+    "voice": "[shouts] No corredor das cabines!"
+  },
+  "lugar-captain": {
+    "by": "mordomo",
+    "text": "Na cabine do capitão!",
+    "voice": "[shouts] Na cabine do capitão!"
+  },
+  "lugar-hold": {
+    "by": "mordomo",
+    "text": "No porão de carga!",
+    "voice": "[shouts] No porão de carga!"
+  },
+  "lugar-cold-room": {
+    "by": "mordomo",
+    "text": "No frigorífico!",
+    "voice": "[shouts] No frigorífico!"
+  },
+  "lugar-engine-room": {
+    "by": "mordomo",
+    "text": "Na casa de máquinas!",
+    "voice": "[shouts] Na casa de máquinas!"
+  },
+  "lugar-cabin-2": {
+    "by": "mordomo",
+    "text": "Na cabine 2!",
+    "voice": "[shouts] Na cabine dois!"
+  },
+  "lugar-cabin-3": {
+    "by": "mordomo",
+    "text": "Na cabine 3!",
+    "voice": "[shouts] Na cabine três!"
+  },
+  "lugar-cabin-5": {
+    "by": "mordomo",
+    "text": "Na cabine 5!",
+    "voice": "[shouts] Na cabine cinco!"
+  },
+  "lugar-cabin-8": {
+    "by": "mordomo",
+    "text": "Na cabine 8!",
+    "voice": "[shouts] Na cabine oito!"
+  },
+  "dica-comeco-cruise": {
+    "by": "mordomo",
+    "text": "Bem-vindos a bordo do Inafundável II. Alguém morre à meia-noite, e o primeiro Inafundável não é assunto.",
+    "voice": "[grandly] Bem-vindos a bordo do Inafundável... Dois. [deadpan] Alguém morre à meia-noite, e o primeiro Inafundável não é assunto."
   }
 }
