@@ -51,7 +51,7 @@ func TestPeelDropsWhoStepsOnIt(t *testing.T) {
 	if walk(g, bia, Vec{5, 11.4, 0}); !slipped(2) || len(g.peels) != 0 {
 		t.Fatal("deveria escorregar, e a casca deveria sumir")
 	}
-	if ana.tricks != 1 || ana.toppled != 0 || ana.score() != 0 {
+	if ana.tricks != 1 || ana.toppled != 0 || ana.open() != 0 {
 		t.Fatalf("derrubar amigo rende título, não ponto: %+v", ana.stats)
 	}
 }
@@ -97,7 +97,7 @@ func TestPeelDropsTheKiller(t *testing.T) {
 	a, b := k.pos, k.route.Path[1]
 	drop(g, 1, "fruteira-jantar", Vec{a.X + (b.X-a.X)*0.6, a.Z + (b.Z-a.Z)*0.6, a.F})
 	runUntil(t, g, 10, func() bool { return k.fall > 0 })
-	if !k.blind() || len(g.peels) != 0 || g.player(1).toppled != 1 || (stats{toppled: 1}).score() != 20 {
+	if !k.blind() || len(g.peels) != 0 || g.player(1).toppled != 1 || (stats{toppled: 1}).open() != 20 {
 		t.Fatalf("derrubar o assassino vale 20 pontos: %+v", g.player(1).stats)
 	}
 	runUntil(t, g, 120, func() bool { return k.state == resting })

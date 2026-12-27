@@ -9,11 +9,21 @@ type Rank struct {
 	Character string
 	Score     int
 	Title     string
+	Kept      []Kept // what nobody knew until now; Score already counts it
+	Crown     bool   // won, and plays the next match with the crown
+	Crowns    int    // how many this person has won in the room
 }
 
-// stats é o que cada pessoa fez na partida. Só aparece no fim, porque entregaria o sabotador.
+// Kept are points that stayed secret during the match. ID says why, and the page has the words.
+type Kept struct {
+	ID     string
+	Points int
+}
+
+// stats é o que cada pessoa fez na partida. Durante o jogo, só sai o que open conta.
 type stats struct {
 	solved, freed, hid, escaped, caught, cuckoo int
+	informed                                    int // puzzles this person only read a clue of
 	pages, falls, bangs, shocks                 int
 	tricks, toppled                             int // tombos que as cascas dela causaram, e quantos foram do assassino
 	giggles, sips                               int // vezes em que o assassino a ouviu, e goles de sopa
@@ -24,31 +34,59 @@ type stats struct {
 	sharp                                       bool // acusou o sabotador na reunião
 }
 
-func (s stats) score() int {
-	total := 100*s.solved + 50*s.freed + 20*s.hid + 10*s.escaped - 30*s.caught - 20*s.cuckoo - 10*s.broken + 20*s.toppled
-	if s.right {
-		total += 50
-	}
-	if s.sharp {
-		total += 50
-	}
-	return total
+// open are the points for what everybody can see, so they show up during the match. The same deed is worth the same
+// for the innocent and for the saboteur.
+func (s stats) open() int {
+	return 100*s.solved + 50*s.freed + 20*s.hid + 10*s.escaped - 30*s.caught - 20*s.cuckoo - 10*s.broken + 20*s.toppled
 }
 
-// score soma o que depende do papel. O sabotador não ganha por saber a resposta: ganha se a vítima não for salva.
-func (g *Game) score(p *player, won bool) int {
-	s := p.stats
-	if p.id != g.saboteur {
-		if p.bell {
-			return s.score() + 20
+// kept are the points that wait for the end, because they would give away the saboteur or who lied about what they read.
+// O sabotador não ganha por saber a resposta: ganha se a vítima não for salva.
+func (g *Game) kept(p *player, won bool) []Kept {
+	guilty := p.id == g.saboteur
+	var out []Kept
+	for _, k := range []struct {
+		Kept
+		due bool
+	}{
+		{Kept{"informed", 100 * p.informed}, p.informed > 0},
+		{Kept{"right", 50}, p.right && !guilty},
+		{Kept{"sharp", 50}, p.sharp},
+		{Kept{"bell", 20}, p.bell && !guilty},
+		{Kept{"saboteur", 150}, guilty && !won},
+	} {
+		if k.due {
+			out = append(out, k.Kept)
 		}
-		return s.score()
 	}
-	s.right = false
-	if won {
-		return s.score()
+	return out
+}
+
+// tellTime is how long the page takes to tell the secret points, one kind at a time (web/src/ranking.ts). Nobody starts
+// another match before that, or the saboteur would erase the end with one button. The last three kinds come together,
+// because any of them gives the saboteur away.
+func tellTime(e End) float64 {
+	steps := map[string]bool{}
+	for _, r := range e.Ranking {
+		for _, k := range r.Kept {
+			if k.ID == "sharp" || k.ID == "bell" {
+				k.ID = "saboteur"
+			}
+			steps[k.ID] = true
+		}
 	}
-	return s.score() + 150
+	if len(steps) == 0 && e.Saboteur == 0 {
+		return 0
+	}
+	return 2.4 + 1.7*float64(len(steps))
+}
+
+func (g *Game) score(p *player, won bool) int {
+	total := p.open()
+	for _, k := range g.kept(p, won) {
+		total += k.Points
+	}
+	return total
 }
 
 var titles = []struct {
@@ -107,8 +145,9 @@ func (g *Game) ranking(won bool) []Rank {
 		if title == "" {
 			title = "Enfeite da casa"
 		}
-		ranks = append(ranks, Rank{p.id, p.name, p.character, g.score(p, won), title})
+		ranks = append(ranks, Rank{ID: p.id, Name: p.name, Character: p.character, Score: g.score(p, won), Title: title, Kept: g.kept(p, won)})
 	}
 	sort.SliceStable(ranks, func(i, j int) bool { return ranks[i].Score > ranks[j].Score })
+	g.handCrown(ranks, won)
 	return ranks
 }

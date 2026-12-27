@@ -222,6 +222,8 @@ const filters = {
 }
 
 const effects = {
+  'sheet-on': [1, 'A big cotton bed sheet is shaken open and thrown over a person, one soft wide cloth whoosh, close and dry, starts immediately'],
+  'crown-on': [2, 'A very short pompous royal fanfare played badly out of tune on a cheap toy trumpet, comic, starts immediately'],
   'buoy-throw': [1, 'A heavy rubber life ring is thrown hard through the air, big whoosh with a rope unwinding fast, a short effort grunt, starts immediately'],
   'buoy-splash': [1.5, 'A life ring slaps flat onto sea water, one wet smack and splash, close, starts immediately'],
   'buoy-bonk': [1, 'Cartoon rubber life ring bonks somebody on the head, squeaky hollow rubber boing, starts immediately'],

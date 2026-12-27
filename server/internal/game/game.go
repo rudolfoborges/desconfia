@@ -69,10 +69,13 @@ type Game struct {
 	peels   []Peel   // cascas de banana no chão
 	killer  killer
 	wave    Wave
-	result  End // da última partida
+	result  End     // da última partida
+	telling float64 // seconds until the last secret of the ranking is told
 
 	saboteur int // 0 se não há
 	meeting  meeting
+	crowns   Crowns
+	sheet    Sheet
 
 	out []Out
 }
@@ -109,6 +112,7 @@ func (g *Game) start() {
 		g.finds = append(g.finds, g.placeBell())
 	}
 	g.killer = killer{state: resting, timer: g.cfg.FirstPass}
+	g.sheet = Sheet{}
 	g.sail()
 	for i, p := range g.players {
 		if p.plays != nil {
@@ -140,6 +144,7 @@ func (g *Game) setHouse() {
 func (g *Game) finish(won bool) {
 	g.phase = Over
 	g.lever = 0
+	g.sheet = Sheet{}
 	g.killer.state = resting
 	for _, p := range g.players {
 		p.hide, p.closet, p.panel, p.watch, p.peel, p.soup = "", "", "", "", false, soup{}
@@ -149,6 +154,8 @@ func (g *Game) finish(won bool) {
 	if !won {
 		g.result.Answer = g.answer()
 	}
+	g.result.King = g.crowns.Killer
+	g.telling = tellTime(g.result)
 	g.all(g.result)
 }
 
@@ -165,6 +172,7 @@ func (g *Game) Tick(dt float64) {
 		}
 	}
 	if g.phase != Playing {
+		g.telling = math.Max(0, g.telling-dt)
 		g.evict(idleTimeout)
 		g.findHost()
 		return

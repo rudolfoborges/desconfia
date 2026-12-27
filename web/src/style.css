@@ -249,6 +249,10 @@ body:not([data-sails]) :is(.steady-switch, .at-sea) { display: none; }
 .go .quiet { min-height: 52px; }
 .mates li { justify-content: flex-end; font-size: 15px; text-shadow: 0 1px 3px var(--night), 0 0 8px var(--night); }
 .mates small { color: var(--mustard); }
+/* The score has its own column, so the names do not dance when it grows. */
+.mates b { min-width: 2.1em; text-align: right; font-weight: 750; font-variant-numeric: tabular-nums; }
+.mates .minus { color: #ff8d78; }
+.mates .crown { width: 17px; height: 17px; order: 0; visibility: visible; animation: none; }
 .cross { position: absolute; left: 50%; top: 50%; width: 6px; height: 6px; margin: -3px; background: rgb(241 230 207 / 0.55); transform: rotate(45deg); }
 .cross.ready { background: var(--mustard); width: 10px; height: 10px; margin: -5px; }
 .prompt { position: absolute; left: 50%; bottom: 22%; transform: translateX(-50%); display: flex; align-items: center; gap: 10px; font-weight: 650; font-size: 17px; white-space: nowrap; text-shadow: 0 1px 3px var(--night), 0 0 10px var(--night); }
@@ -306,6 +310,13 @@ kbd { font: 700 15px/1 var(--body); padding: 7px 10px; background: var(--mustard
 .lie b { color: var(--mustard); }
 .reveal { font-weight: 700; color: var(--mustard); }
 .ranking .culprit { box-shadow: inset 5px 0 0 #e0533d; }
+.untold { visibility: hidden; }
+.ranking .fell { background: rgb(234 177 60 / 0.24); }
+.ranking .fell span { color: var(--mustard); font-weight: 650; }
+.ranking .fell b { animation: strike 0.4s ease-out; }
+.ranking i { display: inline-flex; align-items: center; gap: 3px; margin-left: 8px; font-style: normal; color: var(--mustard); vertical-align: -3px; }
+.crown { width: 19px; height: 19px; flex: none; fill: var(--mustard); }
+.crowned i { animation: strike 0.5s ease-out; }
 
 /* Toque */
 .act, .pointer { position: absolute; clip-path: polygon(28% 2%, 74% 0, 100% 30%, 97% 72%, 70% 100%, 26% 97%, 0 68%, 3% 27%); touch-action: none; padding: 0; }
@@ -319,7 +330,26 @@ kbd { font: 700 15px/1 var(--body); padding: 7px 10px; background: var(--mustard
 .pointer { right: calc(var(--edge) + 134px); bottom: max(18px, env(safe-area-inset-bottom)); width: 74px; height: 74px; font-size: 14px; background: rgb(51 32 63 / 0.8); }
 .toss { position: absolute; display: none; right: var(--edge); bottom: max(16px, env(safe-area-inset-bottom)); align-items: center; gap: 10px; padding: 6px 18px 6px 8px; background: rgb(29 20 38 / 0.8); }
 .toss.round { right: calc(var(--edge) + 134px); bottom: calc(max(22px, env(safe-area-inset-bottom)) + 84px); width: 74px; height: 74px; padding: 0; justify-content: center; font-size: 13.5px; line-height: 1.15; background: #dc9a12; color: var(--ink); clip-path: polygon(28% 2%, 74% 0, 100% 30%, 97% 72%, 70% 100%, 26% 97%, 0 68%, 3% 27%); touch-action: none; }
-.toss.on { display: flex; }
+.toss.on, .linen.on { display: flex; }
+/* The ghost sheet: folded while the lights are on, and calling when they go out. */
+.linen { position: absolute; display: none; right: var(--edge); bottom: calc(max(16px, env(safe-area-inset-bottom)) + 62px); align-items: center; gap: 10px; padding: 6px 18px 6px 8px; background: rgb(29 20 38 / 0.8); }
+.linen.ready { background: var(--bone); color: var(--ink); animation: beat 0.9s infinite; }
+.linen.round { right: calc(var(--edge) + 134px); bottom: calc(max(22px, env(safe-area-inset-bottom)) + 84px); width: 74px; height: 74px; padding: 0; display: none; place-content: center; font-size: 14px; line-height: 1.1; background: rgb(241 230 207 / 0.62); color: var(--ink); clip-path: polygon(28% 2%, 74% 0, 100% 30%, 97% 72%, 70% 100%, 26% 97%, 0 68%, 3% 27%); touch-action: none; }
+.linen.round.on { display: grid; }
+.linen.round.ready { background: var(--bone); }
+/* With something in the hand, it goes to the line of the thumbs, under the offers and the bars. */
+.toss.on + .linen.round { right: calc(var(--edge) + 212px); bottom: max(18px, env(safe-area-inset-bottom)); }
+.linen.round br { display: none; }
+.linen.round small { color: inherit; font-size: 12px; }
+.veil { position: absolute; inset: -3%; display: none; }
+.veil.on { display: block; }
+.veil svg { display: block; width: 100%; height: 100%; }
+.cloth { fill: #5b5267; }
+.fold { fill: #4c4358; }
+.hem { fill: none; stroke: #a399ab; stroke-width: 2.5px; vector-effect: non-scaling-stroke; }
+.gain { position: absolute; left: 50%; top: 58%; display: grid; justify-items: center; }
+.gain b { grid-area: 1 / 1; width: max-content; transform: translateX(-50%); font: 400 clamp(44px, 13vh, 80px)/1 var(--display); color: #ffd25e; text-shadow: 0 2px 0 var(--night), 0 0 16px var(--night); animation: gain 1.6s ease-out forwards; }
+.gain .minus { color: #ff8d78; }
 .noise { position: absolute; left: 50%; bottom: 31%; transform: translateX(-50%); display: none; align-items: center; gap: 10px; font-size: 15px; font-weight: 650; white-space: nowrap; text-shadow: 0 1px 3px var(--night), 0 0 10px var(--night); }
 .noise.on { display: flex; }
 .noise i { position: relative; display: block; width: 190px; height: 16px; background: rgb(29 20 38 / 0.85); clip-path: polygon(0 3px, 6px 0, 100% 2px, calc(100% - 4px) 100%, 3px calc(100% - 2px)); }
@@ -720,7 +750,8 @@ kbd { font: 700 15px/1 var(--body); padding: 7px 10px; background: var(--mustard
   .panic { left: var(--edge); right: calc(var(--edge) + 136px); transform: none; grid-template-columns: minmax(0, 1fr); }
   .shelters { width: auto; max-width: none; }
   .hunted .whereabouts { flex-direction: column-reverse; align-items: flex-end; }
-  .hunted .mates li:not(.talking) { display: none; }
+  .hunted .mates li:not(.talking), .hunted .mates small, .hunted .mates b, .hunted .mates .crown { display: none; }
+  .hunted .mates li { max-width: 126px; overflow: hidden; white-space: nowrap; }
   .atlas-side { gap: 8px; max-width: 170px; }
   .atlas-side .small { display: none; }
   .alert { top: 35%; }
@@ -837,7 +868,8 @@ kbd { font: 700 15px/1 var(--body); padding: 7px 10px; background: var(--mustard
 @keyframes beat { 50% { opacity: 0.55; } }
 @keyframes speak { to { transform: scale(1.7); } }
 @keyframes strike { from { transform: scale(1.5); } }
+@keyframes gain { from { transform: translate(-50%, 40%) scale(0.4); opacity: 0; } 18% { transform: translate(-50%, 0) scale(1.15); opacity: 1; } 30%, 70% { transform: translate(-50%, 0); opacity: 1; } to { transform: translate(-50%, -90%); opacity: 0; } }
 @media (prefers-reduced-motion: reduce) {
-  .clock.late, .count b, .crime.call, .mates .talking::before { animation: none; }
+  .clock.late, .count b, .crime.call, .linen.ready, .mates .talking::before { animation: none; }
   .alert { transition: none; }
 }

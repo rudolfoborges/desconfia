@@ -6,6 +6,7 @@ import { Guest } from './guest'
 import { Doll, nameTag, peekingEyes } from './models'
 import type { Plan } from './plan'
 import type { Scenery } from './scenarios'
+import { Ghost } from './sheet'
 import { camera, scene, towards } from './stage'
 import type { PlayerState, State } from './types'
 
@@ -23,6 +24,15 @@ interface Mate {
 /** Os bonecos de todo mundo da sala. */
 export class People {
   private mates = new Map<number, Mate>()
+  /** There is only one sheet in the house. */
+  private ghost = new Ghost()
+  private pops: { id: number; sprite: THREE.Sprite; age: number }[] = []
+  /** At the end, the crown waits for the ranking: on somebody's head, it would tell who the saboteur was. */
+  coronation = true
+
+  constructor() {
+    scene.add(this.ghost.root)
+  }
 
   /** Acompanha quem entrou, saiu ou trocou de personagem. */
   sync(players: PlayerState[]) {
@@ -62,8 +72,38 @@ export class People {
 
   /** O soluço de alguém: o boneco pula. */
   hop(id: number) {
-    const doll = this.mates.get(id)?.doll
-    if (doll instanceof Guest) doll.hop()
+    const mate = this.mates.get(id)
+    if (mate?.state.sheet) this.ghost.hop()
+    else if (mate?.doll instanceof Guest) mate.doll.hop()
+  }
+
+  /** Points that jump over the head of whoever made them. */
+  pop(id: number, points: number) {
+    const sprite = nameTag(`${points < 0 ? '−' : '+'}${Math.abs(points)}`, points < 0 ? '#ff8d78' : '#ffd25e')
+    sprite.visible = false
+    scene.add(sprite)
+    this.pops.push({ id, sprite, age: 0 })
+  }
+
+  private float(dt: number, you: number, sees: (f: number) => boolean) {
+    this.pops = this.pops.filter((p) => {
+      const mate = this.mates.get(p.id)
+      p.age += dt
+      if (!mate || p.age > 1.7) {
+        scene.remove(p.sprite)
+        p.sprite.material.map?.dispose()
+        p.sprite.material.dispose()
+        return false
+      }
+      const { x, z } = mate.doll.root.position
+      const rise = 1 - (1 - Math.min(1, p.age / 0.5)) ** 3
+      const away = Math.min(1, Math.max(0.35, Math.hypot(x - camera.position.x, z - camera.position.z) / 3.5))
+      p.sprite.visible = p.id !== you && sees(mate.state.f)
+      p.sprite.position.set(x, mate.lift.position.y + mate.top + (0.15 + rise * 0.4) * away, z)
+      p.sprite.scale.set(3.2 * away, 0.6 * away, 1)
+      p.sprite.material.opacity = Math.min(1, (1.7 - p.age) / 0.4)
+      return true
+    })
   }
 
   point(id: number) {
@@ -77,8 +117,11 @@ export class People {
 
   draw(dt: number, phase: State['phase'], you: number, plan: Plan, look: Scenery, sees: (f: number) => boolean) {
     let i = 0
+    let veiled = false
+    this.float(dt, you, sees)
     for (const [id, mate] of this.mates) {
       const p = mate.state
+      if (mate.doll instanceof Guest) mate.doll.crowned(!!p.crown && (this.coronation || phase !== 'over'))
       if (phase !== 'playing') {
         // Fora da partida, todo mundo se reúne no hall; no fim, dança.
         if (mate.doll instanceof Guest) mate.doll.dress(emptyHands, '', phase === 'over' && p.bell)
@@ -88,6 +131,7 @@ export class People {
         mate.lift.visible = p.on
         mate.tag.scale.set(1.5, 0.28, 1)
         mate.eyes.visible = false
+        mate.doll.root.visible = true
         mate.doll.update(dt, phase === 'over' ? 3.2 : moved, false)
         continue
       }
@@ -109,8 +153,19 @@ export class People {
       const near = Math.min(1, Math.max(0.3, away / 3.5))
       mate.doll.root.visible = away > 0.55 || Math.abs(mate.lift.position.y - camera.position.y) > 2.5 // colado no nariz, some
       mate.tag.scale.set(1.5 * near, 0.28 * near, 1)
+      if (p.sheet) {
+        // Nobody is told who is in there: neither the name nor the body.
+        const { root } = this.ghost
+        veiled = mate.doll.root.visible
+        mate.doll.root.visible = false
+        this.ghost.update(dt, moved, p.fall || !p.on)
+        root.position.set(x, root.position.y + mate.lift.position.y, z)
+        root.rotation.y = mate.doll.root.rotation.y
+        continue
+      }
       mate.doll.update(dt, moved, p.fall || !p.on)
     }
+    this.ghost.root.visible = veiled
   }
 
   /** De quem está escondido só aparecem os olhos. */

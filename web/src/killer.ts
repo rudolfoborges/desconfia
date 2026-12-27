@@ -1,4 +1,5 @@
 import * as THREE from 'three'
+import { balance, crown } from './crown'
 import { color, paint, part, tube } from './models'
 import { Legs } from './legs'
 import { elbow, Rig } from './rig'
@@ -21,6 +22,12 @@ export class Killer {
   private tip = 0
   private lean = 0
   private queasy = 0
+  private crown = crown()
+  private hat = new THREE.Vector3()
+  private gaze = new THREE.Quaternion()
+  private spin = new THREE.Quaternion()
+  /** Nobody deserved the crown in the last match, so he wears it. */
+  crowned = false
 
   constructor() {
     const iron = paint(0x24262c)
@@ -31,6 +38,8 @@ export class Killer {
       part(new THREE.TorusGeometry(0.08, 0.014, 4, 8), paint(color.mustard), [0, -0.07, 0]),
     )
     this.root.rotation.order = 'YXZ' // cai para onde está olhando
+    this.crown.scale.setScalar(1.25)
+    this.body.add(this.crown)
     this.root.add(this.body, this.lantern, this.lamp)
     this.visible = false
   }
@@ -38,6 +47,8 @@ export class Killer {
   /** Veste o modelo. Só depois do carregamento. */
   dress() {
     this.rig = new Rig('assassino', HEIGHT)
+    this.hat = this.rig.top().sub(this.rig.rest('Head'))
+    this.hat.y -= 0.05
     this.legs = new Legs(this.rig, { planted: PLANTED, lift: 0.3 })
     this.body.add(this.rig.model)
   }
@@ -89,6 +100,12 @@ export class Killer {
     this.root.rotation.x = -tip * 1.45
     this.root.position.y = tip * 0.38
 
+    this.crown.visible = this.crowned
+    if (this.crowned) {
+      rig.bone('Head')?.getWorldPosition(this.hand)
+      rig.facing('Head', this.gaze).premultiply(this.body.getWorldQuaternion(this.spin).invert())
+      balance(this.crown, this.body.worldToLocal(this.hand), this.gaze, this.hat, beat(0.3) * 0.08 * walk)
+    }
     rig.bone('R_Mid1')?.getWorldPosition(this.hand)
     this.lantern.position.copy(this.root.worldToLocal(this.hand))
     this.lamp.position.copy(this.lantern.position).y -= 0.3

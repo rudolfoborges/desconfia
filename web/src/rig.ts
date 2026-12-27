@@ -32,6 +32,24 @@ export class Rig {
     })
   }
 
+  /** The highest point of the model in the rest pose, from the feet: where a crown goes. Asked before anything moves. */
+  top() {
+    const at = new THREE.Vector3()
+    const high: THREE.Vector3[] = []
+    let y = 0
+    this.model.traverse((m) => {
+      if (!(m instanceof THREE.SkinnedMesh)) return
+      for (let i = 0; i < m.geometry.attributes.position.count; i++) {
+        m.getVertexPosition(i, at).applyMatrix4(m.matrixWorld)
+        y = Math.max(y, at.y)
+        if (at.y > y - 0.05) high.push(at.clone())
+      }
+    })
+    const near = high.filter((p) => p.y > y - 0.05)
+    const middle = near.reduce((sum, p) => sum.add(p), new THREE.Vector3()).divideScalar(Math.max(1, near.length))
+    return middle.setY(y)
+  }
+
   bone(name: string) {
     return this.joints.get(name)?.bone
   }

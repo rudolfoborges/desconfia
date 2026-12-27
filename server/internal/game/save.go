@@ -27,6 +27,7 @@ type Saved struct {
 	Host     int
 	Players  []SavedPlayer
 	Result   End
+	Telling  float64
 
 	// O que foi sorteado
 	Finds     []Object
@@ -70,6 +71,8 @@ type Saved struct {
 	Accusations map[int]int
 
 	Hides  []string
+	Crowns Crowns
+	Sheet  Sheet
 	Peels  []Peel
 	Toys   Toys
 	Wave   Wave
@@ -113,6 +116,7 @@ type SavedPlayer struct {
 	Sway, Rest                   float64
 	Broken, Burps, Mess          int
 	Load                         bool
+	Informed                     int
 }
 
 type SavedKiller struct {
@@ -135,7 +139,7 @@ type SavedKiller struct {
 func (g *Game) Save() Saved {
 	f, k := g.file, g.killer
 	s := Saved{
-		Version: savedVersion, Scenario: g.scenario.ID, Plot: g.plot.ID, Phase: g.phase, Round: g.round, Left: g.left, NextID: g.nextID, Creator: g.creator, Host: g.host, Result: g.result,
+		Version: savedVersion, Scenario: g.scenario.ID, Plot: g.plot.ID, Phase: g.phase, Round: g.round, Left: g.left, NextID: g.nextID, Creator: g.creator, Host: g.host, Result: g.result, Telling: g.telling,
 		Finds: slices.Clone(g.finds), Pages: savePages(g.mystery.pages), Code: g.mystery.code, RightTime: g.mystery.hands,
 		Guests: slices.Clone(g.mystery.guests), Seats: slices.Clone(g.mystery.seats), Keys: slices.Clone(g.mystery.keys), Recipe: slices.Clone(g.mystery.recipe),
 		Crank: g.band.crank, Tune: slices.Clone(g.band.tune), Played: slices.Clone(g.band.played), Pot: slices.Clone(g.stew.pot), Strewn: maps.Clone(g.stew.strewn),
@@ -145,7 +149,7 @@ func (g *Game) Save() Saved {
 		Lever: g.lever, Hands: g.hands, WiresAt: g.wires.at, WiresOrder: slices.Clone(g.wires.order), WiresStep: g.wires.step,
 		Owners: maps.Clone(f.owner), OpenClues: maps.Clone(f.open), Letter: f.letter,
 		Voting: f.voting, Marks: map[int][]int{}, Tied: slices.Clone(f.tied), Said: slices.Clone(f.said),
-		Hides: slices.Clone(g.hides),
+		Hides: slices.Clone(g.hides), Crowns: clone(g.crowns), Sheet: clone(g.sheet),
 		Peels: slices.Clone(g.peels),
 		Toys:  clone(g.toys),
 		Killer: SavedKiller{int(k.state), k.timer, k.pass, k.cue, k.route.ID, k.pos, k.yaw, k.fall, k.gloat, k.next, k.trip,
@@ -167,7 +171,7 @@ func (g *Game) Save() Saved {
 			Bangs: p.bangs, Shocks: p.shocks, Walked: p.walked, Right: p.right,
 			Tricks: p.tricks, Toppled: p.toppled, Giggles: p.giggles, Sips: p.sips, Peel: p.peel,
 			Taste: p.taste, LastTaste: p.last, TasteLeft: p.soup.left, Hic: p.hic, Bell: p.bell, Sharp: p.sharp,
-			Item: p.item, Plays: maps.Clone(p.plays), Tray: p.holding, Sway: p.sway, Rest: p.rest, Broken: p.broken, Burps: p.burps, Mess: p.mess, Load: p.load,
+			Item: p.item, Plays: maps.Clone(p.plays), Tray: p.holding, Sway: p.sway, Rest: p.rest, Broken: p.broken, Burps: p.burps, Mess: p.mess, Load: p.load, Informed: p.informed,
 		})
 	}
 	return s
@@ -200,14 +204,14 @@ func load(cfg Config, s Saved, rng *rand.Rand) (*Game, error) {
 	k := s.Killer
 	g := New(cfg, scenario, rng)
 	g.plot = plot
-	g.phase, g.round, g.left, g.nextID, g.result = s.Phase, s.Round, s.Left, s.NextID, s.Result
+	g.phase, g.round, g.left, g.nextID, g.result, g.telling = s.Phase, s.Round, s.Left, s.NextID, s.Result, s.Telling
 	if g.creator, g.host = s.Creator, s.Host; g.creator == "" && len(s.Players) > 0 {
 		g.creator = s.Players[0].Token // the first of the list came first
 	}
 	g.finds, g.hides, g.peels, g.lever, g.hands = s.Finds, s.Hides, s.Peels, s.Lever, s.Hands
 	g.mystery = Mystery{pages: loadPages(s.Pages), code: s.Code, hands: s.RightTime, symbols: s.Symbols, guests: s.Guests, seats: s.Seats, keys: s.Keys, recipe: s.Recipe, answers: s.Answers}
 	g.band, g.stew = band{crank: s.Crank, tune: s.Tune, played: s.Played}, stew{pot: s.Pot, strewn: filled(s.Strewn)}
-	g.toys, g.wave = s.Toys.filled(), s.Wave
+	g.toys, g.wave, g.crowns, g.sheet = s.Toys.filled(), s.Wave, s.Crowns, s.Sheet
 	g.done = progress{done: filled(s.Done), open: filled(s.Doors), found: filled(s.Found), idle: s.Idle, turn: s.Turn}
 	g.saboteur, g.meeting = s.Saboteur, meeting{left: s.Meeting, votes: s.Accusations}
 	g.wires = wires{at: s.WiresAt, order: s.WiresOrder, step: s.WiresStep}
@@ -228,7 +232,7 @@ func load(cfg Config, s Saved, rng *rand.Rand) (*Game, error) {
 			peel: p.Peel, bell: p.Bell, item: p.Item, load: p.Load, plays: p.Plays, tray: tray{holding: p.Tray, sway: p.Sway, rest: p.Rest}, soup: soup{taste: p.Taste, last: p.LastTaste, left: p.TasteLeft, hic: p.Hic},
 			stats: stats{solved: p.Solved, freed: p.Freed, hid: p.Hid, escaped: p.Escaped, caught: p.Caught, cuckoo: p.Cuckoo, pages: p.Pages, falls: p.Falls,
 				bangs: p.Bangs, shocks: p.Shocks, walked: p.Walked, right: p.Right,
-				tricks: p.Tricks, toppled: p.Toppled, giggles: p.Giggles, sips: p.Sips, sharp: p.Sharp, broken: p.Broken, burps: p.Burps, mess: p.Mess},
+				tricks: p.Tricks, toppled: p.Toppled, giggles: p.Giggles, sips: p.Sips, sharp: p.Sharp, broken: p.Broken, burps: p.Burps, mess: p.Mess, informed: p.Informed},
 		})
 	}
 	if g.phase != Lobby {

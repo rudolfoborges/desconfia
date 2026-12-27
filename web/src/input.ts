@@ -8,6 +8,8 @@ export interface Actions {
   point(): void
   /** Larga a casca de banana. */
   drop(): void
+  /** Puts the ghost sheet on. */
+  sheet(): void
   close(): void
   /** Escolhe qual enigma aparece em detalhe, de 0 em diante. */
   pick(index: number): void
@@ -142,6 +144,7 @@ export class Input {
     }
     if (e.code === 'KeyQ' && down) this.actions.point()
     if (e.code === 'KeyB' && down) this.actions.drop()
+    if (e.code === 'KeyL' && down) this.actions.sheet()
     if (/^Digit[1-9]$/.test(e.code) && down) this.actions.pick(Number(e.code.at(-1)) - 1)
     if (down) this.keys.add(e.code)
     else this.keys.delete(e.code)

@@ -279,8 +279,8 @@ func TestTrayHatesARush(t *testing.T) {
 	if walkTray(g, p, 14, false) {
 		t.Fatal("andar 14 metros sem parar e sem ajuda deveria derrubar")
 	}
-	if crash := has(g, event("crash")); p.broken != 1 || !crash || p.score() != 190 { // 200 dos enigmas que abriram as portas
-		t.Fatalf("a louça quebrada não contou: %d vezes, evento %v, %d pontos", p.broken, crash, p.score())
+	if crash := has(g, event("crash")); p.broken != 1 || !crash || p.open() != 190 { // 200 dos enigmas que abriram as portas
+		t.Fatalf("a louça quebrada não contou: %d vezes, evento %v, %d pontos", p.broken, crash, p.open())
 	}
 	if g, p = carry(true); !walkTray(g, p, 14, false) {
 		t.Fatal("com alguém do lado deveria dar para andar 14 metros")

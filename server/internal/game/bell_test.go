@@ -39,6 +39,7 @@ func TestBellPlaces(t *testing.T) {
 			}
 		}
 		g.finish(false)
+		g.telling = 0
 		g.Handle(1, Action{Kind: "again"})
 	}
 	if len(seen) < 6 {

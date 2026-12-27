@@ -213,7 +213,7 @@ func TestWrongHourWakesCuckoo(t *testing.T) {
 	if g.Phase() != Playing || g.lever != 0 || !has(g, event("cuckoo")) {
 		t.Fatal("o cuco deveria gritar e soltar a alavanca")
 	}
-	if g.player(1).score() != -20 {
+	if g.player(1).open() != -20 {
 		t.Fatal("quem errou deveria perder pontos")
 	}
 }
@@ -450,7 +450,7 @@ func TestFriendOpensCloset(t *testing.T) {
 	g.lock(ana)
 	bia.pos = g.objects[ana.closet].pos()
 	g.Handle(2, Action{Kind: "use", ID: ana.closet})
-	if ana.closet != "" || bia.score() != 50 || ana.score() != -30 {
+	if ana.closet != "" || bia.open() != 50 || ana.open() != -30 {
 		t.Fatal("soltar não funcionou")
 	}
 }
@@ -544,7 +544,7 @@ func TestEveryLineHasText(t *testing.T) {
 		t.Fatal(err)
 	}
 	for kind, count := range map[string]int{"resmungo": mutterLines, "tombo": tripLines, "achei": caughtLines,
-		"casca": peelLines, "ouvi": heardLines, "desiste": giveUpLines, "riu": laughLines, "guizo": bellLines, "seasick": seasickLines,
+		"casca": peelLines, "ouvi": heardLines, "desiste": giveUpLines, "riu": laughLines, "guizo": bellLines, "seasick": seasickLines, "sheet": sheetLines, "majesty": majestyLines, "king": kingLines,
 		"dica-wrong-island": wrongIslands, "pilot": planeReads} {
 		for i := range count + 1 {
 			_, ok := lines[fmt.Sprintf("%s-%d", kind, i)]

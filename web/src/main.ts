@@ -98,6 +98,8 @@ let noiseAt = 0
 let sniffed = false
 /** O papel secreto desta pessoa; undefined quando a partida não tem sabotador. */
 let saboteur: boolean | undefined
+/** For how many blackouts this person still keeps the ghost sheet. */
+let linen = 0
 /** Começou uma partida, e o bilhete com o papel ainda não foi mostrado. */
 let fresh = false
 let running = false
@@ -127,7 +129,7 @@ const hands = new OwnHands()
 const sound = new Sound()
 const swell = new Swell()
 const voice = new Voice(sound, (to, data) => connection?.send({ t: 'signal', to, data }))
-const input = new Input(renderer.domElement, { press, release, point, drop, close: () => ui.closePanel(), pick: (n) => ui.pickPuzzle(n), mute: toggleMic, music: toggleMusic, notebook: toggleNotebook, map: toggleMap, fill: fillScreen, steady: toggleSteady })
+const input = new Input(renderer.domElement, { press, release, point, drop, sheet: wearSheet, close: () => ui.panelKind !== 'fim' && ui.closePanel(), pick: (n) => ui.pickPuzzle(n), mute: toggleMic, music: toggleMusic, notebook: toggleNotebook, map: toggleMap, fill: fillScreen, steady: toggleSteady })
 const ui = new Ui(document.querySelector('#ui')!, {
   create: (name, scenario) => void enter(name, '', scenario),
   join: (name, code) => void enter(name, code),
@@ -144,6 +146,7 @@ const ui = new Ui(document.querySelector('#ui')!, {
   look: (dx, dy) => input.drag(dx, dy),
   point,
   drop,
+  sheet: wearSheet,
   code: (code) => connection?.send({ t: 'code', code }),
   symbols: (code) => connection?.send({ t: 'symbols', code }),
   pull: (turn) => connection?.send({ t: 'pull', turn }),
@@ -287,6 +290,7 @@ function receive(m: Incoming) {
       sniffed = false
       warned = told = false
       saboteur = undefined
+      linen = 0
       fresh = true
       ui.newCase()
       ui.game()
@@ -309,6 +313,9 @@ function receive(m: Incoming) {
       saboteur = m.saboteur
       showRole()
       if (world && book.clues.length) ui.updateCase(caseView())
+      break
+    case 'sheet':
+      linen = m.left
       break
     case 'tally':
       onTally(m)
@@ -386,7 +393,14 @@ function receive(m: Incoming) {
       sound.play(won ? 'vitoria' : 'grito', 0.9)
       const last = m.saboteur ? (won ? 'fim-cumplice-falhou' : 'fim-cumplice') : won ? 'fim-salvou' : m.crime.some((c) => c.said) ? 'fim-errou' : 'fim-perdeu'
       setTimeout(() => sound.play(last, 0.9), won ? 3800 : 3300)
-      setTimeout(() => state?.phase === 'over' && ui.end(m, you, world!.plot.name), won ? 1600 : 900)
+      people.coronation = false
+      setTimeout(() => state?.phase === 'over' && ui.end(m, you, world!.plot.name, {
+        fell: () => sound.play('cuco', 0.35),
+        done: () => {
+          people.coronation = true
+          if (state?.phase === 'over' && m.ranking.some((r) => r.crown)) sound.play('crown-on', 0.8)
+        },
+      }), won ? 1600 : 900)
       break
     }
     case 'full':
@@ -451,12 +465,14 @@ function welcome(m: Welcome) {
   onProgress(m.progress)
   me = { x: m.x, z: m.z, f: m.f }
   state = undefined
+  linen = 0
   shakeOff()
   voice.meet(you)
   void voice.autoStart().then(() => ui.setMic(voice.status))
   if (m.end) {
     ui.game()
-    ui.end(m.end, you, m.plot.name)
+    people.coronation = true
+    ui.end(m.end, you, m.plot.name, { still: true })
   }
 }
 
@@ -572,6 +588,19 @@ function ringBells(old: State | undefined, s: State) {
   }
 }
 
+/** The points jump the moment they come, and the sheet makes its noise when it goes on. */
+function keepScore(old: State, s: State) {
+  for (const p of s.players) {
+    const was = old.players.find((q) => q.id === p.id)
+    if (!was) continue
+    if (p.sheet && !was.sheet) playAt('sheet-on', p, 1.2)
+    const points = (p.score ?? 0) - (was.score ?? 0)
+    if (!points) continue
+    if (p.id === you) ui.score(points)
+    else people.pop(p.id, points)
+  }
+}
+
 /** Mostra o bilhete com o papel, uma vez por partida. */
 function showRole() {
   const role = saboteur
@@ -607,10 +636,17 @@ function onState(s: State) {
     // Quem caiu e voltou perde o painel aberto, menos o bilhete, que só aparece uma vez.
     if (s.phase === 'playing' && ui.panelKind !== 'papel') ui.closePanel(false)
     if (s.phase === 'lobby') sound.playMusic(world?.look.music ?? null)
+    if (s.phase !== 'playing') { // the ranking needs the whole screen, and the frames stop drawing these two
+      ui.setVeil(false)
+      ui.setLinen(0, false)
+    }
     input.setEnabled(playing())
   }
   showRole()
-  if (s.phase === 'playing') ringBells(before, s)
+  if (s.phase === 'playing') {
+    ringBells(before, s)
+    if (before?.phase === 'playing') keepScore(before, s)
+  }
   if (s.phase === 'lobby') ui.updateLobby(s.players, you, s.host)
   if (s.phase === 'playing') sound.playMusic(s.dark ? 'musica-perigo' : (world?.look.music ?? null))
   people.sync(s.players)
@@ -783,7 +819,7 @@ function onEvent(e: GameEvent) {
       if (self) hop = 0.35
       break
     case 'heard':
-      if (!self) ui.toast(`Ele ouviu ${who} no esconderijo!`)
+      if (!self) ui.toast(e.id ? `Ele ouviu ${who} no esconderijo!` : 'Ele ouviu um móvel rindo!')
       break
     case 'sniff':
       playAt('fareja', killerAt(), 1.3)
@@ -1470,6 +1506,11 @@ function drop() {
   if (playing() && self && held(self)) connection?.send({ t: 'drop' })
 }
 
+/** The server says no with the lights on, and the butler explains. */
+function wearSheet() {
+  if (playing() && linen) connection?.send({ t: 'sheet' })
+}
+
 /** O que a pessoa pode largar agora. */
 function held(self: PlayerState) {
   if (self.closet || self.hide || state!.meeting) return ''
@@ -1643,7 +1684,7 @@ function offered(o: Thing) {
     return o.id.startsWith('cabine') ? plan.aboard(me) && plan.liftAt === me.f : !state?.dark && plan.liftAt !== o.f
   }
   if (o.kind === 'armario') return !!state?.players.some((p) => p.closet === o.id)
-  if (o.kind === 'esconderijo') return !!state?.dark
+  if (o.kind === 'esconderijo') return !!state?.dark && !mine()?.sheet
   if (o.kind === 'porta') return !world!.plan.isOpen(o.id)
   if (o.kind === 'pista') return book.clues.some((c) => c.id === o.id && c.out && !c.owner)
   if (o.kind === 'alavanca') return !solved.has('relogio')
@@ -1893,7 +1934,7 @@ function callShelters() {
 }
 
 function shelters(self: PlayerState): Shelter[] {
-  if (!state!.dark || self.closet || self.hide || !openHides().length) return []
+  if (!state!.dark || self.closet || self.hide || self.sheet || !openHides().length) return []
   const { plan, look } = world!
   return state!.hides.map((id) => {
     const o = thing(id)!
@@ -1930,6 +1971,7 @@ const nameTaken = (id: string) => state!.players.find((p) => p.hide === id)?.nam
 function advice(self: PlayerState, coming: number) {
   if (self.closet) return 'Preso no armário. Chame alguém para abrir.'
   if (self.hide) return sniffed ? 'Ele está cheirando você. Segure o riso!' : 'Quietinho. Ele não olha aqui dentro, mas ouve quem ri.'
+  if (self.sheet) return sniffed ? 'Ele está cheirando o lençol. Segure o riso!' : 'Você é um móvel. Não corra, não encoste nele e não ria.'
   if (!state!.dark || openHides().length) return '' // as setas já dizem para onde ir
   return coming ? 'Lotou! Fique longe e fora da vista dele.' : 'Fique fora da vista dele até a luz voltar.'
 }
@@ -1937,11 +1979,13 @@ function advice(self: PlayerState, coming: number) {
 /** Mede o riso de quem está escondido e conta ao servidor quando passa do limite. */
 function listen(dt: number, self: PlayerState) {
   if (!state!.killer?.sniff) sniffed = false
-  const level = self.hide ? voice.noise(dt) : undefined
+  const level = self.hide || self.sheet ? voice.noise(dt) : undefined
   const now = performance.now()
   const water = me.f === HOLD && pieces.get('pump')
   ui.setStench(smell > 0 && !state!.dark && !state!.meeting ? [0, 0.12, 0.32, 0.62, 1][smell] : 0)
-  if (level !== undefined) ui.setMeter('Seu barulho', level)
+  // Under the sheet the hands are free, and what they do has a bar too. It only gives way while he is sniffing.
+  const busyHands = self.sheet && !sniffed && (self.load || self.tray || holding && (used?.kind === 'launcher' || used?.kind === 'pump'))
+  if (level !== undefined && !busyHands) ui.setMeter('Seu barulho', level)
   else if (holding && used?.kind === 'launcher') ui.setGauge('Força', strength())
   else if (water) ui.setGauge('Água', water.n / 100)
   else if (smell && !state!.dark && !state!.meeting && !self.hide && !self.closet) ui.setGauge(['Nariz tampado', '', 'Um cheirinho', 'Cheiro forte', 'Fedor', 'Socorro!'][smell + 1], Math.max(0, smell / 4))
@@ -1972,6 +2016,8 @@ function drawHud(self: PlayerState) {
   counted = coming
   ui.countdown(coming)
   ui.setHeld(held(self))
+  ui.setLinen(self.closet || self.hide || s.meeting ? 0 : linen, s.dark)
+  ui.setVeil(!!self.sheet, Math.sin(bob))
   const hideouts = shelters(self)
   ui.updateShelters(hideouts.length ? hideouts : toThePhone(self))
   const { sea } = s

@@ -149,7 +149,7 @@ func (g *Game) chime(p *player) {
 		return
 	}
 	if following || alert {
-		g.investigate(far, 0)
+		g.investigate(far, 0, 0)
 		return
 	}
 	k.visits++

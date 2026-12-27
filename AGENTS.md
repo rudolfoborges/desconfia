@@ -28,7 +28,8 @@ Entre mais bonito, mais difícil e mais engraçado, vence o mais engraçado.
 - **O que a pessoa lê vira anotação dela** (`jot()`, em `progress.go`; `memos`, na mensagem do caderno). Achado novo com texto precisa passar por ali, porque quem joga no celular não tem onde anotar.
 - **Campo novo da partida entra em `save.go`.** É o que vai para o banco. `TestSaveKeepsEverything` acusa o que ficou de fora. Se o formato antigo deixar de servir, aumente `savedVersion`: as salas guardadas antes são descartadas.
 - **O sabotador não pode ser descoberto pela tela dos outros.** O papel só vai para a própria pessoa (`Role`, em `saboteur.go`). O que é comum a todos fica igual para inocente e sabotador: a mesma fala, um bilhete do mesmo tamanho e o mesmo tempo.
-- **O ranking da partida só aparece no fim**, porque durante o jogo os pontos entregariam o sabotador.
+- **O placar só mostra o que todos podem ver.** Ponto novo entra em `open()` (`ranking.go`), que vai para a tela na hora, ou em `kept()`, que espera o fim. O tempo da revelação está em `tellTime()`, no servidor, e em `ranking.ts`: mexeu em um, mexa no outro. Se ele diz quem é o sabotador, quem leu uma pista ou quem votou certo, é `kept()`.
+- **O lençol e a coroa são de regra, não de cenário** (`sheet.go`, `crown.go`). Quem está com o lençol dobrado só é contado para a própria pessoa (`Linen`). Assassino que ganhar outro jeito de achar alguém precisa perguntar por `covered()`.
 
 ## Servidor
 

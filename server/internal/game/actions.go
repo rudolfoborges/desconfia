@@ -23,7 +23,7 @@ func (g *Game) Handle(id int, a Action) {
 	}
 	switch a.Kind {
 	case "start", "again":
-		if g.phase == Lobby && id != g.host {
+		if g.phase == Lobby && id != g.host || g.telling > 0 {
 			return
 		}
 		g.start()
@@ -53,6 +53,8 @@ func (g *Game) Handle(id int, a Action) {
 		g.leaveHide(p)
 	case "drop":
 		g.drop(p)
+	case "sheet":
+		g.wearSheet(p)
 	case "noise":
 		g.noise(p)
 	case "bang":

@@ -2385,5 +2385,53 @@
     "by": "pilot",
     "text": "Ah, é socorro! Por que não disseram antes? Já anotei na mão. Câmbio, desligo!",
     "voice": "[surprised, cheerful] Ah, é socorro! Por que não disseram antes? Já anotei na mão. Câmbio, desligo!"
+  },
+  "sheet-0": {
+    "text": "Esse móvel não estava aqui ontem.",
+    "voice": "[suspicious] Esse móvel não estava aqui ontem."
+  },
+  "sheet-1": {
+    "text": "Bonito, esse abajur. Feio, mas bonito.",
+    "voice": "[muttering] Bonito, esse abajur. Feio... mas bonito."
+  },
+  "sheet-2": {
+    "text": "Minha mãe também cobria tudo com lençol.",
+    "voice": "[sighs] Minha mãe também cobria tudo com lençol."
+  },
+  "majesty-0": {
+    "text": "Majestade! O seu armário está pronto.",
+    "voice": "[laughs] Majestade! O seu armário está pronto."
+  },
+  "majesty-1": {
+    "text": "Perdão, majestade. Regra é regra.",
+    "voice": "[apologetic] Perdão, majestade. Regra é regra."
+  },
+  "king-0": {
+    "text": "De joelhos! Menos eu, que não levanto depois.",
+    "voice": "[pompous] De joelhos! Menos eu... que não levanto depois."
+  },
+  "king-1": {
+    "text": "Essa coroa coça. Mas é minha.",
+    "voice": "[annoyed] Essa coroa coça. [proudly] Mas é minha."
+  },
+  "dica-sheet-won": {
+    "by": "mordomo",
+    "text": "Nem se escondeu! Tome um lençol. Vista no apagão e vire um móvel.",
+    "voice": "[impressed] Nem se escondeu! Tome um lençol. Vista no apagão... e vire um móvel."
+  },
+  "dica-sheet-early": {
+    "by": "mordomo",
+    "text": "Guarde para o apagão. No claro, é só cama desfeita.",
+    "voice": "Guarde para o apagão. No claro, é só cama desfeita."
+  },
+  "dica-sheet-gone": {
+    "by": "mordomo",
+    "text": "O lençol voltou para a lavanderia. Limpo e sem uso.",
+    "voice": "[disappointed] O lençol voltou para a lavanderia. Limpo... e sem uso."
+  },
+  "dica-sheet-hide": {
+    "by": "mordomo",
+    "text": "Móvel não se esconde dentro de móvel.",
+    "voice": "[dry] Móvel não se esconde dentro de móvel."
   }
 }

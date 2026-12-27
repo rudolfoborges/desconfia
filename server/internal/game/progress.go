@@ -128,19 +128,18 @@ func (g *Game) jot(p *player, m Memo) {
 	g.to(p.id, g.notebook(p))
 }
 
-// solve marca um enigma como resolvido e premia quem agiu e quem tinha achado pista dele.
+// solve marca um enigma como resolvido e premia quem agiu e quem tinha achado pista dele. Quem só leu descobre no fim.
 func (g *Game) solve(id string, actors ...*player) {
 	if g.done.done[id] {
 		return
 	}
 	g.done.done[id] = true
 	for _, p := range g.players {
-		helped := p.knows[id]
-		for _, a := range actors {
-			helped = helped || a == p
-		}
-		if helped {
+		switch {
+		case slices.Contains(actors, p):
 			p.solved++
+		case p.knows[id]:
+			p.informed++
 		}
 	}
 	g.closePanels(id)

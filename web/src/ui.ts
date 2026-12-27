@@ -6,6 +6,7 @@ import { bellCard, MeetingBar, roleCard, tallyCard } from './meeting'
 import { HouseMap, type Hunter } from './map'
 import { discCard, pianoCard, seatsCard, type DiscCard, type PianoCard, type SeatsCard } from './dinner'
 import { letterCard, lieNote, memoList, NotebookPanel, type CaseView } from './notebook'
+import { crownIcon, rankingList } from './ranking'
 import type { Place } from './scenarios'
 import { tornNames, tornPiece } from './torn'
 import { toyCards, type PanelText, type ToyCard } from './toys'
@@ -56,7 +57,7 @@ const welcome = 'Podem entrar. Limpem os pés.'
 function controls() {
   const rows = isTouch
     ? [['Polegar esquerdo', 'anda; passe do círculo para correr'], ['Polegar direito', 'olha em volta'], ['Botão grande', 'faz a ação; segure para a alavanca'], ['Largar', 'aparece quando você tem algo na mão'], ['Caderno', 'mostra as pistas e a votação'], ['Mapa', 'toque nele para ver a casa inteira']]
-    : [['W A S D', 'anda; Shift corre'], ['Mouse', 'olha em volta'], ['E ou clique', 'faz a ação; segure para a alavanca'], ['Q', 'aponta para o grupo'], ['B', 'larga o que está na mão'], ['C', 'abre o caderno de pistas e a votação'], ['1 a 4', 'mostra o que fazer em cada enigma'], ['M', 'abre o mapa da casa'], ['V', 'liga e desliga a sua voz'], ['N', 'liga e desliga a música']]
+    : [['W A S D', 'anda; Shift corre'], ['Mouse', 'olha em volta'], ['E ou clique', 'faz a ação; segure para a alavanca'], ['Q', 'aponta para o grupo'], ['B', 'larga o que está na mão'], ['L', 'veste o lençol, se você ganhar um'], ['C', 'abre o caderno de pistas e a votação'], ['1 a 4', 'mostra o que fazer em cada enigma'], ['M', 'abre o mapa da casa'], ['V', 'liga e desliga a sua voz'], ['N', 'liga e desliga a música']]
   const list = el('dl', 'controls')
   for (const [key, what] of rows) list.append(el('dt', '', key), el('dd', '', what))
   list.append(el('dt', 'at-sea', isTouch ? 'Ondinhas' : 'O'), el('dd', 'at-sea', 'deixa a tela reta, se o balanço enjoar'))
@@ -96,6 +97,13 @@ const note = 'M8 4l13-3v14.5a3.6 3.6 0 1 1-2.6-3.5V6.7L10.6 8.5V19A3.6 3.6 0 1 1
 const waves = 'M1 7c3.5-4 7-4 11 0s7.5 4 11 0v3.5c-3.5 4-7 4-11 0s-7.5-4-11 0zm0 8c3.5-4 7-4 11 0s7.5 4 11 0v3.5c-3.5 4-7 4-11 0s-7.5-4-11 0z'
 const slash = 'M2.2 4.4l2-2L22 20l-2 2z'
 const eye = 'M12 5C6.5 5 2.6 9 1 12c1.6 3 5.5 7 11 7s9.4-4 11-7c-1.6-3-5.5-7-11-7zm0 3a4 4 0 1 1 0 8 4 4 0 0 1 0-8zm0 2.2a1.8 1.8 0 1 0 0 3.6 1.8 1.8 0 0 0 0-3.6z'
+
+/** The ghost sheet from the inside, stretched over the screen. The holes were cut in a hurry, and they meet in the middle, where the aim is. */
+const holes = `<svg viewBox="0 0 200 100" preserveAspectRatio="none" aria-hidden="true">
+<path class="cloth" fill-rule="evenodd" d="M-12-12h224v124h-224zM22 46L30 22 48 11 74 10 92 20 100 27 109 19 128 10 154 12 171 24 180 47 173 71 156 85 130 88 110 79 100 71 89 80 68 88 45 85 29 70z"/>
+<path class="fold" d="M-12 8L30 22 22 46-12 38zM29 70L45 85 34 112H8zM68 88L89 80 100 71 104 112H74zM130 88L156 85 172 112H140zM173 71L180 47 212 60V96zM154 12L171 24 212 2V-12H160zM74 10L92 20 100 27 96-12H70z"/>
+<path class="hem" d="M22 46L30 22 48 11 74 10 92 20 100 27 109 19 128 10 154 12 171 24 180 47 173 71 156 85 130 88 110 79 100 71 89 80 68 88 45 85 29 70z"/>
+</svg>`
 
 /** Os painéis que mostram a resposta: quem assiste a um deles não pode executar. */
 const answers = new Set(['medalhao', 'grimorio', 'telefone', 'gramofone', 'prompter'])
@@ -149,6 +157,8 @@ export interface UiActions {
   point(): void
   /** Larga o que está na mão. */
   drop(): void
+  /** Puts the ghost sheet on. */
+  sheet(): void
   code(code: string): void
   /** Os desenhos da arca, um algarismo para cada. */
   symbols(code: string): void
@@ -222,6 +232,12 @@ export class Ui {
   private act = el('button', 'act')
   private pointer = el('button', 'pointer', 'Apontar')
   private toss = el('button', 'toss')
+  /** The ghost sheet this person is keeping. */
+  private linen = el('button', 'linen')
+  /** What is seen from under it: two holes. */
+  private veil = el('div', 'veil')
+  /** The points this person has just made or lost. */
+  private gain = el('div', 'gain')
   private meterName = el('span')
   /** The wave: where the floor pushes, and what to do about it. */
   private swellArrow = icon(arrow)
@@ -270,8 +286,9 @@ export class Ui {
       this.map.corner.blur()
     })
     this.stick.append(this.knob)
-    this.act.type = this.pointer.type = this.toss.type = 'button'
-    if (isTouch) this.toss.classList.add('round')
+    this.act.type = this.pointer.type = this.toss.type = this.linen.type = 'button'
+    if (isTouch) for (const b of [this.toss, this.linen]) b.classList.add('round')
+    this.veil.innerHTML = holes
     this.act.addEventListener('pointerdown', (e) => {
       e.preventDefault()
       actions.press()
@@ -298,12 +315,16 @@ export class Ui {
       e.preventDefault()
       actions.drop()
     })
-    for (const b of [this.act, this.pointer, this.toss]) b.addEventListener('contextmenu', (e) => e.preventDefault())
+    this.linen.addEventListener('pointerdown', (e) => {
+      e.preventDefault()
+      actions.sheet()
+    })
+    for (const b of [this.act, this.pointer, this.toss, this.linen]) b.addEventListener('contextmenu', (e) => e.preventDefault())
 
     const left = el('div', 'hud-left', el('div', 'top', this.clock, this.caseChip), this.chips, this.goal)
     const right = el('div', 'hud-right', el('div', 'switches', this.micButton, this.steady, ...this.audioPair('sound')), el('div', 'whereabouts', this.mates, this.map.corner))
     this.setMic('off')
-    this.hud.append(this.stench, this.slats, left, right, el('div', 'panic', this.count, this.shelters), this.cross, this.swell, this.prompt, this.meter, this.toss, this.caption, this.meeting.box)
+    this.hud.append(this.veil, this.stench, this.slats, left, right, el('div', 'panic', this.count, this.shelters), this.cross, this.swell, this.prompt, this.meter, this.toss, this.linen, this.caption, this.meeting.box)
     if (isTouch) this.hud.append(this.stick, this.act, this.pointer)
     this.caption.setAttribute('aria-live', 'polite')
     this.feed.setAttribute('aria-live', 'polite')
@@ -323,7 +344,7 @@ export class Ui {
     root.style.setProperty('--fill', isTouch ? '46px' : '76px')
     fill.setAttribute('aria-label', 'Tela cheia')
     for (const type of ['click', 'keydown'] as const) this.panel.addEventListener(type, this.guard, true)
-    root.append(this.screen, this.hud, this.panel, this.feed, this.alertBox, this.offline, fill, this.install)
+    root.append(this.screen, this.hud, this.panel, this.gain, this.feed, this.alertBox, this.offline, fill, this.install)
     if (isTouch) root.append(turn)
   }
 
@@ -602,12 +623,12 @@ export class Ui {
     const enough = players.filter((p) => p.on).length >= 2
     this.lobbyStart.disabled = !mine || !enough
     this.lobbyStart.textContent = !mine ? `Esperando ${boss.name}` : enough ? 'Começar partida' : 'Falta mais uma pessoa'
-    const key = host + players.map((p) => `${p.id}${p.on}${p.name}${p.character}${p.chose}`).join()
+    const key = host + players.map((p) => `${p.id}${p.on}${p.name}${p.character}${p.chose}${p.crown}`).join()
     if (this.lobbyList.dataset.key !== key) {
       this.paintCast(players, you)
       this.lobbyList.dataset.key = key
       this.lobbyList.replaceChildren(...players.map((p) => {
-        const li = el('li', p.on ? '' : 'away', p.name, p.id === you && el('small', '', 'você'), p.id === host && el('small', '', 'começa a partida'), !p.on && el('small', '', 'caiu'))
+        const li = el('li', p.on ? '' : 'away', p.name, p.crown && crownIcon(), p.id === you && el('small', '', 'você'), p.id === host && el('small', '', 'começa a partida'), !p.on && el('small', '', 'caiu'))
         li.style.setProperty('--tint', characterOf(p.character).tint)
         return li
       }))
@@ -633,6 +654,8 @@ export class Ui {
   }
 
   updateHud(s: { left: number; paused: boolean; urgent: string; players: Mate[]; you: number; hunter?: Hunter; isOpen: (door: string) => boolean; closet: boolean; hidden: boolean }) {
+    // Under the sheet, a person is gone for everybody else.
+    const gone = (p: Mate) => !!p.sheet && p.id !== s.you
     // Cada minuto do relógio da tela é um minuto de verdade, e o último mostra os segundos.
     const left = Math.max(0, Math.ceil(s.left))
     const two = (n: number) => String(n).padStart(2, '0')
@@ -646,15 +669,15 @@ export class Ui {
     }
     this.slats.classList.toggle('on', s.closet)
     this.hud.classList.toggle('hiding', s.hidden)
-    this.map.update(s.players, s.you, s.hunter, s.isOpen, this.panelKind === 'mapa')
-    const key = s.players.map((p) => `${p.id}${p.on}${p.talking}${p.place}${!!p.closet}${p.soup}${p.bell}${p.name}`).join()
+    this.map.update(s.players.filter((p) => !gone(p)), s.you, s.hunter, s.isOpen, this.panelKind === 'mapa')
+    const key = s.players.map((p) => `${p.id}${p.on}${p.talking}${p.place}${!!p.closet}${p.soup}${p.bell}${p.name}${p.score}${p.crown}${p.sheet}`).join()
     if (key !== this.matesKey) {
       this.matesKey = key
       this.micButton.classList.toggle('talking', !!s.players.find((p) => p.id === s.you)?.talking)
       const [self, others] = [s.players.filter((p) => p.id === s.you), s.players.filter((p) => p.id !== s.you)]
       this.mates.replaceChildren(...[...self, ...others].map((p) => {
-        const note = [!p.on && 'caiu', p.closet && 'no armário', p.place, soupText[p.soup], p.bell && 'com o sino'].filter(Boolean).join(', ')
-        const li = el('li', `${p.talking ? 'talking' : ''} ${p.closet ? 'jailed' : ''}`, icon(speaker), p.id === s.you ? 'Você' : p.name, note && el('small', '', note))
+        const note = !p.on && p.sheet ? 'caiu' : gone(p) ? 'sumiu' : [!p.on && 'caiu', p.closet && 'no armário', p.sheet && 'de lençol', p.place, soupText[p.soup], p.bell && 'com o sino'].filter(Boolean).join(', ')
+        const li = el('li', `${p.talking ? 'talking' : ''} ${p.closet ? 'jailed' : ''}`, icon(speaker), p.id === s.you ? 'Você' : p.name, p.crown && crownIcon(), note && el('small', '', note), p.score !== undefined && el('b', p.score < 0 ? 'minus' : '', `${p.score}`.replace('-', '−')))
         li.style.setProperty('--tint', characterOf(p.character).tint)
         return li
       }))
@@ -784,6 +807,31 @@ export class Ui {
     this.toss.dataset.what = what
     this.toss.classList.toggle('on', !!what)
     this.toss.replaceChildren(...(isTouch ? ['Largar', el('br'), what.length > 10 ? 'isto' : what] : [el('kbd', '', 'B'), `Largar ${what}`]))
+  }
+
+  /** The sheet in the closet of this person, for `left` more blackouts. It only goes on in the dark. */
+  setLinen(left: number, dark: boolean) {
+    const key = `${left}${dark}`
+    if (this.linen.dataset.key === key) return
+    this.linen.dataset.key = key
+    this.linen.classList.toggle('on', left > 0)
+    this.linen.classList.toggle('ready', dark)
+    const wait = left > 1 ? `vale por ${left} apagões` : 'só no próximo apagão'
+    this.linen.setAttribute('aria-label', dark ? 'Vestir o lençol' : `Lençol: ${wait}`)
+    this.linen.replaceChildren(...(isTouch ? [dark ? 'Vestir' : 'Lençol', el('br'), el('small', '', dark ? 'o lençol' : left > 1 ? `${left} apagões` : 'só mais 1')] : [el('kbd', '', 'L'), dark ? 'Vestir o lençol' : 'Lençol', !dark && el('small', '', wait)].filter(Boolean) as (string | Node)[]))
+  }
+
+  /** `sway` is how much the cloth moves with the steps, from -1 to 1. */
+  setVeil(on: boolean, sway = 0) {
+    this.veil.classList.toggle('on', on)
+    if (on) this.veil.style.transform = `translate(${(sway * 0.9).toFixed(2)}%, ${(Math.abs(sway) * 0.8).toFixed(2)}%)`
+  }
+
+  /** Points in the middle of the screen, for who made them. */
+  score(points: number) {
+    const n = el('b', points < 0 ? 'minus' : '', `${points < 0 ? '−' : '+'}${Math.abs(points)}`)
+    n.addEventListener('animationend', () => n.remove())
+    this.gain.append(n)
   }
 
   /** Uma barra que não pode encher: o barulho de quem está escondido ou o balanço da bandeja. undefined esconde. */
@@ -1201,26 +1249,37 @@ export class Ui {
     this.clockFace.status.classList.toggle('ok', !!holder)
   }
 
-  end(e: End, you: number, plot: string) {
+  /** `still` opens the ranking as it ended, for who comes back later. */
+  end(e: End, you: number, plot: string, { still = false, fell = () => {}, done = () => {} } = {}) {
     const answered = e.crime.some((c) => c.said)
     const mine = e.saboteur === you
     const culprit = e.ranking.find((r) => r.id === e.saboteur)
     const title = mine ? (e.won ? 'Salvaram a vítima. Que fracasso!' : 'Deu certo! Ouviu o grito?')
       : e.won ? 'Vocês salvaram a vítima!' : answered ? 'Resposta errada. Ouviram o grito?' : 'Meia-noite. Ouviram o grito?'
     const reveal = mine ? 'Você era o sabotador, e agora todo mundo sabe.' : culprit ? `O sabotador era ${culprit.name}.` : 'O sabotador fugiu antes do fim.'
-    const list = el('ol', 'ranking')
-    for (const r of e.ranking) {
-      const li = el('li', [r.id === you && 'you', r.id === e.saboteur && 'culprit'].filter(Boolean).join(' '), el('strong', '', r.name), el('span', '', r.title), el('b', '', `${r.score}`))
-      li.style.setProperty('--tint', characterOf(r.character).tint)
-      list.append(li)
-    }
+    // Who the saboteur was is the last thing to be told, with the last points.
+    const guilty = e.saboteur > 0 && el('p', 'reveal', reveal)
+    const nobody = e.king && el('p', 'small', 'Ninguém mereceu a coroa. O assassino ficou com ela.')
+    for (const p of [guilty, nobody]) if (p) p.classList.add('untold')
+    // Another match only after everything is told, or one hurried finger would erase the end for the whole group.
     const again = button('Jogar de novo', 'primary', () => this.actions.again())
-    again.dataset.focus = ''
+    again.disabled = true
+    const list = rankingList(e, you, {
+      still,
+      fell,
+      done: () => {
+        again.disabled = false
+        again.dataset.focus = ''
+        if (again.isConnected) again.focus({ preventScroll: true })
+        for (const p of [guilty, nobody]) if (p) p.classList.remove('untold')
+        done()
+      },
+    })
     this.openPanel('fim', el('div', `card end ${e.won ? 'won' : 'lost'}`,
       el('div', 'end-text',
         el('h2', '', title),
         el('p', 'small', plot),
-        e.saboteur > 0 && el('p', 'reveal', reveal),
+        guilty,
         el('dl', 'verdict', ...e.crime.flatMap((c) => [
           el('dt', '', c.label),
           el('dd', '', el('strong', '', c.truth), answered && c.said !== c.truth && el('s', '', c.said)),
@@ -1230,7 +1289,7 @@ export class Ui {
           : answered ? 'Era uma chance só. A vítima mandou lembranças.'
             : `Vocês resolveram ${e.solved} de ${e.total} enigmas. ${e.answer}`),
         again),
-      el('div', '', el('h3', '', 'Ranking da partida'), list)))
+      el('div', '', el('h3', '', 'Ranking da partida'), list, nobody)))
   }
 }
 

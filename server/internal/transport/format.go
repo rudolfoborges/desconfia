@@ -221,6 +221,12 @@ type role struct {
 	Saboteur bool   `json:"saboteur"`
 }
 
+// linen: the ghost sheet is with this person for so many blackouts, or 0 without it.
+type linen struct {
+	T    string `json:"t"`
+	Left int    `json:"left"`
+}
+
 type tally struct {
 	T     string       `json:"t"`
 	Who   int          `json:"who"`
@@ -338,6 +344,15 @@ type rank struct {
 	Character string `json:"character"`
 	Score     int    `json:"score"`
 	Title     string `json:"title"`
+	Kept      []kept `json:"kept"`
+	Crown     bool   `json:"crown,omitempty"`
+	Crowns    int    `json:"crowns,omitempty"`
+}
+
+// kept are points that nobody knew until the end. ID says why.
+type kept struct {
+	ID     string `json:"id"`
+	Points int    `json:"points"`
 }
 
 type verdict struct {
@@ -356,6 +371,7 @@ type end struct {
 	Crime    []verdict `json:"crime"`
 	Ranking  []rank    `json:"ranking"`
 	Saboteur int       `json:"saboteur"`
+	King     bool      `json:"king,omitempty"`
 }
 
 type person struct {
@@ -379,6 +395,9 @@ type person struct {
 	Tray      bool    `json:"tray,omitempty"`
 	Sway      float64 `json:"sway,omitempty"`
 	Load      bool    `json:"load,omitempty"`
+	Score     int     `json:"score"`
+	Crown     bool    `json:"crown,omitempty"`
+	Sheet     bool    `json:"sheet,omitempty"`
 }
 
 type meeting struct {
@@ -403,6 +422,7 @@ type killer struct {
 	Blind bool    `json:"blind"`
 	Sniff bool    `json:"sniff"`
 	Sick  bool    `json:"sick,omitempty"`
+	Crown bool    `json:"crown,omitempty"`
 }
 
 // sea is the wave: side is 1 or -1, and tilting is false while the ship is only whistling.
@@ -448,10 +468,14 @@ func objects(list []game.Object) []object {
 	return each(list, func(o game.Object) object { return object(o) })
 }
 
+func rankOf(r game.Rank) rank {
+	return rank{r.ID, r.Name, r.Character, r.Score, r.Title, append([]kept{}, each(r.Kept, func(k game.Kept) kept { return kept(k) })...), r.Crown, r.Crowns}
+}
+
 func endOf(e game.End) end {
 	return end{"end", e.Won, e.Left, e.Solved, e.Total, e.Answer,
 		each(e.Crime, func(v game.Verdict) verdict { return verdict(v) }),
-		each(e.Ranking, func(r game.Rank) rank { return rank(r) }), e.Saboteur}
+		each(e.Ranking, rankOf), e.Saboteur, e.King}
 }
 
 func progressOf(p game.Progress) progress {
@@ -485,6 +509,8 @@ func encode(msg any) ([]byte, error) {
 		return json.Marshal(read{"read", m.Title, m.Text, m.Lie})
 	case game.Role:
 		return json.Marshal(role{"role", m.Saboteur})
+	case game.Linen:
+		return json.Marshal(linen{"sheet", m.Left})
 	case game.Tally:
 		return json.Marshal(tally{"tally", m.Who, each(m.Votes, func(a game.Accusation) accusation { return accusation(a) })})
 	case game.Open:

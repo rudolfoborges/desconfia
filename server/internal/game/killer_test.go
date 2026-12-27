@@ -151,13 +151,13 @@ func TestSeenIsCaught(t *testing.T) {
 		t.Fatal("ele deveria parar para comemorar")
 	}
 	runUntil(t, g, 90, func() bool { return g.killer.state == resting })
-	if hidden.hid != 1 || hidden.escaped != 0 || hidden.score() != 20 || hidden.hide != "" {
+	if hidden.hid != 1 || hidden.escaped != 0 || hidden.open() != 20 || hidden.hide != "" {
 		t.Fatalf("quem se escondeu ganha 20 e sai do esconderijo: %+v", hidden.stats)
 	}
-	if unseen.escaped != 1 || unseen.score() != 10 {
+	if unseen.escaped != 1 || unseen.open() != 10 {
 		t.Fatalf("quem escapou ganha 10: %+v", unseen.stats)
 	}
-	if seen.closet == "" || seen.score() != -30 {
+	if seen.closet == "" || seen.open() != -30 {
 		t.Fatal("o armário não deveria abrir na mesma passagem")
 	}
 	// Ninguém solta: abre depois que ele passa de novo.

@@ -163,7 +163,7 @@ func (g *Game) stepKiller(dt float64) {
 	path := k.route.Path
 	if k.timer -= dt; k.timer <= 0 {
 		k.timer = 6 + 3*g.rng.Float64()
-		g.say("resmungo", mutterLines)
+		g.mutter()
 	}
 	step := killerSpeed * dt
 	for step > 0 {
@@ -202,15 +202,21 @@ func (g *Game) look(dt float64) {
 		if p.hide != "" && p.connected {
 			p.hidNow = true
 		}
-		if p.free() && p.grace == 0 && k.notices(g.house, p.pos) && (seen == nil || flat(k.pos, p.pos) < flat(k.pos, seen.pos)) {
+		g.brush(p)
+		if p.free() && p.grace == 0 && g.spots(p) && (seen == nil || flat(k.pos, p.pos) < flat(k.pos, seen.pos)) {
 			seen = p
 		}
 	}
 	if seen != nil {
 		k.yaw = heading(k.pos, seen.pos)
 		k.gloat = gloating
-		g.lock(seen)
-		g.say("achei", caughtLines)
+		if g.lock(seen); g.crowned(seen) {
+			g.say("majesty", majestyLines)
+		} else {
+			g.say("achei", caughtLines)
+		}
+	} else {
+		g.wonder()
 	}
 	locked := 0
 	for _, p := range g.players {
@@ -231,8 +237,10 @@ func (g *Game) look(dt float64) {
 func (g *Game) endPass() {
 	k := &g.killer
 	k.state, k.timer, k.fall, k.gloat, k.sea, k.detour = resting, g.cfg.PassEvery, 0, 0, Queasy{}, detour{}
+	brave := g.bravest()
 	for _, p := range g.players {
 		switch {
+		case g.covered(p): // the sheet is worth no points
 		case p.hidNow:
 			p.hid++
 		case p.loose && p.connected:
@@ -247,4 +255,5 @@ func (g *Game) endPass() {
 	}
 	g.all(Event{Kind: "light"})
 	g.tidy()
+	g.foldSheet(brave) // the last to speak, or the butler would cut his own explanation
 }

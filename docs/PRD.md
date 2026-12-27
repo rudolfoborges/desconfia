@@ -152,13 +152,13 @@ No fim de cada partida, aparece o ranking de quem jogou, para dar um pouco de co
 | Derrubou uma bandeja | -10 |
 
 - **Escapar vale, se esconder vale mais.** Está decidido que os dois pontuam nessa ordem.
-- **Hoje só aparece no fim**, junto com quem era o sabotador. RB decidiu em 27/12/2026 mostrar os pontos também durante a partida. Como fazer isso sem entregar ninguém está em [Placar, lençol e coroa](#placar-lençol-e-coroa).
+- **Parte dos pontos aparece durante a partida, e o ranking completo, no fim**, junto com quem era o sabotador (decidido em 27/12/2026). O que se mostra na hora, sem entregar ninguém, está em [Placar, lençol e coroa](#placar-lençol-e-coroa).
 - **Salvar a vítima vale mais que o ranking.** O grupo ganha ou perde junto, menos o sabotador, e o ranking só diz quem mais ajudou.
 - **Cada pessoa ganha um título engraçado.** Por exemplo: residente do armário, dono da quitanda ou riso solto.
 
 ### Placar, lençol e coroa
 
-RB quer um jogo mais competitivo e escolheu estas três ideias em 27/12/2026, entre dez. As três estão decididas e ainda não foram construídas. Os detalhes são proposta.
+RB quer um jogo mais competitivo e escolheu estas três ideias em 27/12/2026, entre dez. As três estão decididas e prontas. Os detalhes são proposta.
 
 **Placar.** Os pontos de cada pessoa aparecem ao lado do nome, na lista do grupo, e o "+100" pula em cima da cabeça de quem ganhou. O cuidado é não entregar o sabotador nem quem mentiu sobre o que leu:
 
@@ -169,13 +169,14 @@ RB quer um jogo mais competitivo e escolheu estas três ideias em 27/12/2026, en
 | Derrubou o assassino, foi para o armário, acordou o cuco ou quebrou a louça | Acusou o sabotador, ficou com o sino sendo inocente ou era o sabotador |
 
 - **Mesma ação, mesmo ponto.** Inocente e sabotador veem o mesmo número subir.
-- **O fim pode virar o jogo.** O ranking abre com os pontos que todos já conheciam, e os guardados caem um por um, com quem era o sabotador por último.
+- **O fim pode virar o jogo.** O ranking abre com os pontos que todos já conheciam, e os guardados caem um por um, com quem era o sabotador por último. Quem acusou certo, quem era inocente de sino e o sabotador caem juntos, porque qualquer um dos três já conta quem era.
+- **Ninguém corta a revelação.** Os títulos e o botão de jogar de novo só aparecem depois do último ponto, senão o sabotador apagaria o fim com um toque.
 
 **Lençol de fantasma.** É a invisibilidade: um lençol com dois furos, e o assassino acha que é um móvel coberto.
 
 - **Quem ganha:** quem passa um apagão fora do esconderijo, com o assassino a até 10 metros no mesmo andar, e não é pego. Se houver mais de uma pessoa, leva quem chegou mais perto dele.
 - **Limites:** só existe um lençol na casa, e cada pessoa ganha um por partida. Quem não usar em dois apagões perde: ele volta para a lavanderia.
-- **Como usa:** a pessoa veste quando as luzes caem, e ele dura até a luz voltar. Dá para andar, pegar objeto e mexer nos enigmas que funcionam no escuro, enquanto o assassino procura os outros.
+- **Como usa:** a pessoa veste quando as luzes caem, com a tecla L ou o botão do lençol, e ele dura até a luz voltar. Dá para andar, pegar objeto e mexer nos enigmas que funcionam no escuro, enquanto o assassino procura os outros.
 - **O que estraga:** correr na vista dele, encostar nele, rir perto dele ou andar com o sino. Rir segue a regra do esconderijo, e quem segura o riso se salva.
 - **Preço:** a pessoa enxerga por dois furos, e escapar de lençol não dá ponto.
 - **Desconfiança:** ela some do mapa e da lista de cômodos dos amigos. Eles só veem um lençol andando.
@@ -184,7 +185,7 @@ RB quer um jogo mais competitivo e escolheu estas três ideias em 27/12/2026, en
 
 **Coroa.** Quem vence joga a partida seguinte com uma coroa ridícula, por cima do chapéu do personagem.
 
-- **Vítima salva:** a coroa é de quem fez mais pontos. No empate, há mais de uma coroa.
+- **Vítima salva:** a coroa é de quem fez mais pontos. No empate, há mais de uma coroa. Quem perdeu o sinal nos últimos segundos ainda conta.
 - **Vítima perdida com sabotador:** a coroa é do sabotador.
 - **Vítima perdida sem sabotador:** ninguém merece, e o assassino entra na partida seguinte de coroa. Assim, competir nunca vale mais que salvar a vítima.
 - **Não muda a força de ninguém.** O assassino só trata a pessoa de majestade quando a prende.

@@ -179,6 +179,12 @@ export interface PlayerState extends Spot {
   sway?: number
   /** Está em uma das pontas do caixão. */
   load?: boolean
+  /** Only what everybody can see. A server from before the live score does not send it. */
+  score?: number
+  /** Won the last match. */
+  crown?: boolean
+  /** Goes around under the ghost sheet. */
+  sheet?: boolean
 }
 
 /** O efeito da sopa do caldeirão; vazio para quem não bebeu. */
@@ -198,6 +204,8 @@ export interface KillerState extends Spot {
   sniff: boolean
   /** Seasick: he only thinks of the bucket. */
   sick?: boolean
+  /** Nobody deserved the crown, so he wears it. */
+  crown?: boolean
 }
 
 export interface State {
@@ -259,6 +267,11 @@ export interface Rank {
   character: string
   score: number
   title: string
+  /** The points nobody knew about until the end, already in `score`. */
+  kept?: { id: string; points: number }[]
+  crown?: boolean
+  /** How many this person has won in the room. */
+  crowns?: number
 }
 
 export interface End {
@@ -273,6 +286,8 @@ export interface End {
   ranking: Rank[]
   /** 0 se a partida não tinha sabotador. */
   saboteur: number
+  /** The killer took the crown. Absent in rooms from before the crown. */
+  king?: boolean
 }
 
 /** O que um quadro de luz mostra. key é a chave que o outro quadro precisa puxar, ou -1. */
@@ -366,6 +381,8 @@ export type Incoming =
   | ({ t: 'fix' } & Spot)
   | Tally
   | { t: 'role'; saboteur: boolean }
+  /** The ghost sheet is with this person for so many blackouts; 0 without it. */
+  | { t: 'sheet'; left: number }
   | { t: 'read'; title: string; text: string; lie?: string }
   | { t: 'open'; k: 'cofre' | 'relogio' | 'disjuntor' | 'arca' | 'carta' | 'sino' | 'lugares' | 'gramofone' | 'piano' | Toy; size?: number; names?: string[]; by?: number; next?: boolean }
   | Audience

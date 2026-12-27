@@ -41,7 +41,7 @@ func TestLaughterBringsTheKiller(t *testing.T) {
 		t.Fatalf("não voltou para onde estava: %v e %v", from, k.pos)
 	}
 	runUntil(t, g, 60, func() bool { return k.state == resting })
-	if ana.hid != 1 || ana.score() != 20 {
+	if ana.hid != 1 || ana.open() != 20 {
 		t.Fatalf("escapou escondida: %+v", ana.stats)
 	}
 }

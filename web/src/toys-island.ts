@@ -77,7 +77,7 @@ export const islandCards = {
       tick(_dt, _things, players) {
         const here = new Set<number>()
         for (const p of players) {
-          if (p.f !== DECK || p.hide || p.closet || p.x < PIT.x1 - 1.2 || p.x > PIT.x2 + 1.2 || p.z < PIT.z1 - 0.2 || p.z > PIT.z2 + 1.2) continue
+          if (p.f !== DECK || p.hide || p.closet || p.sheet || p.x < PIT.x1 - 1.2 || p.x > PIT.x2 + 1.2 || p.z < PIT.z1 - 0.2 || p.z > PIT.z2 + 1.2) continue
           here.add(p.id)
           let d = dots.get(p.id)
           if (!d) {

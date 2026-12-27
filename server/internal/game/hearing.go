@@ -38,22 +38,35 @@ func (d detour) active() bool { return len(d.path) > 0 }
 // after diz se ele ainda está indo até o barulho, ou farejando em volta, e não na volta para a rota.
 func (d detour) after() bool { return d.active() && (d.next <= d.nose || d.sniff > 0) }
 
-// noise é um barulho que alguém fez. Fora de um esconderijo, com ele longe ou caído, não acontece nada.
+// noise é um barulho que alguém fez. Fora de um esconderijo e do lençol, com ele longe ou caído, não acontece nada.
 func (g *Game) noise(p *player) {
 	k := &g.killer
-	if k.state != walking || k.blind() || p.hide == "" {
+	covered := g.covered(p) && p.free()
+	if k.state != walking || k.blind() || p.hide == "" && !covered {
 		return
 	}
 	if d := &k.detour; d.active() {
-		if d.prey == p.id && d.sniff > 0 && d.sniff < sniffing-mercy {
+		if d.prey == p.id && d.sniff > 0 && d.sniff < sniffing-mercy && (!covered || k.pos.F == p.pos.F && flat(k.pos, p.pos) <= sheetReach) {
 			g.pullOut(p)
 		}
 		return
 	}
-	if k.visits >= sniffsPerPass || g.walkTo(p.hide, k.pos) > earshot {
+	if k.visits >= sniffsPerPass {
 		return
 	}
-	if !g.investigate(g.toHide[p.hide], p.id) {
+	if covered && flat(p.pos, k.pos) > earshot {
+		return // walking is never shorter than this, and the whole house takes long to walk
+	}
+	away, short := 0.0, 0.0
+	var far map[square]float64
+	if covered {
+		far, short = g.walks.from(p.pos), sheetGap
+		away = to(far, k.pos)
+	} else {
+		away = g.walkTo(p.hide, k.pos)
+		far = g.toHide[p.hide]
+	}
+	if away > earshot || !g.investigate(far, p.id, short) {
 		return
 	}
 	k.visits++
@@ -65,7 +78,8 @@ func (g *Game) noise(p *player) {
 
 // investigate faz o assassino ir até o barulho, cheirar e voltar ao ponto em que largou a rota.
 // far é a distância de cada quadradinho até o barulho. Se ele já estava em um desvio, só muda de direção.
-func (g *Game) investigate(far map[square]float64, prey int) bool {
+// With short, he stops that many meters before it.
+func (g *Game) investigate(far map[square]float64, prey int, short float64) bool {
 	k := &g.killer
 	home := k.pos
 	if k.detour.active() {
@@ -74,6 +88,9 @@ func (g *Game) investigate(far map[square]float64, prey int) bool {
 	path, back := g.walks.path(far, k.pos), g.walks.path(far, home)
 	if len(path) == 0 || len(back) == 0 {
 		return false
+	}
+	if short > 0 {
+		path, back = stopShort(k.pos, path, short), stopShort(home, back, short)
 	}
 	nose := len(path) - 1
 	for i := len(back) - 2; i >= 0; i-- { // o último ponto da volta é o próprio barulho
@@ -98,6 +115,8 @@ func (g *Game) stepDetour(dt float64) {
 	if k.sniff > 0 {
 		if p := g.player(k.prey); p != nil && p.hide != "" {
 			k.turn(heading(k.pos, g.objects[p.hide].pos()), dt)
+		} else if p != nil && g.covered(p) {
+			k.turn(heading(k.pos, p.pos), dt)
 		}
 		if k.sniff -= dt; k.sniff <= 0 {
 			k.sniff, k.prey = 0, 0

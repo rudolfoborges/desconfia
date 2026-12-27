@@ -77,6 +77,9 @@ func (g *Game) enterHide(p *player, o Object) {
 		open = open || id == o.ID
 	}
 	switch other := g.occupant(o.ID); {
+	case g.covered(p):
+		g.note(p, "sheet-hide", "")
+		return
 	case g.killer.state == resting:
 		g.note(p, "esconder-cedo", "")
 		return
@@ -146,6 +149,10 @@ func (g *Game) lock(p *player) {
 	p.closet, p.lockedPass = best, g.killer.pass
 	p.hidNow, p.loose = false, false
 	p.caught++
+	g.sheet.Lean = false
+	if g.covered(p) {
+		g.washSheet()
+	}
 	p.pos = g.scenario.closetFronts[best]
 	g.all(Event{Kind: "caught", Who: p.id, ID: best})
 }

@@ -22,6 +22,7 @@ func TestSaboteurChanges(t *testing.T) {
 	for range 60 {
 		seen[g.saboteur] = true
 		g.finish(false)
+		g.telling = 0
 		g.Handle(1, Action{Kind: "again"})
 	}
 	if len(seen) != 4 {

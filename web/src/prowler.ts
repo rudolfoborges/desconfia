@@ -73,6 +73,7 @@ export class Prowler {
       killer.root.rotation.y = k.yaw
     }
     killer.visible = true
+    killer.crowned = !!k.crown
     this.lift.visible = sees(k.f)
     const moving = towards(killer.root, k.x, k.z, k.yaw, dt, 5)
     const spot = { x: killer.root.position.x, z: killer.root.position.z, f: k.f }

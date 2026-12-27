@@ -138,7 +138,8 @@ type End struct {
 	Answer   string // de um enigma que ficou por resolver
 	Crime    []Verdict
 	Ranking  []Rank
-	Saboteur int // 0 se não havia
+	Saboteur int  // 0 se não havia
+	King     bool // the killer took the crown
 }
 
 func (g *Game) to(id int, msg any) { g.out = append(g.out, Out{id, msg}) }
@@ -165,6 +166,7 @@ func (g *Game) welcome(p *player) {
 	g.to(p.id, w)
 	if g.phase == Playing {
 		g.tellRole(p)
+		g.tellSheet(p)
 		g.to(p.id, g.notebook(p))
 	}
 }

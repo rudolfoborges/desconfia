@@ -2,6 +2,7 @@ import * as THREE from 'three'
 import { collarBell } from './bell'
 import { emptyHands, Hands, PEG, type Load } from './carried'
 import { characterOf } from './characters'
+import { balance, crown } from './crown'
 import { Legs } from './legs'
 import { elbow, Rig } from './rig'
 import type { Soup } from './types'
@@ -49,14 +50,19 @@ export class Guest {
   private gaze = new THREE.Quaternion()
   private spin = new THREE.Quaternion()
   private bell = collarBell()
+  private crown = crown()
+  /** From the bone of the head to the top of the hat. */
+  private hat: THREE.Vector3
 
   constructor(id: string) {
     this.rig = new Rig(id, characterOf(id).height)
+    this.hat = this.rig.top().sub(this.rig.rest('Head'))
+    this.hat.y -= 0.035
     this.legs = new Legs(this.rig, { planted: 0.52, lift: 0.17 })
     this.body.add(this.rig.model)
     this.root.rotation.order = 'YXZ' // cai para onde está olhando
     this.bell.visible = false
-    this.root.add(this.body, this.hands.root, this.bell)
+    this.root.add(this.body, this.hands.root, this.bell, this.crown)
   }
 
   /** O que muda no corpo: o que está nas mãos, o efeito da sopa e o sino no pescoço. */
@@ -66,9 +72,13 @@ export class Guest {
     this.soup = soup
   }
 
-  /** Quanto o nome precisa subir para não entrar na cabeça inchada. */
+  crowned(on: boolean) {
+    this.crown.visible = on
+  }
+
+  /** Quanto o nome precisa subir para não entrar na cabeça inchada nem na coroa. */
   get tall() {
-    return this.big.value * 0.75
+    return this.big.value * 0.75 + (this.crown.visible ? 0.2 : 0)
   }
 
   /** O pulo do soluço. */
@@ -153,6 +163,13 @@ export class Guest {
       rig.bone('Head')?.getWorldPosition(this.grip)
       this.bell.position.copy(this.root.worldToLocal(this.grip)).y -= 0.13 // o osso da cabeça começa no queixo
       this.bell.rotation.set(-drag * 0.4, 0, sway * 0.9 + hop * 0.5)
+    }
+    if (this.crown.visible) {
+      const size = 1 + this.big.value * 1.25
+      rig.bone('Head')?.getWorldPosition(this.grip)
+      rig.facing('Head', this.gaze).premultiply(this.root.getWorldQuaternion(this.spin).invert())
+      balance(this.crown, this.root.worldToLocal(this.grip), this.gaze, this.other.copy(this.hat).multiplyScalar(size), sway * 0.5 + hop * 0.25)
+      this.crown.scale.setScalar(size)
     }
     this.carry(dt, sway, drag)
   }
