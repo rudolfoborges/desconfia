@@ -191,6 +191,24 @@ RB quer um jogo mais competitivo e escolheu estas três ideias em 27/12/2026, en
 - **Não muda a força de ninguém.** O assassino só trata a pessoa de majestade quando a prende.
 - **A sala conta as coroas** de cada um enquanto o grupo joga junto. Fechou a sala, a conta acaba, porque não existe ranking geral.
 
+### Escolher o cenário no saguão
+
+RB pediu para a escolha do cenário sair da tela inicial e ir para dentro da sala (decidido em 27/12/2026). Entra na mesma versão do hospital; até lá, o cenário continua sendo escolhido na tela inicial.
+
+- **A sala nasce sem cenário.** Na tela inicial, a pessoa só digita o nome e cria a sala ou entra em uma.
+- **Todos veem os cenários no saguão** e discutem por voz qual vai ser.
+- **Só quem criou a sala escolhe**, pela mesma regra de começar a partida. Se essa pessoa sair, vale o sorteio que já existe.
+- **Terminou a partida, todos voltam para o saguão**, tenham ganhado ou perdido. A sala é a mesma, e o grupo pode ir para outro cenário sem mandar outro link.
+
+Os detalhes são proposta:
+
+- **A escolha aparece para todos na hora**, e dá para trocar até começar. Sem cenário escolhido, o botão de começar fica apagado.
+- **Cada cenário mostra uma foto, uma frase e quantas histórias dele o grupo já jogou.** Isso ajuda a decidir sem contar nada do enredo.
+- **Quem escolhe também começa, em todas as partidas.** Hoje, da segunda em diante, qualquer pessoa toca em "Jogar de novo". Esse botão vira "Voltar para o saguão".
+- **Ninguém perde o ranking.** Cada pessoa volta quando terminar de ler o dela.
+- **Coroas, personagens e a conta da sala continuam** de um cenário para o outro.
+- **O saguão é um lugar pequeno e só dele**, com um cartaz de cada cenário. A casa é montada só quando a partida começa, atrás de uma cortina que leva cerca de 1 segundo no Mac. Falta medir no celular.
+
 ### Enredos
 
 Quem já jogou a mansão sabe onde procurar, mesmo com os códigos sorteados de novo. Por isso, cada cenário tem de 3 a 4 enredos (decidido). Quem ganha segue para outro enredo, e quem perde também volta em uma história diferente, até passar por todos.
@@ -704,7 +722,7 @@ Sombra, reflexo e luz são código: não gastam crédito. O que gasta é o detal
 
 - **Essencial:** maca, cama com cortina, esqueleto sentado, mesa de cirurgia com o boneco, foco de luz, tomógrafo, estante do arquivo, gavetas geladas, balcão da farmácia, guichê da recepção, estação do correio de tubo, gerador do riso, gelatina gigante e múmia.
 - **Mais detalhe:** suporte de soro, carrinho de remédios, cadeiras de espera, bebedouro, biombo e máquina de café.
-- **Ordem:** primeiro uma sala de amostra, medida nos celulares. Depois a planta em blocos, com a doença e a luz. Até aí não gasta nada. Crédito do Tripo, só quando RB andar pelo hospital e gostar.
+- **Ordem:** primeiro uma sala de amostra, medida nos celulares. Depois o [saguão](#escolher-o-cenário-no-saguão), que sobe na mesma versão, e a planta em blocos, com a doença e a luz. Até aí não gasta nada. Crédito do Tripo, só quando RB andar pelo hospital e gostar.
 
 ## O sabotador
 
@@ -813,7 +831,6 @@ RB decidiu pôr o sabotador nesta versão, sem o teste sem código que estava pr
 
 ## Em aberto
 
-- Dá para trocar de cenário entre uma partida e outra, sem mandar um link novo? Hoje é preciso criar outra sala. Decidir depois que o grupo jogar nos dois.
 - Carimbar pela casa cansa? É o enigma em que mais se anda: os robôs, que correm sem errar o caminho, levaram uns 5 minutos entre ler os bilhetes e carimbar. Observar jogando.
 - A voz dentro do jogo funciona bem em Android, sem eco e em qualquer rede? No iPhone, o grupo já testou e funcionou.
 - As pistas dão assunto ou viram leitura em voz alta? Sem sabotador, ninguém tem motivo para mentir, então vale observar se o crime já diverte sozinho.

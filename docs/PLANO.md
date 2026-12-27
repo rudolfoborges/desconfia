@@ -29,6 +29,15 @@ O teste com três pessoas em casas diferentes fica para quando a família puder.
 | 11 | **Terceiro cenário, o cruzeiro:** a planta em blocos com a onda, depois os quatro enredos, e só então os móveis, a música e as falas | Proposta escrita no [PRD](PRD.md#terceiro-cenário-o-cruzeiro-1). RB liberou em 26/12/2026. A planta em blocos e a onda estão no ar desde 27/12/2026, a pedido de RB, com um enredo provisório. RB jogou, gostou da onda e pediu enigmas que não repitam os da mansão: a lista foi refeita no PRD. Os quatro enredos estão no ar, com 16 enigmas que não se repetem, falas e efeitos, e robôs ganharam partidas inteiras em todos. Os 14 móveis só do navio e a música entraram em 27/12/2026. Falta gente de verdade dizer o que faz rir | uns 1.540 |
 | 11a | **Mais competição:** placar durante a partida, lençol de fantasma e coroa para quem venceu | **Pronta** em 27/12/2026, em uma build só. As regras estão no [PRD](PRD.md#placar-lençol-e-coroa) | 0: tudo desenhado em código |
 | 12 | **Quarto cenário, o hospital abandonado:** uma sala de amostra para medir sombra e reflexo nos celulares, depois a planta em blocos com a doença que pega, os quatro enredos, e só então os móveis, a música e as falas | Proposta escrita no [PRD](PRD.md#quarto-cenário-o-hospital-abandonado-1) em 27/12/2026. Espera o sim do RB; nada foi construído | uns 2.200, com 20 peças |
+| 12a | **Escolher o cenário no saguão**, e voltar para lá no fim de cada partida. Sobe junto com o hospital | Pedido do RB em 27/12/2026, com as regras no [PRD](PRD.md#escolher-o-cenário-no-saguão). Impacto médio, detalhado abaixo. Nada foi construído | 0 |
+
+**Impacto do saguão.** Hoje a sala e a página nascem presas a um cenário só. O que muda:
+
+- **Servidor:** a partida passa a trocar de cenário entre uma rodada e outra, e quem escolhe é a mesma pessoa que começa. Dois cuidados: guardar o que cada pessoa já jogou em todos os cenários, porque hoje a sala só lembra os enredos do cenário dela, e salvar no banco a sala sem cenário.
+- **Página:** a tela inicial fica mais simples, o saguão é novo, e a casa antiga precisa ser desmontada antes de a próxima entrar.
+- **Maior risco:** memória no iPhone. Se a casa antiga não sair inteira, o navegador fecha o jogo depois de duas ou três trocas. O teste é trocar de cenário dez vezes seguidas e ver a memória voltar ao mesmo lugar.
+- **Na hora de publicar:** a página velha não sabe trocar de casa. O servidor novo precisa pedir que ela recarregue.
+- **O que não muda:** enigmas, assassino, voz, placar e regras dentro da casa.
 
 **Por que a casa cresce antes dos móveis.** RB achou a casa pequena, com um pavimento só. Fechar a planta em blocos primeiro sai de graça, mostra o tamanho certo e diz quais móveis cada cômodo pede. Só então vale gastar no Tripo.
 
