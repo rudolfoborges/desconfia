@@ -204,8 +204,10 @@ input::placeholder { color: #6b5a62; }
 [data-windowed] .fill { display: flex; }
 .fill span { display: none; }
 /* iPhone: the button explains how to open the game by its icon. In the match it is too late for that. */
-[data-by-icon]:not([data-screen='game']) .fill { display: flex; width: auto; padding-inline: 14px; }
+[data-by-icon]:not([data-screen='game']) .fill { display: flex; width: auto; padding-inline: 14px; background: rgb(29 20 38 / 0.92); }
 [data-by-icon] .fill span { display: inline; }
+/* Lying down, the killer speaks on the right. */
+@media (orientation: landscape) { [data-by-icon][data-screen='home'] .fill { right: auto; left: var(--edge); } }
 .install { position: absolute; inset: 0; display: none; place-items: center; padding: max(12px, env(safe-area-inset-top)) var(--edge) max(12px, env(safe-area-inset-bottom)); overflow: auto; background: rgb(20 13 26 / 0.88); pointer-events: auto; }
 .install.on { display: grid; }
 .install-card { display: grid; gap: 12px; width: min(460px, 100%); padding: 20px 26px 22px; background: var(--bone); color: var(--ink); clip-path: var(--facet); }
