@@ -642,7 +642,7 @@ A novidade do hospital é o contágio, como o elevador no hotel e a onda no navi
 | Eco de papagaio | Tudo o que ela diz sai de novo, meio segundo depois, na voz de um papagaio. Só os outros escutam o eco |
 | Sonolência | As pálpebras fecham devagar na tela, até ela sacudir a câmera |
 
-- **De quando em quando.** O primeiro surto vem entre 30 e 40 segundos de partida. Depois, há um a cada 45 a 90 segundos, e só uma pessoa fica doente por vez.
+- **De quando em quando.** O primeiro surto vem entre 30 e 40 segundos de partida. Depois que a casa sara, o próximo demora de 45 a 90 segundos. Só uma pessoa fica doente por vez, e nenhum surto começa perto de um apagão.
 - **Dá para ver quem tem.** Um germe colorido, de olho arregalado, gira em volta da cabeça do doente e pula para a próxima vítima. O nome da doença aparece na tela de quem pegou e na lista de pessoas. Quem está escondido ou embaixo do lençol não é entregue pelo germe.
 - **Encostou, passou.** Quem passa a doença fica curado e não pega a mesma de novo por 20 segundos. O resultado é um pega-pega no meio do enigma, sem nenhum botão novo.
 - **Vale para o assassino.** Quem é pego doente passa a doença para ele. Assassino com espirro-foguete avisa a casa toda de onde está e fica um segundo sem enxergar. Com sonolência, cochila em pé; com perna de gelatina, anda mais devagar.
