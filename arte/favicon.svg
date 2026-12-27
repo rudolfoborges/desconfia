@@ -1,0 +1,19 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
+  <title>(Des)Confia</title>
+  <rect width="64" height="64" rx="13" fill="#7d2140"/>
+  <path fill="#f6eed9" d="M11 25H32V63L23 47L12 38z"/>
+  <path fill="#d9c9a8" d="M53 25H32V63L41 47L52 38z"/>
+  <circle cx="21.500" cy="34" r="11" fill="#1d1426"/>
+  <circle cx="43" cy="34" r="10" fill="#1d1426"/>
+  <circle cx="21.500" cy="34" r="8.200" fill="#fffaf0"/>
+  <circle cx="43" cy="34" r="7.200" fill="#fffaf0"/>
+  <circle cx="24.500" cy="35.500" r="4.400" fill="#1d1426"/>
+  <circle cx="45.500" cy="35.500" r="4" fill="#1d1426"/>
+  <g transform="rotate(-6 32 22)">
+    <path fill="#4d8a66" d="M16 20L18 3L27 7L32 5V20z"/>
+    <path fill="#34644a" d="M48 20L45 2L37 7L32 5V20z"/>
+    <path fill="#3f7556" d="M2 27L15 18H32V26L17 30z"/>
+    <path fill="#2c5540" d="M62 27L49 18H32V26L47 30z"/>
+    <path fill="#1d1426" d="M15.600 15H48.400L49 20H15z"/>
+  </g>
+</svg>
