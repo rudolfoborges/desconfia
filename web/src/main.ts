@@ -133,8 +133,8 @@ const ui = new Ui(document.querySelector('#ui')!, {
 input.attachStick(ui.stick, ui.knob)
 const full = new FullScreen(() => voice.status === 'asking', (on) => ui.setFull(on))
 
-/** Os painéis em que só cabe uma pessoa: fechar um deles libera o lugar. */
-const seated = new Set(['disjuntor', 'gramofone', 'medalhao', 'bola', 'album', 'grimorio', 'tabuleiro', 'telefone', 'lavadora', 'caldeira', 'quadro-chaves', 'camera'])
+/** Os painéis dos enigmas: fechar um deles passa a vez para quem estava assistindo. */
+const seated = new Set(['cofre', 'relogio', 'arca', 'lugares', 'piano', 'cavalete', 'montagem', 'caixa', 'disjuntor', 'gramofone', 'medalhao', 'bola', 'album', 'grimorio', 'tabuleiro', 'telefone', 'lavadora', 'caldeira', 'quadro-chaves', 'camera'])
 
 const playing = () => state?.phase === 'playing' && !ui.panelKind
 const mine = () => state?.players.find((p) => p.id === you)
@@ -251,6 +251,18 @@ function receive(m: Incoming) {
       onTally(m)
       break
     case 'open':
+      if (m.next) {
+        // Quem já fechou o painel não quer a vez: o servidor passa adiante quando souber.
+        if (!ui.watching || ui.panelKind !== m.k) break
+        ui.watch('')
+        hint('sua-vez')
+        break
+      }
+      if (m.by && ui.panelKind === m.k) {
+        ui.watch(nameOf(m.by))
+        ui.toast(`${nameOf(m.by)} pegou a vez.`)
+        break
+      }
       openPanel(() => {
         if (m.k === 'cofre') ui.safe()
         else if (m.k === 'relogio') ui.turnClock()
@@ -262,7 +274,19 @@ function receive(m: Incoming) {
         else if (m.k === 'piano') ui.piano(m.size ?? 6)
         else if (m.k in toyCards) openToy(m.k as Toy, m.size ?? 0, m.names ?? [])
         else ui.chest(m.size ?? 4)
+        if (m.by) ui.watch(nameOf(m.by))
       })
+      break
+    case 'audience':
+      if (!seated.has(ui.panelKind)) break
+      if (m.by) ui.watch(m.by === you ? '' : nameOf(m.by), (m.who ?? []).map(nameOf), m.idle && m.by !== you)
+      else if (ui.watching) {
+        ui.closePanel(false)
+        input.setEnabled(playing()) // sem isso, a pessoa fica parada no lugar
+      }
+      break
+    case 'draft':
+      ui.copy(m.code)
       break
     case 'show':
       ui.showToy(m)
@@ -561,6 +585,10 @@ function onEvent(e: GameEvent) {
     }
     case 'caught':
       playAt('armario-fecha', place, self ? 1.2 : 1)
+      if (self) { // se todos foram presos, os armários já abriram, e o estado nem chega a mostrar a prisão
+        ui.closePanel(false)
+        input.setEnabled(playing())
+      }
       if (self) hint('preso', { loud: true, wait: 1800 }) // o assassino comemora primeiro
       else ui.toast(`${who} foi parar no armário.`)
       break
@@ -705,21 +733,22 @@ function onEvent(e: GameEvent) {
     case 'sneeze':
       world.view.startle('arca')
       playAt('espirro', thing('arca'), 1.2)
-      if (self) ui.shakeOff()
+      ui.shakeOff()
       hint('arca-errada', { who, wait: 1500 })
       break
     case 'riot':
       sound.play('pratos', self ? 1 : 0.7)
-      if (self) ui.riot()
+      ui.riot()
       hint('mesa-errada', { who, wait: 1200 })
       break
     case 'key':
       world.view.startle('piano')
-      if (self) ui.heardKey(e.id!)
+      ui.heardKey(e.id!)
       playAt(`bicho-${e.id}`, thing('piano'), self ? 1 : 0.8)
       break
     case 'tray':
       sound.play('tintim', 0.35)
+      if (ui.panelKind === 'montagem') ui.closePanel()
       if (!self) ui.toast(`${who} pegou ${world.cast.carry?.tray?.name ?? 'a bandeja'}. Quem anda do lado ajuda a segurar.`)
       break
     case 'crash':
@@ -755,7 +784,7 @@ function onToyEvent(e: GameEvent, who: string, self: boolean, place?: Thing) {
   switch (e.k) {
     case 'boo':
       sound.play('vaia', self ? 0.8 : 0.5)
-      if (self) ui.shakeToy()
+      if (ui.panelKind === 'cavalete') ui.shakeToy()
       ui.toast(`O retrato foi vaiado. Partes certas: ${e.text}.`)
       break
     case 'yap':
@@ -818,7 +847,7 @@ function onToyEvent(e: GameEvent, who: string, self: boolean, place?: Thing) {
       break
     case 'complaint':
       sound.buzz()
-      if (self) ui.shakeToy()
+      if (ui.panelKind === 'montagem') ui.shakeToy()
       hint('pedido-errado', { wait: 400 })
       break
     case 'knock':
@@ -873,14 +902,14 @@ function onToyEvent(e: GameEvent, who: string, self: boolean, place?: Thing) {
     case 'blurry':
       sound.play('foto', 0.6)
       view.startle('camera')
-      if (self) ui.shakeToy()
+      if (ui.panelKind === 'camera') ui.shakeToy()
       ui.toast(`Poses certas: ${e.text}.`)
       hint('foto-tremida', { wait: 700 })
       break
     case 'till':
       playAt('caixa', thing('caixa'), 1.1)
       view.startle('caixa')
-      if (self) ui.shakeToy()
+      if (ui.panelKind === 'caixa') ui.shakeToy()
       hint('conta-errada', { who, wait: 900 })
       break
     case 'call':

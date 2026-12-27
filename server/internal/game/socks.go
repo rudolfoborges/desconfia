@@ -38,10 +38,8 @@ func (g *Game) useWasher(p *player, id string) {
 		g.note(p, "lavadora-vazia", "")
 		return
 	}
-	if g.sit(p, id) {
-		g.to(p.id, Open{Kind: kindWasher})
-		g.to(p.id, Show{Kind: kindWasher, Nums: []int{t.In[id]}})
-	}
+	g.open(p, id, Open{})
+	g.to(p.id, Show{Kind: kindWasher, Nums: []int{t.In[id]}})
 }
 
 func (g *Game) pair(p *player) {
@@ -66,16 +64,16 @@ func (g *Game) pair(p *player) {
 	}
 	if match == nil {
 		p.mess++
-		p.panel = ""
-		for _, o := range others {
-			o.panel = ""
+		for _, o := range append(others, p) {
+			g.release(o.panel)
 		}
 		g.shuffleSocks()
 		g.all(Event{Kind: "splash", Who: p.id})
 		return
 	}
 	t.Paired[p.panel], t.Paired[match.panel] = true, true
-	p.panel, match.panel = "", ""
+	g.release(p.panel)
+	g.release(match.panel)
 	p.knows[puzzleSocks], match.knows[puzzleSocks] = true, true
 	g.all(Event{Kind: "pair", Who: p.id, Text: match.name})
 	g.news()

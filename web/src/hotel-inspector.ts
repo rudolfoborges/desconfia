@@ -175,7 +175,7 @@ export const inspector: PlotLook = {
   panels: {
     caixa: { title: 'O caixa', text: 'Achem as notas da estadia e as tabelas de preço, e digitem o total. O caixa não perdoa centavo.', leave: 'Sair do caixa' },
     bola: { title: 'O papagaio', text: 'Pergunte como é o inspetor. O papagaio mente quando quer, e só quem está com o livro de hóspedes percebe.', leave: 'Deixar o papagaio em paz' },
-    album: { title: 'O livro de hóspedes', text: 'Só você vê os rostos e quando o papagaio mente. Conte tudo! Toque em um retrato para riscar.', leave: 'Fechar o livro' },
+    album: { title: 'O livro de hóspedes', text: 'Os rostos só aparecem aqui, e o aviso de quando o papagaio mente. Conte tudo! Toque em um retrato para riscar.', leave: 'Fechar o livro' },
     tabuleiro: { title: 'O letreiro', text: 'Escrevam a palavra dos avisos. O ponteiro só anda com duas mãos ou mais, e marca a letra em que parar.', leave: 'Tirar a mão' },
   },
   clues,

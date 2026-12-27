@@ -237,6 +237,22 @@ type open struct {
 	Kind  string   `json:"k"`
 	Size  int      `json:"size,omitempty"`
 	Names []string `json:"names,omitempty"`
+	By    int      `json:"by,omitempty"`   // quem mexe, se a pessoa só assiste
+	Next  bool     `json:"next,omitempty"` // a vez passou para ela
+}
+
+// audience é quem mexe e quem assiste no painel aberto.
+type audience struct {
+	T    string `json:"t"`
+	By   int    `json:"by"`
+	Who  []int  `json:"who"`
+	Idle bool   `json:"idle,omitempty"`
+}
+
+// draft é o que quem mexe já escolheu e ainda não confirmou, para a plateia ver.
+type draft struct {
+	T    string `json:"t"`
+	Code string `json:"code"`
 }
 
 // show é o que o painel aberto mostra agora, só para quem está nele.
@@ -436,7 +452,11 @@ func encode(msg any) ([]byte, error) {
 	case game.Tally:
 		return json.Marshal(tally{"tally", m.Who, each(m.Votes, func(a game.Accusation) accusation { return accusation(a) })})
 	case game.Open:
-		return json.Marshal(open{"open", m.Kind, m.Size, m.Names})
+		return json.Marshal(open{"open", m.Kind, m.Size, m.Names, m.By, m.Next})
+	case game.Audience:
+		return json.Marshal(audience{"audience", m.By, m.Who, m.Idle})
+	case game.Draft:
+		return json.Marshal(draft{"draft", m.Code})
 	case game.Show:
 		return json.Marshal(show{"show", m.Kind, m.Nums, m.Names, m.Text})
 	case game.Tune:

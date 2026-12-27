@@ -26,7 +26,11 @@ type player struct {
 	grace      float64         // segundos em que o assassino ainda não a percebe
 	loose      bool            // estava solta quando ele entrou
 	hidNow     bool            // se escondeu nesta passagem
-	panel      string          // o quadro de luz em que está mexendo
+	panel      string          // o painel em que está mexendo
+	watch      string          // o painel a que está assistindo
+	draft      string          // o que já escolheu no painel, sem confirmar
+	still      float64         // segundos sem mexer no painel
+	peeked     []string        // os painéis de resposta a que assistiu
 	knows      map[string]bool // enigmas dos quais já leu alguma pista
 	memos      []Memo          // o que já leu, para reler no caderno
 	peel       bool            // está com uma casca de banana na mão

@@ -2,7 +2,7 @@
 
 Escape room 3D no navegador. Um grupo preso em uma mansão tenta impedir um crime antes da meia-noite, enquanto um assassino desastrado ronda a casa. O jogo completo está descrito no [PRD](docs/PRD.md).
 
-Hoje a mansão tem quatro pisos, quatro enigmas, seis personagens, voz e um crime sorteado para desvendar, para 2 a 6 pessoas. O sabotador ainda não entrou: veja o [plano](docs/PLANO.md).
+São dois cenários, a mansão e o hotel na neve, com quatro enredos em cada, seis personagens, voz, um crime sorteado para desvendar e um sabotador em segredo, para 2 a 6 pessoas. O que falta está no [plano](docs/PLANO.md).
 
 ## Rodar
 

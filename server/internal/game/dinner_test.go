@@ -40,7 +40,7 @@ func seatCode(g *Game) string {
 // playTune faz a pessoa key repetir no piano o que a pessoa crank escuta.
 func playTune(g *Game, crank, key int) {
 	use(g, crank, kindDisc)
-	put(g, key, kindPiano)
+	use(g, key, kindPiano)
 	for _, n := range slices.Clone(g.band.tune) {
 		g.Handle(key, Action{Kind: "key", Turn: slices.Index(g.mystery.keys, n)})
 	}
@@ -76,7 +76,7 @@ func TestDinnerIsWinnable(t *testing.T) {
 				t.Fatalf("semente %d: %s com %d de %d pistas", seed, z.ID, z.Found, z.Total)
 			}
 		}
-		put(g, 1, kindSeats)
+		use(g, 1, kindSeats)
 		g.Handle(1, Action{Kind: "seats", Code: seatCode(g)})
 		use(g, 1, "porta-porao")
 		playTune(g, 1, 2)
@@ -162,7 +162,7 @@ func TestGossipLeavesOneOrder(t *testing.T) {
 
 func TestWrongSeatsStartAFight(t *testing.T) {
 	g := newDinner(t, 3, 1)
-	put(g, 1, kindSeats)
+	use(g, 1, kindSeats)
 	code := []byte(seatCode(g))
 	code[0], code[1] = code[1], code[0]
 	for _, bad := range []string{"", "9999", "ação", "01234567890"} {
@@ -186,15 +186,22 @@ func TestOrchestraNeedsTwoPeople(t *testing.T) {
 			t.Fatal("a música foi para quem não gira a manivela")
 		}
 	}
-	if use(g, 2, kindDisc); g.band.crank != 1 || !has(g, func(to int, n Note) bool { return to == 2 && n.ID == "disco-ocupado" }) {
-		t.Fatal("duas pessoas na mesma manivela")
+	if use(g, 2, kindDisc); g.band.crank != 1 || !has(g, func(to int, m Tune) bool { return to == 2 && len(m.Notes) == len(g.band.tune) }) {
+		t.Fatal("quem chega depois deveria só ouvir")
 	}
+	g.Handle(2, Action{Kind: "leave"})
+	use(g, 2, kindPiano)
+	if g.Handle(2, Action{Kind: "use", ID: kindPiano}); g.player(2).panel != "" || !has(g, note("espiou")) {
+		t.Fatal("quem espiou o disco abriu o piano")
+	}
+	g.Handle(1, Action{Kind: "leave"})
+	use(g, 1, kindDisc)
 	if g.State().Disc != 1 {
 		t.Fatal("ninguém viu o disco girar")
 	}
 
 	// Errar no meio não estraga: valem as últimas teclas.
-	put(g, 2, kindPiano)
+	use(g, 2, kindPiano)
 	wrong := slices.Index(g.mystery.keys, (g.band.tune[0]+1)%len(beasts))
 	g.Handle(2, Action{Kind: "key", Turn: wrong})
 	if !has(g, func(_ int, e Event) bool { return e.Kind == "key" && e.ID == beasts[(g.band.tune[0]+1)%len(beasts)] }) {
@@ -206,7 +213,7 @@ func TestOrchestraNeedsTwoPeople(t *testing.T) {
 	}
 
 	// Quem solta a manivela perde a música, mesmo faltando uma tecla.
-	put(g, 1, kindPiano)
+	use(g, 1, kindPiano)
 	g.Tick(dt)
 	if g.band.crank != 0 || g.player(1).panel != "" {
 		t.Fatal("quem se afasta deveria largar a manivela")

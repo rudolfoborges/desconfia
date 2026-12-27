@@ -9,13 +9,16 @@ const noises: Record<string, string> = { vaca: 'Muuu!', galo: 'Cocoricó!', porc
 
 export interface SeatsCard {
   card: HTMLElement
+  /** Copia a ordem de quem está mexendo. */
+  mirror(code: string): void
   riot(): void
 }
 
 /** Uma cadeira por convidado. Tocar em dois troca um pelo outro. `order` é de quem abriu e continua valendo depois. */
-export function seatsCard(names: string[], order: number[], actions: { side(heading: string, text: string): HTMLElement; tap(): void; serve(code: string): void }): SeatsCard {
+export function seatsCard(names: string[], order: number[], actions: { side(heading: string, text: string): HTMLElement; tap(): void; serve(code: string): void; draft(code: string): void }): SeatsCard {
   const row = el('div', 'chairs')
   let picked = -1
+  const tell = () => actions.draft(`${order.join('')},${picked}`)
   const paint = () => {
     row.replaceChildren(...order.map((guest, chair) => {
       const face = el('img')
@@ -30,6 +33,7 @@ export function seatsCard(names: string[], order: number[], actions: { side(head
           picked = -1
         }
         paint()
+        tell()
         ;(row.children[chair] as HTMLElement).focus({ preventScroll: true })
       })
       b.append(face, el('b', '', names[guest].replace(/^[ao] /, '')))
@@ -44,6 +48,13 @@ export function seatsCard(names: string[], order: number[], actions: { side(head
   const card = el('div', 'card seats', actions.side('O plano da mesa', 'Toque em dois convidados para trocar um pelo outro. As fofocas dizem quem senta onde.'), board)
   return {
     card,
+    mirror(code) {
+      const [seats, chair] = code.split(',')
+      if ([...seats].sort().join('') !== [...order].sort().join('')) return
+      order.splice(0, order.length, ...[...seats].map(Number))
+      picked = Number(chair)
+      paint()
+    },
     riot() {
       const shake = [{ transform: 'none' }, { transform: 'translateY(-16px) rotate(-7deg)' }, { transform: 'translateY(4px) rotate(6deg)' }, { transform: 'none' }]
       ;[...row.children].forEach((c, i) => c.animate(shake, { duration: 240 + i * 25, iterations: 4 }))
@@ -57,7 +68,7 @@ export interface DiscCard {
   stop(): void
 }
 
-/** O disco: toca os bichos um por um, só para quem gira a manivela. Sem som, os ruídos já aparecem escritos. */
+/** O disco: toca os bichos um por um, só para quem está na manivela. Sem som, os ruídos já aparecem escritos. */
 export function discCard(close: HTMLElement, sound: (beast: string) => void, silent: boolean): DiscCard {
   const row = el('ol', 'tune')
   row.setAttribute('aria-live', 'polite')
@@ -75,16 +86,16 @@ export function discCard(close: HTMLElement, sound: (beast: string) => void, sil
     }
     next(0)
   }
-  const show = button(label(), '', () => {
+  const show = button(label(), 'free', () => {
     written = !written
     show.textContent = label()
     paint()
   })
   const card = el('div', 'card disc', el('div', 'wires-text',
     el('h2', '', 'O gramofone'),
-    el('p', '', 'Só você escuta este disco. Imite os bichos, na ordem, para quem está no piano.'),
+    el('p', '', 'Só daqui se escuta este disco. Imite os bichos, na ordem, para quem está no piano.'),
     el('p', 'status', 'Se você soltar a manivela, a música muda.'), close),
-    el('div', 'pad', row, el('div', 'turns', button('Tocar de novo', 'primary', play), show)))
+    el('div', 'pad', row, el('div', 'turns', button('Tocar de novo', 'primary free', play), show)))
   return {
     card,
     stop,
@@ -98,6 +109,8 @@ export function discCard(close: HTMLElement, sound: (beast: string) => void, sil
 export interface PianoCard {
   card: HTMLElement
   echo(beast: string): void
+  /** Mostra a tecla que a pessoa que está tocando apertou. */
+  mirror(code: string): void
   update(holder: string): void
 }
 
@@ -129,6 +142,9 @@ export function pianoCard(size: number, close: HTMLElement, press: (key: number)
     echo(beast) {
       echo.textContent = noises[beast]
       echo.animate([{ transform: 'scale(1.5) rotate(-4deg)' }, { transform: 'none' }], { duration: 220 })
+    },
+    mirror(code) {
+      keys[Number(code.split(',')[0])]?.animate([{ background: 'var(--mustard)', translate: '0 4px' }, {}], { duration: 420 })
     },
     update(holder) {
       const text = holder ? `${holder} está no gramofone. Escute a imitação.` : 'O gramofone está parado. Alguém precisa ir à biblioteca girar a manivela.'

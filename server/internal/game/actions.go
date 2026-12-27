@@ -78,6 +78,10 @@ func (g *Game) Handle(id int, a Action) {
 		g.gather(p)
 	case "leave":
 		g.leavePanel(p)
+	case "draft":
+		g.sketch(p, a.Code)
+	case "take":
+		g.takeSeat(p)
 	default:
 		g.handleToy(p, a)
 	}
@@ -130,6 +134,9 @@ func (g *Game) use(p *player, id string) {
 	o, ok := g.objects[id]
 	if !ok || !p.free() || !g.near(p, id) {
 		return
+	}
+	if p.panel != id && p.watch != id {
+		g.leavePanel(p)
 	}
 	if p.holding && o.Kind != kindTable && o.Kind != kindGuest && o.Kind != kindDoor && o.Kind != kindHide && o.Kind != kindLift {
 		g.note(p, "maos-cheias", "")

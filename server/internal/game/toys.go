@@ -90,26 +90,6 @@ type ThingState struct {
 	N    int // depende da peça: acesa, aberta, quantas mãos
 }
 
-// at diz quem está com o painel de um objeto aberto.
-func (g *Game) at(id string) *player {
-	for _, p := range g.players {
-		if p.panel == id {
-			return p
-		}
-	}
-	return nil
-}
-
-// sit abre o painel de um objeto em que só cabe uma pessoa. Devolve false se já houver outra.
-func (g *Game) sit(p *player, id string) bool {
-	if other := g.at(id); other != nil && other != p {
-		g.note(p, "ocupado-"+g.objects[id].Kind, other.name)
-		return false
-	}
-	p.panel = id
-	return true
-}
-
 // solvedNote avisa que o enigma já foi resolvido.
 func (g *Game) solvedNote(p *player, puzzle string) bool {
 	if g.done.done[puzzle] {
@@ -209,6 +189,7 @@ func (g *Game) leaveToy(kind string, id int) {
 	switch kind {
 	case kindLocket:
 		g.toys.Portrait.Face = nil
+		g.redrawn(kindLocket)
 	case kindSteps:
 		g.stopDance()
 	case kindBoard:

@@ -22,6 +22,8 @@ export interface ToyTools {
   side(kinds: Kind[], ...rest: HTMLElement[]): HTMLElement
   tap(): void
   send(message: Record<string, unknown>): void
+  /** Mostra à plateia o que já está escolhido, só com algarismos, vírgula e menos. */
+  draft(code: string): void
   /** Os objetos do enredo, para o painel saber onde cada um fica. */
   objects: Thing[]
 }
@@ -30,6 +32,8 @@ export interface ToyCard {
   card: HTMLElement
   /** O servidor mandou o que mostrar. */
   show?(m: Show): void
+  /** Copia o que a pessoa que está mexendo já escolheu. */
+  mirror?(code: string): void
   /** A cada quadro, com as peças que se mexem na casa. */
   tick?(dt: number, things: ThingState[]): void
 }
@@ -75,17 +79,23 @@ function keypad(size: number, tools: ToyTools, done: (code: string) => void) {
     tools.tap()
     typed = d === '<' ? typed.slice(0, -1) : typed + d
     paint()
+    tools.draft(typed)
     if (typed.length < size) return
     const code = typed
     setTimeout(() => {
       done(code)
       typed = ''
       paint()
+      tools.draft(typed)
     }, 220)
+  }
+  const mirror = (code: string) => {
+    typed = code.slice(0, size)
+    paint()
   }
   paint()
   const keys = el('div', 'keys', ...'1234567890'.split('').map((d) => button(d, '', () => type(d))), button('Apagar', 'wide', () => type('<')))
-  return { pad: el('div', 'pad', slots, keys), type }
+  return { pad: el('div', 'pad', slots, keys), type, mirror }
 }
 
 export const toyCards: Record<Toy, Builder> = {
@@ -109,6 +119,7 @@ export const toyCards: Record<Toy, Builder> = {
       tools.tap()
       picked[i] = (picked[i] + by + 5) % 5
       paint()
+      tools.draft(picked.join(''))
     }
     const rows = el('div', 'strips', ...parts.slice(0, size).map((p, i) => {
       const [back, next] = [button('‹', '', () => change(i, -1)), button('›', '', () => change(i, 1))]
@@ -117,7 +128,13 @@ export const toyCards: Record<Toy, Builder> = {
       return el('div', 'strip', back, el('span', '', el('b', '', p.name), names[i]), next)
     }))
     paint()
-    return { card: el('div', 'card toy', tools.side([], button('Mostrar o retrato', 'primary', () => tools.send({ t: 'face', code: picked.join('') }))), el('div', 'pad easel', canvas, rows)) }
+    return {
+      mirror(code) {
+        picked.forEach((_, i) => (picked[i] = (Number(code[i]) || 0) % 5))
+        paint()
+      },
+      card: el('div', 'card toy', tools.side([], button('Mostrar o retrato', 'primary', () => tools.send({ t: 'face', code: picked.join('') }))), el('div', 'pad easel', canvas, rows)),
+    }
   },
 
   bola(tools, _size, names) {
@@ -135,19 +152,24 @@ export const toyCards: Record<Toy, Builder> = {
     let chosen = -1
     const call = button('Escolha um nome', 'primary', () => chosen >= 0 && tools.send({ t: 'accuse-ghost', turn: chosen }))
     call.disabled = true
+    const choose = (i: number) => {
+      chosen = i
+      for (const [n, other] of [...list.children].entries()) other.setAttribute('aria-pressed', String(n === i))
+      call.disabled = false
+      call.textContent = `É ${names[i]}!`
+    }
     const list = el('div', 'roll', ...names.map((name, i) => {
       const b = button(name, 'name', () => {
         tools.tap()
-        chosen = i
-        for (const [n, other] of [...list.children].entries()) other.setAttribute('aria-pressed', String(n === i))
-        call.disabled = false
-        call.textContent = `É ${name}!`
+        choose(i)
+        tools.draft(String(i))
       })
       b.setAttribute('aria-pressed', 'false')
       return b
     }))
     return {
       card: el('div', 'card toy wide', tools.side([], answer), el('div', 'pad', asks), el('div', 'pad', list, call)),
+      mirror: (code) => names[Number(code)] && choose(Number(code)),
       show({ k, nums = [] }) {
         if (k === 'ofendido') {
           // Outro falecido assumiu: o que já foi respondido não vale mais.
@@ -166,7 +188,14 @@ export const toyCards: Record<Toy, Builder> = {
     const mood = live('status')
     mood.textContent = 'Ninguém perguntou nada ainda.'
     const grid = el('div', 'album')
+    /** Os retratos riscados. */
+    let out = new Set<number>()
+    const cross = () => [...grid.children].forEach((b, i) => b.setAttribute('aria-pressed', String(out.has(i))))
     return {
+      mirror(code) {
+        out = new Set(code ? code.split(',').map(Number) : [])
+        cross()
+      },
       card: el('div', 'card toy wide', tools.side([], mood), el('div', 'pad', grid)),
       show({ k, nums = [] }) {
         if (k === 'humor') {
@@ -178,10 +207,12 @@ export const toyCards: Record<Toy, Builder> = {
         grid.replaceChildren(...nums.map((mask, i) => {
           const b = button('', 'snap', () => {
             tools.tap()
-            b.setAttribute('aria-pressed', String(b.getAttribute('aria-pressed') !== 'true'))
+            if (!out.delete(i)) out.add(i)
+            cross()
+            tools.draft([...out].join(','))
           })
           b.append(snapshot(mask, i, !!tools.words.dead), el('b', '', names[i]))
-          b.setAttribute('aria-pressed', 'false')
+          b.setAttribute('aria-pressed', String(out.has(i)))
           b.setAttribute('aria-label', `${names[i]}: ${traits.filter((_, t) => (mask >> t) & 1).join(', ') || 'nada de especial'}`)
           b.title = 'Toque para riscar'
           return b
@@ -276,13 +307,17 @@ export const toyCards: Record<Toy, Builder> = {
     const picked = Array<number>(size).fill(-1)
     const serve = button('Montar a bandeja', 'primary', () => tools.send({ t: 'dish', code: picked.join('') }))
     serve.disabled = true
-    const rows = el('div', 'dishes', ...dishes.slice(0, size).map((d, i) => {
+    const paint = () => {
+      ;[...rows.children].forEach((row, i) => [...row.children].forEach((b, n) => b.setAttribute('aria-pressed', String(picked[i] === n))))
+      serve.disabled = picked.includes(-1)
+    }
+    const rows: HTMLElement = el('div', 'dishes', ...dishes.slice(0, size).map((d, i) => {
       const row = el('div', 'dish', ...d.options.map((name, n) => {
         const b = button('', '', () => {
           tools.tap()
           picked[i] = n
-          for (const [m, other] of [...row.children].entries()) other.setAttribute('aria-pressed', String(m === n))
-          serve.disabled = picked.includes(-1)
+          paint()
+          tools.draft(picked.join(','))
         })
         b.append(picture(`prato-${i}${n}`, name))
         b.setAttribute('aria-pressed', 'false')
@@ -292,7 +327,14 @@ export const toyCards: Record<Toy, Builder> = {
       row.setAttribute('aria-label', d.name)
       return row
     }))
-    return { card: el('div', 'card toy', tools.side([], serve), el('div', 'pad', rows)) }
+    return {
+      card: el('div', 'card toy', tools.side([], serve), el('div', 'pad', rows)),
+      mirror(code) {
+        const list = code.split(',').map(Number)
+        picked.forEach((_, i) => (picked[i] = list[i] ?? -1))
+        paint()
+      },
+    }
   },
 
   lavadora(tools) {
@@ -393,13 +435,13 @@ export const toyCards: Record<Toy, Builder> = {
   },
 
   caixa(tools, size) {
-    const { pad, type } = keypad(size, tools, (code) => tools.send({ t: 'code', code }))
+    const { pad, type, mirror } = keypad(size, tools, (code) => tools.send({ t: 'code', code }))
     const card = el('div', 'card toy', tools.side(['carta']), pad)
     card.addEventListener('keydown', (e) => {
       if (/^\d$/.test(e.key)) type(e.key)
       if (e.key === 'Backspace') type('<')
     })
-    return { card }
+    return { card, mirror }
   },
 
   elevador(tools, size, names) {

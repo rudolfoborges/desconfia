@@ -291,6 +291,14 @@ export interface GameEvent {
 export type Toy =
   | 'medalhao' | 'cavalete' | 'bola' | 'album' | 'grimorio' | 'tabuleiro' | 'telefone' | 'montagem' | 'lavadora' | 'caldeira' | 'quadro-chaves' | 'camera' | 'caixa' | 'elevador'
 
+/** Quem mexe no painel aberto e quem assiste. by é 0 quando ele fechou; idle diz que dá para pegar a vez. */
+export interface Audience {
+  t: 'audience'
+  by: number
+  who: number[] | null
+  idle?: boolean
+}
+
 /** O que o painel aberto mostra agora, só para quem está nele. O sentido dos números depende do painel: veja toys.ts. */
 export interface Show {
   t: 'show'
@@ -325,7 +333,9 @@ export type Incoming =
   | Tally
   | { t: 'role'; saboteur: boolean }
   | { t: 'read'; title: string; text: string; lie?: string }
-  | { t: 'open'; k: 'cofre' | 'relogio' | 'disjuntor' | 'arca' | 'carta' | 'sino' | 'lugares' | 'gramofone' | 'piano' | Toy; size?: number; names?: string[] }
+  | { t: 'open'; k: 'cofre' | 'relogio' | 'disjuntor' | 'arca' | 'carta' | 'sino' | 'lugares' | 'gramofone' | 'piano' | Toy; size?: number; names?: string[]; by?: number; next?: boolean }
+  | Audience
+  | { t: 'draft'; code: string }
   | Show
   | { t: 'tune'; notes: string[] }
   | { t: 'note'; id: string; who?: string }

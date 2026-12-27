@@ -25,15 +25,15 @@ type Photo struct {
 func (d *draw) photo() { d.toys.Photo.Need = 3 }
 
 func (g *Game) useCamera(p *player) {
-	if g.solvedNote(p, puzzlePhoto) || !g.sit(p, kindCamera) {
+	if g.solvedNote(p, puzzlePhoto) {
 		return
 	}
+	g.open(p, kindCamera, Open{})
 	// Quem posa pode ter mudado de número desde a última vez.
 	if t := &g.toys.Photo; len(t.Pose) != 2*g.models() {
 		g.drawPose()
 	}
-	g.to(p.id, Open{Kind: kindCamera})
-	g.showPose(p)
+	g.showPose()
 }
 
 // models é quanta gente cabe na foto: todos menos quem fotografa, até quatro.
@@ -63,9 +63,9 @@ func (g *Game) drawPose() {
 	}
 }
 
-func (g *Game) showPose(p *player) {
+func (g *Game) showPose() {
 	t := &g.toys.Photo
-	g.to(p.id, Show{Kind: kindCamera, Nums: append([]int{t.Shot, t.Need}, t.Pose...)})
+	g.show(kindCamera, Show{Kind: kindCamera, Nums: append([]int{t.Shot, t.Need}, t.Pose...)})
 }
 
 func (g *Game) snap(p *player) {
@@ -75,7 +75,7 @@ func (g *Game) snap(p *player) {
 	}
 	if len(t.Pose) != 2*g.models() {
 		g.drawPose()
-		g.showPose(p)
+		g.showPose()
 		return
 	}
 	camera := g.objects[kindCamera].pos()
@@ -112,7 +112,7 @@ func (g *Game) snap(p *player) {
 	g.all(Event{Kind: "snap", Who: p.id, Turn: t.Shot})
 	if t.Shot < t.Need {
 		g.drawPose()
-		g.showPose(p)
+		g.showPose()
 		g.news()
 		return
 	}

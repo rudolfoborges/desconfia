@@ -134,13 +134,13 @@ func (g *Game) useSeats(p *player) {
 		g.note(p, "mesa-pronta", "")
 		return
 	}
-	g.to(p.id, Open{Kind: kindSeats, Size: len(g.mystery.seats), Names: g.mystery.guests})
+	g.open(p, kindSeats, Open{Size: len(g.mystery.seats), Names: g.mystery.guests})
 }
 
 // trySeats recebe um algarismo por cadeira, da porta para o piano: o número do convidado em guests.
 func (g *Game) trySeats(p *player, code string) {
 	seats := g.mystery.seats
-	if len(seats) == 0 || g.done.done[puzzleSeats] || !p.free() || !g.near(p, kindSeats) || len(code) != len(seats) {
+	if len(seats) == 0 || g.done.done[puzzleSeats] || !g.handling(p, kindSeats) || len(code) != len(seats) {
 		return
 	}
 	for i, guest := range seats {

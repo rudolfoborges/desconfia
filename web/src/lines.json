@@ -160,6 +160,16 @@
     "text": "A alavanca soltou e os ponteiros voltaram. Parabéns.",
     "voice": "[sarcastic] A alavanca soltou, e os ponteiros voltaram. Parabéns."
   },
+  "dica-espiou": {
+    "by": "mordomo",
+    "text": "Você espiou a resposta. Que feio! Chame outra pessoa, ou peça para largarem lá e começarem de novo.",
+    "voice": "[disapproving] Você espiou a resposta. [sighs] Que feio! Chame outra pessoa, ou peça para largarem lá e começarem de novo."
+  },
+  "dica-sua-vez": {
+    "by": "mordomo",
+    "text": "Sobrou para você. Tente não estragar.",
+    "voice": "[amused] Sobrou para você. Tente não estragar."
+  },
   "dica-ocupado": {
     "by": "mordomo",
     "text": "Ocupado! {quem} chegou antes.",
@@ -329,11 +339,6 @@
     "by": "mordomo",
     "text": "A luz já voltou. Tire a mão daí.",
     "voice": "[stern] A luz já voltou. Tire a mão daí."
-  },
-  "dica-quadro-ocupado": {
-    "by": "mordomo",
-    "text": "{quem} já está nesse quadro. Vá para o outro.",
-    "voice": "[annoyed] Já tem gente nesse quadro. Vá para o outro."
   },
   "dica-choque": {
     "by": "mordomo",
@@ -614,11 +619,6 @@
     "text": "O disco já descansa. Os meus ouvidos também.",
     "voice": "[relieved sigh] O disco já descansa. Os meus ouvidos também."
   },
-  "dica-disco-ocupado": {
-    "by": "mordomo",
-    "text": "{quem} já está girando o disco. Vá para o piano.",
-    "voice": "[annoyed] Já tem gente girando o disco. Vá para o piano."
-  },
   "dica-piano-cansado": {
     "by": "mordomo",
     "text": "O piano pediu aposentadoria.",
@@ -693,11 +693,6 @@
     "by": "mordomo",
     "text": "Ninguém está olhando o medalhão. Assim, você desenha a sua própria imaginação.",
     "voice": "[sighs] Ninguém está olhando o medalhão. Assim, você desenha a sua própria imaginação."
-  },
-  "dica-ocupado-medalhao": {
-    "by": "mordomo",
-    "text": "{quem} já está olhando o medalhão. Vá para o cavalete.",
-    "voice": "[annoyed] Já tem gente olhando o medalhão. Vá para o cavalete."
   },
   "dica-pronto-retrato": {
     "by": "mordomo",
@@ -944,21 +939,6 @@
     "text": "Ninguém está com o livro de hóspedes aberto. Sem ele, o papagaio mente à vontade.",
     "voice": "[annoyed] Ninguém está com o livro de hóspedes aberto. Sem ele, o papagaio mente à vontade."
   },
-  "dica-ocupado-bola@sessao": {
-    "by": "mordomo",
-    "text": "{quem} já está falando com o além. Espere a linha.",
-    "voice": "[annoyed] Já tem gente falando com o além. Espere a linha."
-  },
-  "dica-ocupado-bola": {
-    "by": "mordomo",
-    "text": "{quem} já está falando com o papagaio. Um de cada vez.",
-    "voice": "[annoyed] Já tem gente falando com o papagaio. Um de cada vez."
-  },
-  "dica-ocupado-album": {
-    "by": "mordomo",
-    "text": "{quem} já está com esse livro aberto. Vá perguntar.",
-    "voice": "[annoyed] Já tem gente com esse livro aberto. Vá perguntar."
-  },
   "dica-pronto-fantasma@sessao": {
     "by": "mordomo",
     "text": "O falecido já foi embora. Deixe ele descansar.",
@@ -1008,11 +988,6 @@
     "by": "mordomo",
     "text": "Hóspede errado! O papagaio riu, e o inspetor trocou de disfarce.",
     "voice": "[gasps] Hóspede errado! O papagaio riu, e o inspetor trocou de disfarce."
-  },
-  "dica-ocupado-grimorio": {
-    "by": "mordomo",
-    "text": "{quem} já está lendo os passos. Vá para o tapete.",
-    "voice": "[annoyed] Já tem gente lendo os passos. Vá para o tapete."
   },
   "dica-pronto-danca": {
     "by": "mordomo",
@@ -1099,11 +1074,6 @@
     "text": "O letreiro apagou de vergonha. Não era essa palavra.",
     "voice": "[laughs] O letreiro apagou de vergonha. Não era essa palavra."
   },
-  "dica-ocupado-telefone": {
-    "by": "mordomo",
-    "text": "{quem} já está nesse telefone. Vá para a cozinha.",
-    "voice": "[annoyed] Já tem gente nesse telefone. Vá para a cozinha."
-  },
   "dica-montagem-sem-pedido": {
     "by": "mordomo",
     "text": "Pedido de quem? Alguém precisa ficar no telefone da recepção.",
@@ -1184,11 +1154,6 @@
     "text": "Não são esses! O gerente arrancou todas as plaquinhas.",
     "voice": "[shouts] Não são esses! [tired] O gerente arrancou todas as plaquinhas."
   },
-  "dica-ocupado-lavadora": {
-    "by": "mordomo",
-    "text": "{quem} já está nessa máquina. Abra outra.",
-    "voice": "[annoyed] Já tem gente nessa máquina. Abra outra."
-  },
   "dica-lavadora-quebrada": {
     "by": "mordomo",
     "text": "Quebrada. Desde a inauguração.",
@@ -1264,11 +1229,6 @@
     "text": "Pressão demais! Os aquecedores fecharam todos.",
     "voice": "[alarmed] Pressão demais! Os aquecedores fecharam todos."
   },
-  "dica-ocupado-quadro-chaves": {
-    "by": "mordomo",
-    "text": "{quem} já está no quadro de chaves. Vá bater nas portas.",
-    "voice": "[annoyed] Já tem gente no quadro de chaves. Vá bater nas portas."
-  },
   "dica-despertar-sem-quadro": {
     "by": "mordomo",
     "text": "Acordar quem? Só o quadro de chaves da recepção sabe.",
@@ -1303,11 +1263,6 @@
     "by": "mordomo",
     "text": "Demoraram, e ele virou para o lado. Perderam um padrinho.",
     "voice": "[yawns] Demoraram, e ele virou para o lado. Perderam um padrinho."
-  },
-  "dica-ocupado-camera": {
-    "by": "mordomo",
-    "text": "{quem} já está na câmera. Vá fazer pose.",
-    "voice": "[annoyed] Já tem fotógrafo. Vá fazer pose."
   },
   "dica-pronto-foto": {
     "by": "mordomo",

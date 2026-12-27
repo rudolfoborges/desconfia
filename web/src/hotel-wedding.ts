@@ -113,10 +113,10 @@ export const wedding: PlotLook = {
     'mesa-posta': tableSpot('brinde', 0.82, 0.56, 0), grimorio: waltzBook, ladrilho: danceTile,
   },
   panels: {
-    'quadro-chaves': { title: 'O quadro de chaves', text: 'Só você vê qual padrinho acordar. Grite o quarto, e quem estiver mais perto corre para bater.', leave: 'Sair do quadro' },
-    medalhao: { title: 'O medalhão da noiva', text: 'Só você vê a noiva. Descreva cada parte do rosto para quem está no cavalete, no restaurante.', leave: 'Fechar o medalhão' },
+    'quadro-chaves': { title: 'O quadro de chaves', text: 'Só daqui se vê qual padrinho acordar. Grite o quarto, e quem estiver mais perto corre para bater.', leave: 'Sair do quadro' },
+    medalhao: { title: 'O medalhão da noiva', text: 'Só daqui se vê a noiva. Descreva cada parte do rosto para quem está no cavalete, no restaurante.', leave: 'Fechar o medalhão' },
     cavalete: { title: 'O retrato da noiva', text: 'Monte o rosto que a outra pessoa descrever. Se errar, os convidados vaiam e dizem quantas partes estão certas.', leave: 'Largar o pincel' },
-    grimorio: { title: 'O livro de valsas', text: 'Só você vê os passos. Alguém no tapete do restaurante precisa parar em cima de cada desenho, nesta ordem.', leave: 'Fechar o livro' },
+    grimorio: { title: 'O livro de valsas', text: 'Os passos só aparecem aqui. Alguém no tapete do restaurante precisa parar em cima de cada desenho, nesta ordem.', leave: 'Fechar o livro' },
   },
   clues,
 }

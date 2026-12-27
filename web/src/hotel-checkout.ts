@@ -297,10 +297,10 @@ export const checkout: PlotLook = {
   verbs: { hospede: 'Entregar o jantar' },
   props: { telefone: telephone, montagem: counterTray, hospede: sleeper, plaquinha: hook, campainha: buzzer, enfeite: decor, lavadora: washer, caldeira: gauge, aquecedor: radiator },
   panels: {
-    telefone: { title: 'O pedido', text: 'Só você ouve o hóspede. Conte o quarto e cada item para quem está na bancada da cozinha.', leave: 'Desligar' },
+    telefone: { title: 'O pedido', text: 'Só daqui se ouve o hóspede. Conte o quarto e cada item para quem está na bancada da cozinha.', leave: 'Desligar' },
     montagem: { title: 'A bancada', text: 'Monte a bandeja com o que a pessoa do telefone disser. Ela não vê os desenhos.', leave: 'Largar tudo' },
-    lavadora: { title: 'A máquina', text: 'Só você vê esta meia. Grite como ela é, até achar quem está com a outra igual.', leave: 'Fechar a máquina' },
-    caldeira: { title: 'O ponteiro da caldeira', text: 'Só você vê a pressão. Mande abrir e fechar os aquecedores até ela parar no verde. No vermelho, apita.', leave: 'Sair da frente' },
+    lavadora: { title: 'A máquina', text: 'Só daqui se vê esta meia. Grite como ela é, até achar quem está com a outra igual.', leave: 'Fechar a máquina' },
+    caldeira: { title: 'O ponteiro da caldeira', text: 'Só daqui se vê a pressão. Mande abrir e fechar os aquecedores até ela parar no verde. No vermelho, apita.', leave: 'Sair da frente' },
   },
   clues,
 }

@@ -135,7 +135,7 @@ func (g *Game) finish(won bool) {
 	g.lever = 0
 	g.killer.state = resting
 	for _, p := range g.players {
-		p.hide, p.closet, p.panel, p.peel, p.soup = "", "", "", false, soup{}
+		p.hide, p.closet, p.panel, p.watch, p.peel, p.soup = "", "", "", "", false, soup{}
 		p.tray, p.item, p.load = tray{}, "", false
 	}
 	g.result = End{Won: won, Left: g.left, Solved: len(g.done.done), Total: len(g.plot.Puzzles), Crime: g.verdicts(), Ranking: g.ranking(won), Saboteur: g.saboteur}
@@ -174,16 +174,12 @@ func (g *Game) Tick(dt float64) {
 	if p := g.player(g.lever); g.lever != 0 && (p == nil || !p.free() || !g.near(p, "alavanca")) {
 		g.dropLever()
 	}
-	for _, p := range g.players {
-		if p.panel != "" && (!p.free() || !g.near(p, p.panel)) {
-			g.leavePanel(p)
-		}
-	}
 	g.help(dt)
 	g.digest(dt)
 	g.steady(dt)
 	g.tickToys(dt)
 	g.moveKiller(dt)
+	g.watchPanels(dt) // depois do assassino, para quem foi preso soltar o painel na hora
 	g.countVotes()
 }
 

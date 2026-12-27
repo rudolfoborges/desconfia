@@ -24,11 +24,11 @@ func (g *Game) useChest(p *player) {
 		g.note(p, "arca-vazia", "")
 		return
 	}
-	g.to(p.id, Open{Kind: kindChest, Size: len(g.mystery.symbols)})
+	g.open(p, kindChest, Open{Size: len(g.mystery.symbols)})
 }
 
 func (g *Game) trySymbols(p *player, code string) {
-	if g.done.done[puzzleChest] || !p.free() || !g.near(p, kindChest) || len(code) != len(g.mystery.symbols) {
+	if g.done.done[puzzleChest] || !g.handling(p, kindChest) || len(code) != len(g.mystery.symbols) {
 		return
 	}
 	for i, s := range g.mystery.symbols {

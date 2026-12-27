@@ -67,12 +67,12 @@ func count(n int, one, many string) string {
 
 func (g *Game) useTill(p *player) {
 	if !g.solvedNote(p, puzzleBill) {
-		g.to(p.id, Open{Kind: kindTill, Size: len(g.mystery.code)})
+		g.open(p, kindTill, Open{Size: len(g.mystery.code)})
 	}
 }
 
 func (g *Game) tryBill(p *player, code string) {
-	if g.done.done[puzzleBill] || !p.free() || !g.near(p, kindTill) || len(code) != len(g.mystery.code) {
+	if g.done.done[puzzleBill] || !g.handling(p, kindTill) || len(code) != len(g.mystery.code) {
 		return
 	}
 	if code != g.mystery.code {

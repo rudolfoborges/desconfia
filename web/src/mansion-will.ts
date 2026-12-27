@@ -130,7 +130,7 @@ export const will: PlotLook = {
   pet: 'latido',
   props: { medalhao: locket(), cavalete: easel, bicho: poodle, caixao: coffin, velorio: bier, carimbo: (g, o) => (o.id === 'carimbo-rato' ? onBarrel(rubberStamp) : rubberStamp)(g, o), tabeliao: registry('Cartório\nSenha 4.812') },
   panels: {
-    medalhao: { title: 'O medalhão da condessa', text: 'Só você vê o herdeiro. Descreva cada parte do rosto para quem está no cavalete, na biblioteca.', leave: 'Fechar o medalhão' },
+    medalhao: { title: 'O medalhão da condessa', text: 'Só daqui se vê o herdeiro. Descreva cada parte do rosto para quem está no cavalete, na biblioteca.', leave: 'Fechar o medalhão' },
     cavalete: { title: 'O retrato do herdeiro', text: 'Monte o rosto que a outra pessoa descrever. Se errar, a família vaia e diz quantas partes estão certas.', leave: 'Largar o pincel' },
   },
   clues,

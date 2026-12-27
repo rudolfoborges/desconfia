@@ -22,6 +22,7 @@ type Dance struct {
 	Who   int
 	Tile  int // onde a pessoa está pisando, ou -1
 	For   float64
+	Told  []int // quem espiou e já foi avisado
 }
 
 // dance põe os oito desenhos em volta de at, com o meio livre.
@@ -40,32 +41,47 @@ func (d *draw) dance(at Object) {
 func danceSize(people int) int { return min(7, 3+people) }
 
 func (g *Game) useSteps(p *player) {
-	if g.solvedNote(p, puzzleDance) || !g.sit(p, kindSteps) {
+	if g.solvedNote(p, puzzleDance) {
 		return
 	}
+	g.open(p, kindSteps, Open{})
 	if len(g.toys.Dance.Steps) == 0 {
 		g.drawSteps()
 	}
-	g.to(p.id, Open{Kind: kindSteps})
-	g.showSteps(p)
+	g.showSteps()
 }
 
 func (g *Game) drawSteps() {
 	t := &g.toys.Dance
-	t.Steps, t.Step = nil, 0
+	t.Steps, t.Step, t.Told = nil, 0, nil
 	for len(t.Steps) < danceSize(len(g.players)) {
 		n := g.rng.IntN(symbolCount)
 		if last := len(t.Steps) - 1; last < 0 || t.Steps[last] != n {
 			t.Steps = append(t.Steps, n)
 		}
 	}
+	g.redrawn(kindSteps)
 }
 
-func (g *Game) showSteps(p *player) {
-	g.to(p.id, Show{Kind: kindSteps, Nums: append([]int{g.toys.Dance.Step}, g.toys.Dance.Steps...)})
+func (g *Game) showSteps() {
+	g.show(kindSteps, Show{Kind: kindSteps, Nums: append([]int{g.toys.Dance.Step}, g.toys.Dance.Steps...)})
 }
 
-func (g *Game) stopDance() { g.toys.Dance = Dance{Tile: -1} }
+func (g *Game) stopDance() {
+	g.toys.Dance = Dance{Tile: -1}
+	g.redrawn(kindSteps)
+}
+
+// scold avisa quem espiou o livro e foi dançar: os passos dessa pessoa não contam.
+func (g *Game) scold() {
+	t := &g.toys.Dance
+	for _, p := range g.players {
+		on := p.free() && slices.Contains(p.peeked, kindSteps) && g.tileUnder(p.pos) >= 0
+		if on && !slices.Contains(t.Told, p.id) && g.spoiled(p, kindSteps) {
+			t.Told = append(t.Told, p.id)
+		}
+	}
+}
 
 // tileUnder é o desenho debaixo dos pés, ou -1.
 func (g *Game) tileUnder(p Vec) int {
@@ -87,9 +103,12 @@ func (g *Game) followDance(dt float64) {
 	if reader == nil {
 		return
 	}
+	g.scold()
 	dancer := g.player(t.Who)
 	if dancer == nil || !dancer.free() || dancer == reader || g.tileUnder(dancer.pos) < 0 && t.For > danceStay {
-		i := slices.IndexFunc(g.players, func(p *player) bool { return p != reader && p.free() && g.tileUnder(p.pos) >= 0 })
+		i := slices.IndexFunc(g.players, func(p *player) bool {
+			return p != reader && p.free() && !slices.Contains(p.peeked, kindSteps) && g.tileUnder(p.pos) >= 0
+		})
 		if i < 0 {
 			t.Who, t.Tile, t.For = 0, -1, 0
 			return
@@ -113,16 +132,15 @@ func (g *Game) followDance(dt float64) {
 		dancer.mess++
 		g.drawSteps()
 		g.all(Event{Kind: "misstep", Who: dancer.id, ID: at.ID, F: at.F, X: at.X, Z: at.Z})
-		g.showSteps(reader)
+		g.showSteps()
 		return
 	}
 	t.Step++
 	g.all(Event{Kind: "step", Who: dancer.id, ID: at.ID, F: at.F, X: at.X, Z: at.Z, Turn: t.Step})
 	if t.Step < len(t.Steps) {
-		g.showSteps(reader)
+		g.showSteps()
 		return
 	}
-	reader.panel = ""
 	g.stopDance()
 	g.solve(puzzleDance, dancer, reader)
 }

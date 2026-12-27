@@ -43,7 +43,7 @@ func hide(g *Game, id int, object string) {
 // holdLever deixa uma pessoa na alavanca e a outra no relógio.
 func holdLever(g *Game, holder, turner int) {
 	put(g, holder, "alavanca")
-	put(g, turner, "relogio")
+	use(g, turner, "relogio")
 	g.Handle(holder, Action{Kind: "use", ID: "alavanca"})
 }
 
@@ -149,7 +149,7 @@ func TestFullMatchIsWinnable(t *testing.T) {
 		if !g.done.open["porta-porao"] || g.done.open["porta-sotao"] {
 			t.Fatal("só o porão deveria abrir com o relógio certo")
 		}
-		put(g, 1, "cofre")
+		use(1, "cofre")
 		g.Handle(1, Action{Kind: "code", Code: g.mystery.code})
 		use(1, "quadro-adega")
 		use(2, "quadro-caldeira")
@@ -160,7 +160,7 @@ func TestFullMatchIsWinnable(t *testing.T) {
 		if !g.done.open["porta-sotao"] {
 			t.Fatal("o sótão deveria abrir com a chave e a luz")
 		}
-		put(g, 1, "arca")
+		use(1, "arca")
 		g.Handle(1, Action{Kind: "symbols", Code: symbolCode(g)})
 		if g.Phase() != Playing || !g.file.voting {
 			t.Fatalf("semente %d: a arca deveria liberar a resposta", seed)
@@ -186,7 +186,7 @@ func TestFullMatchIsWinnable(t *testing.T) {
 
 func TestClockNeedsTwoPeople(t *testing.T) {
 	g := newTestGame(t, 2)
-	put(g, 1, "relogio")
+	use(g, 1, "relogio")
 	g.Handle(1, Action{Kind: "turn", Turn: 60})
 	if g.hands != 0 {
 		t.Fatal("girou sem ninguém na alavanca")
@@ -255,7 +255,7 @@ func TestWiresNeedTwoPeopleTalking(t *testing.T) {
 		t.Fatal("chave errada deveria dar choque e recomeçar")
 	}
 	g.Handle(1, Action{Kind: "pull", Turn: g.wires.order[0]})
-	put(g, 2, "arca")
+	use(g, 2, "arca")
 	g.Tick(dt)
 	if g.wires.step != 0 || g.wires.at != [2]int{1, 0} {
 		t.Fatal("quem se afasta deveria largar o quadro")
@@ -264,7 +264,7 @@ func TestWiresNeedTwoPeopleTalking(t *testing.T) {
 
 func TestWrongSymbolsSneeze(t *testing.T) {
 	g := newTestGame(t, 2)
-	put(g, 1, "arca")
+	use(g, 1, "arca")
 	code := []byte(symbolCode(g))
 	code[0], code[1] = code[1], code[0]
 	g.Handle(1, Action{Kind: "symbols", Code: string(code)})

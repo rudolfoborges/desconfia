@@ -68,6 +68,20 @@ Está decidido que a tela mostra quantos enigmas existem e quantos faltam, porqu
 - **Embaixo, o que fazer agora:** cada enigma aberto diz o objetivo e quantas pistas o grupo já achou, como "3 de 4 livros".
 - **O mordomo ajuda quem empaca.** Se o grupo passa 2 minutos e meio sem achar nada novo, ele dá uma dica mais direta, e outra a cada 2 minutos.
 
+### Assistir a um enigma
+
+Decidido em 26/12/2026, depois de amigos jogarem em seis e ficarem de fora dos enigmas de duas pessoas.
+
+- **Uma pessoa mexe, as outras assistem.** Quem chega primeiro ao enigma mexe nele. Quem chega depois e aperta abre o mesmo painel e vê tudo ao vivo, até o que ainda não foi confirmado. Não há limite de quantas pessoas assistem.
+- **O painel diz quem é quem.** Quem assiste vê o nome de quem está mexendo, e quem mexe vê os nomes da plateia.
+
+Os detalhes abaixo são proposta:
+
+- **A vez passa.** Quando quem mexe sai, cai ou é preso, a vez vai para alguém da plateia, de onde o painel parou.
+- **Parou 15 segundos, perdeu o lugar.** A plateia ganha o botão "Pegar a vez". Vale onde se monta a resposta (cofre, relógio, arca, mesa, piano, cavalete, bancada e caixa), para um distraído ou o sabotador não travar o enigma.
+- **Quem espia não executa.** Assistir ao medalhão, ao livro dos passos, ao telefone ou ao gramofone mostra a resposta. Essa pessoa pode ajudar a descrever, mas não pode montar, dançar ou tocar do outro lado até a resposta ser sorteada de novo, o que acontece quando quem está lá larga. Sem isso, bastaria olhar e correr, e ninguém precisaria descrever nada.
+- **O tabuleiro e a caldeira ficam como eram:** todo mundo mexe junto.
+
 ### Mapa e lista do grupo
 
 RB pediu os dois depois da primeira partida com o sabotador. Está decidido:

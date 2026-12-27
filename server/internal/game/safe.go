@@ -9,11 +9,11 @@ func (g *Game) useSafe(p *player) {
 		g.readPage(p, kindSafe)
 		return
 	}
-	g.to(p.id, Open{Kind: kindSafe, Size: len(g.mystery.code)})
+	g.open(p, kindSafe, Open{Size: len(g.mystery.code)})
 }
 
 func (g *Game) tryCode(p *player, code string) {
-	if !g.plot.has(puzzleSafe) || g.done.done[puzzleSafe] || !p.free() || !g.near(p, kindSafe) || len(code) != len(g.mystery.code) {
+	if !g.plot.has(puzzleSafe) || g.done.done[puzzleSafe] || !g.handling(p, kindSafe) || len(code) != len(g.mystery.code) {
 		return
 	}
 	if code != g.mystery.code {

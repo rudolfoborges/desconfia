@@ -25,14 +25,14 @@ func (d *draw) ghosts(names []string) {
 }
 
 func (g *Game) useBall(p *player) {
-	if !g.solvedNote(p, puzzleGhost) && g.sit(p, kindBall) {
-		g.to(p.id, Open{Kind: kindBall, Names: g.toys.Ghost.Names})
+	if !g.solvedNote(p, puzzleGhost) {
+		g.open(p, kindBall, Open{Names: g.toys.Ghost.Names})
 	}
 }
 
 func (g *Game) useAlbum(p *player) {
-	if !g.solvedNote(p, puzzleGhost) && g.sit(p, kindAlbum) {
-		g.to(p.id, Open{Kind: kindAlbum, Names: g.toys.Ghost.Names})
+	if !g.solvedNote(p, puzzleGhost) {
+		g.open(p, kindAlbum, Open{Names: g.toys.Ghost.Names})
 		g.to(p.id, Show{Kind: kindAlbum, Nums: g.toys.Ghost.Traits})
 	}
 }
@@ -41,8 +41,7 @@ func (g *Game) ask(p *player, question int) {
 	if p.panel != kindBall || g.done.done[puzzleGhost] || question < 0 || question >= ghostTraits {
 		return
 	}
-	reader := g.at(kindAlbum)
-	if reader == nil {
+	if g.at(kindAlbum) == nil {
 		g.note(p, "album-fechado", "")
 		return
 	}
@@ -52,8 +51,8 @@ func (g *Game) ask(p *player, question int) {
 	if answer == 1 {
 		voice = "sim"
 	}
-	g.to(p.id, Show{Kind: "resposta", Nums: []int{question, answer}})
-	g.to(reader.id, Show{Kind: "humor", Nums: []int{question, crossed}})
+	g.show(kindBall, Show{Kind: "resposta", Nums: []int{question, answer}})
+	g.show(kindAlbum, Show{Kind: "humor", Nums: []int{question, crossed}})
 	g.all(Event{Kind: "ghost", Who: p.id, ID: voice, Turn: g.rng.IntN(ghostVoices)})
 }
 
@@ -71,11 +70,9 @@ func (g *Game) nameGhost(p *player, i int) {
 		g.all(Event{Kind: "offended", Who: p.id, Text: t.Names[i]})
 		return
 	}
-	p.panel = ""
 	if reader == nil {
 		g.solve(puzzleGhost, p)
 		return
 	}
-	reader.panel = ""
 	g.solve(puzzleGhost, p, reader)
 }

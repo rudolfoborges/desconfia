@@ -149,8 +149,8 @@ export const seance: PlotLook = {
   },
   panels: {
     bola: { title: 'A bola de cristal', text: 'Pergunte ao falecido. Ele mente quando quer, e só quem está com o álbum aberto percebe.', leave: 'Desligar do além' },
-    album: { title: 'O álbum dos falecidos', text: 'Só você vê os rostos e quando ele mente. Conte tudo! Toque em um retrato para riscar.', leave: 'Fechar o álbum', dead: true },
-    grimorio: { title: 'O grimório', text: 'Só você vê os passos. Alguém no tapete precisa parar em cima de cada desenho, nesta ordem.', leave: 'Fechar o grimório' },
+    album: { title: 'O álbum dos falecidos', text: 'Os rostos só aparecem aqui, e o aviso de quando ele mente. Conte tudo! Toque em um retrato para riscar.', leave: 'Fechar o álbum', dead: true },
+    grimorio: { title: 'O grimório', text: 'Os passos só aparecem aqui. Alguém no tapete precisa parar em cima de cada desenho, nesta ordem.', leave: 'Fechar o grimório' },
     tabuleiro: { title: 'O tabuleiro', text: 'Escrevam a palavra das páginas. O ponteiro só anda com duas mãos ou mais, e marca a letra em que parar.', leave: 'Tirar a mão' },
   },
   clues,

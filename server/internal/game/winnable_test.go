@@ -119,7 +119,7 @@ func readAll(g *Game) {
 var solvers = map[string]func(*testing.T, *Game){
 	puzzleClock: func(t *testing.T, g *Game) { solveClock(g) },
 	puzzleSafe: func(t *testing.T, g *Game) {
-		put(g, 1, kindSafe)
+		use(g, 1, kindSafe)
 		g.Handle(1, Action{Kind: "code", Code: g.mystery.code})
 	},
 	puzzleWires: func(t *testing.T, g *Game) {
@@ -130,11 +130,11 @@ var solvers = map[string]func(*testing.T, *Game){
 		}
 	},
 	puzzleChest: func(t *testing.T, g *Game) {
-		put(g, 1, kindChest)
+		use(g, 1, kindChest)
 		g.Handle(1, Action{Kind: "symbols", Code: symbolCode(g)})
 	},
 	puzzleSeats: func(t *testing.T, g *Game) {
-		put(g, 1, kindSeats)
+		use(g, 1, kindSeats)
 		g.Handle(1, Action{Kind: "seats", Code: seatCode(g)})
 	},
 	puzzleBand: func(t *testing.T, g *Game) { playTune(g, 1, 2) },
@@ -152,7 +152,7 @@ var solvers = map[string]func(*testing.T, *Game){
 	puzzleFace: func(t *testing.T, g *Game) {
 		use(g, 1, kindLocket)
 		face := show(t, g, kindLocket).Nums
-		put(g, 2, kindEasel)
+		use(g, 2, kindEasel)
 		g.Handle(2, Action{Kind: "face", Code: digits(face)})
 	},
 	puzzlePet: func(t *testing.T, g *Game) {
@@ -242,7 +242,7 @@ var solvers = map[string]func(*testing.T, *Game){
 	puzzleOrder: func(t *testing.T, g *Game) {
 		use(g, 1, kindPhone)
 		order := show(t, g, kindPhone).Nums
-		put(g, 2, kindCounter)
+		use(g, 2, kindCounter)
 		g.Handle(2, Action{Kind: "dish", Code: digits(order[1:])})
 		use(g, 2, fmt.Sprintf("hospede-%d", order[0]))
 	},
@@ -310,7 +310,7 @@ var solvers = map[string]func(*testing.T, *Game){
 		}
 	},
 	puzzleBill: func(t *testing.T, g *Game) {
-		put(g, 1, kindTill)
+		use(g, 1, kindTill)
 		g.Handle(1, Action{Kind: "code", Code: g.mystery.code})
 	},
 }

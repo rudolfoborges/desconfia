@@ -9,7 +9,7 @@ func (g *Game) useClock(p *player) {
 		g.note(p, "relogio-certo", "")
 		return
 	}
-	g.to(p.id, Open{Kind: kindClock})
+	g.open(p, kindClock, Open{})
 }
 
 func (g *Game) useLever(p *player) {
@@ -34,9 +34,10 @@ func (g *Game) dropLever() {
 
 // canTurn exige as duas pessoas: uma no relógio e outra segurando a alavanca.
 func (g *Game) canTurn(p *player) bool {
-	if g.done.done[puzzleClock] || !p.free() || !g.near(p, kindClock) || g.lever == p.id {
+	if g.done.done[puzzleClock] || !g.handling(p, kindClock) || g.lever == p.id {
 		return false
 	}
+	g.touch(p)
 	if g.lever == 0 {
 		g.note(p, "ponteiros-travados", "")
 		return false

@@ -92,10 +92,13 @@ type Tally struct {
 type Accusation struct{ From, To int }
 
 // Open abre o painel de um enigma. Size é quantas casas a resposta tem, e Names, as opções que mudam por partida.
+// By é quem está mexendo, quando a pessoa só assiste. Next diz que a vez passou da plateia para ela.
 type Open struct {
 	Kind  string
 	Size  int
 	Names []string
+	By    int
+	Next  bool
 }
 
 // Tune é a música do disco, que só vai para quem gira a manivela.

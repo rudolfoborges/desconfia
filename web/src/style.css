@@ -329,6 +329,15 @@ kbd { font: 700 15px/1 var(--body); padding: 7px 10px; background: var(--mustard
 /* Com um painel aberto, o aviso vai para baixo dele. */
 #ui:has(.overlay.on) .feed { top: auto; bottom: max(8px, env(safe-area-inset-bottom)); width: max-content; max-width: 80vw; }
 #ui:has(.overlay.on) .feed p:not(:last-child) { display: none; }
+/* A plateia: quem mexe no painel e quem assiste. */
+.overlay.on:has(.strip-tag:not([hidden])) { grid-template-rows: auto minmax(0, auto); align-content: center; gap: 8px; }
+.overlay.on:has(.finder) { align-content: end; }
+.strip-tag { order: -1; display: flex; align-items: center; gap: 10px; min-height: 38px; padding: 6px 18px 7px; background: var(--bone); color: var(--ink); font-weight: 600; font-size: 16px; line-height: 1.2; transform: rotate(-0.6deg); clip-path: polygon(0 4px, 38% 0, 100% 3px, calc(100% - 5px) 100%, 55% calc(100% - 3px), 4px 100%); }
+.strip-tag[hidden] { display: none; }
+.strip-tag svg { width: 22px; height: 22px; flex: none; fill: var(--wine); fill-rule: evenodd; }
+.strip-tag button { min-height: 44px; margin-block: -2px; padding: 4px 16px; background: var(--wine); color: var(--bone); font-size: 16px; white-space: nowrap; }
+.watching .card button:not(.quiet, .free) { cursor: default; pointer-events: none; }
+.watching .card .primary:not(.free) { display: none; }
 .card { max-width: 100%; max-height: 100%; overflow: auto; padding: clamp(16px, 4vh, 30px) clamp(20px, 4vw, 36px); background: var(--dusk); clip-path: polygon(0 22px, 20px 0, calc(100% - 12px) 5px, 100% 30px, calc(100% - 7px) calc(100% - 18px), calc(100% - 30px) 100%, 16px calc(100% - 6px), 5px calc(100% - 28px)); }
 .card button { background: #4a3059; }
 .card button:hover { background: #5b3c6d; }
@@ -639,6 +648,8 @@ kbd { font: 700 15px/1 var(--body); padding: 7px 10px; background: var(--mustard
   .tune { gap: 6px 14px; }
   .tune li { height: 80px; }
   .echo { font-size: 30px; }
+  .card .ivory { width: min(62px, 8.2vw); }
+  .piano .wires-text p { font-size: 14px; line-height: 1.3; }
   .noise i { width: 130px; }
   .toy { gap: 16px; padding-inline: 18px; }
   .toy .crib { width: min(230px, 30vw); }
@@ -668,6 +679,9 @@ kbd { font: 700 15px/1 var(--body); padding: 7px 10px; background: var(--mustard
   .dial-side { width: min(220px, 28vw); gap: 8px; }
   .dial-side button { padding-inline: 8px; font-size: 15px; }
   #ui:has(.overlay.on) .feed { top: 4px; bottom: auto; }
+  /* Em cima ficam os avisos. */
+  .overlay.on:has(.strip-tag:not([hidden])) { grid-template-rows: minmax(0, auto) auto; gap: 5px; }
+  .strip-tag { order: 1; min-height: 30px; padding: 4px 14px 5px; font-size: 14px; }
   .end { column-gap: 20px; }
   .end h2 { font-size: 25px; }
   .ranking { gap: 4px; margin-top: 4px; }

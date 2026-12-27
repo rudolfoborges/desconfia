@@ -16,6 +16,7 @@ Entre mais bonito, mais difícil e mais engraçado, vence o mais engraçado.
 - **O que é de um enredo fica nos arquivos dele.** Enredo é a história que se joga em uma casa: os enigmas, os objetos deles, o crime e as falas. No servidor são dois arquivos, como `mansion_dinner.go` (enigmas, objetos e crime) e `mansion_dinner_mystery.go` (sorteio e textos); no navegador, um, como `mansion-dinner.ts` (`props` são os objetos, `clues` são as pistas). Um enredo novo entra em `Plots` do cenário e em `plots` da mansão com o mesmo id. A regra de cada tipo de enigma fica à parte (`seats.go`, `band.go`), para outro enredo poder usar. O servidor escolhe o que o grupo jogou menos, pela conta que cada aparelho manda em `plays`.
 - **Toda posição leva o andar** (`f`: −1 porão, 0 térreo, 1 andar de cima, 2 sótão). A escada é uma rampa, e na metade dela a pessoa troca de andar. As regras de parede, escada e visão existem dos dois lados, em `house.go` e `web/src/plan.ts`: mexeu em uma, mexa na outra.
 - **Computador, celular e tablet são iguais.** Toda ação nova precisa funcionar com teclado e mouse e com toque, na tela deitada de um celular.
+- **Painel de enigma abre com `g.open()`** (`audience.go`): a primeira pessoa mexe e as outras assistem. O que muda no painel sai por `g.show()`, que alcança quem mexe e a plateia. Painel novo entra em `panels`, com `secret` se ele mostra a resposta que alguém executa em outro lugar, e em `seated`, no `main.ts`. A resposta só vale de quem está com a vez: confira com `g.handling()`. No navegador, a escolha ainda não confirmada vai com `draft()` e chega à plateia por `mirror()`. `TestAudienceSurvivesChaos` aperta tudo ao acaso em todos os enredos e compara a tela de cada pessoa com o servidor.
 - **A pista do crime é de quem pegou.** O texto só vai para essa pessoa (`notebook`, em `crime.go`), até a carta da arca ou a saída dela abrirem para todos. Pista nova precisa de um objeto na planta, do texto e do desenho, e `TestCluesLeaveOneAnswer` confere se ainda sobra uma resposta só.
 - **O que a pessoa lê vira anotação dela** (`jot()`, em `progress.go`; `memos`, na mensagem do caderno). Achado novo com texto precisa passar por ali, porque quem joga no celular não tem onde anotar.
 - **Campo novo da partida entra em `save.go`.** É o que vai para o banco. `TestSaveKeepsEverything` acusa o que ficou de fora. Se o formato antigo deixar de servir, aumente `savedVersion`: as salas guardadas antes são descartadas.
@@ -64,6 +65,8 @@ node --env-file="$HOME/.claude.env" tools/assets.mjs
 ```
 
 O script gera só o que falta em `web/public` e `modelos`. Para refazer um asset, apague o arquivo dele. Cada geração gasta crédito do RB: ajuste o texto do pedido antes de repetir.
+
+A imagem que aparece quando alguém manda o link (`web/public/img/convite.jpg`) é uma foto de `arte/convite.html`, e as marcações ficam em `web/index.html`. O WhatsApp guarda a imagem pelo endereço: ao trocar a arte, troque também o nome do arquivo. O favicon sai de `arte/favicon.svg`, e o ícone do iPhone, de `arte/grupo.svg`.
 
 ### Modelos 3D
 

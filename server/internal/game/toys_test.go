@@ -14,7 +14,7 @@ func note(id string) func(int, Note) bool { return func(_ int, n Note) bool { re
 
 func TestPortraitNeedsTwoPeople(t *testing.T) {
 	g := newPlay(t, mansion, "testamento", 3, 1)
-	put(g, 2, kindEasel)
+	use(g, 2, kindEasel)
 	g.Handle(2, Action{Kind: "face", Code: "0000"})
 	if !has(g, note("medalhao-fechado")) {
 		t.Fatal("montou o rosto sem ninguém no medalhão")
@@ -175,7 +175,7 @@ func TestRoomServiceMistakes(t *testing.T) {
 	}
 	use(g, 1, kindPhone)
 	order := show(t, g, kindPhone).Nums
-	put(g, 2, kindCounter)
+	use(g, 2, kindCounter)
 	wrong := slices.Clone(order[1:])
 	wrong[0] = (wrong[0] + 1) % dishOptions
 	if g.Handle(2, Action{Kind: "dish", Code: digits(wrong)}); g.player(2).holding || !has(g, event("complaint")) {
@@ -193,7 +193,7 @@ func TestRoomServiceMistakes(t *testing.T) {
 	if g.toys.Order.Ready {
 		t.Fatal("a bandeja quebrou e o pedido continua pronto")
 	}
-	put(g, 3, kindCounter)
+	use(g, 3, kindCounter)
 	if g.Handle(3, Action{Kind: "dish", Code: digits(order[1:])}); !g.player(3).holding {
 		t.Fatal("com o telefone na mão, dá para montar de novo o mesmo pedido")
 	}

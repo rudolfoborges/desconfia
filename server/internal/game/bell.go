@@ -59,6 +59,9 @@ func (g *Game) gather(p *player) {
 	}
 	g.meeting = meeting{left: talkTime, votes: map[int]int{}}
 	circle := g.scenario.circle
+	for _, q := range g.players {
+		q.watch = "" // ninguém herda a vez
+	}
 	for i, q := range g.players {
 		g.leavePanel(q)
 		q.tray = tray{}

@@ -40,16 +40,13 @@ func (g *Game) panelOf(id string) int {
 
 func (g *Game) usePanel(p *player, id string) {
 	side := g.panelOf(id)
-	switch w := &g.wires; {
-	case g.done.done[puzzleWires]:
+	if g.done.done[puzzleWires] {
 		g.note(p, "luz-ligada", "")
-	case w.at[side] != 0 && w.at[side] != p.id:
-		g.note(p, "quadro-ocupado", g.player(w.at[side]).name)
-	default:
-		w.at[side], p.panel = p.id, id
-		g.to(p.id, Open{Kind: kindPanel})
-		g.showWires()
+		return
 	}
+	g.open(p, id, Open{})
+	g.wires.at[side] = g.at(id).id
+	g.showWires()
 }
 
 // showWires conta a cada quadro só o que ele pode saber.
@@ -63,7 +60,7 @@ func (g *Game) showWires() {
 		if !v.Alone && !v.Yours {
 			v.Key = w.order[w.step]
 		}
-		g.to(id, v)
+		g.show(g.player(id).panel, v)
 	}
 }
 
@@ -87,31 +84,24 @@ func (g *Game) pull(p *player, key int) {
 		return
 	}
 	other := g.player(w.at[1-side])
-	p.panel, other.panel, w.at = "", "", [2]int{}
+	w.at = [2]int{}
 	g.solve(puzzleWires, p, other)
 }
 
-// leavePanel tira a pessoa do quadro ou do gramofone. Sem os dois quadros, a sequência recomeça.
-func (g *Game) leavePanel(p *player) {
-	if p.panel == "" {
-		return
-	}
-	if p.panel == kindDisc {
-		p.panel = ""
+// clean limpa o que dependia de a pessoa estar no painel. Sem os dois quadros de luz, a sequência recomeça.
+func (g *Game) clean(p *player, id string) {
+	if id == kindDisc {
 		g.stopDisc()
 		return
 	}
-	side := g.panelOf(p.panel)
+	side := g.panelOf(id)
 	if side < 0 {
-		kind := g.objects[p.panel].Kind
-		p.panel = ""
-		g.leaveToy(kind, p.id)
+		g.leaveToy(g.objects[id].Kind, p.id)
 		return
 	}
 	if g.wires.at[side] == p.id {
 		g.wires.at[side] = 0
 	}
-	p.panel = ""
 	g.shuffleWires()
 	g.showWires()
 }

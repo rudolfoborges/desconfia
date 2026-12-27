@@ -156,7 +156,7 @@ export const yeti: PlotLook = {
   pet: 'pinguim',
   props: { bicho: penguin, caixao: popsicle, velorio: thaw, camera, posicao: mark },
   panels: {
-    camera: { title: 'A câmera', text: 'Só você vê a pose do folheto. Mande cada pessoa para a marca certa, virada para o lado certo, e bata a foto.', leave: 'Sair da câmera' },
+    camera: { title: 'A câmera', text: 'Só daqui se vê a pose do folheto. Mande cada pessoa para a marca certa, virada para o lado certo, e bata a foto.', leave: 'Sair da câmera' },
   },
   clues,
 }

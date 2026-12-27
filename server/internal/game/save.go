@@ -87,6 +87,9 @@ type SavedPlayer struct {
 	Yaw, Budget, Grace           float64
 	Run, Fall, Loose, HidNow     bool
 	Hide, Closet, Panel          string
+	Watch, Draft                 string
+	Still                        float64
+	Peeked                       []string
 	LockedPass                   int
 	Knows                        map[string]bool
 	Memos                        []Memo
@@ -154,7 +157,7 @@ func (g *Game) Save() Saved {
 		s.Players = append(s.Players, SavedPlayer{
 			ID: p.id, Name: p.name, Character: p.character, Token: p.token, Chose: p.chose, Connected: p.connected, Gone: p.gone,
 			Pos: p.pos, Back: p.back, Yaw: p.yaw, Budget: p.budget, Grace: p.grace, Run: p.run, Fall: p.fall, Loose: p.loose, HidNow: p.hidNow,
-			Hide: p.hide, Closet: p.closet, Panel: p.panel, LockedPass: p.lockedPass, Knows: maps.Clone(p.knows), Memos: slices.Clone(p.memos),
+			Hide: p.hide, Closet: p.closet, Panel: p.panel, Watch: p.watch, Draft: p.draft, Still: p.still, Peeked: slices.Clone(p.peeked), LockedPass: p.lockedPass, Knows: maps.Clone(p.knows), Memos: slices.Clone(p.memos),
 			Solved: p.solved, Freed: p.freed, Hid: p.hid, Escaped: p.escaped, Caught: p.caught, Cuckoo: p.cuckoo, Pages: p.pages, Falls: p.falls,
 			Bangs: p.bangs, Shocks: p.shocks, Walked: p.walked, Right: p.right,
 			Tricks: p.tricks, Toppled: p.toppled, Giggles: p.giggles, Sips: p.sips, Peel: p.peel,
@@ -213,7 +216,7 @@ func load(cfg Config, s Saved, rng *rand.Rand) (*Game, error) {
 		g.players = append(g.players, &player{
 			id: p.ID, name: p.Name, character: p.Character, token: p.Token, chose: p.Chose, connected: p.Connected, gone: p.Gone,
 			pos: p.Pos, back: p.Back, yaw: p.Yaw, budget: p.Budget, grace: p.Grace, run: p.Run, fall: p.Fall, loose: p.Loose, hidNow: p.HidNow,
-			hide: p.Hide, closet: p.Closet, panel: p.Panel, lockedPass: p.LockedPass, knows: filled(p.Knows), memos: p.Memos,
+			hide: p.Hide, closet: p.Closet, panel: p.Panel, watch: p.Watch, draft: p.Draft, still: p.Still, peeked: p.Peeked, lockedPass: p.LockedPass, knows: filled(p.Knows), memos: p.Memos,
 			peel: p.Peel, bell: p.Bell, item: p.Item, load: p.Load, plays: p.Plays, tray: tray{holding: p.Tray, sway: p.Sway, rest: p.Rest}, soup: soup{taste: p.Taste, last: p.LastTaste, left: p.TasteLeft, hic: p.Hic},
 			stats: stats{solved: p.Solved, freed: p.Freed, hid: p.Hid, escaped: p.Escaped, caught: p.Caught, cuckoo: p.Cuckoo, pages: p.Pages, falls: p.Falls,
 				bangs: p.Bangs, shocks: p.Shocks, walked: p.Walked, right: p.Right,

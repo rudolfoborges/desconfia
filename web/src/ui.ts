@@ -86,6 +86,10 @@ const tick = 'M3 13l4-4 4 4L19 4l3 4-11 12z'
 const speaker = 'M2 9v6h4l6 5V4L6 9zM14.5 8a5 5 0 0 1 0 8v-2.4a3 3 0 0 0 0-3.2zM14.5 3.5a9 9 0 0 1 0 17v-2.4a6.7 6.7 0 0 0 0-12.2z'
 const note = 'M8 4l13-3v14.5a3.6 3.6 0 1 1-2.6-3.5V6.7L10.6 8.5V19A3.6 3.6 0 1 1 8 15.5z'
 const slash = 'M2.2 4.4l2-2L22 20l-2 2z'
+const eye = 'M12 5C6.5 5 2.6 9 1 12c1.6 3 5.5 7 11 7s9.4-4 11-7c-1.6-3-5.5-7-11-7zm0 3a4 4 0 1 1 0 8 4 4 0 0 1 0-8zm0 2.2a1.8 1.8 0 1 0 0 3.6 1.8 1.8 0 0 0 0-3.6z'
+
+/** Os painéis que mostram a resposta: quem assiste a um deles não pode executar. */
+const answers = new Set(['medalhao', 'grimorio', 'telefone', 'gramofone'])
 const arrow = 'M12 1l9 11h-5.5v11h-7V12H3z'
 
 /** As chaves do quadro de luz: cor e forma, para dar para descrever em voz alta. */
@@ -164,6 +168,11 @@ export class Ui {
   private screen = el('div', 'screen')
   private hud = el('div', 'hud')
   private panel = el('div', 'overlay')
+  /** A tira que diz quem mexe no painel e quem assiste. */
+  private strip = el('div', 'strip-tag')
+  private mirror?: (code: string) => void
+  /** Outra pessoa está mexendo no painel aberto, e esta só assiste. */
+  watching = false
   private feed = el('div', 'feed')
   private alertBox = el('div', 'alert')
   private offline = el('div', 'offline', 'Sem conexão. Tentando voltar ao seu lugar…')
@@ -278,6 +287,7 @@ export class Ui {
     fill.title = 'Tela cheia'
     root.style.setProperty('--fill', isTouch ? '46px' : '76px')
     fill.setAttribute('aria-label', 'Tela cheia')
+    for (const type of ['click', 'keydown'] as const) this.panel.addEventListener(type, this.guard, true)
     root.append(this.screen, this.hud, this.panel, this.feed, this.alertBox, this.offline, fill)
     if (isTouch) root.append(turn)
   }
@@ -751,11 +761,44 @@ export class Ui {
     this.bubble.textContent = 'Já vão? Eu nem comecei.'
   }
 
-  private openPanel(kind: Ui['panelKind'], card: HTMLElement) {
+  private openPanel(kind: Ui['panelKind'], card: HTMLElement, mirror?: (code: string) => void) {
     this.panelKind = kind
-    this.panel.replaceChildren(card)
+    this.mirror = mirror
+    this.panel.replaceChildren(card, this.strip)
+    this.watch('')
     this.panel.classList.add('on')
     card.querySelector<HTMLElement>('[data-focus]')?.focus({ preventScroll: true })
+  }
+
+  /** Quem mexe no painel aberto e quem assiste. by fica vazio quando é esta pessoa que mexe. */
+  watch(by: string, who: string[] = [], idle = false) {
+    this.watching = !!by
+    this.panel.classList.toggle('watching', this.watching)
+    this.strip.hidden = !by && !who.length
+    const text = by
+      ? `${by} está mexendo. ${answers.has(this.panelKind) ? 'Ajude a descrever: quem espia não executa.' : 'Você assiste e dá palpite.'}`
+      : `${new Intl.ListFormat('pt-BR').format(who)} ${who.length > 1 ? 'estão' : 'está'} assistindo.`
+    this.strip.replaceChildren(icon(eye), el('span', '', text), idle ? button('Pegar a vez', 'free', () => this.actions.toy({ t: 'take' })) : '')
+  }
+
+  /** O que a pessoa que está mexendo escolheu até agora. */
+  copy(code: string) {
+    if (this.watching) this.mirror?.(code)
+  }
+
+  /** Mostra à plateia o que já está escolhido. */
+  private draft = (code: string) => {
+    if (!this.watching) this.actions.toy({ t: 'draft', code })
+  }
+
+  /** Quem assiste só pode fechar o painel e usar o que é livre. */
+  private guard = (e: Event) => {
+    if (!this.watching) return
+    // O foco fica no botão de sair, e um número digitado nele chegaria ao painel.
+    const typing = e instanceof KeyboardEvent && /^(\d|Backspace)$/.test(e.key)
+    if (!typing && ((e.target as Element).closest('.quiet, .free') || (e instanceof KeyboardEvent && !/^(Enter| )$/.test(e.key)))) return
+    e.stopPropagation()
+    e.preventDefault()
   }
 
   closePanel(tell = true) {
@@ -764,7 +807,9 @@ export class Ui {
     this.panelKind = ''
     this.discPanel?.stop()
     this.clockFace = this.wiresCard = this.chestSlots = this.seatsPanel = this.discPanel = this.pianoPanel = this.toyPanel = undefined
-    this.panel.classList.remove('on')
+    this.mirror = undefined
+    this.watching = false
+    this.panel.classList.remove('on', 'watching')
     this.panel.replaceChildren()
     if (tell) this.actions.closed(kind)
   }
@@ -776,8 +821,9 @@ export class Ui {
       side: (kinds, ...rest) => this.crib(words.title, words.text, kinds, ...rest, this.closeButton(words.leave)),
       tap: this.actions.tap,
       send: this.actions.toy,
+      draft: this.draft,
     }, size, names)
-    this.openPanel(kind, this.toyPanel.card)
+    this.openPanel(kind, this.toyPanel.card, this.toyPanel.mirror)
   }
 
   showToy(m: Show) {
@@ -842,12 +888,14 @@ export class Ui {
       this.actions.tap()
       typed = d === '<' ? typed.slice(0, -1) : (typed + d).slice(0, 4)
       paint()
+      this.draft(typed)
       if (typed.length === 4) {
         const code = typed
         setTimeout(() => {
           this.actions.code(code)
           typed = ''
           paint()
+          this.draft(typed)
         }, 220)
       }
     }
@@ -860,7 +908,10 @@ export class Ui {
       if (/^\d$/.test(e.key)) type(e.key)
       if (e.key === 'Backspace') type('<')
     })
-    this.openPanel('cofre', card)
+    this.openPanel('cofre', card, (code) => {
+      typed = code.slice(0, 4)
+      paint()
+    })
   }
 
   /** Um dos dois quadros de luz. O que ele mostra chega em updateWires. */
@@ -921,11 +972,13 @@ export class Ui {
       this.actions.tap()
       typed += d
       paint()
+      this.draft(typed)
       if (typed.length === size) setTimeout(() => this.actions.symbols(typed), 350)
     }
     const clear = () => {
       typed = ''
       paint()
+      this.draft(typed)
     }
     paint()
     const keys = el('div', 'symbols', ...symbolNames.map((name, i) => {
@@ -938,7 +991,10 @@ export class Ui {
       this.crib('A arca do sótão', `${size} desenhos, na ordem dos rabiscos das paredes.`, ['marca'],
         el('div', 'turns', button('Apagar', '', clear), this.closeButton('Sair da arca'))), el('div', 'pad', slots, keys))
     this.chestSlots = { clear, card }
-    this.openPanel('arca', card)
+    this.openPanel('arca', card, (code) => {
+      typed = code.slice(0, size)
+      paint()
+    })
   }
 
   /** A arca espirrou: sacode o painel e limpa os desenhos. */
@@ -954,8 +1010,10 @@ export class Ui {
       side: (heading, text) => this.crib(heading, text, ['carta'], this.closeButton('Sair da mesa')),
       tap: this.actions.tap,
       serve: this.actions.seats,
+      draft: this.draft,
     })
-    this.openPanel('lugares', this.seatsPanel.card)
+    this.openPanel('lugares', this.seatsPanel.card, this.seatsPanel.mirror)
+    this.draft(`${this.seating.join('')},-1`) // a mesa abre como a pessoa a deixou
   }
 
   /** Os convidados brigaram. */
@@ -974,8 +1032,12 @@ export class Ui {
   }
 
   piano(size: number) {
-    this.pianoPanel = pianoCard(size, this.closeButton('Sair do piano'), this.actions.key)
-    this.openPanel('piano', this.pianoPanel.card)
+    let presses = 0
+    this.pianoPanel = pianoCard(size, this.closeButton('Sair do piano'), (key) => {
+      this.actions.key(key)
+      this.draft(`${key},${++presses}`) // a conta deixa a mesma tecla valer duas vezes
+    })
+    this.openPanel('piano', this.pianoPanel.card, this.pianoPanel.mirror)
   }
 
   /** Alguém apertou uma tecla, e saiu um bicho. */

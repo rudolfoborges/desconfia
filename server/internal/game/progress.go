@@ -125,6 +125,7 @@ func (g *Game) solve(id string, actors ...*player) {
 			p.solved++
 		}
 	}
+	g.closePanels(id)
 	if id == g.plot.final() {
 		g.file.voting = true
 	}

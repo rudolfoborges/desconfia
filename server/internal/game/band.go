@@ -20,23 +20,26 @@ type band struct {
 func tuneSize(people int) int { return min(6, max(4, people)) }
 
 func (g *Game) useDisc(p *player) {
-	switch b := &g.band; {
-	case g.done.done[puzzleBand]:
+	if g.done.done[puzzleBand] {
 		g.note(p, "disco-parado", "")
-	case b.crank != 0 && b.crank != p.id:
-		g.note(p, "disco-ocupado", g.player(b.crank).name)
-	default:
-		if b.crank == 0 {
-			b.crank, p.panel = p.id, kindDisc
-			g.drawTune()
-		}
-		notes := make([]string, len(b.tune))
-		for i, n := range b.tune {
-			notes[i] = beasts[n]
-		}
-		g.to(p.id, Open{Kind: kindDisc})
-		g.to(p.id, Tune{notes})
+		return
 	}
+	g.open(p, kindDisc, Open{})
+	b := &g.band
+	fresh := b.crank == 0
+	if fresh {
+		b.crank = p.id
+		g.drawTune()
+	}
+	notes := make([]string, len(b.tune))
+	for i, n := range b.tune {
+		notes[i] = beasts[n]
+	}
+	if fresh { // a plateia que ficou também precisa da música nova
+		g.show(kindDisc, Tune{notes})
+		return
+	}
+	g.to(p.id, Tune{notes})
 }
 
 // drawTune sorteia outra música, sem o mesmo bicho duas vezes seguidas.
@@ -52,25 +55,32 @@ func (g *Game) drawTune() {
 }
 
 // stopDisc solta a manivela, e a música se perde.
-func (g *Game) stopDisc() { g.band = band{} }
+func (g *Game) stopDisc() {
+	g.band = band{}
+	g.redrawn(kindDisc)
+}
 
 func (g *Game) usePiano(p *player) {
 	if g.done.done[puzzleBand] {
 		g.note(p, "piano-cansado", "")
 		return
 	}
-	g.to(p.id, Open{Kind: kindPiano, Size: len(g.mystery.keys)})
+	if g.vacant(p, kindPiano) && g.spoiled(p, kindDisc) {
+		return
+	}
+	g.open(p, kindPiano, Open{Size: len(g.mystery.keys)})
 }
 
 // play aperta uma tecla. A casa ouve, e vale assim que as últimas teclas repetem a música.
 func (g *Game) play(p *player, key int) {
-	if g.done.done[puzzleBand] || !p.free() || !g.near(p, kindPiano) || key < 0 || key >= len(g.mystery.keys) {
+	if g.done.done[puzzleBand] || !g.handling(p, kindPiano) || key < 0 || key >= len(g.mystery.keys) {
 		return
 	}
+	g.touch(p)
 	n := g.mystery.keys[key]
 	g.all(Event{Kind: "key", Who: p.id, ID: beasts[n]})
 	b := &g.band
-	if b.crank == 0 || b.crank == p.id {
+	if b.crank == 0 || b.crank == p.id || slices.Contains(p.peeked, kindDisc) {
 		return
 	}
 	if b.played = append(b.played, n); len(b.played) > len(b.tune) {
@@ -80,7 +90,6 @@ func (g *Game) play(p *player, key int) {
 		return
 	}
 	other := g.player(b.crank)
-	other.panel = ""
 	g.stopDisc()
 	g.solve(puzzleBand, p, other)
 }

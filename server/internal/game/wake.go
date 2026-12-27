@@ -24,8 +24,8 @@ type Wake struct {
 func (d *draw) wake() { d.toys.Wake.Need = 3 + d.people/2 }
 
 func (g *Game) useKeys(p *player) {
-	if !g.solvedNote(p, puzzleWake) && g.sit(p, kindKeys) {
-		g.to(p.id, Open{Kind: kindKeys})
+	if !g.solvedNote(p, puzzleWake) {
+		g.open(p, kindKeys, Open{})
 		if g.toys.Wake.Room == "" {
 			g.nextCall()
 		}
@@ -56,9 +56,7 @@ func (g *Game) nextCall() {
 
 func (g *Game) showCall() {
 	t := &g.toys.Wake
-	if p := g.at(kindKeys); p != nil {
-		g.to(p.id, Show{Kind: kindKeys, Nums: []int{roomNumber(t.Room), int(math.Ceil(t.Left)), t.Count, t.Need}})
-	}
+	g.show(kindKeys, Show{Kind: kindKeys, Nums: []int{roomNumber(t.Room), int(math.Ceil(t.Left)), t.Count, t.Need}})
 }
 
 func (g *Game) waitCall(dt float64) {
@@ -98,7 +96,6 @@ func (g *Game) wakeUp(p *player, id string) {
 		return
 	}
 	reader := g.at(kindKeys)
-	reader.panel = ""
 	t.Room = ""
 	actors := []*player{p}
 	if !slices.Contains(actors, reader) {

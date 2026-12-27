@@ -25,9 +25,10 @@ func dishSize(people int) int { return min(4, 1+people) }
 
 func (g *Game) usePhone(p *player) {
 	t := &g.toys.Order
-	if g.solvedNote(p, puzzleOrder) || !g.sit(p, kindPhone) {
+	if g.solvedNote(p, puzzleOrder) {
 		return
 	}
+	g.open(p, kindPhone, Open{})
 	if len(t.Dish) == 0 {
 		var doors []string
 		for _, o := range g.house.Objects {
@@ -40,9 +41,8 @@ func (g *Game) usePhone(p *player) {
 			t.Dish = append(t.Dish, g.rng.IntN(dishOptions))
 		}
 	}
-	t.Caller = p.id
-	g.to(p.id, Open{Kind: kindPhone})
-	g.to(p.id, Show{Kind: kindPhone, Nums: append([]int{roomNumber(t.Room)}, t.Dish...)})
+	t.Caller = g.at(kindPhone).id
+	g.show(kindPhone, Show{Kind: kindPhone, Nums: append([]int{roomNumber(t.Room)}, t.Dish...)})
 }
 
 func roomNumber(door string) int {
@@ -53,6 +53,7 @@ func roomNumber(door string) int {
 func (g *Game) hangUp() {
 	if t := &g.toys.Order; !t.Ready {
 		t.Dish = nil
+		g.redrawn(kindPhone)
 	}
 }
 
@@ -63,19 +64,23 @@ func (g *Game) useCounter(p *player) {
 		g.note(p, "maos-cheias", "")
 	case g.at(kindPhone) == nil:
 		g.note(p, "montagem-sem-pedido", "")
+	case g.vacant(p, kindCounter) && g.spoiled(p, kindPhone):
 	default:
-		g.to(p.id, Open{Kind: kindCounter, Size: dishSize(len(g.players))})
+		g.open(p, kindCounter, Open{Size: dishSize(len(g.players))})
 	}
 }
 
 func (g *Game) assemble(p *player, code string) {
 	t := &g.toys.Order
-	if g.done.done[puzzleOrder] || !p.free() || !g.near(p, kindCounter) || p.busy() || len(code) != dishSize(len(g.players)) {
+	if g.done.done[puzzleOrder] || !g.handling(p, kindCounter) || p.busy() || len(code) != dishSize(len(g.players)) {
 		return
 	}
 	caller := g.at(kindPhone)
 	if caller == nil || caller == p || len(t.Dish) != len(code) {
 		g.note(p, "montagem-sem-pedido", "")
+		return
+	}
+	if g.spoiled(p, kindPhone) {
 		return
 	}
 	for i, n := range t.Dish {
@@ -89,6 +94,7 @@ func (g *Game) assemble(p *player, code string) {
 		other.tray = tray{}
 	}
 	t.Ready = true
+	g.release(kindCounter)
 	p.tray = tray{holding: true}
 	g.all(Event{Kind: "tray", Who: p.id})
 	g.note(p, "bandeja-quarto", "")
@@ -114,9 +120,6 @@ func (g *Game) knock(p *player, id string) {
 				actors = append(actors, other)
 			}
 		}
-		if caller := g.at(kindPhone); caller != nil {
-			caller.panel = ""
-		}
 		g.solve(puzzleOrder, actors...)
 	}
 }
@@ -127,6 +130,7 @@ func (g *Game) remake() {
 		t.Ready = false
 		if g.at(kindPhone) == nil {
 			t.Dish = nil
+			g.redrawn(kindPhone)
 		}
 	}
 }
