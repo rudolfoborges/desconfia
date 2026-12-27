@@ -86,7 +86,7 @@ func (g *Game) tidy() {
 // useSoup joga o que a pessoa leva, mostra a carta do fundo ou serve um gole.
 func (g *Game) useSoup(p *player) {
 	switch {
-	case p.item != "":
+	case p.item != "" && len(g.stew.pot) < len(g.mystery.recipe):
 		g.throwIn(p)
 	default:
 		g.drink(p)
