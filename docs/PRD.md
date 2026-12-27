@@ -420,7 +420,7 @@ Nos três, o primeiro enigma abre o andar de serviço, o segundo abre a sala da 
 
 ## Terceiro cenário: o cruzeiro
 
-O *Inafundável II* faz a sua primeira viagem, e a tripulação muda de assunto quando alguém pergunta do *Inafundável I*. O mar está bravo, o porto está longe, e o assassino embarcou com pacote completo. O navio e os quatro enredos estão decididos, e os detalhes são proposta. A planta em blocos e a onda estão no ar desde 27/12/2026. Os quatro enredos também estão no ar desde esse dia, e o provisório saiu do sorteio. Os móveis só do navio, que eram blocos, viraram modelos também em 27/12/2026. Falta a música.
+O *Inafundável II* faz a sua primeira viagem, e a tripulação muda de assunto quando alguém pergunta do *Inafundável I*. O mar está bravo, o porto está longe, e o assassino embarcou com pacote completo. O navio e os quatro enredos estão decididos, e os detalhes são proposta. A planta em blocos e a onda estão no ar desde 27/12/2026. Os quatro enredos também estão no ar desde esse dia, e o provisório saiu do sorteio. Os móveis só do navio, que eram blocos, viraram modelos também em 27/12/2026. A música é a da banda que afundou com o *Inafundável I* e continua tocando: uma valsa lenta e enjoada, em tom menor, sem apito nem sino, porque no jogo o apito avisa da onda e o sino chama a reunião.
 
 | Piso | Cômodos |
 | --- | --- |
@@ -524,7 +524,7 @@ Estes números são proposta e foram escolhidos com partidas de robôs. O que va
 - **Desencalhe.** São 5 balanços seguidos, e o tempo para atravessar o convés cai de 5,4 para 4 segundos. Os lados têm cor, vermelho e verde, pintados no convés e no painel, porque ninguém lembra o que é bombordo. Com sabotador, vale com uma pessoa fora do lugar.
 - **A ilha existe, para quem olha.** Ela aparece do lado do convés, com uma placa e um morador que acena. Quando o navio desencalha, ela some.
 
-O que muda a cada partida é sorteado, como nos outros cenários: onde está o boneco, o caminho da melancia, as malas, as perguntas do fiscal. As letras do karaokê são inventadas por nós, para não usar música de ninguém.
+O que muda a cada partida é sorteado, como nos outros cenários: onde está o boneco, o caminho da melancia, as malas, as perguntas do fiscal. As letras do karaokê são inventadas por nós, para não usar música de ninguém. A música do navio se cala perto da diva e do karaokê, para não tocarem duas ao mesmo tempo.
 
 | Enredo | Quem | Onde | Como |
 | --- | --- | --- | --- |

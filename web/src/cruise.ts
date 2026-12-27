@@ -195,7 +195,7 @@ let ocean: Ocean | undefined
 export const cruise: Scenery = {
   inside: 'no navio',
   soup: 'a sopa do dia (de ontem)',
-  music: 'musica-hotel',
+  music: 'music-cruise',
   plots: { overboard, karaoke, cheese, island, rehearsal },
   dress(view) {
     ocean = new Ocean(view)

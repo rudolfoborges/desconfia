@@ -341,7 +341,10 @@ const effects = {
   vitoria: [4, 'Short silly triumphant fanfare played by a slightly out of tune brass band, with one kazoo'],
 }
 
+// `turn` is where the last whole bar ends, in seconds: measure it again if the music is made again. `gain` is in dB.
 const music = {
+  // In the game, the horn warns of a wave and the bell calls a meeting: the music of the ship must not have either.
+  'music-cruise': [80, 'Dark comic ambient score for exploring a haunted old cruise ship at night on a rough sea. The lounge band that sank with the previous ship is still playing, very slowly: a seasick waltz in a minor key that sways like long waves, led by a wobbly detuned vibraphone, answered by a tired muted trombone with lazy slides, soft plucked double bass, a small wheezy pump organ. Underneath, deep bowed double bass drones like dark water under a heavy hull, and a faint ghostly theremin far away. 70 bpm, mysterious, uneasy, sombre and a little ridiculous, quiet and steady level, no drums, no intro and no ending, seamless loop, instrumental.', { turn: 31 * 3 * 60 / 70, gain: -5.5 }],
   'musica-perigo': [40, 'Dark suspense underscore for hiding from a killer inside a pitch-black mansion. Low cello and double bass ostinato like slow heavy footsteps, muffled heartbeat drum, scraping bowed metal, dissonant high string tremolo, distant low brass swells. 100 bpm, minor key, menacing and tight, instrumental, steady level, no intro and no ending, loopable.'],
   'musica-hotel': [75, 'Dark comic ambient score for exploring a haunted snowbound mountain hotel at night. Slow detuned accordion and zither playing a sad alpine waltz in a minor key, deep sustained cello and double bass drones, howling wind outside, distant muffled cowbell, sparse music box, faint out of tune yodel far away. Mysterious, uneasy and a little ridiculous, seamless loop, no drums'],
   'musica-casa': [90, 'Dark gothic ambient score for exploring a haunted mansion at night. Slow detuned music box playing a sad waltz, deep sustained cello and double bass drones, distant creaking wood, faint ghostly choir, sparse felt piano notes with long reverb. 60 bpm, minor key, eerie, sombre and quiet, instrumental, no drums, steady level, no intro and no ending, loopable.'],
@@ -469,11 +472,19 @@ function disguise(file, filter) {
   execFileSync('ffmpeg', ['-v', 'error', '-y', '-i', '-', '-af', filter, '-b:a', '64k', file], { input: readFileSync(file) })
 }
 
+/** A music with a strong beat ends on a whole bar, followed by its own first notes: `playMusic` crosses the rounds over them. */
+function seal(file, { turn, gain }) {
+  const cross = 1.6 // the same as in web/src/audio.ts
+  const filter = `[0]asplit[a][b];[a]atrim=0:${turn + 0.3},afade=t=out:st=${turn}:d=0.3[a1];[b]atrim=0:${cross},adelay=${Math.round(turn * 44100)}S:all=1[b1];[a1][b1]amix=inputs=2:normalize=0:duration=longest,volume=${gain}dB[o]`
+  execFileSync('ffmpeg', ['-v', 'error', '-y', '-i', '-', '-filter_complex', filter, '-map', '[o]', '-b:a', '96k', file], { input: readFileSync(file) })
+}
+
 async function makeAudio(name, url, body) {
   const res = await call(url, eleven, body)
   const file = new URL(`public/audio/${name}.mp3`, root)
   await writeFile(file, Buffer.from(await res.arrayBuffer()))
   if (name in effects) raise(file.pathname)
+  if (music[name]?.[2]) seal(file.pathname, music[name][2])
   const filter = filters[lines[name]?.by]
   if (filter) disguise(file.pathname, filter)
   if (name === 'dica-apagao' || name.startsWith('lugar-')) trim(file.pathname)

@@ -1849,6 +1849,7 @@ function hearTheShow() {
   const singing = !!pieces.get('karaoke')?.n
   const band = ui.panelKind === 'prompter' ? { volume: 0.35, pan: 0 } : loud('karaoke', 20)
   sound.hum('karaoke-band', singing ? band.volume * 0.45 : 0, band.pan)
+  sound.makeRoom(Math.max(singing ? band.volume : 0, now < 3 ? she.volume : 0))
 
   // The cheese is heard before it is seen: it has its own flies.
   sound.hum('flies', on && smell > 0 && !ui.panelKind ? [0, 0.05, 0.14, 0.32, 0.6][smell] : 0)

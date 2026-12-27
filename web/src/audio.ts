@@ -1,7 +1,7 @@
 import { audio } from './assets'
 
 /** Sons prontos vêm de /audio; os curtinhos são feitos aqui mesmo, sem arquivo. */
-export type MusicName = 'musica-casa' | 'musica-hotel' | 'musica-perigo'
+export type MusicName = 'musica-casa' | 'musica-hotel' | 'music-cruise' | 'musica-perigo'
 
 export class Sound {
   private ctx?: AudioContext
@@ -13,6 +13,7 @@ export class Sound {
   private speaking?: AudioBufferSourceNode
   private talk?: GainNode
   private ducked = false
+  private rival = 0
   private steps?: { gain: GainNode; pan: StereoPannerNode }
   private glasses?: GainNode
   /** Tudo desligado, até as pessoas. */
@@ -75,10 +76,18 @@ export class Sound {
     this.level(on ? 0.1 : 0.5)
   }
 
+  /** The house music makes room for another song in the ears, from 0 (none) to 1: two songs at once are only noise. */
+  makeRoom(song: number) {
+    const rival = Math.min(1, song * 2.5)
+    if (rival === this.rival || (rival > 0 && rival < 1 && Math.abs(rival - this.rival) < 0.05)) return
+    this.rival = rival
+    this.level(0.5)
+  }
+
   private level(seconds: number) {
     if (!this.ctx) return
     const volume = document.hidden || this.noMusic ? 0 : this.speaking || this.ducked ? 0.14 : 0.32
-    this.music.gain.setTargetAtTime(volume, this.ctx.currentTime, seconds)
+    this.music.gain.setTargetAtTime(volume * (1 - this.rival), this.ctx.currentTime, seconds)
   }
 
   toggle() {
@@ -171,21 +180,28 @@ export class Sound {
     if (!buffer) return
     // Emenda uma volta na outra com um cruzamento, porque mp3 tem silêncio nas pontas.
     const cross = 1.6
-    const round = () => {
-      if (this.track !== track || !this.ctx) return
-      const t = this.ctx.currentTime
-      const src = this.ctx.createBufferSource()
-      const fade = this.ctx.createGain()
+    const ctx = this.ctx
+    const round = (t: number) => {
+      const src = ctx.createBufferSource()
+      const fade = ctx.createGain()
       src.buffer = buffer
       fade.gain.setValueAtTime(0.001, t)
       fade.gain.linearRampToValueAtTime(1, t + cross)
       fade.gain.setValueAtTime(1, t + buffer.duration - cross)
       fade.gain.linearRampToValueAtTime(0.001, t + buffer.duration)
       src.connect(fade).connect(gain)
-      src.start()
-      track.timer = window.setTimeout(round, (buffer.duration - cross) * 1000)
+      src.start(t)
+      return t + buffer.duration - cross
     }
-    round()
+    // The next round is set by the clock of the sound, which stops with the page hidden. By the clock of the page,
+    // two rounds would play together after a pause, and a late timer would trip the waltz.
+    let next = round(now)
+    const watch = () => {
+      if (this.track !== track) return
+      if (next - ctx.currentTime < 3) next = round(Math.max(next, ctx.currentTime))
+      track.timer = window.setTimeout(watch, 1000)
+    }
+    watch()
   }
 
   /** Um som que não para, começando mudo. */
@@ -228,6 +244,7 @@ export class Sound {
   still() {
     this.hush()
     this.playMusic(null)
+    this.makeRoom(0)
     this.footsteps(0, 0)
     this.rattle(0)
     for (const name of this.hums.keys()) this.hum(name, 0)
