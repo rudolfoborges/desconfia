@@ -56,6 +56,7 @@ O servidor segue Clean Architecture, a pedido do RB: cada camada só conhece a d
 - **O que a pessoa carrega** (bandeja, ingrediente, banana) é desenhado em `carried.ts`, para ela e para os outros.
 - **Livro e carta vêm até a mão** de quem lê (`take()`, em `house.ts`). O que fica preso na parede leva `userData.fixed`.
 - **Erro que o código segura** (`catch`) e que alguém precisa consertar passa por `report()`, em `report.ts`, que leva ao Sentry. O que vai junto está em `describe()`, no `main.ts`: nunca nome, papel ou segredo da partida.
+- **Um nome de arquivo, um conteúdo só.** O navegador guarda por um ano tudo o que está em `/assets`. Quem mexer no arquivo depois do build precisa mudar o nome também, como o `-s1` que o `tools/source-maps.mjs` pede.
 - **Ferramenta de quem programa**, como o contador de FPS (`meter.ts`), fica atrás de `import.meta.env.MODE !== 'publicado'`, com o estilo dentro do próprio arquivo. Assim, a página publicada é montada sem ela.
 - **Luz custa caro no celular.** Só 3 luzes de verdade existem, e elas andam para os lustres mais próximos. Lustre novo entra com `lamp()`.
 - **iPhone pelo ícone:** `manifest.json` abre o jogo sem a barra. Quando a pessoa abre em pé e vira, o iPhone desconta da altura uma barra que não existe mais, e só `lvh` vem certo. Por isso, a tela toda usa `100lvh` nesse modo, e a cena 3D se mede pelo tamanho do `canvas`, não por `innerHeight`.

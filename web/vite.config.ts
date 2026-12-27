@@ -13,8 +13,15 @@ const assets = Object.fromEntries(['audio', 'img', 'models'].flatMap((dir) => {
 
 export default defineConfig(({ mode }) => ({
   define: { __ASSETS__: JSON.stringify(assets) },
-  // The maps of the published page go to Sentry, and not to the site: see tools/source-maps.mjs.
-  build: { target: 'es2022', chunkSizeWarningLimit: 900, sourcemap: mode === 'publicado' && 'hidden' },
+  build: {
+    target: 'es2022',
+    chunkSizeWarningLimit: 900,
+    // The maps of the published page go to Sentry, and not to the site. The `-s1` says that the file has the mark of tools/source-maps.mjs.
+    ...(mode === 'publicado' && {
+      sourcemap: 'hidden' as const,
+      rolldownOptions: { output: { entryFileNames: 'assets/[name]-[hash]-s1.js', chunkFileNames: 'assets/[name]-[hash]-s1.js' } },
+    }),
+  },
   server: {
     host: true, // para abrir no celular pela rede de casa
     proxy: { '/api': server, '/ws': { target: server, ws: true } },
