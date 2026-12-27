@@ -35,7 +35,7 @@ O teste com três pessoas em casas diferentes fica para quando a família puder.
 
 - **Servidor:** a partida passa a trocar de cenário entre uma rodada e outra, e quem escolhe é a mesma pessoa que começa. Dois cuidados: guardar o que cada pessoa já jogou em todos os cenários, porque hoje a sala só lembra os enredos do cenário dela, e salvar no banco a sala sem cenário.
 - **Página:** a tela inicial fica mais simples, o saguão é novo, e a casa antiga precisa ser desmontada antes de a próxima entrar.
-- **Maior risco:** memória no iPhone. Se a casa antiga não sair inteira, o navegador fecha o jogo depois de duas ou três trocas. O teste é trocar de cenário dez vezes seguidas e ver a memória voltar ao mesmo lugar.
+- **Maior risco:** memória no iPhone. Se a casa antiga não sair inteira, a memória cresce a cada troca, e o navegador pode fechar o jogo. O teste é trocar de cenário dez vezes seguidas e ver a memória voltar ao mesmo lugar.
 - **Na hora de publicar:** a página velha não sabe trocar de casa. O servidor novo precisa pedir que ela recarregue.
 - **O que não muda:** enigmas, assassino, voz, placar e regras dentro da casa.
 

@@ -722,7 +722,7 @@ Sombra, reflexo e luz são código: não gastam crédito. O que gasta é o detal
 
 - **Essencial:** maca, cama com cortina, esqueleto sentado, mesa de cirurgia com o boneco, foco de luz, tomógrafo, estante do arquivo, gavetas geladas, balcão da farmácia, guichê da recepção, estação do correio de tubo, gerador do riso, gelatina gigante e múmia.
 - **Mais detalhe:** suporte de soro, carrinho de remédios, cadeiras de espera, bebedouro, biombo e máquina de café.
-- **Ordem:** primeiro uma sala de amostra, medida nos celulares. Depois o [saguão](#escolher-o-cenário-no-saguão), que sobe na mesma versão, e a planta em blocos, com a doença e a luz. Até aí não gasta nada. Crédito do Tripo, só quando RB andar pelo hospital e gostar.
+- **Ordem:** primeiro o [saguão](#escolher-o-cenário-no-saguão), que não depende do hospital e sobe na mesma versão. Depois uma sala de amostra, medida nos celulares, e a planta em blocos, com a doença e a luz. Até aí não gasta nada. Crédito do Tripo, só quando RB andar pelo hospital e gostar.
 
 ## O sabotador
 
