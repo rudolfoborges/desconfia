@@ -583,7 +583,7 @@ O jogo roda no navegador e a API é em Go, que combina bem com muitas salas pequ
 
 **Celular deitado.** Está decidido que no celular se joga em modo paisagem, com a tela deitada. Onde o aparelho deixa, o jogo gira a tela sozinho; onde não deixa, ele pede para a pessoa virar (proposta).
 
-**Tela cheia.** No celular, o jogo ocupa a tela toda ao entrar. Quem sair volta por um botão no canto, que só aparece fora da tela cheia. O pedido do microfone derruba a tela cheia, então o próximo toque a devolve. O iPhone não deixa a página ocupar a tela.
+**Tela cheia.** No celular, o jogo ocupa a tela toda ao entrar. Quem sair volta por um botão no canto, que só aparece fora da tela cheia. O pedido do microfone derruba a tela cheia, então o próximo toque a devolve. No iPhone, página nenhuma tira a barra do navegador: só o jogo aberto pelo ícone da Tela de Início ocupa a tela toda. Lá, o botão "Tela cheia" explica em três passos como criar o ícone. O link do WhatsApp continua abrindo no navegador, então quem usa o ícone entra pelo código da sala ou cola o link do convite.
 
 **A entrada é um convite.** RB achou a primeira tela simples demais, com o formulário em um canto. Agora ela é um convite de papel no meio do hall, com o assassino espiando por cima, os seis personagens em volta e o apelido escrito na linha da assinatura. Com a tela em pé, a cena é outra, feita para esse formato (proposta).
 

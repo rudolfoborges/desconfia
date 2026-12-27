@@ -20,7 +20,7 @@ import { sceneries, type PlotLook, type Scenery } from './scenarios'
 import { camera, makeRoom, renderer, scene, torch, warmUp } from './stage'
 import { toyCards } from './toys'
 import type { GameEvent, Incoming, Notebook, PlayerState, Plot, Progress, Spot, State, Tally, Thing, ThingState, Toy, Welcome } from './types'
-import { Ui, type Shelter } from './ui'
+import { roomIn, Ui, type Shelter } from './ui'
 import { Voice } from './voice'
 import { Swell } from './wave'
 
@@ -33,6 +33,9 @@ const RUN = 4
 const REACH = 2
 
 // ---------- Estado ----------
+
+/** The room in the address of the page: the one of the invitation, and then the one the person is in. */
+const invited = () => roomIn(location.pathname)
 
 /** Tudo que só existe depois de entrar em uma sala. */
 interface World {
@@ -95,7 +98,7 @@ const hands = new OwnHands()
 const sound = new Sound()
 const swell = new Swell()
 const voice = new Voice(sound, (to, data) => connection?.send({ t: 'signal', to, data }))
-const input = new Input(renderer.domElement, { press, release, point, drop, close: () => ui.closePanel(), pick: (n) => ui.pickPuzzle(n), mute: toggleMic, music: toggleMusic, notebook: toggleNotebook, map: toggleMap, fill: () => full.enter(), steady: toggleSteady })
+const input = new Input(renderer.domElement, { press, release, point, drop, close: () => ui.closePanel(), pick: (n) => ui.pickPuzzle(n), mute: toggleMic, music: toggleMusic, notebook: toggleNotebook, map: toggleMap, fill: fillScreen, steady: toggleSteady })
 const ui = new Ui(document.querySelector('#ui')!, {
   create: (name, scenario) => void enter(name, '', scenario),
   join: (name, code) => void enter(name, code),
@@ -106,7 +109,7 @@ const ui = new Ui(document.querySelector('#ui')!, {
   music: toggleMusic,
   steady: toggleSteady,
   mic: toggleMic,
-  fill: () => full.enter(),
+  fill: fillScreen,
   press,
   release,
   point,
@@ -135,6 +138,14 @@ const ui = new Ui(document.querySelector('#ui')!, {
 }, sound)
 input.attachStick(ui.stick, ui.knob)
 const full = new FullScreen(() => voice.status === 'asking', (on) => ui.setFull(on))
+
+document.body.toggleAttribute('data-by-icon', full.byIcon)
+
+/** The whole screen for the game, or how to get it where the browser does not let a page ask. */
+function fillScreen() {
+  if (full.byIcon) ui.showInstall(invited())
+  else full.enter()
+}
 
 /** Os painéis dos enigmas: fechar um deles passa a vez para quem estava assistindo. */
 const seated = new Set(['cofre', 'relogio', 'arca', 'lugares', 'piano', 'cavalete', 'montagem', 'caixa', 'disjuntor', 'gramofone', 'medalhao', 'bola', 'album', 'grimorio', 'tabuleiro', 'telefone', 'lavadora', 'caldeira', 'quadro-chaves', 'camera'])
@@ -1395,5 +1406,5 @@ function frame(now: number) {
 }
 requestAnimationFrame(frame)
 
-ui.home(/^\/s\/([A-Za-z]{5})$/.exec(location.pathname)?.[1].toUpperCase() ?? '')
+ui.home(invited())
 const loaded = load()

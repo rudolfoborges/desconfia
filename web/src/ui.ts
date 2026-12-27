@@ -81,6 +81,12 @@ function icon(path: string) {
   return svg
 }
 
+/** The code of the room in a link, or in what the person typed. Empty when there is none. */
+export function roomIn(text: string) {
+  return (/\/s\/([a-z]{5})\b/i.exec(text) ?? /^\s*([a-z]{5})\s*$/i.exec(text))?.[1].toUpperCase() ?? ''
+}
+
+const share = 'M12 1l5 5-2 2-1.7-1.7V15h-2.6V6.3L9 8 7 6zM4 10h4v2.6H6.6V20h10.8v-7.4H16V10h4v12.6H4z'
 const corners = 'M3 9V3h6v3H6v3zm12-6h6v6h-3V6h-3zM6 15v3h3v3H3v-6zm15 0v6h-6v-3h3v-3z'
 const padlock = 'M6 10V8a6 6 0 0 1 12 0v2h2v12H4V10zm3 0h6V8a3 3 0 0 0-6 0z'
 const tick = 'M3 13l4-4 4 4L19 4l3 4-11 12z'
@@ -295,12 +301,12 @@ export class Ui {
       fill.blur()
     })
     fill.append(icon(corners))
-    if (!isTouch) fill.append(el('kbd', '', 'F'))
+    fill.append(isTouch ? el('span', '', 'Tela cheia') : el('kbd', '', 'F'))
     fill.title = 'Tela cheia'
     root.style.setProperty('--fill', isTouch ? '46px' : '76px')
     fill.setAttribute('aria-label', 'Tela cheia')
     for (const type of ['click', 'keydown'] as const) this.panel.addEventListener(type, this.guard, true)
-    root.append(this.screen, this.hud, this.panel, this.feed, this.alertBox, this.offline, fill)
+    root.append(this.screen, this.hud, this.panel, this.feed, this.alertBox, this.offline, fill, this.install)
     if (isTouch) root.append(turn)
   }
 
@@ -366,10 +372,26 @@ export class Ui {
     this.swellArrow.style.transform = `rotate(${wave.turn}rad)`
   }
 
+  /** How to play without the browser bar on an iPhone. `code` is the room the person will have to type again. */
+  showInstall(code: string) {
+    const step = (...parts: (string | Node)[]) => {
+      const li = el('li')
+      li.append(...parts)
+      return li
+    }
+    const steps = el('ol', 'install-steps',
+      step('Toque em ', el('b', '', 'Compartilhar'), icon(share), '. No iPhone novo, ele fica nos três pontinhos.'),
+      step('Escolha ', el('b', '', 'Adicionar à Tela de Início'), '. Pode estar dentro de Ver Mais.'),
+      step('Abra o jogo pelo ícone novo', ...(code ? [' e entre com o código ', el('b', '', code)] : []), '.'))
+    this.install.replaceChildren(el('div', 'install-card', el('h2', '', 'Tela cheia no iPhone'), el('p', '', 'O iPhone não deixa a página esconder a barra do navegador. Pelo ícone, ela some.'), steps, button('Entendi', 'primary', () => this.install.classList.remove('on'))))
+    this.install.classList.add('on')
+  }
+
   setFull(on: boolean) {
     document.body.toggleAttribute('data-windowed', !on)
   }
 
+  private install = el('div', 'install')
   private lobbyMic?: HTMLButtonElement
 
   home(code: string) {
@@ -405,17 +427,20 @@ export class Ui {
       })
     } else {
       const room = el('input', 'code')
-      room.maxLength = 5
-      room.placeholder = 'Código'
-      room.setAttribute('aria-label', 'Código da sala')
+      room.placeholder = 'Código ou link'
+      room.setAttribute('aria-label', 'Código ou link da sala')
+      // Whoever opened the game by its icon has the invitation in another app, and pastes it here.
+      room.addEventListener('input', () => {
+        room.value = roomIn(room.value) || room.value
+      })
       room.autocapitalize = 'characters'
       room.autocomplete = 'off'
       room.spellcheck = false
       const create = el('button', 'primary', 'Criar sala')
       const enter = button('Entrar', 'quiet', () => {
         const n = ready()
-        const c = room.value.trim().toUpperCase()
-        if (n && c.length !== 5) error.textContent = 'O código da sala tem 5 letras.'
+        const c = roomIn(room.value)
+        if (n && !c) error.textContent = 'O código da sala tem 5 letras. O link do convite também serve.'
         else if (n) this.actions.join(n, c)
       })
       const place = placePicker(() => this.actions.tap())

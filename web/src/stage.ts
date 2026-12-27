@@ -23,6 +23,7 @@ camera.add(torch, torch.target)
 scene.add(camera)
 
 let covered = 0
+let drawn = 0
 
 /** Empurra a cena para o lado livre da tela quando um painel cobre a esquerda. */
 export function makeRoom(left: number) {
@@ -32,15 +33,21 @@ export function makeRoom(left: number) {
 }
 
 function resize() {
-  renderer.setSize(innerWidth, innerHeight, false)
-  camera.aspect = innerWidth / innerHeight
+  // The size on the page, because the iPhone gives a wrong innerHeight to a game opened by its icon.
+  const { clientWidth: width, clientHeight: height } = renderer.domElement
+  if (!width || !height) return // the styles have not arrived yet
+  drawn = width + height * 1e5
+  renderer.setSize(width, height, false)
+  camera.aspect = width / height
   // Na tela em pé, abre mais o ângulo para não virar um corredor de fechadura.
   camera.fov = camera.aspect < 1 ? 82 : 70
-  if (covered) camera.setViewOffset(innerWidth, innerHeight, -covered / 2, 0, innerWidth, innerHeight)
+  if (covered) camera.setViewOffset(width, height, -covered / 2, 0, width, height)
   else camera.clearViewOffset()
   camera.updateProjectionMatrix()
 }
 addEventListener('resize', resize)
+// The size on the page can change on its own, after the window has already told its size.
+new ResizeObserver(([{ target }]) => target.clientWidth + target.clientHeight * 1e5 !== drawn && resize()).observe(renderer.domElement)
 resize()
 
 /** Manda materiais e imagens para a placa de vídeo antes da partida, para ninguém chegar junto com uma travada. */

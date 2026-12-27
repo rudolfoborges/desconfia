@@ -5,6 +5,8 @@ const page = document.documentElement
  * O pedido do microfone derruba a tela cheia. Só um toque da pessoa pode pedir de novo, então o próximo que vier já serve.
  */
 export class FullScreen {
+  /** On an iPhone, only the icon on the Home Screen opens the game without the browser bar. */
+  readonly byIcon = !document.fullscreenEnabled && (navigator as { standalone?: boolean }).standalone === false
   readonly possible = document.fullscreenEnabled === true
   private lost = false
 
