@@ -41,10 +41,12 @@ O servidor segue Clean Architecture, a pedido do RB: cada camada só conhece a d
 | Casos de uso | `rooms` | Criar sala, entrar, agir, avançar o tempo. Fala com o mundo por interfaces declaradas aqui |
 | Bordas | `transport` | Rotas HTTP, WebSocket e o formato das mensagens |
 | Bordas | `storage` | As salas no Postgres. Cumpre a interface `Store`, de `rooms/keeper.go` |
+| Bordas | `monitor` | O log e o Sentry. Todo `slog.Error` vai para lá, e as outras camadas não sabem disso |
 
 - `main.go` só lê a configuração e monta as peças. `TestLayersOnlyLookInward` barra import na direção errada.
 - Cada arquivo trata de um assunto, com nome que diz qual é. Regra nova ganha o seu arquivo e o seu teste.
 - **Cada sala tem um dono**, o servidor que está com ela na memória, e só ele grava. Ao sair, o servidor grava tudo e solta as salas para o próximo.
+- **`slog.Error` é para o que alguém precisa consertar**, porque gasta a cota do Sentry e manda e-mail. Os campos dele vão junto: escreva o código da sala em `sala`, e nunca nome, papel ou segredo da partida.
 - **Mudou o banco?** Crie a próxima `server/migrations/V<n>__<o_que_faz>.sql`. Migration que já rodou fica como está, porque o Flyway confere o conteúdo. Durante a troca de versão, o servidor antigo ainda usa o banco já migrado: a mudança precisa servir aos dois.
 
 ## Navegador
@@ -53,6 +55,7 @@ O servidor segue Clean Architecture, a pedido do RB: cada camada só conhece a d
 - **Móvel parado** vai em `furniture.ts`, e o que só o hotel tem, em `hotel-furniture.ts` (`whole('nome')`, quando é só o modelo); **o que se mexe** (relógio, cofre, porta, armário, caldeirão) vai em `gadgets.ts`, em um grupo com `userData.moves = true`. O resto da casa é fundido por andar em `bake.ts`, para o celular desenhar pouco.
 - **O que a pessoa carrega** (bandeja, ingrediente, banana) é desenhado em `carried.ts`, para ela e para os outros.
 - **Livro e carta vêm até a mão** de quem lê (`take()`, em `house.ts`). O que fica preso na parede leva `userData.fixed`.
+- **Erro que o código segura** (`catch`) e que alguém precisa consertar passa por `report()`, em `report.ts`, que leva ao Sentry. O que vai junto está em `describe()`, no `main.ts`: nunca nome, papel ou segredo da partida.
 - **Ferramenta de quem programa**, como o contador de FPS (`meter.ts`), fica atrás de `import.meta.env.MODE !== 'publicado'`, com o estilo dentro do próprio arquivo. Assim, a página publicada é montada sem ela.
 - **Luz custa caro no celular.** Só 3 luzes de verdade existem, e elas andam para os lustres mais próximos. Lustre novo entra com `lamp()`.
 - **iPhone pelo ícone:** `manifest.json` abre o jogo sem a barra. Quando a pessoa abre em pé e vira, o iPhone desconta da altura uma barra que não existe mais, e só `lvh` vem certo. Por isso, a tela toda usa `100lvh` nesse modo, e a cena 3D se mede pelo tamanho do `canvas`, não por `innerHeight`.

@@ -1,0 +1,102 @@
+package monitor
+
+import (
+	"errors"
+	"io"
+	"log/slog"
+	"net/http"
+	"net/http/httptest"
+	"strings"
+	"testing"
+	"time"
+
+	"github.com/getsentry/sentry-go"
+)
+
+// listen keeps what would go to Sentry, and nothing leaves the machine.
+func listen(t *testing.T) *[]*sentry.Event {
+	t.Helper()
+	var events []*sentry.Event
+	o := options("https://key@localhost.invalid/1")
+	o.Transport = &sentry.MockTransport{}
+	o.BeforeSend = func(e *sentry.Event, _ *sentry.EventHint) *sentry.Event {
+		events = append(events, e)
+		return nil
+	}
+	if err := sentry.Init(o); err != nil {
+		t.Fatal(err)
+	}
+	before := slog.Default()
+	slog.SetDefault(slog.New(&handler{Handler: slog.NewTextHandler(io.Discard, nil), sent: &sent{at: map[string]time.Time{}}}))
+	t.Cleanup(func() { slog.SetDefault(before) })
+	return &events
+}
+
+func last(e *sentry.Event) sentry.Frame {
+	f := e.Exception[0].Stacktrace.Frames
+	return f[len(f)-1]
+}
+
+func TestOnlyErrorsGoToSentry(t *testing.T) {
+	events := listen(t)
+	slog.Info("sala retomada", "sala", "ABCDE")
+	slog.Warn("sala guardada não serve mais", "sala", "ABCDE")
+	if len(*events) != 0 {
+		t.Fatalf("%d eventos, e nenhum era erro", len(*events))
+	}
+	slog.With("sala", "ABCDE").Error("não gravou a sala", "erro", errors.New("sem banco"))
+	if len(*events) != 1 {
+		t.Fatalf("%d eventos, quero 1", len(*events))
+	}
+	e := (*events)[0]
+	if x := e.Exception[0]; x.Type != "não gravou a sala" || x.Value != "sem banco" || e.Tags["room"] != "ABCDE" {
+		t.Errorf("evento %q: %q, sala %q", x.Type, x.Value, e.Tags["room"])
+	}
+	if f := last(e); f.Function != "TestOnlyErrorsGoToSentry" {
+		t.Errorf("a pilha termina em %s, e não em quem escreveu o erro", f.Function)
+	}
+	if e.ServerName != "servidor" {
+		t.Errorf("o nome da máquina foi junto: %q", e.ServerName)
+	}
+}
+
+func TestSameFailureWaits(t *testing.T) {
+	events := listen(t)
+	for range 50 {
+		slog.Error("não gravou a sala", "sala", "ABCDE", "erro", "sem banco")
+	}
+	slog.Error("não gravou a sala", "sala", "FGHIJ", "erro", "sem banco")
+	if len(*events) != 2 {
+		t.Errorf("%d eventos, quero um por sala", len(*events))
+	}
+	s, now := &sent{at: map[string]time.Time{}}, time.Now()
+	if !s.first("a", now) || s.first("a", now.Add(quiet-1)) || !s.first("a", now.Add(quiet)) {
+		t.Error("a mesma falha precisa voltar a ser enviada depois da espera")
+	}
+}
+
+func explode(m map[string]int) { m["x"] = 1 }
+
+func TestGuardReportsARouteThatBroke(t *testing.T) {
+	events := listen(t)
+	mux := http.NewServeMux()
+	mux.HandleFunc("GET /broken/{code}", func(http.ResponseWriter, *http.Request) { explode(nil) })
+	func() {
+		defer func() {
+			if err := recover(); err != http.ErrAbortHandler {
+				t.Errorf("saiu %v, e o net/http escreveria a falha outra vez", err)
+			}
+		}()
+		Guard(mux).ServeHTTP(httptest.NewRecorder(), httptest.NewRequest("GET", "/broken/secret?token=secret", nil))
+	}()
+	if len(*events) != 1 {
+		t.Fatalf("%d eventos, quero 1", len(*events))
+	}
+	e := (*events)[0]
+	if f := last(e); f.Function != "explode" {
+		t.Errorf("a pilha termina em %s, e não onde quebrou", f.Function)
+	}
+	if route := e.Tags["rota"]; route != "GET /broken/{code}" || strings.Contains(route, "secret") {
+		t.Errorf("rota %q", route)
+	}
+}

@@ -1,3 +1,4 @@
+import { describe } from './report'
 import '@fontsource/rakkas/latin-400.css'
 import '@fontsource-variable/bricolage-grotesque'
 import './style.css'
@@ -130,6 +131,17 @@ const hands = new OwnHands()
 const sound = new Sound()
 const swell = new Swell()
 const voice = new Voice(sound, (to, data) => connection?.send({ t: 'signal', to, data }))
+describe(() => ({
+  room,
+  scenario: world?.id ?? '',
+  plot: world?.plot.id ?? '',
+  phase: state?.phase ?? '',
+  people: state?.players.length ?? 0,
+  touch: isTouch,
+  size: `${innerWidth}x${innerHeight}`,
+  shapes: renderer.info.memory.geometries,
+  minutes: Math.round(performance.now() / 60000),
+}))
 const input = new Input(renderer.domElement, { press, release, point, drop, sheet: wearSheet, close: () => ui.panelKind !== 'fim' && ui.closePanel(), pick: (n) => ui.pickPuzzle(n), mute: toggleMic, music: toggleMusic, notebook: toggleNotebook, map: toggleMap, fill: fillScreen, steady: toggleSteady })
 const ui = new Ui(document.querySelector('#ui')!, {
   create: (name, scenario) => void enter(name, '', scenario),

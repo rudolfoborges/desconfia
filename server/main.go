@@ -6,7 +6,6 @@ import (
 	crand "crypto/rand"
 	"errors"
 	"flag"
-	"log"
 	"log/slog"
 	"net/http"
 	"os"
@@ -16,6 +15,7 @@ import (
 	"time"
 
 	"desconfia/server/internal/game"
+	"desconfia/server/internal/monitor"
 	"desconfia/server/internal/rooms"
 	"desconfia/server/internal/storage"
 	"desconfia/server/internal/transport"
@@ -29,21 +29,31 @@ func main() {
 	ice := flag.String("ice", envOr("ICE", ""), "servidores STUN e TURN da voz, separados por vírgula; vazio basta na mesma rede")
 	origins := flag.String("origens", envOr("ORIGINS", ""), "endereços de onde a página chama a API, separados por vírgula; vazio basta quando este servidor entrega a página")
 	flag.Parse()
+	stopMonitor := monitor.Start(os.Getenv("SENTRY_DSN"))
+	fail := func(what string, err error) {
+		slog.Error(what, "erro", err)
+		stopMonitor()
+		os.Exit(1)
+	}
 
 	cfg := game.Default
 	cfg.Duration = *minutes * 60
 	cfg.FirstPass = *first
 
-	hub := rooms.NewHub(cfg, openStore())
+	store, err := openStore()
+	if err != nil {
+		fail("não abriu o banco", err)
+	}
+	hub := rooms.NewHub(cfg, store)
 	handler := transport.NewHandler(hub, transport.Options{WebDir: *web, ICE: list(*ice), Origins: list(*origins)})
-	server := &http.Server{Addr: *addr, Handler: handler, ReadHeaderTimeout: 5 * time.Second}
+	server := &http.Server{Addr: *addr, Handler: monitor.Guard(handler), ReadHeaderTimeout: 5 * time.Second}
 
 	quit, stop := signal.NotifyContext(context.Background(), os.Interrupt, syscall.SIGTERM)
 	defer stop()
 	go func() {
 		slog.Info("(Des)Confia no ar", "endereco", *addr)
 		if err := server.ListenAndServe(); !errors.Is(err, http.ErrServerClosed) {
-			log.Fatal(err)
+			fail("o servidor não ficou no ar", err)
 		}
 	}()
 	<-quit.Done()
@@ -53,22 +63,23 @@ func main() {
 	defer cancel()
 	hub.Close(ctx)
 	server.Shutdown(ctx)
+	stopMonitor()
 }
 
 // openStore liga no banco de DATABASE_URL. Sem ela, as salas vivem só na memória.
-func openStore() rooms.Store {
+func openStore() (rooms.Store, error) {
 	url := os.Getenv("DATABASE_URL")
 	if url == "" {
 		slog.Warn("sem DATABASE_URL: as partidas somem se o servidor reiniciar")
-		return nil
+		return nil, nil
 	}
 	ctx, cancel := context.WithTimeout(context.Background(), 10*time.Second)
 	defer cancel()
 	store, err := storage.Open(ctx, url, crand.Text())
 	if err != nil {
-		log.Fatal("banco: ", err)
+		return nil, err
 	}
-	return store
+	return store, nil
 }
 
 func list(s string) []string {

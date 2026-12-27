@@ -1,4 +1,5 @@
 import type { Sound } from './audio'
+import { report } from './report'
 import { squeak, type Squeak } from './squeak'
 import type { PlayerState, Spot } from './types'
 
@@ -17,6 +18,11 @@ interface Call {
   queue: Promise<unknown>
   ear?: { src: AudioNode; gain: GainNode; muffle: BiquadFilterNode; pan: StereoPannerNode; meter: AnalyserNode; tag: HTMLAudioElement; thin?: Squeak }
   heard: number
+}
+
+function failed(what: string, error: unknown) {
+  console.warn(`${what}:`, error)
+  report('voice', error)
 }
 
 const WANTED = 'desconfia:microfone'
@@ -106,7 +112,7 @@ export class Voice {
     if (m.k === 'chama') this.open(from, m.call)
     const c = this.calls.get(from)
     if (!c || c.id !== m.call) return
-    c.queue = c.queue.then(() => this.handle(from, c, m)).catch((e) => console.warn('voz:', e))
+    c.queue = c.queue.then(() => this.handle(from, c, m)).catch((e) => failed('voz', e))
     await c.queue
   }
 
@@ -146,7 +152,7 @@ export class Voice {
    * o navegador nunca responde, e o botão do microfone ficaria travado.
    */
   private lend(c: Call) {
-    c.pc.getTransceivers()[0]?.sender.replaceTrack(this.mic!).catch((e) => console.warn('voz:', e))
+    c.pc.getTransceivers()[0]?.sender.replaceTrack(this.mic!).catch((e) => failed('voz', e))
   }
 
   private drop(id: number) {
@@ -199,7 +205,7 @@ export class Voice {
       localStorage.setItem(WANTED, '1')
       return
     } catch (e) {
-      console.warn('microfone:', e)
+      failed('microfone', e)
       this.mic?.stop()
       this.mic = undefined
       this.sound.talkMode(false)

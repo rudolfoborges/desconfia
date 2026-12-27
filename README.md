@@ -112,6 +112,15 @@ npm --prefix web run publica
 
 Se a mudança mexer nas mensagens entre os dois, publique a API primeiro.
 
+**Erros no Sentry.** O que quebra no servidor e no aparelho de quem joga vai para o Sentry, no plano grátis. Os dois endereços abaixo só dão direito a mandar erro, não a ler:
+
+| Onde | Variável | Sem ela |
+| --- | --- | --- |
+| API | `SENTRY_DSN`, no Railway | O erro fica só no log |
+| Página | `VITE_SENTRY`, em `web/.env.publicado` | A página é montada sem o Sentry |
+
+Cada erro leva o código da sala, o cenário, o enredo, a fase, o tamanho da tela e o navegador. Nome, papel secreto, token e endereço de rede ficam de fora. A mesma falha vai uma vez por página aberta e, no servidor, uma vez a cada 10 minutos por sala.
+
 Imagens, vozes, músicas e efeitos já estão em `web/public`. Como gerar outros está no [AGENTS.md](AGENTS.md#assets).
 
 <details>
