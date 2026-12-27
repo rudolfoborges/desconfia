@@ -493,7 +493,7 @@ Primeiro o protótipo é testado só na máquina de RB, com os aparelhos da mesm
 
 - [x] Mostrar uma tela de carregamento na entrada
 - [x] Pôr no ar: página no Cloudflare e API no Railway
-- [x] Conversar por voz dentro do jogo (testado só entre navegadores da mesma máquina)
+- [x] Conversar por voz dentro do jogo (o grupo de RB já testou em iPhone)
 - [ ] Jogar em três lugares diferentes, com pelo menos um celular ou tablet, e anotar onde houve risada e onde travou
 
 **Deu certo se** alguém pedir outra partida sem ninguém sugerir. Se ninguém pedir, o próximo passo é mexer na graça, não construir mais cômodos.
@@ -504,7 +504,7 @@ RB decidiu pôr o sabotador nesta versão, sem o teste sem código que estava pr
 
 - Dá para trocar de cenário entre uma partida e outra, sem mandar um link novo? Hoje é preciso criar outra sala. Decidir depois que o grupo jogar nos dois.
 - Carimbar pela casa cansa? É o enigma em que mais se anda: os robôs, que correm sem errar o caminho, levaram uns 5 minutos entre ler os bilhetes e carimbar. Observar jogando.
-- A voz dentro do jogo funciona bem em iPhone e Android, sem eco e junto com a música? Testar antes de juntar a família.
+- A voz dentro do jogo funciona bem em Android, sem eco e em qualquer rede? No iPhone, o grupo já testou e funcionou.
 - As pistas dão assunto ou viram leitura em voz alta? Sem sabotador, ninguém tem motivo para mentir, então vale observar se o crime já diverte sozinho.
 - De quanto em quanto tempo o assassino passa? Se ele aparecer pouco, não assusta; se aparecer demais, ninguém resolve nada. Hoje a primeira passagem é aos 2 minutos, e as outras vêm a cada 2 minutos e pouco.
 - Dez segundos bastam para achar um esconderijo livre, também para quem joga pelo celular? A casa cresceu, então vale observar de novo.
