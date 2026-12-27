@@ -11,11 +11,12 @@ const assets = Object.fromEntries(['audio', 'img', 'models'].flatMap((dir) => {
     .map((file) => [`/${dir}/${file}`, statSync(new URL(file, folder)).size])
 }))
 
-export default defineConfig({
+export default defineConfig(({ mode }) => ({
   define: { __ASSETS__: JSON.stringify(assets) },
-  build: { target: 'es2022', chunkSizeWarningLimit: 900 },
+  // The maps of the published page go to Sentry, and not to the site: see tools/source-maps.mjs.
+  build: { target: 'es2022', chunkSizeWarningLimit: 900, sourcemap: mode === 'publicado' && 'hidden' },
   server: {
     host: true, // para abrir no celular pela rede de casa
     proxy: { '/api': server, '/ws': { target: server, ws: true } },
   },
-})
+}))

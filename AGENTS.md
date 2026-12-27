@@ -72,7 +72,7 @@ O servidor segue Clean Architecture, a pedido do RB: cada camada só conhece a d
 
 A música é sombria; a graça vem das falas, dos efeitos e dos personagens. Se ela tem batida marcada, a volta precisa cair em um compasso inteiro: meça o compasso e ponha `turn` e `gain` em `music`, no `tools/assets.mjs`. Deixe em torno de −17 LUFS, para o apito e os passos ficarem por cima. Outra música dentro do jogo, como a do karaokê, passa por `makeRoom()`, em `audio.ts`.
 
-As chaves (`OPENAI_APIKEY` e `ELEVENLABS_APIKEY`) ficam só em `~/.claude.env`. Carregue na hora de rodar e mantenha os valores fora do projeto, do terminal e do navegador:
+As chaves (`OPENAI_APIKEY`, `ELEVENLABS_APIKEY` e a `SENTRY_AUTH_TOKEN`, dos mapas do código) ficam só em `~/.claude.env`. Carregue na hora de rodar e mantenha os valores fora do projeto, do terminal e do navegador:
 
 ```bash
 node --env-file="$HOME/.claude.env" tools/assets.mjs

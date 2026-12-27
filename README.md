@@ -121,6 +121,8 @@ Se a mudança mexer nas mensagens entre os dois, publique a API primeiro.
 
 Cada erro leva o código da sala, o cenário, o enredo, a fase, o tamanho da tela e o navegador. Nome, papel secreto, token e endereço de rede ficam de fora, mas o Sentry guarda a cidade aproximada de onde veio a conexão. A mesma falha vai uma vez por página aberta e, no servidor, uma vez a cada 10 minutos por sala.
 
+Para o erro da página mostrar o arquivo e a linha certa, `npm run publica` manda os mapas do código ao Sentry e os apaga antes de publicar. Ele usa a chave `SENTRY_AUTH_TOKEN`, do `~/.claude.env`; sem ela, a página é publicada do mesmo jeito, e os erros chegam com o código compactado.
+
 O monitor `Backend is up` abre o `/healthz` a cada minuto e avisa depois de três falhas seguidas.
 
 Imagens, vozes, músicas e efeitos já estão em `web/public`. Como gerar outros está no [AGENTS.md](AGENTS.md#assets).
