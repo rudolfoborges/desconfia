@@ -24,6 +24,11 @@ const (
 	glareTime   = 0.7 // seconds looking into the light
 	glareRest   = 3.0
 	weakTell    = 6.0
+
+	// Whoever is the last stop of the light gets hot: slowly with a tray, because aiming takes time, and soon without one.
+	hotLimit = 60.0
+	hotBare  = 12.0 // times faster without a tray
+	hotRest  = 12.0 // seconds that the light goes over who got hot
 )
 
 type Mirrors struct {
@@ -32,6 +37,7 @@ type Mirrors struct {
 	Heat  float64 // seconds of light on the hatch
 	Glare map[int]float64
 	Weak  float64 // seconds until it can say again that the light is weak
+	Hot   map[int]float64
 }
 
 // Ray is a stretch of the beam, seen from above.
@@ -56,6 +62,27 @@ func (g *Game) traysNeeded() int {
 		return min(g.toys.Mirrors.Need, MinPlayers)
 	}
 	return g.toys.Mirrors.Need
+}
+
+// heat is what keeps one person from standing in front of the light forever.
+func (g *Game) heat(last *player, dt float64) {
+	t := &g.toys.Mirrors
+	ease(t.Hot, dt, func(id int) bool { return last != nil && last.id == id })
+	if last == nil {
+		return
+	}
+	tray := strings.HasPrefix(last.item, trayPrefix)
+	if !tray {
+		dt *= hotBare
+	}
+	if !tire(t.Hot, last.id, dt, hotLimit, hotRest) {
+		return
+	}
+	last.mess++
+	if tray {
+		g.dropItem(last)
+	}
+	g.all(Event{Kind: "scorch", Who: last.id, F: last.pos.F, X: last.pos.X, Z: last.pos.Z})
 }
 
 func ahead(at Vec, yaw, far float64) Vec {
@@ -84,7 +111,8 @@ func (g *Game) tickMirrors(dt float64) {
 		return
 	}
 	t.Weak = math.Max(0, t.Weak-dt)
-	lit, weak, seen := g.shine(dt)
+	lit, weak, last, seen := g.shine(dt)
+	g.heat(last, dt)
 	for id, long := range t.Glare {
 		if !seen[id] {
 			if long = long - dt*math.Copysign(1, long); math.Abs(long) < dt {
@@ -115,9 +143,9 @@ func (g *Game) tickMirrors(dt float64) {
 	t.Rays = nil
 }
 
-// shine follows the light from the lamp, person by person. weak is the light that got to the hatch too early, and seen
-// are the ones it is blinding.
-func (g *Game) shine(dt float64) (lit, weak bool, seen map[int]bool) {
+// shine follows the light from the lamp, person by person. weak is the light that got to the hatch too early, last is
+// who it does not go past, and seen are the ones it is blinding.
+func (g *Game) shine(dt float64) (lit, weak bool, last *player, seen map[int]bool) {
 	t := &g.toys.Mirrors
 	lamp, hatch := g.objects[kindLamp], g.objects[kindHatch].pos()
 	at, yaw, by := lamp.pos(), lampYaw, 0
@@ -136,7 +164,7 @@ func (g *Game) shine(dt float64) (lit, weak bool, seen map[int]bool) {
 		var next *player
 		stop := far
 		for _, p := range g.players {
-			if !p.free() || used[p.id] {
+			if !p.free() || used[p.id] || t.Hot[p.id] < 0 {
 				continue
 			}
 			if along, ok := on(p.pos, beamCatch); ok && along < stop {
@@ -151,16 +179,19 @@ func (g *Game) shine(dt float64) (lit, weak bool, seen map[int]bool) {
 		}
 		t.Rays = append(t.Rays, Ray{at.X, at.Z, yaw, stop, by})
 		if next == nil {
-			return lit, weak, seen
+			if lit {
+				last = nil
+			}
+			return lit, weak, last, seen
 		}
-		used[next.id] = true
+		used[next.id], last = true, next
 		if math.Abs(turned(next.yaw, yaw+math.Pi)) < glareWidth {
 			g.dazzle(next, by, dt)
 			seen[next.id] = true
-			return false, weak, seen
+			return false, weak, last, seen
 		}
 		if !strings.HasPrefix(next.item, trayPrefix) {
-			return false, weak, seen
+			return false, weak, last, seen
 		}
 		next.knows[puzzleMirrors] = true
 		at, yaw, by = next.pos, next.yaw, next.id

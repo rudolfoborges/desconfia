@@ -506,21 +506,21 @@ Estes números são proposta e foram escolhidos com partidas de robôs. O que va
 
 - **Estátua.** Metade do grupo, arredondada para cima, precisa trazer um microfone da diva. Antes de se virar, ela segura uma nota comprida, e de vez em quando a nota é só uma nota. Quem se mexe mais de 30 centímetros enquanto ela olha leva o agudo.
 - **Torre de taças.** São 6 a 8 taças, conforme o grupo. A mão balança mais depressa a cada taça, e a onda piora uma torre que já está torta.
-- **Espelhos.** São 2 bandejas para grupos de até 3 pessoas e 3 para os maiores. Se parte do grupo for embora, a conta diminui. O facho precisa ficar 1,5 segundo na saída.
+- **Espelhos.** São 2 bandejas para grupos de até 3 pessoas e 3 para os maiores. Se parte do grupo for embora, a conta diminui. O facho precisa ficar 1,5 segundo na saída. Quem é a última parada da luz esquenta: em 5 segundos sem bandeja, ou em 1 minuto com ela, a pessoa sai fumaçando, e a luz passa por cima dela por 12 segundos.
 - **Karaokê.** São 10 versos, e o tempo para escolher a palavra começa em 6 segundos e encolhe um pouco a cada verso. A plateia perdoa 2 erros, e mais um por pessoa assistindo, até 4. Depois da vaia vem outra música.
 
 ### Como ficou o *Queijo clandestino*
 
 - **Faro.** São 12 esconderijos, com 2 queijos para até 4 pessoas e 3 para mais. O prendedor pula do nariz depois de 45 segundos, para mudar de dono. O cheiro aparece na tela como uma barra, porque o jogo não tem cheiro.
 - **Raio X.** Três regras dizem o que não pode embarcar em qual cor de mala. O grupo tira 4 malas proibidas, ou 5 com 4 pessoas ou mais. Mala errada para a esteira por 4,5 segundos, para o dono reclamar.
-- **Guindaste.** É 1 queijo para 2 pessoas e são 2 para mais. O gancho continua balançando depois que o carrinho para, então vale soltar antes do ponto.
+- **Guindaste.** É 1 queijo para 2 pessoas e são 2 para mais. O gancho continua balançando depois que o carrinho para, então vale soltar antes do ponto. A mão escapa depois de 15 segundos na mesma alavanca, e a pessoa espera 8 para voltar a ela. Atravessar o porão leva 9.
 - **Alfândega.** São 3 perguntas por rodada. Há 20 segundos para chegar ao telefone, 10 para inventar e 8 para repetir. Com sabotador, o fiscal perdoa uma contradição.
 
 ### Como ficou *A ilha que não está no mapa*
 
 - **Mapa rasgado.** São 5 pedaços para 2 pessoas, 6 para 3 ou 4, e 7 para 5 ou 6. Ninguém vê todos: quem já olhou a sua parte precisa chamar outra pessoa. O limite só cede quando ninguém mais poderia pegar aquele pedaço. As bordas têm desenhos com nome fácil de falar, e o que cada pessoa viu fica no caderno dela. Quem segura um pedaço por mais de 75 segundos perde para uma gaivota. O mapa errado sai voando e volta a se espalhar.
 - **Recado na areia.** Quem para por 0,7 segundo marca o lugar, e parar de novo em cima alisa. Com mais de 3 marcas erradas, o avião entende outra coisa e a areia volta a ficar lisa. O caranguejo só aparece com 3 pessoas ou mais, para não travar uma dupla: por 35 segundos, quem está com ele não marca nada. O desenho cresce com o grupo.
-- **Ímã.** São 2 peças para 2 pessoas e 3 para mais. As direções viram a cada 11 segundos, e a bússola mostra a próxima 3 segundos antes. Cano encostado, peça no chão, direção trocada.
+- **Ímã.** São 2 peças para 2 pessoas e 3 para mais. As direções viram a cada 11 segundos, e a bússola mostra a próxima 3 segundos antes. Cano encostado, peça no chão, direção trocada. Peça que passa de 90 segundos na mão volta para onde as peças começam.
 - **Desencalhe.** São 5 balanços seguidos, e o tempo para atravessar o convés cai de 5,4 para 4 segundos. Os lados têm cor, vermelho e verde, pintados no convés e no painel, porque ninguém lembra o que é bombordo. Com sabotador, vale com uma pessoa fora do lugar.
 - **A ilha existe, para quem olha.** Ela aparece do lado do convés, com uma placa e um morador que acena. Quando o navio desencalha, ela some.
 
@@ -569,7 +569,7 @@ O sabotador é cúmplice do assassino: joga junto, parece ajudar e vence se a v�
 - **Atrapalha com desculpa.** Soltar a alavanca cedo demais pode ser sabotagem ou só falta de jeito.
 - **Pode ficar trancado.** O assassino também prende o cúmplice, então ser pego não prova inocência. O grupo discute se solta ou não: soltar pode devolver o sabotador ao jogo, e deixar preso pode custar um inocente e as mãos que faltam para o próximo enigma.
 - **Vigia pela fresta.** Quem está no armário continua falando com o grupo e é o único que vê o assassino se aproximar. Um inocente avisa a tempo; o sabotador pode mentir.
-- **Nunca trava a partida.** Com sabotador em jogo, ninguém pega as duas pistas da mesma pergunta, então pelo menos uma delas está sempre com um inocente. Na resposta final, ele vota como todo mundo. Uma chave encontrada vale para o grupo todo, então ele não consegue sumir com ela. E, se ele for o único solto, os armários abrem quando o assassino passar de novo.
+- **Nunca trava a partida.** Com sabotador em jogo, ninguém pega as duas pistas da mesma pergunta, então pelo menos uma delas está sempre com um inocente. Na resposta final, ele vota como todo mundo. Uma chave encontrada vale para o grupo todo, então ele não consegue sumir com ela. O que o grupo inteiro precisa usar, como um lugar no painel, uma alavanca ou uma peça, tem limite de tempo na mão de uma pessoa só. E, se ele for o único solto, os armários abrem quando o assassino passar de novo.
 
 **Com 3 pessoas, o sabotador fica de fora.** Seriam só dois inocentes, e bastaria um desconfiar do outro para o segredo acabar. O jogo é cooperativo puro com 2 ou 3 pessoas, e o sabotador entra a partir de 4.
 

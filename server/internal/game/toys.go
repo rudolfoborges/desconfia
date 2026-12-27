@@ -52,13 +52,13 @@ func newToys() Toys {
 		Melon:   Melon{Grudge: map[int]float64{}, Hits: map[int]int{}},
 		Leak:    Leak{By: map[string]int{}},
 		Statue:  Statue{From: map[int]Vec{}, Fair: map[int]bool{}},
-		Mirrors: Mirrors{Glare: map[int]float64{}},
+		Mirrors: Mirrors{Glare: map[int]float64{}, Hot: map[int]float64{}},
 		Scent:   Scent{Level: map[int]int{}, Retch: map[int]float64{}},
-		Crane:   Crane{Hold: map[string]int{}},
+		Crane:   Crane{Hold: map[string]int{}, Tired: map[string]float64{}},
 		Customs: Customs{Last: map[int]int{}, Heard: map[int]bool{}},
 		Map:     TornMap{Seen: map[int][]string{}, Held: map[string]float64{}},
 		Sand:    Sand{Wrong: map[int]int{}, Feet: map[int]Foot{}},
-		Magnet:  Magnet{Told: map[int]int{}, Near: map[int]bool{}},
+		Magnet:  Magnet{Told: map[int]int{}, Near: map[int]bool{}, Held: map[string]float64{}},
 	}
 }
 
@@ -73,7 +73,8 @@ func (t Toys) filled() Toys {
 	t.Scent.Level, t.Scent.Retch, t.Crane.Hold = filled(t.Scent.Level), filled(t.Scent.Retch), filled(t.Crane.Hold)
 	t.Customs.Last, t.Customs.Heard = filled(t.Customs.Last), filled(t.Customs.Heard)
 	t.Map.Seen, t.Map.Held, t.Sand.Wrong, t.Sand.Feet = filled(t.Map.Seen), filled(t.Map.Held), filled(t.Sand.Wrong), filled(t.Sand.Feet)
-	t.Magnet.Told, t.Magnet.Near = filled(t.Magnet.Told), filled(t.Magnet.Near)
+	t.Magnet.Told, t.Magnet.Near, t.Magnet.Held = filled(t.Magnet.Told), filled(t.Magnet.Near), filled(t.Magnet.Held)
+	t.Mirrors.Hot, t.Crane.Tired = filled(t.Mirrors.Hot), filled(t.Crane.Tired)
 	return t
 }
 

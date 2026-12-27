@@ -2031,6 +2031,11 @@
     "text": "A esteira só anda com alguém na tela do raio X, na enfermaria. Segurança em primeiro lugar. Fofoca em segundo.",
     "voice": "[matter-of-fact] A esteira só anda com alguém na tela do raio X, na enfermaria. Segurança em primeiro lugar. Fofoca, em segundo."
   },
+  "dica-crane-tired": {
+    "by": "mordomo",
+    "text": "A alavanca escapou da sua mão suada. Deixe outra pessoa segurar um pouco.",
+    "voice": "[amused] A alavanca escapou da sua mão suada. [dry] Deixe outra pessoa segurar um pouco."
+  },
   "dica-crane-early": {
     "by": "mordomo",
     "text": "O guindaste está sem energia. Primeiro, achem os queijos pequenos. O cheiro deles entope o gerador.",
@@ -2300,6 +2305,11 @@
     "by": "mordomo",
     "text": "O motor já está funcionando. Não encoste, não elogie e não olhe muito.",
     "voice": "[whispering] O motor já está funcionando. Não encoste, não elogie, e não olhe muito."
+  },
+  "dica-magnet-pull": {
+    "by": "mordomo",
+    "text": "O ímã da ilha perdeu a paciência e puxou a peça de volta. Ela está onde começou, do outro lado da parede.",
+    "voice": "[dry] O ímã da ilha perdeu a paciência... e puxou a peça de volta. Ela está onde começou, do outro lado da parede."
   },
   "dica-magnet-early": {
     "by": "mordomo",

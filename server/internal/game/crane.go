@@ -1,6 +1,9 @@
 package game
 
-import "math"
+import (
+	"fmt"
+	"math"
+)
 
 // The crane: a claw machine the size of the hold. Each lever moves the hook to one side only, and only while somebody
 // holds it. The hook swings with every start and stop, and with the waves. If it swings too much, the cheese slips.
@@ -21,6 +24,8 @@ const (
 	wheelRoll  = 2.0 // the cheese rolls at least this far
 	wheelWide  = 0.75
 	craneSlice = 0.02
+	leverTires = 15.0 // seconds holding a lever: from one end of the rails to the other takes 9
+	leverRest  = 8.0
 )
 
 // craneArea is where the rails go, over the hold.
@@ -39,6 +44,7 @@ type Crane struct {
 	Wheels    []Vec
 	Carry     int // the cheese on the hook, or -1
 	Hold      map[string]int
+	Tired     map[string]float64 // by grip
 	Claw      float64
 }
 
@@ -63,6 +69,8 @@ func (g *Game) useCrane(p *player, id string) {
 		g.note(p, "crane-early", "")
 	case id == craneGrab:
 		g.clutch(p)
+	case t.Tired[grip(id, p.id)] < 0:
+		g.note(p, "crane-tired", "")
 	case t.Hold[id] == 0:
 		t.letGo(p.id) // one lever for each pair of hands
 		t.Hold[id] = p.id
@@ -78,6 +86,9 @@ func (t *Crane) letGo(id int) {
 		}
 	}
 }
+
+// grip is one person at one lever. In a pair, somebody runs from one lever to another, and each one counts by itself.
+func grip(lever string, id int) string { return fmt.Sprintf("%s/%d", lever, id) }
 
 // clutch closes the claw over a cheese or opens it.
 func (g *Game) clutch(p *player) {
@@ -189,10 +200,24 @@ func (g *Game) tickCrane(dt float64) {
 		return
 	}
 	t.Claw = math.Max(0, t.Claw-dt)
+	ease(t.Tired, dt, func(hand string) bool {
+		for lever, id := range t.Hold {
+			if grip(lever, id) == hand {
+				return true
+			}
+		}
+		return false
+	})
 	var way Vec
 	for lever, id := range t.Hold {
-		if p := g.player(id); p == nil || !p.free() || !g.near(p, lever) {
+		p := g.player(id)
+		if p == nil || !p.free() || !g.near(p, lever) {
 			delete(t.Hold, lever)
+			continue
+		}
+		if tire(t.Tired, grip(lever, id), dt, leverTires, leverRest) {
+			delete(t.Hold, lever)
+			g.note(p, "crane-tired", "")
 			continue
 		}
 		way.X += craneWays[lever].X

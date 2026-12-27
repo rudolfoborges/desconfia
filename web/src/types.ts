@@ -295,10 +295,10 @@ export interface GameEvent {
     | 'horn' | 'wave' | 'seasick' | 'bucket'
     | 'call' | 'lift' | 'ding' | 'overweight' | 'doorstop'
     | 'beam' | 'toss' | 'gripe' | 'rescued' | 'plunk' | 'bonk' | 'squash' | 'thump' | 'burst' | 'plug' | 'jet' | 'skim' | 'wreck'
-    | 'mic' | 'scream' | 'glass' | 'shatter' | 'collapse' | 'dazzle' | 'verse' | 'sour' | 'booed'
+    | 'mic' | 'scream' | 'glass' | 'shatter' | 'collapse' | 'dazzle' | 'scorch' | 'verse' | 'sour' | 'booed'
     | 'stash' | 'cheese' | 'peg' | 'gag' | 'seized' | 'outrage' | 'smuggled' | 'claw' | 'chute' | 'slip-wheel'
     | 'radio' | 'ringing' | 'stamped' | 'hangup' | 'unanswered' | 'busted'
-    | 'lay' | 'wrong-map' | 'gull' | 'sink' | 'misread' | 'part' | 'zap' | 'heave' | 'aground'
+    | 'lay' | 'wrong-map' | 'gull' | 'sink' | 'misread' | 'part' | 'zap' | 'pulled' | 'heave' | 'aground'
   who?: number
   id?: string
   text?: string

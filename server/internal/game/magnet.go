@@ -19,6 +19,7 @@ const (
 	magnetNotice = 1.0  // how often the compass is told the time
 	pipeTouch    = 0.5
 	pipeClear    = 0.8
+	partHold     = 90.0 // seconds until the island pulls a part back from who does not fit it
 )
 
 // magnetRoom is where the directions turn.
@@ -33,6 +34,7 @@ type Magnet struct {
 	Look float64
 	Told map[int]int // the last turn told to each person
 	Near map[int]bool
+	Held map[string]float64 // how long each part has been in a hand
 }
 
 // Spin is how many quarters of a turn the directions are off for one person. 0 is back to normal.
@@ -135,6 +137,7 @@ func (g *Game) tickMagnet(dt float64) {
 			g.showCompass()
 		}
 		g.clank()
+		g.pullParts(dt)
 	}
 	for _, p := range g.players {
 		if !p.connected {
@@ -178,6 +181,27 @@ func (g *Game) clank() {
 			g.all(Event{Kind: "zap", Who: p.id, ID: pipe, F: p.pos.F, X: p.pos.X, Z: p.pos.Z, Text: part})
 			g.showCompass()
 		}
+	}
+}
+
+// pullParts takes back the part that somebody carries for too long, and leaves it where the parts start.
+func (g *Game) pullParts(dt float64) {
+	t := &g.toys.Magnet
+	ease(t.Held, dt, func(id string) bool {
+		return slices.ContainsFunc(g.players, func(p *player) bool { return p.item == id })
+	})
+	for _, p := range g.players {
+		id := p.item
+		if !isPart(id) || !tire(t.Held, id, dt, partHold, 0) {
+			continue
+		}
+		delete(t.Held, id)
+		p.item = ""
+		g.stew.strewn[id] = pick(g.rng, partSlots).pos()
+		g.lay(id)
+		g.note(p, "magnet-pull", "")
+		g.all(Event{Kind: "pulled", Who: p.id, ID: id, F: p.pos.F, X: p.pos.X, Z: p.pos.Z})
+		g.all(g.progress())
 	}
 }
 

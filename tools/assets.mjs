@@ -206,6 +206,7 @@ const effects = {
   'mic-pop': [0.8, 'A microphone is snatched from a hand: cable pop, short squeal of feedback, starts immediately'],
   'glass-clink': [0.6, 'One crystal champagne glass lands on top of another glass, bright delicate clink, dry, starts immediately'],
   'glass-break': [1, 'One crystal glass falls on a wooden table and shatters, small, dry, starts immediately'],
+  scorch: [1.1, 'Cartoon trousers catching fire: a quick hot sizzle, a little puff of steam and one tiny surprised squeak at the end, dry, starts immediately'],
   dazzle: [0.9, 'Cartoon bright light in the eyes: a sharp shiny magical ping with a short high ring, starts immediately'],
   'sour-note': [1, 'A person sings one horribly wrong off key note into a karaoke microphone and coughs, comic, starts immediately'],
   'karaoke-band': [10, 'Cheap karaoke machine backing track, cheesy brega keyboard with drum machine, bouncy bass and fake brass, medium tempo, instrumental, no vocals, seamless loop', true],

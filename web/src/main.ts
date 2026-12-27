@@ -1140,6 +1140,11 @@ function onToyEvent(e: GameEvent, who: string, self: boolean, place?: Thing) {
       if (self) ui.dazzle()
       hint('mirrors-dazzle', { who, wait: 900 })
       break
+    case 'scorch':
+      playAt('scorch', by, 1.1)
+      if (self) tumble(1.2)
+      ui.toast(self ? 'Você ficou tempo demais na frente da luz e saiu fumaça. Por uns segundos, ela passa por cima de você.' : `${who} ficou tempo demais na frente da luz e saiu fumaça.`)
+      break
     case 'verse':
       sound.rise((e.turn ?? 0) + 1)
       break
@@ -1342,6 +1347,10 @@ function onIslandEvent(e: GameEvent, who: string, self: boolean, at: Spot) {
       view.startle(e.id!)
       if (self) tumble(1)
       ui.toast(self ? 'Choque! A peça caiu no chão, e as direções viraram.' : `${who} encostou em um cano: a peça caiu, e as direções viraram.`)
+      break
+    case 'pulled':
+      playAt('magnet-zap', at, 1.1)
+      if (!self) ui.toast(`O ímã da ilha puxou de volta a peça de ${who}.`)
       break
     case 'heave':
       Object.assign(heave, { side: Math.sign(e.x ?? 0), left: HEAVE })
