@@ -36,7 +36,7 @@ export const islandCards = {
             tools.tap()
             tools.send({ t: 'lay', turn: i })
           })
-          b.append(el('strong', '', String(i + 1)), el('small', '', name ? `de ${name}` : 'vazio'))
+          b.append(el('strong', '', String(i + 1)), name ? el('small', '', 'de', el('span', 'who', name)) : el('small', '', 'vazio'))
           b.setAttribute('aria-label', name ? `Lugar ${i + 1}, com um pedaço que ${name} pôs. Pegar.` : `Lugar ${i + 1}, vazio. Pôr o meu pedaço.`)
           return el('li', '', b)
         }))

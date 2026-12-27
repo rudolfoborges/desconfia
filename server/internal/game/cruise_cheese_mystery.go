@@ -8,10 +8,8 @@ var pegSlots = []Object{
 	slot(1, 2, 0.86, 2.8), slot(1, 29.6, 0.96, 6.1),
 }
 
-const stashCount = 12 // the boxes in cheesePlot
-
 func cheeseMystery(d *draw) {
-	d.scent(deal(d.r, pegSlots)(), stashCount)
+	d.scent(deal(d.r, pegSlots)(), cheeseBoxes)
 	d.xray()
 	d.crane()
 }

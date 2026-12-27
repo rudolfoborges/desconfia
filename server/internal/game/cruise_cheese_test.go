@@ -120,9 +120,17 @@ func init() {
 	solvers[puzzleScent], solvers[puzzleXRay], solvers[puzzleCrane], solvers[puzzleCustoms] = openTheCheeses, pickBags, workTheCrane, answerTheInspector
 }
 
-func TestStashesAreAllThere(t *testing.T) {
-	if n := len(aboard(t, "cheese", 2, 1).stashes()); n != stashCount {
-		t.Fatalf("são %d caixas, e o sorteio conta %d", n, stashCount)
+func TestTheClothespinIsAwayFromTheFirstCheese(t *testing.T) {
+	for seed := range uint64(300) {
+		g := aboard(t, "cheese", 2, seed)
+		for _, o := range g.finds {
+			if o.ID != pegID {
+				continue
+			}
+			if far := g.walkTo(g.toys.Scent.At, o.pos()); far <= scentSteps[len(scentSteps)-1] {
+				t.Fatalf("semente %d: o queijo está a %.1f m do prendedor", seed, far)
+			}
+		}
 	}
 }
 

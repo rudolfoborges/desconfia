@@ -568,9 +568,10 @@ kbd { font: 700 15px/1 var(--body); padding: 7px 10px; background: var(--mustard
 .torn-names b:last-child { text-align: right; }
 .pad.map-pad { width: min(56vw, 560px); justify-items: stretch; gap: 14px; }
 .map-slots { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); gap: 6px; list-style: none; padding: 0; margin: 0; }
-.card .map-slots button { width: 100%; min-height: clamp(120px, 40vh, 190px); display: grid; align-content: center; justify-items: center; gap: 6px; padding: 6px 2px; background: rgb(241 230 207 / 0.1); border: 3px dashed rgb(241 230 207 / 0.5); color: var(--bone); font-size: 15px; line-height: 1.15; overflow-wrap: anywhere; clip-path: none; touch-action: manipulation; }
+.card .map-slots button { width: 100%; grid-template-columns: minmax(0, 1fr); text-align: center; min-height: clamp(120px, 40vh, 190px); display: grid; align-content: center; justify-items: center; gap: 6px; padding: 6px 2px; background: rgb(241 230 207 / 0.1); border: 3px dashed rgb(241 230 207 / 0.5); color: var(--bone); font-size: 15px; line-height: 1.15; overflow-wrap: anywhere; clip-path: none; touch-action: manipulation; }
 .card .map-slots button.taken { background: #d9bb7c; border: 3px solid #8a6a3a; color: var(--ink); }
-.card .map-slots small { color: inherit; opacity: 0.85; font-size: 14px; }
+.card .map-slots small { max-width: 100%; color: inherit; opacity: 0.85; font-size: 14px; }
+.map-slots .who { display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .map-slots strong { font: 400 32px/1 var(--display); }
 .pad.sand-pad { width: min(54vw, 540px); justify-items: stretch; gap: 10px; }
 .sand-field { position: relative; margin: 6px; }

@@ -1,7 +1,6 @@
 package game
 
 import (
-	"fmt"
 	"strings"
 )
 
@@ -40,12 +39,19 @@ type Scent struct {
 // Smell is how strong the cheese is where one person stands. Only that person gets it.
 type Smell struct{ Level int }
 
-func (d *draw) scent(peg Object, boxes int) {
+// scent hides the first cheese far from the clothespin: whoever goes for it still has a nose to lose.
+func (d *draw) scent(peg Object, boxes []Object) {
 	t := &d.toys.Scent
 	if t.Need = 2; d.people > scentCrowd {
 		t.Need = 3
 	}
-	t.At, t.Silly = fmt.Sprintf("%s-%d", kindStash, 1+d.r.IntN(boxes)), d.r.IntN(sillyBoxes)
+	var far []string
+	for _, b := range boxes {
+		if dist(b.pos(), peg.pos()) >= scentAway {
+			far = append(far, b.ID)
+		}
+	}
+	t.At, t.Silly = pick(d.r, far), d.r.IntN(sillyBoxes)
 	d.thing(peg, pegID, kindItem, "o prendedor de roupa")
 }
 

@@ -1,5 +1,7 @@
 package game
 
+import "slices"
+
 // Queijo clandestino: there is contraband aboard, and it can be smelled from afar.
 
 var cheesePlot = Plot{
@@ -41,20 +43,7 @@ var cheesePlot = Plot{
 	Letter:  "caldeirao",
 	slots:   pegSlots,
 	mystery: cheeseMystery,
-	Objects: []Object{
-		place(0, "stash-1", kindStash, "a caixa", 11.2, 0, 0.6),
-		place(0, "stash-2", kindStash, "a caixa", 15.3, 0, 0.6),
-		place(0, "stash-3", kindStash, "a caixa", 19.7, 0, 0.6),
-		place(0, "stash-4", kindStash, "a caixa", 6.3, 0, 12.4),
-		place(0, "stash-5", kindStash, "a caixa", 2.3, 0, 12.3),
-		place(0, "stash-6", kindStash, "a caixa", 21.4, 0, 12.3),
-		place(0, "stash-7", kindStash, "a caixa", 27, 0, 10.6),
-		place(0, "stash-8", kindStash, "a caixa", 29.3, 0, 6.6),
-		place(1, "stash-9", kindStash, "a caixa", 12.8, 0, 4.4),
-		place(1, "stash-10", kindStash, "a caixa", 17.3, 0, 4.4),
-		place(1, "stash-11", kindStash, "a caixa", 12.8, 0, 7.6),
-		place(1, "stash-12", kindStash, "a caixa", 29.3, 0, 8.4),
-
+	Objects: append(slices.Clone(cheeseBoxes),
 		place(0, kindBelt, kindBelt, "a esteira", 24.3, 1.2, 5.55),
 		place(0, kindScanner, kindScanner, "a tela do raio X", 22.2, 1.3, 7.6),
 
@@ -80,5 +69,21 @@ var cheesePlot = Plot{
 		place(0, "napkin", kindClue, "o guardanapo", 25, 0.8, 7.9),
 		place(-1, "cargo-list", kindClue, "a lista de carga", 21.2, 1.25, 10.2),
 		place(-1, "rat-map", kindClue, "o mapa do rato", 18.2, 0.05, 5.2),
-	},
+	),
+}
+
+// cheeseBoxes are all the same. The cheese moves from one to another.
+var cheeseBoxes = []Object{
+	place(0, "stash-1", kindStash, "a caixa", 11.2, 0, 0.6),
+	place(0, "stash-2", kindStash, "a caixa", 15.3, 0, 0.6),
+	place(0, "stash-3", kindStash, "a caixa", 19.7, 0, 0.6),
+	place(0, "stash-4", kindStash, "a caixa", 6.3, 0, 12.4),
+	place(0, "stash-5", kindStash, "a caixa", 2.3, 0, 12.3),
+	place(0, "stash-6", kindStash, "a caixa", 21.4, 0, 12.3),
+	place(0, "stash-7", kindStash, "a caixa", 27, 0, 10.6),
+	place(0, "stash-8", kindStash, "a caixa", 29.3, 0, 6.6),
+	place(1, "stash-9", kindStash, "a caixa", 12.8, 0, 4.4),
+	place(1, "stash-10", kindStash, "a caixa", 17.3, 0, 4.4),
+	place(1, "stash-11", kindStash, "a caixa", 12.8, 0, 7.6),
+	place(1, "stash-12", kindStash, "a caixa", 29.3, 0, 8.4),
 }
