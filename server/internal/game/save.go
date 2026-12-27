@@ -23,6 +23,8 @@ type Saved struct {
 	Round    int
 	Left     float64
 	NextID   int
+	Creator  string // empty in rooms saved before the host
+	Host     int
 	Players  []SavedPlayer
 	Result   End
 
@@ -133,7 +135,7 @@ type SavedKiller struct {
 func (g *Game) Save() Saved {
 	f, k := g.file, g.killer
 	s := Saved{
-		Version: savedVersion, Scenario: g.scenario.ID, Plot: g.plot.ID, Phase: g.phase, Round: g.round, Left: g.left, NextID: g.nextID, Result: g.result,
+		Version: savedVersion, Scenario: g.scenario.ID, Plot: g.plot.ID, Phase: g.phase, Round: g.round, Left: g.left, NextID: g.nextID, Creator: g.creator, Host: g.host, Result: g.result,
 		Finds: slices.Clone(g.finds), Pages: savePages(g.mystery.pages), Code: g.mystery.code, RightTime: g.mystery.hands,
 		Guests: slices.Clone(g.mystery.guests), Seats: slices.Clone(g.mystery.seats), Keys: slices.Clone(g.mystery.keys), Recipe: slices.Clone(g.mystery.recipe),
 		Crank: g.band.crank, Tune: slices.Clone(g.band.tune), Played: slices.Clone(g.band.played), Pot: slices.Clone(g.stew.pot), Strewn: maps.Clone(g.stew.strewn),
@@ -199,6 +201,9 @@ func load(cfg Config, s Saved, rng *rand.Rand) (*Game, error) {
 	g := New(cfg, scenario, rng)
 	g.plot = plot
 	g.phase, g.round, g.left, g.nextID, g.result = s.Phase, s.Round, s.Left, s.NextID, s.Result
+	if g.creator, g.host = s.Creator, s.Host; g.creator == "" && len(s.Players) > 0 {
+		g.creator = s.Players[0].Token // the first of the list came first
+	}
 	g.finds, g.hides, g.peels, g.lever, g.hands = s.Finds, s.Hides, s.Peels, s.Lever, s.Hands
 	g.mystery = Mystery{pages: loadPages(s.Pages), code: s.Code, hands: s.RightTime, symbols: s.Symbols, guests: s.Guests, seats: s.Seats, keys: s.Keys, recipe: s.Recipe, answers: s.Answers}
 	g.band, g.stew = band{crank: s.Crank, tune: s.Tune, played: s.Played}, stew{pot: s.Pot, strewn: filled(s.Strewn)}

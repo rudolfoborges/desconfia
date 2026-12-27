@@ -79,7 +79,11 @@ func (g *Game) Join(name, token string) (id int, ok bool) {
 	g.nextID++
 	p := &player{id: g.nextID, name: g.uniqueName(cleanName(name)), character: g.drawCharacter(), token: token, connected: true, knows: map[string]bool{}}
 	p.pos = g.freeSpawn()
+	if g.nextID == 1 {
+		g.creator = token // the link only exists after this person is in
+	}
 	g.players = append(g.players, p)
+	g.findHost()
 	g.welcome(p)
 	return p.id, true
 }
@@ -103,7 +107,11 @@ func (g *Game) Leave(id int) {
 
 func (g *Game) evict(after float64) bool {
 	for i, p := range g.players {
-		if !p.connected && p.gone >= after {
+		wait := after
+		if g.phase == Lobby && g.creator != "" && p.token == g.creator {
+			wait = max(after, seatTimeout)
+		}
+		if !p.connected && p.gone >= wait {
 			g.players = append(g.players[:i], g.players[i+1:]...)
 			return true
 		}

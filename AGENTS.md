@@ -54,6 +54,7 @@ O servidor segue Clean Architecture, a pedido do RB: cada camada só conhece a d
 - **Livro e carta vêm até a mão** de quem lê (`take()`, em `house.ts`). O que fica preso na parede leva `userData.fixed`.
 - **Luz custa caro no celular.** Só 3 luzes de verdade existem, e elas andam para os lustres mais próximos. Lustre novo entra com `lamp()`.
 - **iPhone pelo ícone:** `manifest.json` abre o jogo sem a barra. Quando a pessoa abre em pé e vira, o iPhone desconta da altura uma barra que não existe mais, e só `lvh` vem certo. Por isso, a tela toda usa `100lvh` nesse modo, e a cena 3D se mede pelo tamanho do `canvas`, não por `innerHeight`.
+- **Fala e música ficam compactadas** e só abrem na hora de tocar (`openAudio`, em `assets.ts`), porque todas abertas ocupam meio gigabyte e o celular engasga. Efeito fica sempre aberto (`audio`), para sair no instante do toque: som novo que não é fala nem música precisa ser curto.
 - **Voz:** cada navegador liga direto para os outros (`voice.ts`), e o servidor só repassa os sinais. Os servidores STUN e TURN entram na variável `ICE` da API. No Safari, `talkMode(true)` vem antes de pedir o microfone, senão ele nega; e `replaceTrack` nunca responde se a ligação fechar no meio, então ninguém espera por ele.
 
 ## Assets

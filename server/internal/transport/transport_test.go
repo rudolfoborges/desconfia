@@ -3,6 +3,7 @@ package transport
 import (
 	"context"
 	"encoding/json"
+	"fmt"
 	"net/http"
 	"net/http/httptest"
 	"strings"
@@ -103,7 +104,15 @@ func TestJoinPlayAndComeBack(t *testing.T) {
 	bia := dial(t, url, code, "Bia", token("b"))
 	you := bia.wait("boas-vindas", kind("welcome"))["you"]
 
-	bia.send(map[string]any{"t": "start"})
+	bia.send(map[string]any{"t": "start"}) // only Ana, who created the room, starts it
+	bia.send(map[string]any{"t": "character", "id": "chef"})
+	still := ana.wait("escolha", func(m map[string]any) bool {
+		return m["t"] == "start" || m["t"] == "s" && strings.Contains(fmt.Sprint(m["players"]), "character:chef chose:true")
+	})
+	if still["t"] == "start" {
+		t.Fatal("quem não criou a sala começou a partida")
+	}
+	ana.send(map[string]any{"t": "start"})
 	ana.wait("início", kind("start"))
 	bia.wait("início", kind("start"))
 

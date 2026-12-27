@@ -611,7 +611,7 @@ function onState(s: State) {
   }
   showRole()
   if (s.phase === 'playing') ringBells(before, s)
-  if (s.phase === 'lobby') ui.updateLobby(s.players, you)
+  if (s.phase === 'lobby') ui.updateLobby(s.players, you, s.host)
   if (s.phase === 'playing') sound.playMusic(s.dark ? 'musica-perigo' : (world?.look.music ?? null))
   people.sync(s.players)
   voice.sync(s.players.filter((p) => p.on && p.id !== you).map((p) => p.id))

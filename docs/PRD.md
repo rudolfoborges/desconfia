@@ -33,7 +33,7 @@ Um terror para jogar com amigos faz rir quando dá a cada um um jeito de apronta
 
 Uma partida dura de 30 a 45 minutos (proposta a testar), tempo para explorar a casa sem virar a noite jogando. O relógio da mansão marca esse tempo: à meia-noite, o crime acontece.
 
-1. Uma pessoa cria a sala, escolhe o cenário e manda o link. A conversa acontece por voz, dentro do próprio jogo.
+1. Uma pessoa cria a sala, escolhe o cenário e manda o link. A conversa acontece por voz, dentro do próprio jogo. Só quem criou a sala começa a primeira partida, porque sabe quem ainda está para chegar, e os outros leem por quem esperam (decidido em 27/12/2026). O lugar dessa pessoa fica guardado por 2 minutos quando ela cai, porque o celular corta a ligação de quem vai ao WhatsApp mandar o link. Depois disso, o jogo sorteia outra. No fim da partida, qualquer pessoa joga de novo.
 2. Com 4 pessoas ou mais, o jogo sorteia um sabotador em segredo. Só ele sabe quem é.
 3. A mansão fica livre para explorar, e o grupo pode se espalhar. Alguns cômodos continuam trancados até outro enigma ser resolvido.
 4. Cada enigma resolvido vira um checkpoint: libera pistas sobre o crime e abre caminho para o próximo. Quem pega uma pista lê sozinho e conta ao grupo por voz.
@@ -624,7 +624,7 @@ O jogo roda no navegador e a API é em Go, que combina bem com muitas salas pequ
 
 **A entrada é um convite.** RB achou a primeira tela simples demais, com o formulário em um canto. Agora ela é um convite de papel no meio do hall, com o assassino espiando por cima, os seis personagens em volta e o apelido escrito na linha da assinatura. Com a tela em pé, a cena é outra, feita para esse formato (proposta).
 
-**Carregamento na entrada.** Está decidido que o jogo abre com uma tela de carregamento, porque os modelos, as imagens e os sons vão pesar. A pessoa só entra na casa com tudo o que se vê pronto, para nada aparecer pela metade no meio de um susto. As falas compridas do mordomo chegam depois, por trás; se uma atrasar, a legenda conta (proposta). Como proposta, a tela mostra o quanto falta e uma frase engraçada do assassino, e a pessoa já pode digitar o nome enquanto espera.
+**Carregamento na entrada.** Está decidido que o jogo abre com uma tela de carregamento, porque os modelos, as imagens e os sons vão pesar. A pessoa só entra na casa com tudo o que se vê pronto, para nada aparecer pela metade no meio de um susto. As falas compridas do mordomo chegam depois, por trás; se uma atrasar, a legenda conta (proposta). Falas e músicas ficam guardadas compactadas e só abrem na hora de tocar: em 27/12/2026, isso baixou os sons de 590 MB para cerca de 100 MB na memória do aparelho. Como proposta, a tela mostra o quanto falta e uma frase engraçada do assassino, e a pessoa já pode digitar o nome enquanto espera.
 
 **Voz dentro do jogo.** Está decidido que ninguém precisa instalar Discord nem outro app para conversar. Os detalhes abaixo são proposta:
 

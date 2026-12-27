@@ -53,6 +53,8 @@ type Game struct {
 	left    float64
 	players []*player
 	nextID  int
+	creator string // the token of whoever created the room
+	host    int    // who can start a match, 0 with nobody here
 
 	mystery Mystery
 	file    caseFile
@@ -164,6 +166,7 @@ func (g *Game) Tick(dt float64) {
 	}
 	if g.phase != Playing {
 		g.evict(idleTimeout)
+		g.findHost()
 		return
 	}
 	g.openAbandoned()

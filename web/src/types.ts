@@ -215,6 +215,8 @@ export interface State {
   hands: number
   /** Quem está girando o gramofone. */
   disc?: number
+  /** Who can start the match, in the waiting room. An older server does not say, and then anybody can. */
+  host?: number
   players: PlayerState[]
   peels: PeelState[]
   killer: KillerState | null

@@ -708,6 +708,8 @@ kbd { font: 700 15px/1 var(--body); padding: 7px 10px; background: var(--mustard
   .music-switch { min-width: 46px; padding-inline: 10px; }
   .music-switch span { display: none; }
   .go button { min-height: 46px; padding: 8px 14px; font-size: 15px; white-space: nowrap; }
+  /* What the group waits for comes with a name, and the microphone has to fit beside it. */
+  .go .primary:disabled { flex: 0 1 142px; min-width: 0; white-space: normal; overflow-wrap: anywhere; line-height: 1.1; font-size: 14px; }
   [data-muted] .go button { padding-inline: 9px; }
   .chip { padding: 3px 9px; }
   .goal { font-size: 14px; }

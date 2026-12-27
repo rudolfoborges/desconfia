@@ -594,21 +594,24 @@ export class Ui {
       el('p', 'small', `Cabem até ${max} pessoas. Quanto mais gente, mais desconfiança.`)))
   }
 
-  updateLobby(players: PlayerState[], you: number) {
+  updateLobby(players: PlayerState[], you: number, host?: number) {
     if (!this.lobbyList || !this.lobbyStart) return
-    const key = players.map((p) => `${p.id}${p.on}${p.name}${p.character}${p.chose}`).join()
+    // Only the host starts. The others read whom they are waiting for.
+    const boss = players.find((p) => p.id === host)
+    const mine = !boss || boss.id === you
+    const enough = players.filter((p) => p.on).length >= 2
+    this.lobbyStart.disabled = !mine || !enough
+    this.lobbyStart.textContent = !mine ? `Esperando ${boss.name}` : enough ? 'Começar partida' : 'Falta mais uma pessoa'
+    const key = host + players.map((p) => `${p.id}${p.on}${p.name}${p.character}${p.chose}`).join()
     if (this.lobbyList.dataset.key !== key) {
       this.paintCast(players, you)
       this.lobbyList.dataset.key = key
       this.lobbyList.replaceChildren(...players.map((p) => {
-        const li = el('li', p.on ? '' : 'away', p.name, p.id === you && el('small', '', 'você'), !p.on && el('small', '', 'caiu'))
+        const li = el('li', p.on ? '' : 'away', p.name, p.id === you && el('small', '', 'você'), p.id === host && el('small', '', 'começa a partida'), !p.on && el('small', '', 'caiu'))
         li.style.setProperty('--tint', characterOf(p.character).tint)
         return li
       }))
     }
-    const enough = players.filter((p) => p.on).length >= 2
-    this.lobbyStart.disabled = !enough
-    this.lobbyStart.textContent = enough ? 'Começar partida' : 'Falta mais uma pessoa'
   }
 
   private paintCast(players: PlayerState[], you: number) {

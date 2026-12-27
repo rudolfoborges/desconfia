@@ -424,6 +424,7 @@ type state struct {
 	Lever   int      `json:"lever"`
 	Hands   int      `json:"hands"`
 	Disc    int      `json:"disc,omitempty"`
+	Host    int      `json:"host,omitempty"`
 	Players []person `json:"players"`
 	Peels   []peel   `json:"peels"`
 	Killer  *killer  `json:"killer"`
@@ -470,7 +471,7 @@ func plotOf(p game.Plot) plot {
 func encode(msg any) ([]byte, error) {
 	switch m := msg.(type) {
 	case game.State:
-		return json.Marshal(state{"s", string(m.Phase), m.Left, m.Total, m.Paused, m.Dark, m.Coming, m.Hides, m.Lever, m.Hands, m.Disc,
+		return json.Marshal(state{"s", string(m.Phase), m.Left, m.Total, m.Paused, m.Dark, m.Coming, m.Hides, m.Lever, m.Hands, m.Disc, m.Host,
 			each(m.Players, func(p game.PlayerState) person { return person(p) }),
 			each(m.Peels, func(c game.PeelState) peel { return peel(c) }), (*killer)(m.Killer), (*meeting)(m.Meeting), (*sea)(m.Sea),
 			each(m.Things, func(t game.ThingState) thing { return thing(t) })})

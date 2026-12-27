@@ -23,6 +23,9 @@ func (g *Game) Handle(id int, a Action) {
 	}
 	switch a.Kind {
 	case "start", "again":
+		if g.phase == Lobby && id != g.host {
+			return
+		}
 		g.start()
 		return
 	case "character":

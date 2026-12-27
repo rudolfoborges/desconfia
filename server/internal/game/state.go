@@ -14,6 +14,7 @@ type State struct {
 	Lever   int
 	Hands   int
 	Disc    int // quem gira o gramofone, 0 se ninguém
+	Host    int // who can start the match, 0 outside the waiting room
 	Players []PlayerState
 	Peels   []PeelState   // cascas de banana no chão
 	Killer  *KillerState  // nil quando ele não está na casa
@@ -78,6 +79,9 @@ func (g *Game) State() State {
 	}
 	for _, c := range g.peels {
 		s.Peels = append(s.Peels, PeelState{c.Owner, c.At.F, round2(c.At.X), round2(c.At.Z)})
+	}
+	if g.phase == Lobby {
+		s.Host = g.host
 	}
 	if g.phase == Playing {
 		s.Things, s.Sea = g.things(), g.sea()
