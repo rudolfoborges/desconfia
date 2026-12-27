@@ -93,7 +93,7 @@ func TestTheCrownGoesToTheNextMatch(t *testing.T) {
 	if on, _ := crownsOf(g); len(on) != 1 || on[0] != id {
 		t.Fatalf("crown on %v, want %d", on, id)
 	}
-	g.Handle(1, Action{Kind: "again"})
+	replay(g)
 	if on, _ := crownsOf(g); g.Phase() != Playing || len(on) != 1 || on[0] != id {
 		t.Fatalf("crown on %v in the next match", on)
 	}
@@ -102,12 +102,12 @@ func TestTheCrownGoesToTheNextMatch(t *testing.T) {
 	if r := lineOf(g.result.Ranking, id); !r.Crown || r.Crowns != 2 {
 		t.Fatalf("%+v", r)
 	}
-	g.Handle(1, Action{Kind: "again"})
+	replay(g)
 	g.finish(false)
 	if on, killer := crownsOf(g); len(on) != 0 || !killer {
 		t.Fatalf("crown on %v, killer %v", on, killer)
 	}
-	g.Handle(1, Action{Kind: "again"})
+	replay(g)
 	g.killer.state = walking
 	if k := g.State().Killer; k == nil || !k.Crown {
 		t.Fatal("he deserved it and is not wearing it")

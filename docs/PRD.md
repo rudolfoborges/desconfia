@@ -33,7 +33,7 @@ Um terror para jogar com amigos faz rir quando dá a cada um um jeito de apronta
 
 Uma partida dura de 30 a 45 minutos (proposta a testar), tempo para explorar a casa sem virar a noite jogando. O relógio da mansão marca esse tempo: à meia-noite, o crime acontece.
 
-1. Uma pessoa cria a sala, escolhe o cenário e manda o link. A conversa acontece por voz, dentro do próprio jogo. Só quem criou a sala começa a primeira partida, porque sabe quem ainda está para chegar, e os outros leem por quem esperam (decidido em 27/12/2026). O lugar dessa pessoa fica guardado por 2 minutos quando ela cai, porque o celular corta a ligação de quem vai ao WhatsApp mandar o link. Depois disso, o jogo sorteia outra. No fim da partida, qualquer pessoa joga de novo.
+1. Uma pessoa cria a sala e manda o link. A conversa acontece por voz, dentro do próprio jogo, e o grupo combina [no saguão](#escolher-o-cenário-no-saguão) onde vai jogar. Só quem criou a sala escolhe o cenário e começa as partidas, porque sabe quem ainda está para chegar, e os outros leem por quem esperam (decidido em 27/12/2026). O lugar dessa pessoa fica guardado por 2 minutos quando ela cai, porque o celular corta a ligação de quem vai ao WhatsApp mandar o link. Depois disso, o jogo sorteia outra. No fim da partida, todos voltam para o saguão.
 2. Com 4 pessoas ou mais, o jogo sorteia um sabotador em segredo. Só ele sabe quem é.
 3. A mansão fica livre para explorar, e o grupo pode se espalhar. Alguns cômodos continuam trancados até outro enigma ser resolvido.
 4. Cada enigma resolvido vira um checkpoint: libera pistas sobre o crime e abre caminho para o próximo. Quem pega uma pista lê sozinho e conta ao grupo por voz.
@@ -127,7 +127,7 @@ Os detalhes abaixo são proposta.
 
 Está decidido que o grupo escolhe em que cenário vai jogar. Hoje são três: a mansão, o hotel na neve e o cruzeiro. Os detalhes abaixo são proposta.
 
-- **Quem cria a sala escolhe.** O link já leva todo mundo para o cenário certo. A pergunta fica na tela inicial, com uma foto de cada lugar.
+- **Quem cria a sala escolhe**, [no saguão](#escolher-o-cenário-no-saguão), com todos vendo. O grupo troca de cenário sem sair da sala.
 - **O que muda:** lugar, enigmas, mistério, decoração e música.
 - **Cenário novo traz enigmas novos** (decidido em 27/12/2026). RB jogou o navio, encontrou as velas da mansão e já sabia resolver. Trocar só o objeto não conta: se quem jogou outro cenário já sabe o que fazer, o enigma é repetido. O hotel é anterior à regra e fica como está.
 - **O que fica igual:** personagens, controles, apagão, esconderijos, sabotador e ranking. Quem aprendeu a jogar em um cenário já sabe jogar nos outros.
@@ -193,7 +193,7 @@ RB quer um jogo mais competitivo e escolheu estas três ideias em 27/12/2026, en
 
 ### Escolher o cenário no saguão
 
-RB pediu para a escolha do cenário sair da tela inicial e ir para dentro da sala (decidido em 27/12/2026). Entra na mesma versão do hospital; até lá, o cenário continua sendo escolhido na tela inicial.
+RB pediu para a escolha do cenário sair da tela inicial e ir para dentro da sala (decidido em 27/12/2026). Está construído no branch `hospital` e entra no ar na mesma versão dele; até lá, no jogo publicado, o cenário continua sendo escolhido na tela inicial.
 
 - **A sala nasce sem cenário.** Na tela inicial, a pessoa só digita o nome e cria a sala ou entra em uma.
 - **Todos veem os cenários no saguão** e discutem por voz qual vai ser.
@@ -202,12 +202,13 @@ RB pediu para a escolha do cenário sair da tela inicial e ir para dentro da sal
 
 Os detalhes são proposta:
 
-- **A escolha aparece para todos na hora**, e dá para trocar até começar. Sem cenário escolhido, o botão de começar fica apagado.
+- **A escolha aparece para todos na hora**, e dá para trocar até começar. Sem cenário escolhido, o botão de começar fica apagado. Os outros podem tocar em um cenário para ler sobre ele, sem mudar a escolha. A música do saguão é a do lugar escolhido.
 - **Cada cenário mostra uma foto, uma frase e quantas histórias dele o grupo já jogou.** Isso ajuda a decidir sem contar nada do enredo.
-- **Quem escolhe também começa, em todas as partidas.** Hoje, da segunda em diante, qualquer pessoa toca em "Jogar de novo". Esse botão vira "Voltar para o saguão".
-- **Ninguém perde o ranking.** Cada pessoa volta quando terminar de ler o dela.
+- **Quem escolhe também começa, em todas as partidas.** No fim, o botão é "Voltar para o saguão".
+- **Ninguém perde o ranking.** Cada pessoa volta quando terminar de ler o dela, e a lista do saguão diz quem ainda está lendo. Dá para começar sem esperar, para uma pessoa distraída não prender o grupo.
 - **Coroas, personagens e a conta da sala continuam** de um cenário para o outro.
-- **O saguão é um lugar pequeno e só dele**, com um cartaz de cada cenário. A casa é montada só quando a partida começa, atrás de uma cortina que leva cerca de 1 segundo no Mac. Falta medir no celular.
+- **O saguão é a entrada de um teatro antigo**, com um cartaz de cada cenário em volta de lâmpadas. O escolhido acende, e os outros apagam. O assassino vende os ingressos, na bilheteria "só ida". Quem escolhe também pode tocar no cartaz.
+- **A casa é montada só quando a partida começa**, atrás de uma cortina com uma piada. No Mac, a casa fica pronta em menos de 1 segundo, e a cortina espera um pouco mais, para dar tempo de ler. Falta medir no celular.
 
 ### Enredos
 
@@ -408,7 +409,6 @@ A nevasca fechou a estrada, o telefone de fora está mudo, e ninguém pode ir em
 - **O elevador é a novidade.** Ele leva até 4 pessoas; com mais gente, apita excesso de peso e não sai do lugar até alguém descer. Demora 3 segundos por andar, e a casa toda ouve a campainha. No apagão, para no andar mais perto, abre a porta e só volta com a luz.
 - **A escada continua existindo**, para ninguém ficar sem saída. O elevador só desce ao serviço depois que a porta de lá abrir.
 - **Esconderijos de hotel:** o cesto da lavanderia, o carrinho de malas, os casacos da sala de esqui, o freezer e as camas desarrumadas.
-- **Quem cria a sala escolhe o cenário** na tela inicial, e o link leva todo mundo para o lugar certo.
 - **O hotel tem quatro enredos só dele** (decidido). Quem nunca jogou no hotel começa pelo *Check-out definitivo*, em que todos os enigmas são novos. Os outros três misturam enigmas novos com alguns da mansão que mudam de cara, de lugar e de história.
 
 | Enredo | História | Enigmas, na ordem |

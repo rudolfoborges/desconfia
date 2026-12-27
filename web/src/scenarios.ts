@@ -80,6 +80,8 @@ export interface Scenery {
   dress(view: HouseView): void
   /** Only for a place that sails: moves what is around it, at every frame. */
   sail?(dt: number, swell: Swell, eye: Vector3): void
+  /** Lets go of what it still holds, when the group leaves. */
+  strike?(): void
   nooks: Record<string, Nook>
   /** O nome de cada cômodo com esconderijo. A voz que anuncia cada um é a fala `lugar-<chave>` de lines.json. */
   rooms: Record<string, string>

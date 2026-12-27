@@ -134,7 +134,8 @@ export class People {
     return this.mates.get(id)?.doll.root.position
   }
 
-  draw(dt: number, phase: State['phase'], you: number, plan: Plan, look: Scenery, sees: (f: number) => boolean) {
+  /** `seats` are for the lobby and for the party at the end; the rest is for the match, inside a house. */
+  draw(dt: number, phase: State['phase'], you: number, seats: Scenery['lobby']['seats'], sees: (f: number) => boolean, plan?: Plan, look?: Scenery) {
     let i = 0
     let veiled = false
     this.float(dt, you, sees)
@@ -144,10 +145,10 @@ export class People {
       if (phase !== 'playing') {
         // Fora da partida, todo mundo se reúne no hall; no fim, dança.
         if (mate.doll instanceof Guest) mate.doll.dress(emptyHands, '', phase === 'over' && p.bell)
-        const [x, z] = look.lobby.seats[i++ % look.lobby.seats.length]
+        const [x, z] = seats[i++ % seats.length]
         const moved = towards(mate.doll.root, x, z, -0.35, dt)
         mate.lift.position.y = 0
-        mate.lift.visible = p.on
+        mate.lift.visible = p.on && !!p.reading === (phase === 'over') // some are still at the party, and some have left
         mate.tag.scale.set(1.5, 0.28, 1)
         mate.eyes.visible = false
         mate.doll.root.visible = true
@@ -157,7 +158,7 @@ export class People {
       const seen = id !== you && !p.hide && !p.closet && sees(p.f)
       mate.lift.visible = seen
       mate.eyes.visible = id !== you && !!p.hide && sees(p.f)
-      if (mate.eyes.visible) this.peek(mate, plan, look)
+      if (mate.eyes.visible) this.peek(mate, plan!, look!)
       if (mate.doll instanceof Guest) {
         mate.doll.dress(p, p.soup, p.bell, p.ill)
         mate.tag.position.y = mate.top + mate.doll.tall
@@ -166,7 +167,7 @@ export class People {
       if (!seen) continue
       const moved = towards(mate.doll.root, p.x, p.z, p.yaw, dt)
       const { x, z } = mate.doll.root.position
-      mate.lift.position.y += (plan.height({ x, z, f: p.f }) - mate.lift.position.y) * Math.min(1, dt * 16)
+      mate.lift.position.y += (plan!.height({ x, z, f: p.f }) - mate.lift.position.y) * Math.min(1, dt * 16)
       // De perto, o nome encolhe para não tapar a tela.
       const away = Math.hypot(mate.doll.root.position.x - camera.position.x, mate.doll.root.position.z - camera.position.z)
       const near = Math.min(1, Math.max(0.3, away / 3.5))

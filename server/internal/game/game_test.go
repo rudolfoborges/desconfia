@@ -418,11 +418,10 @@ func eachScenario(t *testing.T, check func(*testing.T, Scenario)) {
 }
 
 func TestScenarioChoice(t *testing.T) {
-	if s, ok := FindScenario(""); !ok || s.ID != "mansao" {
-		t.Errorf("padrão: %q, %v", s.ID, ok)
-	}
-	if _, ok := FindScenario("lua"); ok {
-		t.Error("achou um cenário que não existe")
+	for _, id := range []string{"", "lua"} {
+		if _, ok := FindScenario(id); ok {
+			t.Errorf("achou o cenário %q, que não existe", id)
+		}
 	}
 	seen := map[string]bool{}
 	for _, s := range Scenarios {
@@ -514,7 +513,7 @@ func TestPlayAgainResets(t *testing.T) {
 	code := g.mystery.code + symbolCode(g)
 	g.player(1).caught = 3
 	g.finish(false)
-	g.Handle(2, Action{Kind: "again"})
+	replay(g)
 	if g.Phase() != Playing || g.Round() != 2 || g.player(1).caught != 0 || g.left != Default.Duration {
 		t.Fatal("a partida nova não começou limpa")
 	}

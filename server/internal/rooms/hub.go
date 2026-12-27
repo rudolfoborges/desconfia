@@ -43,10 +43,10 @@ func NewHub(cfg game.Config, store Store) *Hub {
 	return &Hub{cfg: cfg, store: store, rooms: map[string]*room{}}
 }
 
-// Create abre uma sala e devolve o código dela. Sem cenário, vale o padrão.
+// Create abre uma sala e devolve o código dela. Sem cenário, o grupo escolhe lá dentro.
 func (h *Hub) Create(scenario string) (string, error) {
 	s, ok := game.FindScenario(scenario)
-	if !ok {
+	if !ok && scenario != "" {
 		return "", ErrScenario
 	}
 	h.mu.Lock()

@@ -23,7 +23,7 @@ func TestSaboteurChanges(t *testing.T) {
 		seen[g.saboteur] = true
 		g.finish(false)
 		g.telling = 0
-		g.Handle(1, Action{Kind: "again"})
+		replay(g)
 	}
 	if len(seen) != 4 {
 		t.Fatalf("o sorteio só passou por %v", seen)

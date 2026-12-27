@@ -58,14 +58,17 @@ func (g *Game) Remember(id int, plays map[string]int) {
 	if p == nil {
 		return
 	}
+	defer g.tellVenues()
 	p.plays = nil
 	if plays == nil {
 		return
 	}
 	p.plays = map[string]int{}
-	for _, plot := range g.scenario.Plots {
-		if n := plays[plot.ID]; n > 0 {
-			p.plays[plot.ID] = min(n, manyPlays)
+	for _, s := range Scenarios { // of every place, because the next match may be in another one
+		for _, plot := range s.Plots {
+			if n := plays[plot.ID]; n > 0 {
+				p.plays[plot.ID] = min(n, manyPlays)
+			}
 		}
 	}
 }

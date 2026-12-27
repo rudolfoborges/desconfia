@@ -153,6 +153,17 @@ export class Gloom {
     root.add(this.wet, this.back, this.back.target, screens(house))
   }
 
+  /** Everything that is not a piece of the house. The flashlight goes on to the next place, without shadows. */
+  strike() {
+    this.wet.dispose()
+    ;(this.wet.material as THREE.ShaderMaterial).uniforms.spots.value.dispose()
+    for (const g of this.grounds.values()) g.dispose()
+    this.torch.castShadow = false
+    this.torch.shadow.dispose()
+    this.torch.shadow.map = null
+    renderer.shadowMap.enabled = false
+  }
+
   /** One of the few real lights, that goes from lamp to lamp. */
   light() {
     const l = new THREE.SpotLight(0xd6f5e6, 0, 13, 1.25, 0.6, 1.5)

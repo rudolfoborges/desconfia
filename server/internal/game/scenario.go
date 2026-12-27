@@ -39,14 +39,10 @@ func (c Circle) seat(i, of int) Vec {
 	return Vec{c.At.X + c.Radius*math.Sin(turn), c.At.Z + c.Radius*math.Cos(turn), c.At.F}
 }
 
-// Scenarios são os cenários que dá para jogar. O primeiro é o padrão.
+// Scenarios são os cenários que dá para jogar, na ordem em que o saguão mostra.
 var Scenarios = []Scenario{mansion, hotel, cruise, hospital}
 
-// FindScenario devolve o cenário pedido, ou o padrão quando ninguém escolheu.
 func FindScenario(id string) (Scenario, bool) {
-	if id == "" {
-		return Scenarios[0], true
-	}
 	for _, s := range Scenarios {
 		if s.ID == id {
 			return s, true

@@ -12,20 +12,23 @@ type Out struct {
 type Welcome struct {
 	You      int
 	Max      int
+	Phase    Phase // where this person is; in the lobby there may be no house yet
 	Scenario Scenario
 	Plot     Plot
 	House    House
 	Finds    []Object
 	At       Vec
 	Progress Progress
-	End      *End // só quando a pessoa chega depois do fim
+	End      *End // só para quem ainda não leu o ranking
 }
 
 // Start abre uma partida. Finds são os livros, papéis e o mais que foi sorteado.
 type Start struct {
-	Round int
-	Plot  Plot
-	Finds []Object
+	Round    int
+	Scenario string // the group may have moved to another house
+	House    House
+	Plot     Plot
+	Finds    []Object
 }
 
 // Progress é o andamento dos enigmas, que todos veem.
@@ -159,8 +162,8 @@ func (g *Game) welcome(p *player) {
 	// The page starts from nothing, so it needs to be told again.
 	delete(g.toys.Scent.Level, p.id)
 	delete(g.toys.Magnet.Told, p.id)
-	w := Welcome{You: p.id, Max: MaxPlayers, Scenario: g.scenario, Plot: g.plot, House: g.scenario.house, Finds: g.finds, At: p.pos, Progress: g.progress()}
-	if g.phase == Over {
+	w := Welcome{You: p.id, Max: MaxPlayers, Phase: g.phaseOf(p), Scenario: g.scenario, Plot: g.plot, House: g.scenario.house, Finds: g.finds, At: p.pos, Progress: g.progress()}
+	if w.Phase == Over {
 		w.End = &g.result
 	}
 	g.to(p.id, w)

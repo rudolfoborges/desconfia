@@ -17,7 +17,8 @@ var ErrSaved = errors.New("partida guardada em um formato que não dá para cont
 // Leva todos os segredos: nunca vai para o navegador. TestSaveKeepsEverything avisa se faltar um campo.
 type Saved struct {
 	Version  int
-	Scenario string
+	Scenario string // empty until the first match, when nobody picked a place
+	Pick     string // empty in rooms saved before the lobby, which go on in the same place
 	Plot     string // vazio nas salas guardadas antes dos enredos
 	Phase    Phase
 	Round    int
@@ -119,6 +120,7 @@ type SavedPlayer struct {
 	Load                         bool
 	Informed, Spread             int
 	Ail                          Illness
+	Gathered                     bool
 }
 
 type SavedKiller struct {
@@ -143,7 +145,7 @@ type SavedKiller struct {
 func (g *Game) Save() Saved {
 	f, k := g.file, g.killer
 	s := Saved{
-		Version: savedVersion, Scenario: g.scenario.ID, Plot: g.plot.ID, Phase: g.phase, Round: g.round, Left: g.left, NextID: g.nextID, Creator: g.creator, Host: g.host, Result: g.result, Telling: g.telling,
+		Version: savedVersion, Scenario: g.scenario.ID, Pick: g.pick, Plot: g.plot.ID, Phase: g.phase, Round: g.round, Left: g.left, NextID: g.nextID, Creator: g.creator, Host: g.host, Result: g.result, Telling: g.telling,
 		Finds: slices.Clone(g.finds), Pages: savePages(g.mystery.pages), Code: g.mystery.code, RightTime: g.mystery.hands,
 		Guests: slices.Clone(g.mystery.guests), Seats: slices.Clone(g.mystery.seats), Keys: slices.Clone(g.mystery.keys), Recipe: slices.Clone(g.mystery.recipe),
 		Crank: g.band.crank, Tune: slices.Clone(g.band.tune), Played: slices.Clone(g.band.played), Pot: slices.Clone(g.stew.pot), Strewn: maps.Clone(g.stew.strewn),
@@ -175,7 +177,7 @@ func (g *Game) Save() Saved {
 			Bangs: p.bangs, Shocks: p.shocks, Walked: p.walked, Right: p.right,
 			Tricks: p.tricks, Toppled: p.toppled, Giggles: p.giggles, Sips: p.sips, Peel: p.peel,
 			Taste: p.taste, LastTaste: p.last, TasteLeft: p.soup.left, Hic: p.hic, Bell: p.bell, Sharp: p.sharp,
-			Item: p.item, Plays: maps.Clone(p.plays), Tray: p.holding, Sway: p.sway, Rest: p.rest, Broken: p.broken, Burps: p.burps, Mess: p.mess, Load: p.load, Informed: p.informed, Spread: p.spread, Ail: p.ail,
+			Item: p.item, Plays: maps.Clone(p.plays), Tray: p.holding, Sway: p.sway, Rest: p.rest, Broken: p.broken, Burps: p.burps, Mess: p.mess, Load: p.load, Informed: p.informed, Spread: p.spread, Ail: p.ail, Gathered: p.gathered,
 		})
 	}
 	return s
@@ -198,16 +200,19 @@ func Restore(cfg Config, s Saved, rng *rand.Rand) (*Game, error) {
 
 func load(cfg Config, s Saved, rng *rand.Rand) (*Game, error) {
 	scenario, ok := FindScenario(s.Scenario)
-	if !ok || s.Version != savedVersion {
-		return nil, ErrSaved
-	}
-	plot, ok := scenario.plot(s.Plot)
-	if !ok {
+	if !ok && (s.Scenario != "" || s.Phase != Lobby) || s.Version != savedVersion {
 		return nil, ErrSaved
 	}
 	k := s.Killer
 	g := New(cfg, scenario, rng)
-	g.plot = plot
+	if ok {
+		if g.plot, ok = scenario.plot(s.Plot); !ok {
+			return nil, ErrSaved
+		}
+	}
+	if s.Pick != "" {
+		g.pick = s.Pick
+	}
 	g.phase, g.round, g.left, g.nextID, g.result, g.telling = s.Phase, s.Round, s.Left, s.NextID, s.Result, s.Telling
 	if g.creator, g.host = s.Creator, s.Host; g.creator == "" && len(s.Players) > 0 {
 		g.creator = s.Players[0].Token // the first of the list came first
@@ -233,7 +238,7 @@ func load(cfg Config, s Saved, rng *rand.Rand) (*Game, error) {
 			id: p.ID, name: p.Name, character: p.Character, token: p.Token, chose: p.Chose, connected: p.Connected, gone: p.Gone,
 			pos: p.Pos, back: p.Back, yaw: p.Yaw, budget: p.Budget, grace: p.Grace, run: p.Run, fall: p.Fall, loose: p.Loose, hidNow: p.HidNow,
 			hide: p.Hide, closet: p.Closet, panel: p.Panel, watch: p.Watch, draft: p.Draft, still: p.Still, peeked: p.Peeked, lockedPass: p.LockedPass, knows: filled(p.Knows), memos: p.Memos,
-			peel: p.Peel, bell: p.Bell, item: p.Item, load: p.Load, plays: p.Plays, ail: p.Ail, tray: tray{holding: p.Tray, sway: p.Sway, rest: p.Rest}, soup: soup{taste: p.Taste, last: p.LastTaste, left: p.TasteLeft, hic: p.Hic},
+			peel: p.Peel, bell: p.Bell, item: p.Item, load: p.Load, plays: p.Plays, ail: p.Ail, gathered: p.Gathered, tray: tray{holding: p.Tray, sway: p.Sway, rest: p.Rest}, soup: soup{taste: p.Taste, last: p.LastTaste, left: p.TasteLeft, hic: p.Hic},
 			stats: stats{solved: p.Solved, freed: p.Freed, hid: p.Hid, escaped: p.Escaped, caught: p.Caught, cuckoo: p.Cuckoo, pages: p.Pages, falls: p.Falls,
 				bangs: p.Bangs, shocks: p.Shocks, walked: p.Walked, right: p.Right,
 				tricks: p.Tricks, toppled: p.Toppled, giggles: p.Giggles, sips: p.Sips, sharp: p.Sharp, broken: p.Broken, burps: p.Burps, mess: p.Mess, informed: p.Informed, spread: p.Spread},

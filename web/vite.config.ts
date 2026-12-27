@@ -7,7 +7,7 @@ const server = 'http://localhost:8080'
 const assets = Object.fromEntries(['audio', 'img', 'models'].flatMap((dir) => {
   const folder = new URL(`public/${dir}/`, import.meta.url)
   return readdirSync(folder)
-    .filter((file) => !file.startsWith('.') && !/^(capa|entrada|espia)/.test(file))
+    .filter((file) => !file.startsWith('.') && !/^(capa\.|convite\.|entrada|espia)/.test(file))
     .map((file) => [`/${dir}/${file}`, statSync(new URL(file, folder)).size])
 }))
 

@@ -23,9 +23,30 @@ camera.add(torch, torch.target)
 scene.add(camera)
 
 /** Colder and closer, for a place without much light. */
-export function darken() {
-  ;(scene.background as THREE.Color).set(0x070b0d)
-  scene.fog = new THREE.FogExp2(0x0a1214, 0.055)
+export function darken(on: boolean) {
+  ;(scene.background as THREE.Color).set(on ? 0x070b0d : 0x140d1a)
+  const fog = scene.fog as THREE.FogExp2
+  fog.color.set(on ? 0x0a1214 : 0x1d1426)
+  fog.density = on ? 0.055 : 0.04
+}
+
+/** Gives back what a set takes in the graphics card. What is shared with others goes there again when somebody draws it. */
+export function strike(...sets: THREE.Object3D[]) {
+  const textures = new Set<THREE.Texture>()
+  for (const set of sets) {
+    set.removeFromParent()
+    set.traverse((o) => {
+      if (o instanceof THREE.InstancedMesh || o instanceof THREE.Light) o.dispose()
+      const { geometry, material } = o as Partial<THREE.Mesh>
+      geometry?.dispose()
+      for (const m of [material ?? []].flat()) {
+        for (const v of Object.values(m)) if (v instanceof THREE.Texture) textures.add(v)
+      }
+    })
+    set.clear() // the renderer remembers the last lights, and through them it would hold the whole set
+  }
+  renderer.renderLists.dispose()
+  for (const t of textures) t.dispose()
 }
 
 let covered = 0

@@ -54,7 +54,8 @@ type Game struct {
 	players []*player
 	nextID  int
 	creator string // the token of whoever created the room
-	host    int    // who can start a match, 0 with nobody here
+	host    int    // who picks the place and starts the match, 0 with nobody here
+	pick    string // the scenario of the next match, empty until the host picks one
 
 	mystery  Mystery
 	file     caseFile
@@ -81,16 +82,25 @@ type Game struct {
 	out []Out
 }
 
+// New opens a room. Without a scenario, the group still has to pick one.
 func New(cfg Config, s Scenario, rng *rand.Rand) *Game {
-	return &Game{cfg: cfg, rng: rng, scenario: s, plot: s.Plots[0], house: s.house, base: s.house, stew: newStew(), toys: newToys(), done: newProgress(), phase: Lobby, left: cfg.Duration}
+	g := &Game{cfg: cfg, rng: rng, pick: s.ID, stew: newStew(), toys: newToys(), done: newProgress(), phase: Lobby, left: cfg.Duration}
+	if s.ID != "" {
+		g.moveTo(s)
+	}
+	return g
 }
 
 func (g *Game) Phase() Phase { return g.phase }
 func (g *Game) Round() int   { return g.round }
 
 func (g *Game) start() {
-	if g.phase == Playing || g.Connected() < MinPlayers {
+	next, picked := FindScenario(g.pick)
+	if g.phase == Playing || g.Connected() < MinPlayers || !picked {
 		return
+	}
+	if next.ID != g.scenario.ID {
+		g.moveTo(next)
 	}
 	for g.evict(0) {
 	}
@@ -123,7 +133,7 @@ func (g *Game) start() {
 		*p = player{id: p.id, name: p.name, character: p.character, chose: p.chose, token: p.token, connected: true, knows: map[string]bool{}, plays: p.plays, pos: g.scenario.spawns[i%len(g.scenario.spawns)]}
 	}
 	g.setHouse()
-	g.all(Start{Round: g.round, Plot: g.plot, Finds: g.finds})
+	g.all(Start{Round: g.round, Scenario: g.scenario.ID, House: g.scenario.house, Plot: g.plot, Finds: g.finds})
 	g.all(g.progress())
 	g.tellCase()
 	for _, p := range g.players {
@@ -159,6 +169,7 @@ func (g *Game) finish(won bool) {
 	g.result.King = g.crowns.Killer
 	g.telling = tellTime(g.result)
 	g.all(g.result)
+	g.tellVenues()
 }
 
 // Tick avança a partida em dt segundos.
@@ -176,6 +187,7 @@ func (g *Game) Tick(dt float64) {
 	if g.phase != Playing {
 		g.telling = math.Max(0, g.telling-dt)
 		g.evict(idleTimeout)
+		g.regroup()
 		g.findHost()
 		return
 	}

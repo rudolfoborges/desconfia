@@ -22,11 +22,16 @@ func (g *Game) Handle(id int, a Action) {
 		return
 	}
 	switch a.Kind {
-	case "start", "again":
-		if g.phase == Lobby && id != g.host || g.telling > 0 {
-			return
+	case "start":
+		if id == g.host && g.telling == 0 {
+			g.start()
 		}
-		g.start()
+		return
+	case "choose":
+		g.choose(p, a.ID)
+		return
+	case "back", "again": // "again" comes from pages older than the lobby, where anybody could start the next match
+		g.comeBack(p)
 		return
 	case "character":
 		g.pickCharacter(p, a.ID)

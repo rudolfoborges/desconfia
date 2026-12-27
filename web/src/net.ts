@@ -4,8 +4,8 @@ import type { Incoming } from './types'
 const api: string = import.meta.env.VITE_API ?? ''
 const socket = api ? api.replace(/^http/, 'ws') : `${location.protocol === 'https:' ? 'wss' : 'ws'}://${location.host}`
 
-export async function createRoom(scenario: string): Promise<string> {
-  const res = await fetch(`${api}/api/rooms?cenario=${scenario}`, { method: 'POST' })
+export async function createRoom(): Promise<string> {
+  const res = await fetch(`${api}/api/rooms`, { method: 'POST' })
   if (!res.ok) throw new Error('O servidor está cheio. Tente de novo daqui a pouco.')
   return (await res.json()).code
 }

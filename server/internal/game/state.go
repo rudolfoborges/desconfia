@@ -14,7 +14,7 @@ type State struct {
 	Lever   int
 	Hands   int
 	Disc    int // quem gira o gramofone, 0 se ninguém
-	Host    int // who can start the match, 0 outside the waiting room
+	Host    int // who picks the place and starts the match, 0 during one
 	Players []PlayerState
 	Peels   []PeelState   // cascas de banana no chão
 	Killer  *KillerState  // nil quando ele não está na casa
@@ -47,6 +47,7 @@ type PlayerState struct {
 	Crown     bool   // won the last match
 	Sheet     bool   // goes around under the ghost sheet
 	Ill       string // the disease this person has, or empty
+	Reading   bool   // still at the ranking, while the others may be in the lobby
 }
 
 // MeetingState diz quanto falta da reunião e quem já votou, sem dizer em quem.
@@ -81,12 +82,12 @@ func (g *Game) State() State {
 	}
 	for _, p := range g.players {
 		s.Players = append(s.Players, PlayerState{p.id, p.name, p.character, p.chose, p.connected, p.pos.F, round2(p.pos.X), round2(p.pos.Z),
-			round2(p.yaw), p.run, p.fall, p.hide, p.closet, p.peel, p.taste, p.bell, p.item, p.holding, round2(p.sway), p.load, p.open(), g.crowned(p), g.covered(p), p.ail.Kind})
+			round2(p.yaw), p.run, p.fall, p.hide, p.closet, p.peel, p.taste, p.bell, p.item, p.holding, round2(p.sway), p.load, p.open(), g.crowned(p), g.covered(p), p.ail.Kind, g.phase == Over && !p.gathered})
 	}
 	for _, c := range g.peels {
 		s.Peels = append(s.Peels, PeelState{c.Owner, c.At.F, round2(c.At.X), round2(c.At.Z)})
 	}
-	if g.phase == Lobby {
+	if g.phase != Playing {
 		s.Host = g.host
 	}
 	if g.phase == Playing {

@@ -27,10 +27,8 @@ func pass(g *Game, seconds int) {
 
 func TestOnlyWhoCreatedTheRoomStarts(t *testing.T) {
 	g := hallWith(t, "Ana", "Bia", "Caio")
-	for _, kind := range []string{"start", "again"} {
-		if g.Handle(2, Action{Kind: kind}); g.Phase() != Lobby {
-			t.Fatalf("a guest started the match with %q", kind)
-		}
+	if g.Handle(2, Action{Kind: "start"}); g.Phase() != Lobby {
+		t.Fatal("a guest started the match")
 	}
 	if g.State().Host != 1 {
 		t.Fatalf("host %d", g.State().Host)
@@ -39,11 +37,16 @@ func TestOnlyWhoCreatedTheRoomStarts(t *testing.T) {
 		t.Fatal("the host could not start")
 	}
 	g.finish(false)
-	if g.Tick(1); g.State().Host != 0 {
-		t.Fatal("there is a host after the first match")
+	if g.Tick(1); g.State().Host != 1 {
+		t.Fatalf("host %d after the first match", g.State().Host)
 	}
-	if g.Handle(3, Action{Kind: "again"}); g.Phase() != Playing {
-		t.Fatal("a guest could not play again")
+	for _, kind := range []string{"start", "again"} { // "again" is what an old page sends
+		if g.Handle(3, Action{Kind: kind}); g.Phase() == Playing {
+			t.Fatalf("a guest started the second match with %q", kind)
+		}
+	}
+	if g.Handle(1, Action{Kind: "start"}); g.Phase() != Playing {
+		t.Fatal("the host could not start the second match")
 	}
 }
 

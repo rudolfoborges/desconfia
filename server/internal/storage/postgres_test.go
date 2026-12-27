@@ -31,7 +31,7 @@ func TestRoomGoesToTheDatabaseAndBack(t *testing.T) {
 	fresh.Take(t.Context(), code) // sobra de um teste que parou no meio
 	fresh.Delete(t.Context(), code)
 
-	s, _ := game.FindScenario("")
+	s, _ := game.FindScenario("mansao")
 	g := game.New(game.Default, s, rand.New(rand.NewPCG(1, 2)))
 	g.Join("Ana \x00d'Água", strings.Repeat("a", 16))
 	g.Join("Bia", strings.Repeat("b", 16))

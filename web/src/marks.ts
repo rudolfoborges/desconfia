@@ -2,7 +2,7 @@ import * as THREE from 'three'
 import { characterOf } from './characters'
 import { nameTag } from './models'
 import type { Plan } from './plan'
-import { scene } from './stage'
+import { scene, strike } from './stage'
 import type { PlayerState, Spot, State } from './types'
 
 // Avisos que atravessam parede: o que alguém apontou e os esconderijos que valem no apagão.
@@ -67,6 +67,11 @@ export class HideMarks {
       this.marks.set(o.id, { at: o, g, stone })
       scene.add(g)
     }
+  }
+
+  strike() {
+    strike(...[...this.marks.values()].map((m) => m.g))
+    this.marks.clear()
   }
 
   draw(dt: number, s: State, me: Spot) {

@@ -11,38 +11,9 @@ import { illnesses } from './outbreak'
 import type { Place } from './scenarios'
 import { tornNames, tornPiece } from './torn'
 import { toyCards, type PanelText, type ToyCard } from './toys'
-import type { End, House, Kind, MeetingState, PlayerState, Puzzle, PuzzleState, Show, Tally, Thing, ThingState, Toy, Wires } from './types'
-
-/** Os lugares em que dá para jogar, pelo id do cenário. O retrato é web/public/img/capa-<id>.webp. */
-const venues: [string, string][] = [['mansao', 'Mansão'], ['hotel', 'Hotel'], ['cruise', 'Cruzeiro'], ['hospital', 'Hospital']]
-
-/** Quem cria a sala escolhe o lugar; o mistério, o jogo sorteia. */
-function placePicker(tap: () => void) {
-  const saved = localStorage.getItem('desconfia:lugar')
-  let chosen = venues.some(([id]) => id === saved) ? saved! : venues[0][0]
-  const card = el('div', 'venues', ...venues.map(([id, name]) => {
-    const img = el('img')
-    img.src = `/img/capa-${id}.webp`
-    img.alt = ''
-    img.draggable = false
-    const b = button('', 'venue', () => {
-      tap()
-      chosen = id
-      localStorage.setItem('desconfia:lugar', id)
-      paint()
-    })
-    b.dataset.id = id
-    b.append(img, el('b', '', name))
-    return b
-  }))
-  const paint = () => {
-    for (const b of card.children) b.setAttribute('aria-pressed', String((b as HTMLElement).dataset.id === chosen))
-  }
-  card.setAttribute('role', 'group')
-  card.setAttribute('aria-label', 'Onde jogar')
-  paint()
-  return { card, chosen: () => chosen }
-}
+import type { End, House, Kind, MeetingState, PlayerState, Puzzle, PuzzleState, Show, Tally, Thing, ThingState, Toy, Venues, Wires } from './types'
+import { plays } from './net'
+import { venues } from './venues'
 
 /** O que o assassino resmunga enquanto a casa carrega. */
 const excuses = [
@@ -139,11 +110,14 @@ export interface Shelter {
 export interface UiActions {
   /** The view turns, by a drag in px. */
   look(dx: number, dy: number): void
-  create(name: string, scenario: string): void
+  create(name: string): void
   join(name: string, code: string): void
   start(): void
   character(id: string): void
-  again(): void
+  /** Where the next match is. Only the host is listened to. */
+  choose(id: string): void
+  /** From the ranking to the lobby. */
+  back(): void
   /** Liga ou desliga tudo, até as pessoas. */
   sound(): void
   /** Liga ou desliga só a música. */
@@ -223,8 +197,6 @@ export class Ui {
   private discPanel?: DiscCard
   private pianoPanel?: PianoCard
   private toyPanel?: ToyCard
-  /** O lugar da sala, no meio de uma frase. */
-  private inside = 'na mansão'
   /** A ordem em que a pessoa deixou os convidados, para não refazer tudo a cada visita. */
   private seating: number[] = []
   private mates = el('ul', 'mates')
@@ -270,6 +242,9 @@ export class Ui {
   private lobbyList?: HTMLElement
   private lobbyStart?: HTMLButtonElement
   private cast?: { buttons: Map<string, HTMLButtonElement>; trait: HTMLElement }
+  private bill?: { cards: Map<string, HTMLButtonElement>; note: HTMLElement }
+  /** The place somebody who is not the host is reading about. */
+  private peeked = ''
   private clockFace?: { hour: SVGElement; minute: SVGElement; status: HTMLElement }
   private captionTimer = 0
   private alertTimer = 0
@@ -487,8 +462,7 @@ export class Ui {
         if (n && !c) error.textContent = 'O código da sala tem 5 letras. O link do convite também serve.'
         else if (n) this.actions.join(n, c)
       })
-      const place = placePicker(() => this.actions.tap())
-      form.append(place.card, create, el('div', 'or join', el('span', '', 'Já tem uma sala?'), room, enter))
+      form.append(create, el('div', 'or join', el('span', '', 'Já tem uma sala?'), room, enter))
       form.addEventListener('submit', (e) => {
         e.preventDefault()
         if (document.activeElement === room && room.value) {
@@ -496,7 +470,7 @@ export class Ui {
           return
         }
         const n = ready()
-        if (n) this.actions.create(n, place.chosen())
+        if (n) this.actions.create(n)
       })
     }
     form.append(error)
@@ -569,6 +543,7 @@ export class Ui {
   }
 
   lobby(code: string, max: number) {
+    this.caption.textContent = '' // of the match that ended
     document.body.dataset.screen = 'lobby'
     this.closePanel(false)
     const link = `${location.origin}/s/${code}`
@@ -576,7 +551,7 @@ export class Ui {
     const copy = button('Convidar', 'quiet', async () => {
       try {
         if (isTouch && navigator.share) {
-          await navigator.share({ title: '(Des)Confia', text: `Entra ${this.inside} comigo:`, url: link })
+          await navigator.share({ title: '(Des)Confia', text: 'Vem jogar comigo. Alguém morre à meia-noite:', url: link })
           return
         }
         await navigator.clipboard.writeText(link)
@@ -585,6 +560,7 @@ export class Ui {
       } catch (e) {
         if ((e as Error).name === 'AbortError') return
         // Sem https o navegador não deixa copiar: seleciona o link para copiar à mão.
+        shown.classList.add('by-hand')
         getSelection()?.selectAllChildren(shown)
         copy.textContent = 'Copie o link ao lado'
       }
@@ -609,36 +585,91 @@ export class Ui {
     const cast = el('div', 'cast', ...buttons.values())
     cast.setAttribute('role', 'group')
     cast.setAttribute('aria-label', 'Escolha o seu personagem')
+    const cards = new Map(Object.entries(venues).map(([id, { name }]) => {
+      const img = el('img')
+      img.src = image(`capa-${id}`).src
+      img.alt = ''
+      img.draggable = false
+      const b = button('', 'venue', () => this.touchVenue(id))
+      b.append(img, el('b', '', name), el('span', 'stories'))
+      return [id, b]
+    }))
+    const note = el('p', 'trait')
+    note.setAttribute('aria-live', 'polite')
+    this.bill = { cards, note }
+    this.peeked = ''
+    const bill = el('div', 'venues', ...cards.values())
+    bill.setAttribute('role', 'group')
+    bill.setAttribute('aria-label', 'Onde jogar')
+    // Open for whoever has never played on this device, if it does not cover the posters.
+    const how = el('div', `how ${innerHeight < 560 || Object.keys(plays()).length ? '' : 'on'}`, controls())
+    const learn = button('Como se joga', 'quiet', () => learn.setAttribute('aria-expanded', String(how.classList.toggle('on'))))
+    learn.setAttribute('aria-expanded', String(how.classList.contains('on')))
+    how.append(learn)
     this.lobbyStart = button('', 'primary', () => this.actions.start())
     this.lobbyMic = button(this.micButton.textContent!, `quiet ${this.micButton.classList.contains('live') ? 'live' : ''}`, () => this.actions.mic())
     this.screen.replaceChildren(el('div', 'lobby',
-      el('h2', '', `Sala ${code}`),
-      el('div', 'invite', shown, copy),
+      el('div', 'invite', el('h2', '', `Sala ${code}`), shown, copy),
+      el('div', 'pick', bill, note),
       el('div', 'pick', cast, trait),
       this.lobbyList,
       el('div', 'go', this.lobbyStart, this.lobbyMic, ...this.audioPair('quiet')),
-      controls(),
-      el('p', 'small', `Cabem até ${max} pessoas. Quanto mais gente, mais desconfiança.`)))
+      el('p', 'small', `Cabem até ${max} pessoas. Quanto mais gente, mais desconfiança.`)), how)
   }
 
-  updateLobby(players: PlayerState[], you: number, host?: number) {
+  updateLobby(players: PlayerState[], you: number, host: number | undefined, bill: Venues) {
     if (!this.lobbyList || !this.lobbyStart) return
-    // Only the host starts. The others read whom they are waiting for.
+    // Only the host picks and starts. The others argue, and read whom they are waiting for.
     const boss = players.find((p) => p.id === host)
-    const mine = !boss || boss.id === you
+    const mine = boss?.id === you
     const enough = players.filter((p) => p.on).length >= 2
-    this.lobbyStart.disabled = !mine || !enough
-    this.lobbyStart.textContent = !mine ? `Esperando ${boss.name}` : enough ? 'Começar partida' : 'Falta mais uma pessoa'
-    const key = host + players.map((p) => `${p.id}${p.on}${p.name}${p.character}${p.chose}${p.crown}`).join()
+    this.lobbyStart.disabled = !mine || !enough || !bill.pick
+    this.lobbyStart.textContent = !mine ? `Esperando ${boss?.name ?? 'alguém'}` : !bill.pick ? 'Escolha o lugar' : enough ? 'Começar partida' : 'Falta mais uma pessoa'
+    const key = host + players.map((p) => `${p.id}${p.on}${p.name}${p.character}${p.chose}${p.crown}${p.reading}`).join() + JSON.stringify(bill) + this.peeked
     if (this.lobbyList.dataset.key !== key) {
       this.paintCast(players, you)
+      this.paintBill(bill, mine ? '' : (boss?.name ?? 'Alguém'))
       this.lobbyList.dataset.key = key
       this.lobbyList.replaceChildren(...players.map((p) => {
-        const li = el('li', p.on ? '' : 'away', p.name, p.crown && crownIcon(), p.id === you && el('small', '', 'você'), p.id === host && el('small', '', 'começa a partida'), !p.on && el('small', '', 'caiu'))
+        const li = el('li', p.on ? '' : 'away', p.name, p.crown && crownIcon(), p.id === you && el('small', '', 'você'), p.id === host && el('small', '', 'escolhe e começa'), !p.on ? el('small', '', 'caiu') : p.reading && el('small', '', 'lendo o ranking'))
         li.style.setProperty('--tint', characterOf(p.character).tint)
         return li
       }))
     }
+  }
+
+  /** On the card or on the poster. For the host it is the choice; for the others, a look. */
+  touchVenue(id: string) {
+    this.actions.tap()
+    this.peeked = id
+    this.actions.choose(id)
+  }
+
+  /** `boss` is empty for the host. */
+  private paintBill({ pick, list }: Venues, boss: string) {
+    const { cards, note } = this.bill!
+    // A new choice is news for everybody, also for who was reading about another place.
+    if (!boss || (pick && cards.get(pick)?.getAttribute('aria-pressed') !== 'true')) this.peeked = ''
+    for (const [id, b] of cards) {
+      const it = list.find((v) => v.id === id)
+      b.hidden = !it
+      if (!it) continue
+      const played = it.played ? `${it.played} de ${it.total} histórias já jogadas` : `${it.total} histórias novas`
+      b.setAttribute('aria-pressed', String(id === pick))
+      b.setAttribute('aria-label', `${venues[id].name}, ${played}`)
+      b.title = played
+      b.classList.toggle('peeked', id === this.peeked)
+      b.lastElementChild!.replaceChildren(...Array.from({ length: it.total }, (_, i) => el('i', i < it.played ? 'used' : '')))
+    }
+    const shown = list.find((v) => v.id === (this.peeked || pick))
+    if (!shown || !venues[shown.id]) {
+      note.replaceChildren(boss ? `${boss} escolhe onde jogar. Dê o seu palpite!` : 'Escolha onde jogar. O resto do grupo só dá palpite.')
+      return
+    }
+    const { name, pitch } = venues[shown.id]
+    const left = shown.total - shown.played
+    const news = !left ? 'Já jogaram tudo, mas o culpado muda.' : !shown.played ? '' : left === 1 ? 'Falta 1 história nova.' : `Faltam ${left} histórias novas.`
+    note.replaceChildren(el('strong', '', `${name}. `), `${pitch} ${news}`, boss && shown.id !== pick ? ` Quem escolhe é ${boss}.` : '')
   }
 
   private paintCast(players: PlayerState[], you: number) {
@@ -721,8 +752,7 @@ export class Ui {
     if (this.case) this.openPanel('carta', letterCard(this.case, { ...this.caseActions, close: () => this.closePanel() }))
   }
 
-  setHouse(house: House, places: Place[], inside: string) {
-    this.inside = inside
+  setHouse(house: House, places: Place[]) {
     this.map.setHouse(house, places)
   }
 
@@ -1283,16 +1313,16 @@ export class Ui {
     const guilty = e.saboteur > 0 && el('p', 'reveal', reveal)
     const nobody = e.king && el('p', 'small', 'Ninguém mereceu a coroa. O assassino ficou com ela.')
     for (const p of [guilty, nobody]) if (p) p.classList.add('untold')
-    // Another match only after everything is told, or one hurried finger would erase the end for the whole group.
-    const again = button('Jogar de novo', 'primary', () => this.actions.again())
-    again.disabled = true
+    // Only after everything is told, or a hurried finger would miss who the saboteur was.
+    const back = button('Voltar para o saguão', 'primary', () => this.actions.back())
+    back.disabled = true
     const list = rankingList(e, you, {
       still,
       fell,
       done: () => {
-        again.disabled = false
-        again.dataset.focus = ''
-        if (again.isConnected) again.focus({ preventScroll: true })
+        back.disabled = false
+        back.dataset.focus = ''
+        if (back.isConnected) back.focus({ preventScroll: true })
         for (const p of [guilty, nobody]) if (p) p.classList.remove('untold')
         done()
       },
@@ -1310,7 +1340,7 @@ export class Ui {
           ? `Ainda sobraram ${duration(e.left)}. O assassino pediu para não contar a ninguém.`
           : answered ? 'Era uma chance só. A vítima mandou lembranças.'
             : `Vocês resolveram ${e.solved} de ${e.total} enigmas. ${e.answer}`),
-        again),
+        back),
       el('div', '', el('h3', '', 'Ranking da partida'), list, nobody)))
   }
 }

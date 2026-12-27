@@ -85,7 +85,7 @@ func closed(t *testing.T, f *fake) {
 func TestMatchSurvivesANewServer(t *testing.T) {
 	s := &shelf{saved: map[string]game.Saved{}, owner: map[string]string{}}
 	old, fresh := NewHub(game.Default, server{s, "velho"}), NewHub(game.Default, server{s, "novo"})
-	code, err := old.Create("")
+	code, err := old.Create("mansao")
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -121,7 +121,7 @@ func TestMatchSurvivesANewServer(t *testing.T) {
 func TestOldServerLetsGoOfARoomThatMoved(t *testing.T) {
 	s := &shelf{saved: map[string]game.Saved{}, owner: map[string]string{}}
 	old, fresh := NewHub(game.Default, server{s, "velho"}), NewHub(game.Default, server{s, "novo"})
-	code, _ := old.Create("")
+	code, _ := old.Create("mansao")
 	_, anaConn, _ := enter(t, old, code, "Ana")
 	s.wait(t, code)
 	enter(t, fresh, code, "Bia")

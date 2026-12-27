@@ -133,6 +133,7 @@ type welcome struct {
 	T        string   `json:"t"`
 	You      int      `json:"you"`
 	Max      int      `json:"max"`
+	Phase    string   `json:"phase"`
 	Scenario scenario `json:"scenario"`
 	Plot     plot     `json:"plot"`
 	House    house    `json:"house"`
@@ -195,11 +196,26 @@ type clueState struct {
 	Lie   string `json:"lie,omitempty"`
 }
 
+// start carries the house too, because the group may have picked another one.
 type start struct {
-	T     string   `json:"t"`
-	Round int      `json:"round"`
-	Plot  plot     `json:"plot"`
-	Finds []object `json:"finds"`
+	T        string   `json:"t"`
+	Round    int      `json:"round"`
+	Scenario string   `json:"scenario"`
+	House    house    `json:"house"`
+	Plot     plot     `json:"plot"`
+	Finds    []object `json:"finds"`
+}
+
+type venues struct {
+	T    string  `json:"t"`
+	Pick string  `json:"pick"`
+	List []venue `json:"list"`
+}
+
+type venue struct {
+	ID     string `json:"id"`
+	Played int    `json:"played"`
+	Total  int    `json:"total"`
 }
 
 type fix struct {
@@ -399,6 +415,7 @@ type person struct {
 	Crown     bool    `json:"crown,omitempty"`
 	Sheet     bool    `json:"sheet,omitempty"`
 	Ill       string  `json:"ill,omitempty"`
+	Reading   bool    `json:"reading,omitempty"`
 }
 
 type meeting struct {
@@ -485,6 +502,15 @@ func progressOf(p game.Progress) progress {
 		p.Pot, each(p.Strewn, func(s game.Strewn) strewn { return strewn(s) })}
 }
 
+func houseOf(h game.House) house {
+	return house{
+		each(h.Floors, func(f game.Floor) floor { return floor(f) }),
+		each(h.Stairs, func(s game.Stair) stair { return stair(s) }),
+		each(h.Boxes, func(b game.Box) box { return box(b) }),
+		objects(h.Objects),
+	}
+}
+
 func plotOf(p game.Plot) plot {
 	return plot{p.ID, p.Name, p.Light, p.Letter,
 		each(p.Puzzles, func(z game.Puzzle) puzzle { return puzzle(z) }),
@@ -541,18 +567,14 @@ func encode(msg any) ([]byte, error) {
 	case game.Progress:
 		return json.Marshal(progressOf(m))
 	case game.Welcome:
-		h, p := m.House, plotOf(m.Plot)
+		h, p := houseOf(m.House), plotOf(m.Plot)
+		h.Objects = append(h.Objects, p.Objects...)
 		w := welcome{
-			T: "welcome", You: m.You, Max: m.Max,
+			T: "welcome", You: m.You, Max: m.Max, Phase: string(m.Phase),
 			Scenario: scenario{m.Scenario.ID, m.Scenario.Name, p.Puzzles, p.Questions, p.Clues},
 			Plot:     p,
-			House: house{
-				each(h.Floors, func(f game.Floor) floor { return floor(f) }),
-				each(h.Stairs, func(s game.Stair) stair { return stair(s) }),
-				each(h.Boxes, func(b game.Box) box { return box(b) }),
-				append(objects(h.Objects), p.Objects...),
-			},
-			Finds: objects(m.Finds), F: m.At.F, X: m.At.X, Z: m.At.Z, Progress: progressOf(m.Progress),
+			House:    h,
+			Finds:    objects(m.Finds), F: m.At.F, X: m.At.X, Z: m.At.Z, Progress: progressOf(m.Progress),
 		}
 		if m.End != nil {
 			e := endOf(*m.End)
@@ -560,7 +582,9 @@ func encode(msg any) ([]byte, error) {
 		}
 		return json.Marshal(w)
 	case game.Start:
-		return json.Marshal(start{"start", m.Round, plotOf(m.Plot), objects(m.Finds)})
+		return json.Marshal(start{"start", m.Round, m.Scenario, houseOf(m.House), plotOf(m.Plot), objects(m.Finds)})
+	case game.Venues:
+		return json.Marshal(venues{"venues", m.Pick, each(m.List, func(v game.Venue) venue { return venue(v) })})
 	case game.End:
 		return json.Marshal(endOf(m))
 	case rooms.Signal:

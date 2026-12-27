@@ -215,6 +215,7 @@ export const cruise: Scenery = {
     for (const [x, z] of [[8, 2.6], [15.2, 6], [8.4, 10.6], [19.4, 4], [20, 9], [26.4, 2.8], [27.6, 7]]) view.lamp(-1, x, z, 14, { bare: true })
   },
   sail: (dt, swell, eye) => ocean?.update(dt, swell, eye),
+  strike: () => (ocean = undefined),
   nooks: {
     'closet-dressing': { yaw: E }, 'closet-reception': { yaw: E }, 'closet-kitchen': { yaw: E }, 'closet-infirmary': { yaw: W },
     'closet-1': { yaw: E }, 'closet-4': { yaw: E }, 'closet-6': { yaw: E }, 'closet-7': { yaw: E },

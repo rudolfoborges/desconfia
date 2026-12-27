@@ -99,7 +99,7 @@ func TestPlayAgainChangesThePlot(t *testing.T) {
 			t.Fatal("o começo da partida não disse qual é o enredo")
 		}
 		g.finish(len(seen)%2 == 0)
-		g.Handle(1, Action{Kind: "again"})
+		replay(g)
 	}
 	if want := []string{"crime", "jantar", "testamento", "sessao", "crime", "jantar"}; !slices.Equal(seen, want) {
 		t.Fatalf("a sequência foi %v", seen)

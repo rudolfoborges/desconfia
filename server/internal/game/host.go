@@ -1,13 +1,12 @@
 package game
 
-// The host is the only one who starts the first match: whoever created the room, because this person knows who is still
-// to come. After that, anybody can play again.
+// The host is the only one who picks the place and starts a match: whoever created the room, because this person knows who
+// is still to come.
 
-// findHost settles who can leave the waiting room for the house. Whoever created the room keeps the place for a while after dropping:
+// findHost settles who can take the group from the lobby to a house. Whoever created the room keeps the place for a while after dropping:
 // a phone cuts the connection when its owner goes to another app to send the link.
 func (g *Game) findHost() {
-	if g.phase != Lobby {
-		g.host = 0
+	if g.phase == Playing {
 		return
 	}
 	for _, p := range g.players {

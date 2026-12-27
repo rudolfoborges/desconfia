@@ -61,7 +61,7 @@ func TestNobodyCutsTheEnd(t *testing.T) {
 	g.finish(false)
 	again := func() Phase {
 		for _, p := range g.players {
-			g.Handle(p.id, Action{Kind: "again"})
+			g.Handle(p.id, Action{Kind: "start"})
 		}
 		return g.Phase()
 	}
@@ -86,7 +86,7 @@ func TestNobodyCutsTheEnd(t *testing.T) {
 	}
 	small := newTestGame(t, 2) // nothing to tell, nothing to wait for
 	small.finish(false)
-	if small.Handle(2, Action{Kind: "again"}); small.Phase() != Playing {
+	if small.Handle(1, Action{Kind: "start"}); small.Phase() != Playing {
 		t.Fatal("waited for nothing")
 	}
 }

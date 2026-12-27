@@ -112,7 +112,9 @@ export class Voice {
     if (m.k === 'chama') this.open(from, m.call)
     const c = this.calls.get(from)
     if (!c || c.id !== m.call) return
-    c.queue = c.queue.then(() => this.handle(from, c, m)).catch((e) => failed('voz', e))
+    c.queue = c.queue.then(() => this.handle(from, c, m)).catch((e) => {
+      if (c.pc.signalingState !== 'closed') failed('voz', e) // the other side reloaded the page, and there is already another call
+    })
     await c.queue
   }
 

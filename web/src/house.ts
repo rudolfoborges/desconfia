@@ -12,7 +12,7 @@ import { box, color, paint, part, tube } from './models'
 import { STORY } from './plan'
 import { fruitBowl } from './pranks'
 import type { PlotLook } from './scenarios'
-import { torch } from './stage'
+import { strike, torch } from './stage'
 import type { Box, House, Plot, Spot, Thing } from './types'
 
 /** Quantas luzes de verdade a casa acende ao mesmo tempo: as mais perto de quem olha. */
@@ -225,6 +225,12 @@ export class HouseView {
   }
 
   private lateBulb = new THREE.MeshLambertMaterial({ color: 0x8a7a55, emissive: 0xffc765, emissiveIntensity: 0 })
+
+  /** Takes the house away. After this, it cannot be drawn again. */
+  strike() {
+    strike(this.root, ...[...this.clues.values()].map((c) => c.g))
+    this.gloom?.strike()
+  }
 
   /** Junta as malhas. Chame depois de enfeitar tudo. */
   settle() {

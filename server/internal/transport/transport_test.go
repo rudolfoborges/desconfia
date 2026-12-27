@@ -98,13 +98,18 @@ func TestJoinPlayAndComeBack(t *testing.T) {
 	url, code := newServer(t)
 	ana := dial(t, url, strings.ToLower(code), "Ana", token("a"))
 	hi := ana.wait("boas-vindas", kind("welcome"))
-	if s, _ := hi["scenario"].(map[string]any); s["id"] != "mansao" {
-		t.Fatalf("cenário %v", hi["scenario"])
+	if s, _ := hi["scenario"].(map[string]any); s["id"] != "" || hi["phase"] != "lobby" {
+		t.Fatalf("a sala nasceu em %v, %v", hi["scenario"], hi["phase"])
 	}
 	bia := dial(t, url, code, "Bia", token("b"))
 	you := bia.wait("boas-vindas", kind("welcome"))["you"]
 
-	bia.send(map[string]any{"t": "start"}) // only Ana, who created the room, starts it
+	bia.send(map[string]any{"t": "choose", "id": "mansao"}) // only Ana, who created the room, picks the place
+	ana.send(map[string]any{"t": "choose", "id": "hotel"})
+	if v := bia.wait("lugares", func(m map[string]any) bool { return m["t"] == "venues" && m["pick"] != "" }); v["pick"] != "hotel" || len(v["list"].([]any)) != len(game.Scenarios) {
+		t.Fatalf("lugares %v", v)
+	}
+	bia.send(map[string]any{"t": "start"}) // and only she starts the match
 	bia.send(map[string]any{"t": "character", "id": "chef"})
 	still := ana.wait("escolha", func(m map[string]any) bool {
 		return m["t"] == "start" || m["t"] == "s" && strings.Contains(fmt.Sprint(m["players"]), "character:chef chose:true")
@@ -114,7 +119,10 @@ func TestJoinPlayAndComeBack(t *testing.T) {
 	}
 	ana.send(map[string]any{"t": "start"})
 	ana.wait("início", kind("start"))
-	bia.wait("início", kind("start"))
+	first := bia.wait("início", kind("start"))
+	if h, _ := first["house"].(map[string]any); first["scenario"] != "hotel" || len(h["boxes"].([]any)) == 0 {
+		t.Fatalf("a partida começou em %v", first["scenario"])
+	}
 
 	bia.conn.CloseNow()
 	ana.wait("pausa", func(m map[string]any) bool { return m["t"] == "s" && m["paused"] == true })

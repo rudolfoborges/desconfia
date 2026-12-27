@@ -60,13 +60,12 @@ func TestSheetAndScoreSurviveChaos(t *testing.T) {
 								t.Fatalf("seed %d, %d: crown on %v and on the killer %v", seed, i, on, killer)
 							}
 							g.telling = 0
-							g.Handle(g.players[0].id, Action{Kind: "again"})
 							for _, q := range g.players {
 								if !q.connected {
 									g.Join(q.name, q.token)
 								}
 							}
-							g.Handle(g.players[0].id, Action{Kind: "again"})
+							replay(g)
 							was = Sheet{}
 						}
 						sh := g.sheet

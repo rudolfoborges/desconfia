@@ -187,6 +187,8 @@ export interface PlayerState extends Spot {
   sheet?: boolean
   /** What this person has, in the hospital: a key of `illnesses` (outbreak.ts). */
   ill?: string
+  /** After a match: still at the ranking, and not in the lobby. */
+  reading?: boolean
 }
 
 /** O efeito da sopa do caldeirão; vazio para quem não bebeu. */
@@ -227,7 +229,7 @@ export interface State {
   hands: number
   /** Quem está girando o gramofone. */
   disc?: number
-  /** Who can start the match, in the waiting room. An older server does not say, and then anybody can. */
+  /** Who picks the place and starts the match. */
   host?: number
   players: PlayerState[]
   peels: PeelState[]
@@ -362,10 +364,20 @@ export interface Lookout {
   side: number
 }
 
+/** The places on the bill, and how many stories of each one somebody here has already played. */
+export interface Venues {
+  t: 'venues'
+  /** Empty until the host picks one. */
+  pick: string
+  list: { id: string; played: number; total: number }[]
+}
+
 export interface Welcome extends Spot {
   t: 'welcome'
   you: number
   max: number
+  /** Where this person is. In the lobby, the house of the next match does not exist yet. */
+  phase: State['phase']
   scenario: Scenario
   plot: Plot
   house: House
@@ -379,10 +391,11 @@ export type Incoming =
   | End
   | GameEvent
   | Welcome
+  | Venues
   | Progress
   | Notebook
   | Wires
-  | { t: 'start'; round: number; plot: Plot; finds: Thing[] }
+  | { t: 'start'; round: number; scenario: string; house: House; plot: Plot; finds: Thing[] }
   | ({ t: 'fix' } & Spot)
   | Tally
   | { t: 'role'; saboteur: boolean }

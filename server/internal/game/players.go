@@ -39,6 +39,7 @@ type player struct {
 	load       bool            // segura uma das alças do caixão
 	plays      map[string]int  // quantas vezes o aparelho dela já jogou cada enredo; nil em página antiga
 	ail        Illness         // what this person has caught, where something is going around
+	gathered   bool            // is done with the ranking and waits in the lobby
 	tray
 	soup
 	stats
@@ -78,7 +79,7 @@ func (g *Game) Join(name, token string) (id int, ok bool) {
 		return 0, false
 	}
 	g.nextID++
-	p := &player{id: g.nextID, name: g.uniqueName(cleanName(name)), character: g.drawCharacter(), token: token, connected: true, knows: map[string]bool{}}
+	p := &player{id: g.nextID, name: g.uniqueName(cleanName(name)), character: g.drawCharacter(), token: token, connected: true, knows: map[string]bool{}, gathered: g.phase != Playing}
 	p.pos = g.freeSpawn()
 	if g.nextID == 1 {
 		g.creator = token // the link only exists after this person is in
@@ -103,13 +104,14 @@ func (g *Game) Leave(id int) {
 		if g.phase == Playing {
 			g.dropItem(p)
 		}
+		g.tellVenues()
 	}
 }
 
 func (g *Game) evict(after float64) bool {
 	for i, p := range g.players {
 		wait := after
-		if g.phase == Lobby && g.creator != "" && p.token == g.creator {
+		if g.phase != Playing && g.creator != "" && p.token == g.creator {
 			wait = max(after, seatTimeout)
 		}
 		if !p.connected && p.gone >= wait {
@@ -146,6 +148,9 @@ func (g *Game) freeSpawn() Vec {
 		if !used {
 			return s
 		}
+	}
+	if len(g.scenario.spawns) == 0 {
+		return Vec{} // nobody picked a place yet
 	}
 	return g.scenario.spawns[0]
 }

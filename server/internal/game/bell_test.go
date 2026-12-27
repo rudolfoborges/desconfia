@@ -40,7 +40,7 @@ func TestBellPlaces(t *testing.T) {
 		}
 		g.finish(false)
 		g.telling = 0
-		g.Handle(1, Action{Kind: "again"})
+		replay(g)
 	}
 	if len(seen) < 6 {
 		t.Fatalf("o sino só apareceu em %d lugares", len(seen))

@@ -7,6 +7,8 @@ import { loadAll } from './assets'
 import { Sound } from './audio'
 import { colors, contents } from './bags'
 import { emptyHands, menu, OwnHands } from './carried'
+import { Curtain } from './curtain'
+import { Foyer } from './foyer'
 import { FullScreen } from './fullscreen'
 import { Germs, type Host } from './germ'
 import { HouseView } from './house'
@@ -33,7 +35,7 @@ import { sceneries, type PlotLook, type Scenery } from './scenarios'
 import { camera, darken, makeRoom, renderer, scene, torch, warmUp } from './stage'
 import { toyCards } from './toys'
 import { statement } from './toys-ship'
-import type { GameEvent, Incoming, Notebook, PlayerState, Plot, Progress, Spot, State, Tally, Thing, ThingState, Toy, Welcome } from './types'
+import type { GameEvent, House, Incoming, Notebook, PlayerState, Plot, Progress, Spot, State, Tally, Thing, ThingState, Toy, Venues, Welcome } from './types'
 import { roomIn, Ui, type Shelter } from './ui'
 import { Voice } from './voice'
 import { Swell } from './wave'
@@ -59,7 +61,7 @@ const HEAVE = 2.4
 /** The room in the address of the page: the one of the invitation, and then the one the person is in. */
 const invited = () => roomIn(location.pathname)
 
-/** Tudo que só existe depois de entrar em uma sala. */
+/** The house of the match, with the ranking at the end of it. In the lobby there is none. */
 interface World {
   /** O id do cenário. */
   id: string
@@ -73,6 +75,9 @@ interface World {
 }
 
 let world: World | undefined
+/** The lobby, from the first time somebody needs it. */
+let foyer: Foyer | undefined
+let venues: Venues = { t: 'venues', pick: '', list: [] }
 let finds: Thing[] = []
 /** As peças que se mexem ou mudam de cara, pelo id. */
 let pieces = new Map<string, ThingState>()
@@ -148,11 +153,12 @@ describe(() => ({
 }))
 const input = new Input(renderer.domElement, { press, release, point, drop, sheet: wearSheet, close: () => ui.panelKind !== 'fim' && ui.closePanel(), pick: (n) => ui.pickPuzzle(n), mute: toggleMic, music: toggleMusic, notebook: toggleNotebook, map: toggleMap, fill: fillScreen, steady: toggleSteady })
 const ui = new Ui(document.querySelector('#ui')!, {
-  create: (name, scenario) => void enter(name, '', scenario),
+  create: (name) => void enter(name, ''),
   join: (name, code) => void enter(name, code),
   start: () => connection?.send({ t: 'start' }),
   character: (id) => connection?.send({ t: 'character', id }),
-  again: () => connection?.send({ t: 'again' }),
+  choose: (id) => connection?.send({ t: 'choose', id }),
+  back: () => connection?.send({ t: 'back' }),
   sound: () => sound.toggle(),
   music: toggleMusic,
   steady: toggleSteady,
@@ -187,6 +193,8 @@ const ui = new Ui(document.querySelector('#ui')!, {
   toy: (message) => connection?.send(message as { t: string }),
 }, sound)
 input.attachStick(ui.stick, ui.knob)
+const curtain = new Curtain()
+document.querySelector('#ui')!.append(curtain.box)
 const full = new FullScreen(() => voice.status === 'asking', (on) => ui.setFull(on))
 
 document.body.toggleAttribute('data-by-icon', full.byIcon)
@@ -227,13 +235,13 @@ function hint(id: string, { who = '', loud = false, wait = 0 } = {}) {
   else sound.narrate(line)
 }
 
-async function enter(name: string, code: string, scenario = 'mansao') {
+async function enter(name: string, code: string) {
   sound.start()
   ui.busy(true)
   if (isTouch) full.enter()
   await loaded
   try {
-    room = code || (await createRoom(scenario))
+    room = code || (await createRoom())
     voice.ice = await voiceServers()
   } catch (e) {
     ui.showHomeError(e instanceof TypeError ? 'O servidor não respondeu. Confira a conexão e tente de novo.' : (e as Error).message)
@@ -282,7 +290,31 @@ function toggleSteady() {
 
 // ---------- Mensagens ----------
 
+/** What the server says while a house goes up. It waits for the house. */
+let queue: Incoming[] | undefined
+
 function receive(m: Incoming) {
+  if (queue) queue.push(m)
+  else handle(m)
+}
+
+/** Puts up another house behind the curtain, and only then goes on with what the server says. Whoever comes back to a match is in a hurry. */
+async function raise(id: string, house: House, plot: Plot, hurry: boolean, then: () => void) {
+  queue = []
+  await curtain.close()
+  try {
+    build(id, house, plot)
+    if (!hurry) await curtain.joke()
+    then()
+  } finally {
+    const waiting = queue
+    queue = undefined
+    for (const m of waiting) receive(m)
+    if (!queue) curtain.open()
+  }
+}
+
+function handle(m: Incoming) {
   switch (m.t) {
     case 'welcome':
       welcome(m)
@@ -296,23 +328,35 @@ function receive(m: Incoming) {
     case 'notebook':
       onNotebook(m)
       break
-    case 'start':
-      if (outdated(world!.id, m.plot)) break
-      countPlay(m.plot.id)
-      setPlot(m.plot)
-      setFinds(m.finds)
-      input.yaw = input.pitch = 0
-      stumble = hop = 0
-      shakeOff()
-      sniffed = false
-      warned = told = false
-      saboteur = undefined
-      linen = 0
-      fresh = true
-      ui.newCase()
-      ui.game()
-      hint(world!.cast.start, { loud: true })
+    case 'venues':
+      venues = m
+      if (state?.phase === 'lobby') {
+        ui.updateLobby(state.players, you, state.host, venues)
+        playLobby()
+      }
       break
+    case 'start': {
+      if (outdated(m.scenario, m.plot)) break
+      countPlay(m.plot.id)
+      const begin = () => {
+        setPlot(m.plot)
+        setFinds(m.finds)
+        input.yaw = input.pitch = 0
+        stumble = hop = 0
+        shakeOff()
+        sniffed = false
+        warned = told = false
+        saboteur = undefined
+        linen = 0
+        fresh = true
+        ui.newCase()
+        ui.game()
+        hint(world!.cast.start, { loud: true })
+      }
+      if (world?.id === m.scenario) begin()
+      else void raise(m.scenario, m.house, m.plot, false, begin)
+      break
+    }
     case 'fix':
       me = { x: m.x, z: m.z, f: m.f }
       break
@@ -459,42 +503,97 @@ function shakeOff() {
 }
 
 function welcome(m: Welcome) {
-  if (outdated(m.scenario.id, m.plot)) return
   you = m.you
   maxPlayers = m.max
-  if (!world) {
-    const look = sceneries[m.scenario.id]
-    // O servidor repete as peças do enredo na casa, para as páginas de antes dos enredos.
-    const house = { ...m.house, objects: m.house.objects.filter((o) => !m.plot.objects.some((p) => p.id === o.id)) }
-    const view = new HouseView(house, look)
-    if (look.gloomy) darken()
-    look.dress(view)
-    view.settle()
-    scene.add(view.root)
-    const plan = new Plan(house)
-    view.sight = (a, b) => plan.clear(a, b)
-    world = { id: m.scenario.id, plan, view, look, hides: new HideMarks(plan), plot: m.plot, cast: look.plots[m.plot.id] }
-    ui.setHouse(house, look.places, look.inside)
-    document.body.toggleAttribute('data-sails', !!look.sail || !!look.catching)
-    ui.setSteady(swell.steady)
-    setPlot(m.plot)
-    if (look.catching) germs.prepare()
-    warmUp(look.gloomy)
-  } else if (world.plot.id !== m.plot.id) setPlot(m.plot)
-  setFinds(m.finds ?? [])
-  onProgress(m.progress)
-  me = { x: m.x, z: m.z, f: m.f }
-  state = undefined
-  linen = 0
-  shakeOff()
   voice.meet(you)
   void voice.autoStart().then(() => ui.setMic(voice.status))
-  if (m.end) {
-    ui.game()
-    people.coronation = true
-    ui.end(m.end, you, m.plot.name, { still: true })
+  if (m.phase === 'lobby') {
+    state = undefined // the next one opens the lobby
+    return
   }
+  if (outdated(m.scenario.id, m.plot)) return
+  const resume = () => {
+    if (world!.plot.id !== m.plot.id) setPlot(m.plot)
+    setFinds(m.finds ?? [])
+    onProgress(m.progress)
+    me = { x: m.x, z: m.z, f: m.f }
+    state = undefined
+    linen = 0
+    shakeOff()
+    if (m.end) {
+      ui.game()
+      people.coronation = true
+      ui.end(m.end, you, m.plot.name, { still: true })
+    }
+  }
+  if (world?.id === m.scenario.id) resume()
+  else void raise(m.scenario.id, m.house, m.plot, true, resume)
 }
+
+// ---------- Trocar de lugar ----------
+
+/** Leaves only what every place has. Two houses at once are too much for a phone. */
+function clearStage() {
+  foyer?.root.removeFromParent()
+  if (!world) return
+  const { view, look, hides, plan } = world
+  hands.draw(0, emptyHands)
+  peels.draw([], plan, () => false)
+  prowler.draw(0, null, plan, () => false)
+  germs.draw(0, new Map(), camera.position)
+  hides.strike()
+  view.strike()
+  look.strike?.()
+  world = undefined
+  used = target = undefined
+  finds = []
+  nook = ''
+}
+
+function build(id: string, plain: House, plot: Plot) {
+  clearStage()
+  const look = sceneries[id]
+  // O servidor repete as peças do enredo na casa, para as páginas de antes dos enredos.
+  const house = { ...plain, objects: plain.objects.filter((o) => !plot.objects.some((p) => p.id === o.id)) }
+  const view = new HouseView(house, look)
+  darken(!!look.gloomy)
+  look.dress(view)
+  view.settle()
+  scene.add(view.root)
+  const plan = new Plan(house)
+  view.sight = (a, b) => plan.clear(a, b)
+  world = { id, plan, view, look, hides: new HideMarks(plan), plot, cast: look.plots[plot.id] }
+  ui.setHouse(house, look.places)
+  document.body.toggleAttribute('data-sails', !!look.sail || !!look.catching)
+  ui.setSteady(swell.steady)
+  setPlot(plot)
+  if (look.catching) germs.prepare()
+  warmUp(look.gloomy)
+}
+
+function openLobby() {
+  const first = !foyer
+  clearStage()
+  darken(false)
+  foyer ??= new Foyer()
+  scene.add(foyer.root)
+  if (first) warmUp()
+  ui.lobby(room, maxPlayers)
+}
+
+/** The lobby already plays the music of the place that was picked. */
+function playLobby() {
+  sound.playMusic(sceneries[venues.pick]?.music ?? 'musica-casa')
+}
+
+// The posters answer to a touch too.
+renderer.domElement.addEventListener('click', (e) => {
+  if (state?.phase !== 'lobby' || !foyer) return
+  const { left, top, width, height } = renderer.domElement.getBoundingClientRect()
+  ray.setFromCamera(new THREE.Vector2(((e.clientX - left) / width) * 2 - 1, 1 - ((e.clientY - top) / height) * 2), camera)
+  const id = foyer.hit(ray)
+  if (id) ui.touchVenue(id)
+})
 
 function openToy(kind: Toy, size: number, names: string[]) {
   const { cast, look, plot } = world!
@@ -648,14 +747,19 @@ function onTally(m: Tally) {
 function onState(s: State) {
   const before = state
   state = s
+  // Each one leaves the ranking in their own time, and is in the lobby from then on.
+  if (s.phase === 'over' && !mine()?.reading) s.phase = 'lobby'
   pieces = new Map(s.things?.map((t) => [t.id, t]))
   loosen()
   if (s.phase !== before?.phase) {
-    if (s.phase === 'lobby') ui.lobby(room, maxPlayers)
+    if (s.phase === 'lobby') openLobby()
     if (s.phase === 'playing' && document.body.dataset.screen !== 'game') ui.game()
     // Quem caiu e voltou perde o painel aberto, menos o bilhete, que só aparece uma vez.
     if (s.phase === 'playing' && ui.panelKind !== 'papel') ui.closePanel(false)
-    if (s.phase === 'lobby') sound.playMusic(world?.look.music ?? null)
+    if (s.phase === 'lobby') {
+      sound.still()
+      playLobby()
+    }
     if (s.phase !== 'playing') { // the ranking needs the whole screen, and the frames stop drawing these two
       ui.setVeil(false)
       ui.setLinen(0, false)
@@ -667,7 +771,7 @@ function onState(s: State) {
     ringBells(before, s)
     if (before?.phase === 'playing') keepScore(before, s)
   }
-  if (s.phase === 'lobby') ui.updateLobby(s.players, you, s.host)
+  if (s.phase === 'lobby') ui.updateLobby(s.players, you, s.host, venues)
   if (s.phase === 'playing') sound.playMusic(s.dark ? 'musica-perigo' : (world?.look.music ?? null))
   people.sync(s.players)
   voice.sync(s.players.filter((p) => p.on && p.id !== you).map((p) => p.id))
@@ -1861,19 +1965,20 @@ const leaning = new THREE.Quaternion()
 const along = new THREE.Vector3(1, 0, 0) // from the bow to the stern
 
 function placeCamera(dt: number) {
-  const { plan, look } = world!
   const self = mine()
   makeRoom(ui.covered())
   hop = Math.max(0, hop - dt)
   const leap = Math.sin((hop / 0.35) * Math.PI) * 0.3 // o soluço
   let lookUp = 0
   if (state?.phase !== 'playing' || !self) {
-    const [x, y, z] = look.lobby.camera
+    const stand = state?.phase === 'lobby' ? foyer!.stand : world!.look.lobby
+    const [x, y, z] = stand.camera
     camera.position.set(x + Math.sin(performance.now() / 5000) * 0.25, y, z)
-    camera.lookAt(...look.lobby.look)
+    camera.lookAt(...stand.look)
     me = { x, z, f: 0 }
     return
   }
+  const { plan, look } = world!
   const spot = thing(self.closet || self.hide)
   if (spot) {
     const { yaw, y = 1.5, ahead = 0.12 } = look.nooks[spot.id]
@@ -2114,13 +2219,31 @@ function drawHud(self: PlayerState) {
 /** Only for whoever is building the game: the published page is built without it. */
 const meter = import.meta.env.MODE !== 'publicado' && new URLSearchParams(location.search).has('fps') ? new Meter(renderer) : null
 
+function drawLobby(dt: number) {
+  swell.update(dt)
+  ailment.update(dt, '', input, true)
+  foyer!.update(dt, venues.pick)
+  placeCamera(dt)
+  people.draw(dt, 'lobby', you, foyer!.stand.seats, () => true)
+  pointers.draw(dt)
+  voice.place(state!.players, me, input.yaw, false)
+  torch.intensity = 5
+  renderer.render(scene, camera)
+}
+
 let last = performance.now()
 function frame(now: number) {
   requestAnimationFrame(frame)
   meter?.begin(now)
   const dt = Math.min((now - last) / 1000, 0.05)
   last = now
-  if (!world || !state) return
+  if (!state) return
+  if (state.phase === 'lobby') {
+    drawLobby(dt)
+    meter?.end()
+    return
+  }
+  if (!world) return
   const self = mine()
   world.plan.ride(dt, pieces.get('elevador'))
   if (state.phase === 'playing' && self) {
@@ -2138,7 +2261,7 @@ function frame(now: number) {
     me, dark: state.dark, lever: state.lever !== 0, hands: state.hands, done: solved, doors: progress.doors, disc: !!state.disc, tray: state.players.some((p) => p.tray),
     loads: state.players.filter((p) => p.load).length, things: pieces, lift: { at: plan.cabin, open: plan.liftAt }, ground: (p) => plan.height(p) })
   ui.tickToy(dt, state.things ?? [], state.players)
-  people.draw(dt, state.phase, you, plan, look, (f) => view.sees(f))
+  people.draw(dt, state.phase, you, look.lobby.seats, (f) => view.sees(f), plan, look)
   drawKiller(dt)
   const { gloom } = view
   gloom?.follow(prowler.killer, prowler.height, prowler.killer.visible && prowler.hunter?.f === me.f)
