@@ -579,7 +579,7 @@ O jogo roda no navegador e a API é em Go, que combina bem com muitas salas pequ
 
 **Versão nova não derruba partida.** Está decidido que dá para atualizar o jogo com gente jogando. O servidor antigo guarda as salas no banco antes de sair, o novo assume, e a tela volta sozinha ao mesmo ponto. Sala sem uso há um dia é apagada.
 
-**Computador, celular e tablet.** Os três entram já no protótipo, na mesma sala. No computador, teclado e mouse. Na tela de toque, um polegar anda, o outro olha em volta, e um botão grande faz a ação do momento (proposta). Os enigmas precisam ser legíveis e tocáveis em uma tela pequena.
+**Computador, celular e tablet.** Os três entram já no protótipo, na mesma sala. No computador, teclado e mouse. Na tela de toque, um polegar anda, o outro olha em volta, e um botão grande faz a ação do momento (proposta). Empurrar o polegar até a borda do círculo é andar no passo cheio; para correr, ele precisa passar do círculo, que fica amarelo, porque quem corre tropeça e ninguém deve correr sem querer. O botão perdoa a pressa: vale por três décimos de segundo depois que o objeto saiu do alcance. Os enigmas precisam ser legíveis e tocáveis em uma tela pequena.
 
 **Celular deitado.** Está decidido que no celular se joga em modo paisagem, com a tela deitada. Onde o aparelho deixa, o jogo gira a tela sozinho; onde não deixa, ele pede para a pessoa virar (proposta).
 
