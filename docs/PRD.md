@@ -134,7 +134,7 @@ Está decidido que o grupo escolhe em que cenário vai jogar. Hoje são três: a
 
 ### Ranking da partida
 
-No fim de cada partida, aparece o ranking de quem jogou, para dar um pouco de competição. Os pontos também somam no [ranking da semana](#ranking-da-semana). Os valores abaixo são proposta.
+No fim de cada partida, aparece o ranking de quem jogou, para dar um pouco de competição. Ele vale só para aquela partida: não existe ranking geral. RB pensou em um semanal, por nome, e desistiu em 27/12/2026. Os pontos abaixo são proposta.
 
 | O que a pessoa fez | Pontos |
 | --- | --- |
@@ -154,19 +154,6 @@ No fim de cada partida, aparece o ranking de quem jogou, para dar um pouco de co
 - **Só aparece no fim**, junto com quem era o sabotador. Durante a partida, os pontos entregariam quem está atrapalhando e fariam as pessoas competirem em vez de se ajudar.
 - **Salvar a vítima vale mais que o ranking.** O grupo ganha ou perde junto, menos o sabotador, e o ranking só diz quem mais ajudou.
 - **Cada pessoa ganha um título engraçado.** Por exemplo: residente do armário, dono da quitanda ou riso solto.
-
-### Ranking da semana
-
-RB quer um ranking que junta os pontos de várias partidas pelo nome, sem cadastro (decidido em 27/12/2026). Ainda não está construído, e os detalhes são proposta.
-
-- **O nome é a conta.** Quem usa sempre o mesmo nome acumula. Maiúscula, acento e espaço sobrando não mudam nada: `Zé` e `ze` são a mesma pessoa.
-- **Zera toda segunda-feira**, à meia-noite de Brasília. Assim, quem chega depois ainda tem chance.
-- **Soma os pontos do fim da partida**, os mesmos da tabela acima. Partida ruim vale zero, para ninguém perder pontos por ter jogado.
-- **Só conta partida terminada, com 2 pessoas ou mais**, para ninguém juntar pontos sozinho.
-- **Aparece em dois lugares:** as dez primeiras pessoas na tela inicial e, no fim da partida, quanto cada uma somou e em que lugar ficou. Durante o jogo, nada, porque entregaria o sabotador.
-- **Quem venceu a semana anterior usa uma coroa de papelão** na partida seguinte.
-- **Sem cadastro, não há como provar quem é quem.** Duas pessoas com o mesmo nome somam juntas, e alguém pode usar o nome do outro. Entre amigos, basta combinar os apelidos.
-- **O ranking é do site inteiro**, então qualquer visitante vê os nomes. A tela de entrada avisa isso e sugere um apelido.
 
 ### Enredos
 
