@@ -174,6 +174,10 @@ RB escolheu um hotel isolado na neve para vir depois da mansão (decidido). As r
 
 RB escolheu um navio de cruzeiro que balança (decidido em 26/12/2026). As regras dele estão em [Terceiro cenário: o cruzeiro](#terceiro-cenário-o-cruzeiro-1). Ficam guardados para depois um estúdio de novela em que o cenário gira, um trem noturno de luxo e um museu à noite.
 
+### Quarto cenário: o hospital abandonado
+
+RB recebeu a sugestão, gostou e escolheu um hospital abandonado para vir depois do navio (decidido em 27/12/2026). Planta, enredos e enigmas ainda vão ser pensados com RB, com o navio pronto. Valem as regras de todo cenário: 3 ou 4 enredos, enigmas que nenhum outro tem e mais graça do que susto.
+
 ## Primeiro cenário: crime à meia-noite
 
 O enigma maior é evitar um assassinato: há uma pessoa presa em algum lugar da mansão, e o grupo precisa descobrir quem é, onde está e como vai morrer. Cada cômodo esconde um enigma menor e um pedaço dessa resposta. Os enigmas abaixo são uma primeira proposta.
