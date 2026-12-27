@@ -5,7 +5,7 @@ package game
 var cruise = Scenario{
 	ID:     "cruise",
 	Name:   "O cruzeiro",
-	Plots:  []Plot{overboardPlot},
+	Plots:  []Plot{overboardPlot, karaokePlot, cheesePlot},
 	house:  cruiseHouse(),
 	spawns: on(0, 13.2, 4, 14.6, 3.2, 16, 4, 13.4, 5.4, 14.8, 5.2, 16.2, 5.4),
 	routes: cruiseRoutes,

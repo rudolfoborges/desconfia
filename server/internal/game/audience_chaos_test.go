@@ -44,7 +44,8 @@ func (s *screen) receive(me *player, msg any) {
 	case Event:
 		washer := s.kind == kindWasher && (m.Kind == "splash" || m.Kind == "pair" && (m.Who == me.id || m.Text == me.name))
 		crash := m.Kind == "wreck" && s.kind == kindHelm
-		if crash || m.Kind == "caught" && m.Who == me.id || m.Kind == "meet" || m.Kind == "solved" && panels[s.kind].puzzle == m.ID || m.Kind == "tray" && s.kind == kindCounter || washer {
+		hung := s.kind == kindHotline && (m.Kind == "stamped" || m.Kind == "hangup") || s.kind == kindKaraoke && m.Kind == "booed"
+		if hung || crash || m.Kind == "caught" && m.Who == me.id || m.Kind == "meet" || m.Kind == "solved" && panels[s.kind].puzzle == m.ID || m.Kind == "tray" && s.kind == kindCounter || washer {
 			*s = screen{}
 		}
 	}
@@ -203,6 +204,16 @@ func (c *chaos) rightAnswer(kind string) (Action, bool) {
 		}
 	case kindWasher:
 		return Action{Kind: "pair"}, true
+	case kindHotline:
+		if t := &c.toys.Customs; t.Talking && !t.checking() {
+			return Action{Kind: "answer"}, true
+		} else if t.Talking {
+			return Action{Kind: "answer", Turn: slices.Index(t.Order, t.Said[customsScript[t.Step]])}, true
+		}
+	case kindKaraoke:
+		if _, on := c.toys.Karaoke.line(); on {
+			return Action{Kind: "sing", Turn: slices.Index(c.toys.Karaoke.Order, 0)}, true
+		}
 	}
 	return Action{}, false
 }
@@ -244,6 +255,13 @@ func (c *chaos) step(spots []string) {
 	}
 	if s.kind == "" {
 		id := spots[r.IntN(len(spots))]
+		if call := c.toys.Customs; call.Phone != "" && r.IntN(2) == 0 { // somebody has to answer it
+			if id = call.Phone; !call.Talking {
+				if q := c.player(call.Who); q != nil && q.free() && c.screens[q.id].kind == "" {
+					p, s = q, c.screens[q.id]
+				}
+			}
+		}
 		c.do("vai a "+id, p.id, func() { p.pos = c.objects[id].pos() })
 		send(Action{Kind: "use", ID: id})
 		return
@@ -269,6 +287,9 @@ func (c *chaos) step(spots []string) {
 		}
 	default:
 		kinds := []string{"code", "symbols", "seats", "key", "face", "ask", "accuse-ghost", "dish", "pair", "snap", "pull", "turn", "ring", "steer"}
+		if c.scenario.sails {
+			kinds = append(kinds, "sing", "answer", "bag")
+		}
 		send(Action{Kind: kinds[r.IntN(len(kinds))], Code: "0000", Turn: r.IntN(6)})
 	}
 }
@@ -296,11 +317,13 @@ func TestAudienceSurvivesChaos(t *testing.T) {
 					for _, p := range g.players {
 						c.screens[p.id] = &screen{}
 					}
-					for _, z := range plot.Puzzles { // the helm only answers after the others
-						if z.ID == puzzleHelm {
-							for _, id := range z.Needs {
-								g.done.done[id] = true
-							}
+					if last := plot.Puzzles[len(plot.Puzzles)-1]; s.sails && (plot.has(puzzleHelm) || seed/2%2 == 0) {
+						for _, id := range last.Needs { // the bridge only answers after the other puzzles
+							g.done.done[id] = true
+						}
+						if plot.has(puzzleCustoms) {
+							g.toys.Customs.On = true
+							g.newRound(dt)
 						}
 					}
 					for range 500 {

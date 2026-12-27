@@ -27,6 +27,14 @@ type Toys struct {
 	Melon    Melon
 	Leak     Leak
 	Helm     Helm
+	Statue   Statue
+	Glasses  Glasses
+	Mirrors  Mirrors
+	Karaoke  Karaoke
+	Scent    Scent
+	XRay     XRay
+	Crane    Crane
+	Customs  Customs
 }
 
 func newToys() Toys {
@@ -39,6 +47,11 @@ func newToys() Toys {
 		Dance:   Dance{Tile: -1},
 		Melon:   Melon{Grudge: map[int]float64{}, Hits: map[int]int{}},
 		Leak:    Leak{By: map[string]int{}},
+		Statue:  Statue{From: map[int]Vec{}, Fair: map[int]bool{}},
+		Mirrors: Mirrors{Glare: map[int]float64{}},
+		Scent:   Scent{Level: map[int]int{}, Retch: map[int]float64{}},
+		Crane:   Crane{Hold: map[string]int{}},
+		Customs: Customs{Last: map[int]int{}, Heard: map[int]bool{}},
 	}
 }
 
@@ -49,6 +62,9 @@ func (t Toys) filled() Toys {
 	t.Socks.In, t.Socks.Paired = filled(t.Socks.In), filled(t.Socks.Paired)
 	t.Boiler.Weights, t.Boiler.Open = filled(t.Boiler.Weights), filled(t.Boiler.Open)
 	t.Melon.Grudge, t.Melon.Hits, t.Leak.By = filled(t.Melon.Grudge), filled(t.Melon.Hits), filled(t.Leak.By)
+	t.Statue.From, t.Statue.Fair, t.Mirrors.Glare = filled(t.Statue.From), filled(t.Statue.Fair), filled(t.Mirrors.Glare)
+	t.Scent.Level, t.Scent.Retch, t.Crane.Hold = filled(t.Scent.Level), filled(t.Scent.Retch), filled(t.Crane.Hold)
+	t.Customs.Last, t.Customs.Heard = filled(t.Customs.Last), filled(t.Customs.Heard)
 	return t
 }
 
@@ -89,6 +105,21 @@ const (
 	kindHole        = "hole"
 	kindPump        = "pump"
 	kindHelm        = "helm"
+
+	kindDiva     = "diva"
+	kindTower    = "glass-tower"
+	kindLamp     = "stage-lamp"
+	kindHatch    = "hatch"
+	kindPrompter = "prompter"
+	kindKaraoke  = "karaoke"
+
+	kindStash   = "stash"
+	kindBelt    = "belt"
+	kindScanner = "scanner"
+	kindCrane   = "crane"
+	kindChute   = "chute"
+	kindRadio   = "radio"
+	kindHotline = "hotline"
 )
 
 // Show é o que o painel aberto mostra agora, só para quem está nele. O sentido de cada campo depende do painel.
@@ -173,6 +204,26 @@ func (g *Game) useToy(p *player, o Object) {
 		g.usePump(p)
 	case kindHelm:
 		g.useHelm(p)
+	case kindDiva:
+		g.useDiva(p)
+	case kindTower:
+		g.stack(p, 2) // nobody saw it there, so the glass falls from where it is now
+	case kindPrompter:
+		g.usePrompter(p)
+	case kindKaraoke:
+		g.useKaraoke(p)
+	case kindStash:
+		g.openStash(p, o.ID)
+	case kindBelt:
+		g.pullBag(p, 0)
+	case kindScanner:
+		g.useScanner(p)
+	case kindCrane:
+		g.useCrane(p, o.ID)
+	case kindRadio:
+		g.useRadio(p)
+	case kindHotline:
+		g.useHotline(p, o.ID)
 	}
 }
 
@@ -197,6 +248,14 @@ func (g *Game) handleToy(p *player, a Action) {
 		g.ride(p, a.Turn)
 	case "steer":
 		g.steer(p, a.Turn)
+	case "stack":
+		g.stack(p, a.X)
+	case "sing":
+		g.sing(p, a.Turn)
+	case "bag":
+		g.pullBag(p, a.Turn)
+	case "answer":
+		g.answerCall(p, a.Turn)
 	}
 }
 
@@ -214,6 +273,14 @@ func (g *Game) tickToys(dt float64) {
 	g.tickMelon(dt)
 	g.tickLeak(dt)
 	g.tickHelm(dt)
+	g.tickStatue(dt)
+	g.tickGlasses(dt)
+	g.tickMirrors(dt)
+	g.tickKaraoke(dt)
+	g.tickScent(dt)
+	g.tickXRay(dt)
+	g.tickCrane(dt)
+	g.tickCustoms(dt)
 }
 
 // buttonUp is somebody letting go of what only works while it is held.
@@ -222,6 +289,7 @@ func (g *Game) buttonUp(p *player) {
 	if g.toys.Leak.Pump == p.id {
 		g.toys.Leak.Pump = 0
 	}
+	g.toys.Crane.letGo(p.id)
 }
 
 // leaveToy limpa o que dependia de a pessoa estar no painel.
@@ -273,7 +341,9 @@ func (g *Game) things() []ThingState {
 		}
 		list = append(list, ThingState{ID: kindLift, F: t.Lift.At, N: n, X: float64(t.Lift.To)})
 	}
-	return slices.Concat(list, g.rescueThings(), g.melonThings(), g.leakThings(), g.helmThings())
+	return slices.Concat(list, g.rescueThings(), g.melonThings(), g.leakThings(), g.helmThings(),
+		g.statueThings(), g.glassThings(), g.mirrorThings(), g.karaokeThings(),
+		g.xrayThings(), g.craneThings(), g.customsThings())
 }
 
 // layToys acerta o lugar das peças que andam, depois que a casa foi montada de novo.

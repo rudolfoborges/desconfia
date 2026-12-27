@@ -1821,6 +1821,131 @@
     "text": "{quem} virou tapete. A melancia voltou para o buffet.",
     "voice": "[laughs] Virou tapete! A melancia voltou para o buffet."
   },
+  "dica-comeco-karaoke": {
+    "by": "mordomo",
+    "text": "Boa noite, Inafundável II! É noite de karaokê, e alguém não chega ao refrão. Comecem pelo palco e pelo buffet.",
+    "voice": "[grandly] Boa noite, Inafundável Dois! [deadpan] É noite de karaokê... e alguém não chega ao refrão. Comecem pelo palco, e pelo buffet."
+  },
+  "dica-door-engine-statue": {
+    "by": "mordomo",
+    "text": "A casa de máquinas está trancada. A chave está pendurada em um microfone, e a diva não empresta.",
+    "voice": "[sighs] A casa de máquinas está trancada. A chave está pendurada em um microfone... e a diva não empresta."
+  },
+  "dica-door-bridge-glasses": {
+    "by": "mordomo",
+    "text": "A ponte está trancada. A gaivota está com a chave, e só troca por uma torre de taças. Não perguntem.",
+    "voice": "[tired] A ponte está trancada. A gaivota está com a chave, e só troca por uma torre de taças. [deadpan] Não perguntem."
+  },
+  "dica-ajuda-statue-achar": {
+    "by": "mordomo",
+    "text": "A diva ensaia no palco. Saiam da linha, no fundo do salão, e peguem o microfone da mão dela.",
+    "voice": "[impatient] A diva ensaia no palco. Saiam da linha, no fundo do salão, e peguem o microfone da mão dela."
+  },
+  "dica-ajuda-statue-usar": {
+    "by": "mordomo",
+    "text": "Enquanto ela canta, andem. Quando ela segurar a nota, parem. Depois da nota, vem o olhar.",
+    "voice": "[whispers] Enquanto ela canta, andem. Quando ela segurar a nota... parem. [ominously] Depois da nota, vem o olhar."
+  },
+  "dica-ajuda-glasses-achar": {
+    "by": "mordomo",
+    "text": "Tem uma gaivota no buffet, com uma taça no bico. Soltem uma de cada vez, bem no meio da torre.",
+    "voice": "[impatient] Tem uma gaivota no buffet, com uma taça. Soltem uma de cada vez, bem no meio da torre."
+  },
+  "dica-ajuda-glasses-usar": {
+    "by": "mordomo",
+    "text": "Se a torre entortou para um lado, soltem a próxima taça no outro. E nunca a mesma pessoa duas vezes seguidas.",
+    "voice": "[impatient] Se a torre entortou para um lado, soltem a próxima taça no outro. E nunca a mesma pessoa duas vezes seguidas."
+  },
+  "dica-ajuda-mirrors-usar": {
+    "by": "mordomo",
+    "text": "Peguem as bandejas de prata lá embaixo. Quem segura uma vira espelho: a luz sai para onde a pessoa olha.",
+    "voice": "[impatient] Peguem as bandejas de prata, lá embaixo. Quem segura uma vira espelho: a luz sai para onde a pessoa olha."
+  },
+  "dica-ajuda-karaoke-usar": {
+    "by": "mordomo",
+    "text": "A letra só aparece na tela da ponte. Um lê lá em cima, outro canta no palco, e quem sobrar faz plateia.",
+    "voice": "[impatient] A letra só aparece na tela da ponte. Um lê lá em cima, outro canta no palco... [deadpan] e quem sobrar faz plateia."
+  },
+  "dica-resolvido-statue": {
+    "by": "mordomo",
+    "text": "Acabaram os microfones, e a diva fez voto de silêncio. A chave da casa de máquinas estava no fio.",
+    "voice": "[surprised] Acabaram os microfones, e a diva fez voto de silêncio! [relieved sigh] A chave da casa de máquinas estava no fio."
+  },
+  "dica-resolvido-glasses": {
+    "by": "mordomo",
+    "text": "A torre ficou de pé! A gaivota soltou a chave da ponte. Soltou outra coisa também, mas essa eu limpo.",
+    "voice": "[surprised] A torre ficou de pé! A gaivota soltou a chave da ponte. [disgusted] Soltou outra coisa também, mas essa eu limpo."
+  },
+  "dica-resolvido-mirrors": {
+    "by": "mordomo",
+    "text": "Luz no palco! O karaokê ligou sozinho. Eu tinha esperança de que não ligasse.",
+    "voice": "[surprised] Luz no palco! O karaokê ligou sozinho. [sighs] Eu tinha esperança de que não ligasse."
+  },
+  "dica-resolvido-karaoke": {
+    "by": "mordomo",
+    "text": "Que apresentação. Eu chorei, por motivos meus. No fundo da panela há uma carta, que mostra uma pista para todos. Depois, é com vocês.",
+    "voice": "[moved] Que apresentação. Eu chorei... [deadpan] por motivos meus. No fundo da panela há uma carta, que mostra uma pista para todos. [ominously] Depois, é com vocês."
+  },
+  "dica-pronto-statue": {
+    "by": "mordomo",
+    "text": "Ela não tem mais microfone. Não deem ideia.",
+    "voice": "[whispers] Ela não tem mais microfone. [nervously] Não deem ideia."
+  },
+  "dica-pronto-glasses": {
+    "by": "mordomo",
+    "text": "A torre está pronta. Não respirem perto dela.",
+    "voice": "[nervously] A torre está pronta. Não respirem perto dela."
+  },
+  "dica-pronto-karaoke": {
+    "by": "mordomo",
+    "text": "O show acabou. Bis, só por cima do meu cadáver. E hoje a fila é grande.",
+    "voice": "[tired] O show acabou. Bis, só por cima do meu cadáver. [ominously] E hoje a fila é grande."
+  },
+  "dica-statue-line": {
+    "by": "mordomo",
+    "text": "Ela só entrega para quem veio lá do fundo. Volte até a linha e comece de lá.",
+    "voice": "[disapproving] Ela só entrega para quem veio lá do fundo. Volte até a linha, e comece de lá."
+  },
+  "dica-statue-scream": {
+    "by": "mordomo",
+    "text": "O agudo pegou {quem} em cheio. De volta para a linha!",
+    "voice": "[laughs] O agudo pegou em cheio! De volta para a linha!"
+  },
+  "dica-glasses-turn": {
+    "by": "mordomo",
+    "text": "Você acabou de soltar uma taça. Agora é a vez de outra pessoa.",
+    "voice": "[annoyed] Você acabou de soltar uma taça. Agora é a vez de outra pessoa."
+  },
+  "dica-glasses-fell": {
+    "by": "mordomo",
+    "text": "A torre caiu. Eram as taças da mãe do capitão.",
+    "voice": "[exasperated] A torre caiu. [sighs] Eram as taças da mãe do capitão."
+  },
+  "dica-mirrors-weak": {
+    "by": "mordomo",
+    "text": "A luz chegou fraca. Ela precisa bater em mais uma bandeja antes de subir.",
+    "voice": "[disapproving] A luz chegou fraca. Ela precisa bater em mais uma bandeja, antes de subir."
+  },
+  "dica-mirrors-dazzle": {
+    "by": "mordomo",
+    "text": "{quem} olhou direto para a luz. Agora só enxerga bolinhas.",
+    "voice": "[laughs] Olharam direto para a luz. Agora, só enxergam bolinhas."
+  },
+  "dica-karaoke-early": {
+    "by": "mordomo",
+    "text": "O palco está sem luz, e a tela da ponte também. Primeiro terminem a torre e levem a luz até o alçapão.",
+    "voice": "[sighs] O palco está sem luz, e a tela da ponte também. Primeiro terminem a torre, e levem a luz até o alçapão."
+  },
+  "dica-karaoke-alone": {
+    "by": "mordomo",
+    "text": "Cantar sem ninguém na letra? Alguém precisa estar na tela da ponte.",
+    "voice": "[disapproving] Cantar sem ninguém na letra? Alguém precisa estar na tela da ponte."
+  },
+  "dica-karaoke-booed": {
+    "by": "mordomo",
+    "text": "A plateia vaiou {quem} e pediu outra música. E tampões.",
+    "voice": "[exasperated] Vaia! A plateia pediu outra música. [deadpan] E tampões."
+  },
   "gripe-1": {
     "by": "swimmer",
     "text": "Eu nado aqui toda noite, meu filho! Joga essa boia na sua avó!",
@@ -1835,5 +1960,225 @@
     "by": "fisherman",
     "text": "Três dias sem um peixe, e o primeiro que morde é uma boia!",
     "voice": "[shouting, exasperated] Três dias sem um peixe! E o primeiro que morde... é uma boia!"
+  },
+  "dica-comeco-cheese": {
+    "by": "mordomo",
+    "text": "Boa noite, Inafundável II! Há contrabando a bordo, e ele cheira. Comecem pelas caixas e pelas malas da recepção.",
+    "voice": "[formal, holding his breath] Boa noite, Inafundável II! Há contrabando a bordo... e ele cheira. Comecem pelas caixas, e pelas malas da recepção."
+  },
+  "dica-door-engine-scent": {
+    "by": "mordomo",
+    "text": "Trancada. A chave da casa de máquinas está dentro de um queijo. Literalmente.",
+    "voice": "[dry] Trancada. A chave da casa de máquinas está dentro de um queijo. [pause] Literalmente."
+  },
+  "dica-door-bridge-xray": {
+    "by": "mordomo",
+    "text": "A ponte só abre quando a bagagem estiver limpa. As malas, quero dizer. As pessoas eu já desisti.",
+    "voice": "[weary] A ponte só abre quando a bagagem estiver limpa. As malas, quero dizer. As pessoas, eu já desisti."
+  },
+  "dica-ajuda-scent-usar": {
+    "by": "mordomo",
+    "text": "Quem está sem prendedor segue o cheiro. Quando não aguentar mais, chame quem está com o prendedor no nariz.",
+    "voice": "[helpful] Quem está sem prendedor segue o cheiro. Quando não aguentar mais, chame quem está com o prendedor no nariz."
+  },
+  "dica-ajuda-scent-achar": {
+    "by": "mordomo",
+    "text": "Ainda há queijo escondido. Meu nariz garante, e ele nunca mentiu. Eu, às vezes.",
+    "voice": "[sniffing] Ainda há queijo escondido. Meu nariz garante, e ele nunca mentiu. [pause] Eu, às vezes."
+  },
+  "dica-resolvido-scent": {
+    "by": "mordomo",
+    "text": "Queijo apreendido! Dentro dele havia uma chave. E uma meia. Fiquem com a chave.",
+    "voice": "[proud] Queijo apreendido! Dentro dele havia uma chave... e uma meia. Fiquem com a chave."
+  },
+  "dica-pronto-scent": {
+    "by": "mordomo",
+    "text": "Aqui não há mais queijo. O cheiro fica por uns três anos.",
+    "voice": "[resigned] Aqui não há mais queijo. O cheiro fica... por uns três anos."
+  },
+  "dica-scent-nose": {
+    "by": "mordomo",
+    "text": "Sem prendedor no nariz, ninguém abre essa caixa. Eu vi um homem tentar. Era bonito, antes.",
+    "voice": "[grave] Sem prendedor no nariz, ninguém abre essa caixa. Eu vi um homem tentar. [pause] Era bonito, antes."
+  },
+  "dica-scent-peg": {
+    "by": "mordomo",
+    "text": "Agora você não sente nada. Peça que os outros guiem você. Daqui a pouco ele pula do nariz.",
+    "voice": "[nasal voice, amused] Agora você não sente nada. Peça que os outros guiem você. Daqui a pouco ele pula do nariz."
+  },
+  "dica-ajuda-xray-usar": {
+    "by": "mordomo",
+    "text": "Uma pessoa fica na tela da enfermaria e diz o que há em cada mala. Outra fica na esteira, olha a cor e confere a placa.",
+    "voice": "[helpful] Uma pessoa fica na tela da enfermaria, e diz o que há em cada mala. Outra fica na esteira, olha a cor e confere a placa."
+  },
+  "dica-ajuda-xray-achar": {
+    "by": "mordomo",
+    "text": "Ainda passam malas proibidas. Uma delas acenou para mim.",
+    "voice": "[suspicious] Ainda passam malas proibidas. [pause] Uma delas acenou para mim."
+  },
+  "dica-resolvido-xray": {
+    "by": "mordomo",
+    "text": "Bagagem limpa! A ponte de comando está aberta. Os donos das malas estão furiosos, e eu disse que a ideia foi de vocês.",
+    "voice": "[pleased] Bagagem limpa! A ponte de comando está aberta. Os donos das malas estão furiosos... e eu disse que a ideia foi de vocês."
+  },
+  "dica-pronto-xray": {
+    "by": "mordomo",
+    "text": "Já conferimos tudo. O que sobrou são cuecas, e eu preferia não ter visto.",
+    "voice": "[embarrassed] Já conferimos tudo. O que sobrou são cuecas... e eu preferia não ter visto."
+  },
+  "dica-xray-off": {
+    "by": "mordomo",
+    "text": "A esteira só anda com alguém na tela do raio X, na enfermaria. Segurança em primeiro lugar. Fofoca em segundo.",
+    "voice": "[matter-of-fact] A esteira só anda com alguém na tela do raio X, na enfermaria. Segurança em primeiro lugar. Fofoca, em segundo."
+  },
+  "dica-crane-early": {
+    "by": "mordomo",
+    "text": "O guindaste está sem energia. Primeiro, achem os queijos pequenos. O cheiro deles entope o gerador.",
+    "voice": "[apologetic] O guindaste está sem energia. Primeiro, achem os queijos pequenos. O cheiro deles entope o gerador."
+  },
+  "dica-ajuda-crane-usar": {
+    "by": "mordomo",
+    "text": "Cada alavanca leva o gancho para um lado. Segurem, soltem um pouco antes, esperem ele parar de balançar e só então apertem o botão da garra.",
+    "voice": "[helpful, slow] Cada alavanca leva o gancho para um lado. Segurem, soltem um pouco antes, esperem ele parar de balançar... e só então apertem o botão da garra."
+  },
+  "dica-ajuda-crane-achar": {
+    "by": "mordomo",
+    "text": "Há mais um queijo gigante no porão. Se ele rolar na sua direção, não o abrace.",
+    "voice": "[urgent] Há mais um queijo gigante no porão. Se ele rolar na sua direção, não o abrace."
+  },
+  "dica-resolvido-crane": {
+    "by": "mordomo",
+    "text": "O queijo desceu pela escotilha! Agora ele é problema do mar. Falem com a alfândega pelo rádio da ponte.",
+    "voice": "[relieved] O queijo desceu pela escotilha! Agora ele é problema do mar. Falem com a alfândega, pelo rádio da ponte."
+  },
+  "dica-pronto-crane": {
+    "by": "mordomo",
+    "text": "O guindaste já trabalhou demais por hoje. E pediu para não falar de queijo.",
+    "voice": "[gentle] O guindaste já trabalhou demais por hoje. E pediu para não falar de queijo."
+  },
+  "dica-customs-early": {
+    "by": "mordomo",
+    "text": "O fiscal só conversa com o porão vazio e as malas em ordem. Ele é assim desde pequeno.",
+    "voice": "[dry] O fiscal só conversa com o porão vazio e as malas em ordem. Ele é assim desde pequeno."
+  },
+  "dica-customs-off": {
+    "by": "mordomo",
+    "text": "Mudo. Primeiro, peçam liberação no rádio da ponte de comando. Depois, este telefone não vai parar.",
+    "voice": "[ominous] Mudo. Primeiro, peçam liberação no rádio da ponte de comando. Depois... este telefone não vai parar."
+  },
+  "dica-customs-wait": {
+    "by": "mordomo",
+    "text": "O fiscal já está com o caso de vocês. Fiquem perto dos telefones e combinem as respostas.",
+    "voice": "[whispering] O fiscal já está com o caso de vocês. Fiquem perto dos telefones... e combinem as respostas."
+  },
+  "dica-customs-busy": {
+    "by": "mordomo",
+    "text": "Só dá sinal de ocupado. O fiscal está ligando em outro lugar.",
+    "voice": "[listening] Só dá sinal de ocupado. O fiscal está ligando em outro lugar."
+  },
+  "dica-customs-other": {
+    "by": "mordomo",
+    "text": "Essa ligação é para outra pessoa. E ele conhece a voz de todo mundo. Não pergunte como.",
+    "voice": "[hushed] Essa ligação é para outra pessoa. E ele conhece a voz de todo mundo. [pause] Não pergunte como."
+  },
+  "dica-customs-copies": {
+    "by": "mordomo",
+    "text": "Ele percebeu! Quer tudo de novo, com perguntas novas e em três vias. A terceira via é por pura maldade.",
+    "voice": "[panicking] Ele percebeu! Quer tudo de novo, com perguntas novas, e em três vias. [pause] A terceira via é por pura maldade."
+  },
+  "dica-ajuda-customs-usar": {
+    "by": "mordomo",
+    "text": "Quando o fiscal ligar, a pessoa inventa e conta para todos o que respondeu. Depois ele pergunta a mesma coisa a outra pessoa.",
+    "voice": "[conspiratorial] Quando o fiscal ligar, a pessoa inventa... e conta para todos o que respondeu. Depois, ele pergunta a mesma coisa a outra pessoa."
+  },
+  "dica-resolvido-customs": {
+    "by": "mordomo",
+    "text": "Liberados! O fiscal chorou com a história do queijo. No fundo da panela há uma carta, que mostra uma pista para todos. Agora, digam quem é.",
+    "voice": "[moved] Liberados! O fiscal chorou com a história do queijo. No fundo da panela há uma carta, que mostra uma pista para todos. Agora, digam quem é."
+  },
+  "dica-pronto-customs": {
+    "by": "mordomo",
+    "text": "O fiscal não atende mais. Foi comprar queijo.",
+    "voice": "[deadpan] O fiscal não atende mais. [pause] Foi comprar queijo."
+  },
+  "owner-0": {
+    "by": "mermaid",
+    "text": "Larga a minha galinha! Ela é de borracha, mas o amor é de verdade!",
+    "voice": "[shouting, outraged] Larga a minha galinha! Ela é de borracha, mas o amor é de verdade!"
+  },
+  "owner-1": {
+    "by": "swimmer",
+    "text": "Esse queijo é de estimação! Ele tem até coleira!",
+    "voice": "[shouting, outraged] Esse queijo é de estimação! Ele tem até coleira!"
+  },
+  "owner-2": {
+    "by": "fisherman",
+    "text": "Meu serrote! E agora, com o que é que eu vou tocar no casamento?",
+    "voice": "[desperate, outraged] Meu serrote! E agora, com o que é que eu vou tocar no casamento?"
+  },
+  "owner-3": {
+    "by": "mermaid",
+    "text": "Devolva o Osvaldo! Ele só viaja na janela!",
+    "voice": "[shouting, outraged] Devolva o Osvaldo! Ele só viaja na janela!"
+  },
+  "owner-4": {
+    "by": "swimmer",
+    "text": "Esse abacaxi é o meu travesseiro, seu bruto!",
+    "voice": "[shouting, offended] Esse abacaxi é o meu travesseiro, seu bruto!"
+  },
+  "owner-5": {
+    "by": "fisherman",
+    "text": "Minha denfadura! Efa é a de fefta!",
+    "voice": "[lisping, toothless, outraged] Minha denfadura! Efa é a de fefta!"
+  },
+  "owner-6": {
+    "by": "mermaid",
+    "text": "Meu trompete! Agora vocês vão ouvir. De mim, que sem ele eu grito!",
+    "voice": "[shouting, dramatic] Meu trompete! Agora vocês vão ouvir. De mim, que sem ele eu grito!"
+  },
+  "owner-7": {
+    "by": "swimmer",
+    "text": "Meu peixe! A gente veio ver o mar. Ele estava com saudade!",
+    "voice": "[crying, outraged] Meu peixe! A gente veio ver o mar. Ele estava com saudade!"
+  },
+  "inspector-ok-0": {
+    "by": "inspector",
+    "text": "Hum. Carimbado.",
+    "voice": "[dry, suspicious] Hum. Carimbado."
+  },
+  "inspector-ok-1": {
+    "by": "inspector",
+    "text": "Interessante. Vou anotar a lápis.",
+    "voice": "[suspicious] Interessante. Vou anotar a lápis."
+  },
+  "inspector-ok-2": {
+    "by": "inspector",
+    "text": "Certo. Eu não acredito, mas está certo.",
+    "voice": "[tired, bureaucratic] Certo. Eu não acredito, mas está certo."
+  },
+  "inspector-ok-3": {
+    "by": "inspector",
+    "text": "Muito bem. A minha mãe disse a mesma coisa.",
+    "voice": "[dry] Muito bem. A minha mãe disse a mesma coisa."
+  },
+  "inspector-no-0": {
+    "by": "inspector",
+    "text": "Arrá! Eu sabia! Em três vias!",
+    "voice": "[triumphant, shouting] Arrá! Eu sabia! Em três vias!"
+  },
+  "inspector-no-1": {
+    "by": "inspector",
+    "text": "Mentira! E mal combinada, que é pior!",
+    "voice": "[outraged] Mentira! E mal combinada, que é pior!"
+  },
+  "inspector-no-2": {
+    "by": "inspector",
+    "text": "Eu tenho uma gaveta só para gente como vocês!",
+    "voice": "[angry, bureaucratic] Eu tenho uma gaveta só para gente como vocês!"
+  },
+  "inspector-late": {
+    "by": "inspector",
+    "text": "Ninguém atende? Eu tenho o dia todo. E uma cadeira ótima.",
+    "voice": "[calm, menacing, bureaucratic] Ninguém atende? Eu tenho o dia todo. E uma cadeira ótima."
   }
 }

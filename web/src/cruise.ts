@@ -1,5 +1,7 @@
 import * as THREE from 'three'
+import { cheese } from './cruise-cheese'
 import { beachBall, duck } from './cruise-furniture'
+import { karaoke } from './cruise-karaoke'
 import { diamonds, fishes, planks, plates, stripes } from './cruise-patterns'
 import { overboard } from './cruise-overboard'
 import { rehearsal } from './cruise-rehearsal'
@@ -191,7 +193,7 @@ export const cruise: Scenery = {
   inside: 'no navio',
   soup: 'a sopa do dia (de ontem)',
   music: 'musica-hotel',
-  plots: { overboard, rehearsal },
+  plots: { overboard, karaoke, cheese, rehearsal },
   dress(view) {
     ocean = new Ocean(view)
     raise(view.house, rooms(), view.add)

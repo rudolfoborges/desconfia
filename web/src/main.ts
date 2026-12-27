@@ -4,12 +4,18 @@ import './style.css'
 import * as THREE from 'three'
 import { loadAll } from './assets'
 import { Sound } from './audio'
+import { colors, contents } from './bags'
 import { emptyHands, menu, OwnHands } from './carried'
 import { FullScreen } from './fullscreen'
 import { HouseView } from './house'
 import { Input, isTouch } from './input'
 import linesJson from './lines.json'
+import { aim } from './cruise-belt'
+import { ways } from './cruise-crane'
+import { LINE as STAGE_LINE } from './cruise-diva'
+import { hanging } from './cruise-glasses'
 import { sight } from './cruise-helm'
+import { silly, surprise } from './cruise-stash'
 import { HideMarks, Pointers, shelterName } from './marks'
 import { Connection, countPlay, createRoom, voiceServers } from './net'
 import type { CaseView } from './notebook'
@@ -21,6 +27,7 @@ import { Prowler } from './prowler'
 import { sceneries, type PlotLook, type Scenery } from './scenarios'
 import { camera, makeRoom, renderer, scene, torch, warmUp } from './stage'
 import { toyCards } from './toys'
+import { statement } from './toys-ship'
 import type { GameEvent, Incoming, Notebook, PlayerState, Plot, Progress, Spot, State, Tally, Thing, ThingState, Toy, Welcome } from './types'
 import { roomIn, Ui, type Shelter } from './ui'
 import { Voice } from './voice'
@@ -101,6 +108,8 @@ let warned = false
 let used: Thing | undefined
 let eyeLevel = 0
 let me: Spot = { x: 6, z: 7.6, f: 0 }
+/** How strong the cheese smells here, from 0 to 4; -1 with the clothespin on. */
+let smell = 0
 
 const people = new People()
 const pointers = new Pointers()
@@ -161,9 +170,10 @@ function fillScreen() {
 }
 
 /** Os painéis dos enigmas: fechar um deles passa a vez para quem estava assistindo. */
-const seated = new Set(['cofre', 'relogio', 'arca', 'lugares', 'piano', 'cavalete', 'montagem', 'caixa', 'disjuntor', 'gramofone', 'medalhao', 'bola', 'album', 'grimorio', 'tabuleiro', 'telefone', 'lavadora', 'caldeira', 'quadro-chaves', 'camera', 'helm'])
+const seated = new Set(['cofre', 'relogio', 'arca', 'lugares', 'piano', 'cavalete', 'montagem', 'caixa', 'disjuntor', 'gramofone', 'medalhao', 'bola', 'album', 'grimorio', 'tabuleiro', 'telefone', 'lavadora', 'caldeira', 'quadro-chaves', 'camera', 'helm', 'karaoke', 'prompter', 'scanner', 'hotline'])
 /** What only works with the button down. */
-const firm = new Set<Thing['kind']>(['alavanca', 'launcher', 'pump'])
+const firm = new Set<Thing['kind']>(['alavanca', 'launcher', 'pump', 'crane'])
+const isFirm = (o?: Thing) => !!o && firm.has(o.kind) && o.id !== 'crane-grab'
 
 const playing = () => state?.phase === 'playing' && !ui.panelKind
 const mine = () => state?.players.find((p) => p.id === you)
@@ -264,7 +274,7 @@ function receive(m: Incoming) {
       setPlot(m.plot)
       setFinds(m.finds)
       input.yaw = input.pitch = 0
-      stumble = hop = 0
+      stumble = hop = smell = 0
       sniffed = false
       warned = told = false
       saboteur = undefined
@@ -330,6 +340,9 @@ function receive(m: Incoming) {
       break
     case 'tune':
       ui.tune(m.notes)
+      break
+    case 'smell':
+      smell = m.level
       break
     case 'lookout':
       sight(m)
@@ -1037,7 +1050,8 @@ function onToyEvent(e: GameEvent, who: string, self: boolean, place?: Thing) {
     case 'squash':
       playAt('melon-squash', at, 1.2)
       if (self) tumble(1.7, heading)
-      hint('melon-squash', { who, wait: 1300 })
+      if (world!.plot.id === 'cheese') ui.toast(self ? 'O queijo passou por cima de você. Ele nem se desculpou.' : `O queijo passou por cima de ${who}.`)
+      else hint('melon-squash', { who, wait: 1300 })
       break
     case 'thump':
       playAt('melon-thump', at, 0.8)
@@ -1069,6 +1083,167 @@ function onToyEvent(e: GameEvent, who: string, self: boolean, place?: Thing) {
       if (!mine()?.closet && !mine()?.hide) tumble(1.3, [-1, 0]) // the ship stops, and everybody goes on
       hint('helm-crash', { who, wait: 1600 })
       break
+    case 'mic':
+      playAt('mic-pop', thing('diva'), 1.1)
+      ui.toast(self ? 'Você pegou um microfone! A diva tem outro.' : `${who} pegou um microfone da diva.`)
+      break
+    case 'scream':
+      playAt('diva-scream', thing('diva'), 1.2)
+      view.startle('diva')
+      if (self) {
+        ui.closePanel(false)
+        input.setEnabled(playing())
+        tumble(1.1)
+      }
+      hint('statue-scream', { who, wait: 1300 })
+      break
+    case 'glass':
+      playAt('glass-clink', thing('glass-tower'), 1)
+      break
+    case 'shatter':
+      playAt('glass-break', thing('glass-tower'), 1)
+      view.startle('glass-tower')
+      ui.toast(self ? 'Longe demais: a taça nem encostou na torre.' : `${who} soltou longe demais.`)
+      break
+    case 'collapse':
+      playAt('cristal', thing('glass-tower'), 1.2)
+      hint('glasses-fell', { wait: 1500 })
+      break
+    case 'dazzle':
+      playAt('dazzle', by, 0.9)
+      if (self) ui.dazzle()
+      hint('mirrors-dazzle', { who, wait: 900 })
+      break
+    case 'verse':
+      sound.rise((e.turn ?? 0) + 1)
+      break
+    case 'sour':
+      playAt('sour-note', thing('karaoke'), 1.1)
+      view.startle('karaoke')
+      if (ui.panelKind === 'karaoke') ui.shakeToy()
+      break
+    case 'booed':
+      playAt('vaia', thing('karaoke'), 1.2)
+      view.startle('karaoke')
+      if (ui.panelKind === 'karaoke') {
+        ui.closePanel(false)
+        input.setEnabled(playing())
+      }
+      hint('karaoke-booed', { who, wait: 1500 })
+      break
+    default:
+      onCheeseEvent(e, who, self, at, place)
+  }
+}
+
+/** Closes the phone for who talks and for who listens in. */
+function hangUp() {
+  if (ui.panelKind !== 'hotline') return
+  ui.closePanel(false)
+  input.setEnabled(playing())
+}
+
+/** What happens in Queijo clandestino. */
+function onCheeseEvent(e: GameEvent, who: string, self: boolean, at: Spot, place?: Thing) {
+  const { view } = world!
+  const by = state?.players.find((p) => p.id === e.who)
+  // An inspector and an owner speak near who called them, and everybody else hears it from afar.
+  const speak = (line: string, wait: number) => setTimeout(() => {
+    if (!playing() && !self) return
+    playAt(line, at, 1.4)
+    if (at.f === me.f && from(at).volume > 0.3) ui.say(lines[line].text)
+  }, wait)
+  switch (e.k) {
+    case 'stash':
+      Object.assign(surprise, { silly: e.turn ?? 0, cheese: false })
+      view.startle(e.id!)
+      playAt('box-open', at, 1.2)
+      ui.toast(`${self ? 'Caixa errada' : `${who} errou de caixa`}: só havia ${silly[e.turn ?? 0].what}. O queijo trocou de lugar.`)
+      break
+    case 'cheese':
+      surprise.cheese = true
+      view.startle(e.id!)
+      playAt('box-open', at, 1.2)
+      sound.open()
+      ui.toast(self ? 'Você achou um queijo!' : `${who} achou um queijo!`)
+      break
+    case 'peg':
+      sound.spring()
+      ui.toast(self ? 'O prendedor pulou do seu nariz. Agora é a vez de outra pessoa.' : `O prendedor pulou do nariz de ${who}. Outra pessoa pode pegar.`)
+      break
+    case 'gag':
+      playAt('gag', at, 1.1)
+      if (self) {
+        tumble(1.1)
+        ui.alert('Que fedor! Mais perto você não aguenta.')
+      } else ui.toast(`${who} chegou perto demais do queijo.`)
+      break
+    case 'seized':
+      playAt('bag-grab', at, 1.1)
+      sound.open()
+      ui.toast(`${self ? 'Você' : who} tirou uma mala proibida: ${contents[e.turn ?? 0].name}.`)
+      break
+    case 'outrage':
+      playAt('bag-grab', at, 1.1)
+      sound.buzz()
+      view.startle('belt')
+      ui.toast(`Essa podia embarcar! Quem é dono ${contents[e.turn ?? 0].whose} está reclamando, e a esteira parou.`)
+      speak(`owner-${e.turn ?? 0}`, 500)
+      break
+    case 'smuggled':
+      playAt('smuggled', at, 0.8)
+      if (me.f === at.f) ui.toast('Passou uma mala proibida. Finjam que não viram.')
+      break
+    case 'claw':
+      playAt('claw', at, 1.1)
+      view.startle('crane-grab')
+      if (e.turn) ui.toast('A garra pegou o queijo! Devagar até a escotilha.')
+      else if (self && !pieces.get('hook')?.n) ui.toast('A garra pegou só ar. A marca vermelha mostra onde ela desce.')
+      break
+    case 'slip-wheel':
+      playAt('cheese-drop', at, 1.3)
+      ui.toast(e.who ? `${who} abriu a garra longe da escotilha, e o queijo rolou!` : 'Balançou demais: o queijo escapou da garra e rolou!')
+      break
+    case 'chute':
+      playAt('chute-splash', at, 1.2)
+      view.startle('chute')
+      ui.toast('Queijo ao mar! Os peixes vão se lembrar de vocês.')
+      break
+    case 'radio':
+      playAt('radio-static', at, 1.1)
+      ui.toast(`${who} falou com a alfândega. O fiscal vai ligar de volta: fiquem atentos aos telefones.`)
+      break
+    case 'ringing': {
+      const phone = place?.label.replace(/^o /, '') ?? 'telefone'
+      if (self) ui.alert(`É para você! Atenda o ${phone}.`)
+      else ui.toast(`O fiscal quer falar com ${who}, no ${phone}. Avisem!`)
+      break
+    }
+    case 'stamped':
+      hangUp()
+      playAt('carimbo', at, 1.2)
+      ui.toast(self ? `Você disse: “${statement.text}”. Conte para todos!` : `${who} respondeu ao fiscal. Perguntem o quê!`)
+      speak(`inspector-ok-${(e.turn ?? 0) % 4}`, 500)
+      break
+    case 'hangup':
+      hangUp()
+      playAt('hang-up', at, 1)
+      if (!e.text) ui.toast(self ? 'O fiscal desligou. Ele vai tentar com outra pessoa.' : `A ligação de ${who} caiu.`)
+      break
+    case 'unanswered':
+      ui.toast(self ? 'Você não atendeu. O fiscal suspirou e ligou para outra pessoa.' : `${who} não atendeu. O fiscal vai ligar para outra pessoa.`)
+      speak('inspector-late', 200)
+      break
+    case 'busted': {
+      const [question, first, second] = (e.text ?? '').split('|')
+      const low = (id?: number) => (id === you ? 'você' : nameOf(id))
+      sound.buzz()
+      ui.alert('Contradição!')
+      ui.toast(`“${question}” ${nameOf(e.turn)} disse “${first}”, e ${low(e.who)} ${second === '…' ? 'não soube responder' : `disse “${second}”`}.`)
+      speak(`inspector-no-${(e.turn ?? 0) % 3}`, 900)
+      if (by) people.point(by.id)
+      break
+    }
   }
 }
 
@@ -1082,7 +1257,7 @@ function liftDoor() {
 const panelsOf: Record<string, string[]> = {
   luz: ['disjuntor'], mesa: ['lugares'], orquestra: ['gramofone', 'piano'],
   retrato: ['medalhao', 'cavalete'], fantasma: ['bola', 'album'], danca: ['grimorio'], servico: ['telefone', 'montagem'], meias: ['lavadora'],
-  despertar: ['quadro-chaves'], foto: ['camera'], conta: ['caixa'],
+  despertar: ['quadro-chaves'], foto: ['camera'], conta: ['caixa'], karaoke: ['prompter'], xray: ['scanner'], customs: ['hotline'],
 }
 
 function onSolved(id: string) {
@@ -1119,9 +1294,12 @@ function press() {
 
 function use(o: Thing) {
   report(performance.now()) // the server judges the reach by the last step it knows
-  connection?.send({ t: 'use', id: o.id })
+  // The glass falls from where this screen shows it.
+  if (o.kind === 'glass-tower') connection?.send({ t: 'stack', x: +hanging.toFixed(3) })
+  else if (o.kind === 'belt' && aim.bag) connection?.send({ t: 'bag', turn: Number(aim.bag.slice(4)) })
+  else connection?.send({ t: 'use', id: o.id })
   used = o
-  if (firm.has(o.kind)) {
+  if (isFirm(o)) {
     holding = true
     heldAt = performance.now()
   }
@@ -1139,10 +1317,11 @@ function loosen() {
   const piece = pieces.get(used.id)
   if (used.kind === 'launcher' && !(piece && piece.n > 0 && piece.n <= 100)) holding = false
   if (used.kind === 'pump' && !piece?.x) holding = false
+  if (used.kind === 'crane' && !piece) holding = false
 }
 
 function release() {
-  const firmly = pressing && !!used && firm.has(used.kind)
+  const firmly = pressing && isFirm(used)
   pressing = false
   if (holding || firmly) {
     report(performance.now()) // a throw goes where the person is looking now
@@ -1189,7 +1368,7 @@ const verbs: Record<Thing['kind'], (t: Thing) => string> = {
   fruteira: () => 'Comer uma banana',
   caldeirao: () => {
     const item = thing(mine()?.item)
-    if (item) return `Jogar ${item.label} na panela`
+    if (item && world!.plot.puzzles.some((p) => p.id === 'sopa')) return `Jogar ${item.label} na panela`
     return world!.plot.letter === 'caldeirao' && book.voting && !book.letter ? 'Ler a carta do fundo' : `Provar ${world!.look.soup}`
   },
   lugares: () => 'Arrumar os lugares',
@@ -1236,10 +1415,36 @@ const verbs: Record<Thing['kind'], (t: Thing) => string> = {
   melon: () => '',
   drain: () => '',
   hole: () => '',
+  diva: () => 'Pegar o microfone',
+  'glass-tower': () => (pieces.get('glass-last')?.n === you && state!.players.filter((p) => p.on).length > 1 ? 'A próxima taça é de outra pessoa' : 'Soltar a taça'),
+  'stage-lamp': () => '',
+  hatch: () => '',
+  prompter: () => 'Ler a letra',
+  karaoke: () => 'Cantar',
+  stash: () => 'Abrir a caixa',
+  belt: () => {
+    const bag = pieces.get(aim.bag)
+    return bag ? `Tirar a mala ${colors[bag.n].name}` : 'Ligar a esteira'
+  },
+  scanner: () => 'Olhar a tela',
+  crane: (t) => (t.id in ways ? `Segurar e levar o gancho ${pointing(ways[t.id])}` : pieces.get('hook')?.n ? 'Abrir a garra' : 'Descer a garra'),
+  chute: () => '',
+  radio: () => 'Chamar a alfândega',
+  hotline: (t) => `${calls(t.id) === you ? 'Atender' : calls(t.id) ? 'Escutar' : 'Pegar'} ${t.label}`,
 }
 
+/** An arrow for where a direction of the ship is, from where the person looks. */
+function pointing([x, z]: [number, number]) {
+  const [sin, cos] = [Math.sin(input.yaw), Math.cos(input.yaw)]
+  const turn = Math.atan2(x * cos - z * sin, -x * sin - z * cos)
+  return '↑↗→↘↓↙←↖'[(Math.round(turn / (Math.PI / 4)) + 8) % 8]
+}
+
+/** Who the inspector wants on this phone, or 0. */
+const calls = (id: string) => pieces.get(id)?.x ?? 0
+
 /** What to do with the button that is down, while the hand is busy. */
-const busy: Partial<Record<Thing['kind'], string>> = { launcher: 'Solte para jogar', pump: 'Segure! Você está bombeando.' }
+const busy: Partial<Record<Thing['kind'], string>> = { launcher: 'Solte para jogar', pump: 'Segure! Você está bombeando.', crane: 'Segure. Solte um pouco antes do ponto.' }
 
 /** This person has the searchlight. */
 const onLight = () => pieces.get('searchlight')?.n === you
@@ -1267,8 +1472,10 @@ const puzzleOf: Partial<Record<Thing['kind'], string>> = {
   grimorio: 'danca', tabuleiro: 'tabuleiro', telefone: 'servico', montagem: 'servico', plaquinha: 'quartos', campainha: 'quartos', lavadora: 'meias', caldeira: 'caldeira', aquecedor: 'caldeira',
   'quadro-chaves': 'despertar', camera: 'foto', caixa: 'conta',
   searchlight: 'rescue', launcher: 'rescue', pump: 'leak', helm: 'helm',
+  diva: 'statue', 'glass-tower': 'glasses', prompter: 'karaoke', karaoke: 'karaoke',
+  stash: 'scent', belt: 'xray', scanner: 'xray', crane: 'crane', radio: 'customs', hotline: 'customs',
 }
-const scenic = new Set<Thing['kind']>(['velorio', 'posicao', 'ladrilho', 'enfeite', 'bucket', 'melon', 'drain', 'hole'])
+const scenic = new Set<Thing['kind']>(['velorio', 'posicao', 'ladrilho', 'enfeite', 'bucket', 'melon', 'drain', 'hole', 'stage-lamp', 'hatch', 'chute'])
 
 const letterReady = (o: Thing) => o.id === world!.plot.letter && book.voting && !book.letter
 
@@ -1283,6 +1490,8 @@ function offered(o: Thing) {
   const puzzle = puzzleOf[o.kind]
   if (o.kind === 'launcher' && !holding && pieces.get(o.id)?.n) return false // somebody has it, or it is at sea
   if (o.kind === 'pump' && !holding && pieces.get(o.id)?.x) return false
+  if (o.kind === 'crane' && !holding && pieces.has(o.id)) return false
+  if (o.kind === 'belt' && !aim.bag && (pieces.get(o.id)?.n || [...pieces.keys()].some((id) => id.startsWith('bag-')))) return false // nothing within reach
   if (puzzle) return !solved.has(puzzle) || letterReady(o)
   if (o.kind === 'hospede') return mine()?.tray ? solved.has('servico') === false : world!.plot.puzzles.some((p) => p.id === 'despertar') && !solved.has('despertar')
   if (o.kind === 'elevador') {
@@ -1300,9 +1509,26 @@ function offered(o: Thing) {
   return true
 }
 
+/** The bag on the belt that this person looks at, among the ones an arm gets to. The same as bagReach, in xray.go, and a bit less. */
+function bagInSight() {
+  const at = thing('belt')
+  if (!at || at.f !== me.f) return
+  let best: ThingState | undefined
+  let bestFacing = 0.4
+  for (const t of pieces.values()) {
+    if (!t.id.startsWith('bag-') || Math.abs(t.x - me.x) > 1.4) continue
+    const [dx, dz] = [t.x - me.x, at.z - me.z]
+    const facing = -(dx * Math.sin(input.yaw) + dz * Math.cos(input.yaw)) / Math.hypot(dx, dz)
+    if (facing > bestFacing) [best, bestFacing] = [t, facing]
+  }
+  return best
+}
+
 /** O objeto ao alcance que está mais no centro do olhar. */
 function findTarget() {
   if (onLight() && !state!.dark) return thing('searchlight') // with both hands on it, wherever the eyes are
+  const bag = bagInSight()
+  aim.bag = bag?.id ?? ''
   let best: Thing | undefined
   let bestScore = 0.5
   const [fx, fz] = [-Math.sin(input.yaw), -Math.cos(input.yaw)]
@@ -1312,7 +1538,7 @@ function findTarget() {
     const d = Math.hypot(dx, dz)
     if (d > REACH || !world!.plan.clear(me, o)) continue
     // Muito perto, o ângulo deixa de importar.
-    const facing = d < 0.5 ? 0.8 : (dx * fx + dz * fz) / d
+    const facing = o.kind === 'belt' && bag ? ((bag.x - me.x) * fx + dz * fz) / Math.hypot(bag.x - me.x, dz) : d < 0.5 ? 0.8 : (dx * fx + dz * fz) / d
     let score = facing - d * 0.12
     if (o.kind === 'bicho') score += 0.25 // ele não espera
     if (o.kind === 'esconderijo') score += state!.hides.includes(o.id) ? 0.3 : -0.2 // no apagão, o abrigo aberto vem antes de tudo
@@ -1440,6 +1666,44 @@ function crook(dt: number) {
   camera.quaternion.premultiply(leaning.setFromAxisAngle(across, crooked.x)).premultiply(leaning.setFromAxisAngle(along, -crooked.z))
 }
 
+/** The phone that rings now. */
+function ringing() {
+  for (const t of pieces.values()) if (t.n === 1 && t.id.startsWith('hotline-')) return thing(t.id)
+}
+
+/** What the diva is up to: the group plays by ear, and whoever has no sound reads the screen. */
+let mood = 0
+function hearTheShow() {
+  const on = state!.phase === 'playing' && !state!.dark
+  const loud = (id: string, range: number) => {
+    const at = thing(id)
+    if (!on || !at || at.f !== me.f) return { volume: 0, pan: 0 }
+    const { pan } = from(at)
+    return { volume: Math.max(0, 1 - Math.hypot(at.x - me.x, at.z - me.z) / range) ** 0.7, pan }
+  }
+  const now = solved.has('statue') ? 3 : (pieces.get('diva')?.n ?? 3)
+  const she = loud('diva', 17)
+  sound.hum('diva-sings', now === 0 ? she.volume * 0.8 : 0, she.pan)
+  if (now !== mood && she.volume) {
+    if (now === 1) sound.play('diva-note', 0.3 + she.volume * 0.7, she.pan)
+    if (now === 2 && me.x < STAGE_LINE && me.x > STAGE_LINE - 12.5 && me.z < 7.2 && !ui.panelKind) ui.alert('Ela está olhando. Não se mexa!')
+  }
+  mood = now
+  const singing = !!pieces.get('karaoke')?.n
+  const band = ui.panelKind === 'prompter' ? { volume: 0.35, pan: 0 } : loud('karaoke', 20)
+  sound.hum('karaoke-band', singing ? band.volume * 0.45 : 0, band.pan)
+
+  // The cheese is heard before it is seen: it has its own flies.
+  sound.hum('flies', on && smell > 0 && !ui.panelKind ? [0, 0.05, 0.14, 0.32, 0.6][smell] : 0)
+  const belt = loud('belt', 10)
+  sound.hum('belt-hum', pieces.get('belt')?.n ? belt.volume * 0.35 : 0, belt.pan)
+  const motor = loud('crane-grab', 14)
+  sound.hum('crane-motor', Object.keys(ways).some((id) => pieces.has(id)) ? motor.volume * 0.4 : 0, motor.pan)
+  const phone = ringing()
+  const bell = phone ? from(phone, 34) : { volume: 0, pan: 0 }
+  sound.hum('phone-ring', on && phone ? bell.volume * 0.75 : 0, bell.pan)
+}
+
 function drawKiller(dt: number) {
   const k = state!.phase === 'playing' ? state!.killer : null
   prowler.draw(dt, k, world!.plan, (f) => world!.view.sees(f))
@@ -1488,6 +1752,21 @@ function shelters(self: PlayerState): Shelter[] {
   })
 }
 
+/** The way to the phone, for who the inspector is calling. */
+function toThePhone(self: PlayerState): Shelter[] {
+  const phone = ringing()
+  if (!phone || state!.dark || self.closet || self.hide || calls(phone.id) !== you) return []
+  const to = world!.plan.toward(me, phone)
+  return [{
+    id: phone.id,
+    room: title(phone.label.replace(/^o /, '')),
+    spot: 'o fiscal espera',
+    way: `${pieces.get(phone.id)!.z} s, ${to.climb ? (to.climb > 0 ? 'suba a escada' : 'desça a escada') : `${Math.round(Math.hypot(to.x - me.x, to.z - me.z))} m`}`,
+    turn: input.yaw - Math.atan2(me.x - to.x, me.z - to.z),
+    taken: '',
+  }]
+}
+
 const nameTaken = (id: string) => state!.players.find((p) => p.hide === id)?.name ?? ''
 
 function advice(self: PlayerState, coming: number) {
@@ -1503,9 +1782,11 @@ function listen(dt: number, self: PlayerState) {
   const level = self.hide ? voice.noise(dt) : undefined
   const now = performance.now()
   const water = me.f === HOLD && pieces.get('pump')
+  ui.setStench(smell > 0 && !state!.dark ? [0, 0.12, 0.32, 0.62, 1][smell] : 0)
   if (level !== undefined) ui.setMeter('Seu barulho', level)
   else if (holding && used?.kind === 'launcher') ui.setGauge('Força', strength())
   else if (water) ui.setGauge('Água', water.n / 100)
+  else if (smell && !state!.dark && !self.hide && !self.closet) ui.setGauge(['Nariz tampado', '', 'Um cheirinho', 'Cheiro forte', 'Fedor', 'Socorro!'][smell + 1], Math.max(0, smell / 4))
   else {
     // A barra cheia é a hora de cair.
     const { carry } = world!.cast
@@ -1521,7 +1802,7 @@ function drawHud(self: PlayerState) {
   const s = state!
   target = self.closet || self.hide || s.meeting ? undefined : findTarget()
   // What has to be held only counts with the finger still on it.
-  if (offer.show(target, performance.now()) && (!firm.has(target!.kind) || pressing)) use(target!)
+  if (offer.show(target, performance.now()) && (!isFirm(target) || pressing)) use(target!)
   ui.updateMeeting(s.meeting, s.players, you)
   let action = target ? verbFor(target) : ''
   if (holding && used && busy[used.kind]) action = busy[used.kind]!
@@ -1533,7 +1814,8 @@ function drawHud(self: PlayerState) {
   counted = coming
   ui.countdown(coming)
   ui.setHeld(held(self))
-  ui.updateShelters(shelters(self))
+  const hideouts = shelters(self)
+  ui.updateShelters(hideouts.length ? hideouts : toThePhone(self))
   const { sea } = s
   ui.setSwell(sea && !self.closet && !self.hide ? { tilting: sea.tilting, turn: input.yaw + (sea.side > 0 ? Math.PI : 0) } : undefined)
   ui.updateHud({
@@ -1575,6 +1857,7 @@ function frame(now: number) {
   ui.tickToy(dt, state.things ?? [])
   people.draw(dt, state.phase, you, plan, look, (f) => view.sees(f))
   drawKiller(dt)
+  hearTheShow()
   peels.draw(state.phase === 'playing' ? state.peels : [], plan, (f) => view.sees(f))
   hands.draw(dt, state.phase === 'playing' && self && !self.closet && !self.hide ? self : emptyHands)
   sound.rattle(state.phase === 'playing' && self?.tray && menu.serving !== 'bolo' ? (self.sway ?? 0) : 0)

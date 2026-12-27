@@ -97,7 +97,7 @@ const slash = 'M2.2 4.4l2-2L22 20l-2 2z'
 const eye = 'M12 5C6.5 5 2.6 9 1 12c1.6 3 5.5 7 11 7s9.4-4 11-7c-1.6-3-5.5-7-11-7zm0 3a4 4 0 1 1 0 8 4 4 0 0 1 0-8zm0 2.2a1.8 1.8 0 1 0 0 3.6 1.8 1.8 0 0 0 0-3.6z'
 
 /** Os painéis que mostram a resposta: quem assiste a um deles não pode executar. */
-const answers = new Set(['medalhao', 'grimorio', 'telefone', 'gramofone'])
+const answers = new Set(['medalhao', 'grimorio', 'telefone', 'gramofone', 'prompter'])
 const arrow = 'M12 1l9 11h-5.5v11h-7V12H3z'
 
 /** As chaves do quadro de luz: cor e forma, para dar para descrever em voz alta. */
@@ -233,6 +233,8 @@ export class Ui {
   private meter = el('div', 'noise', this.meterName, el('i', '', el('b')))
   private cross = el('div', 'cross')
   private slats = el('div', 'slats')
+  /** The green air around the cheese. */
+  private stench = el('div', 'stench')
   private count = el('div', 'count')
   private shelters = el('ul', 'shelters')
   private arrows: SVGElement[] = []
@@ -300,7 +302,7 @@ export class Ui {
     const left = el('div', 'hud-left', el('div', 'top', this.clock, this.caseChip), this.chips, this.goal)
     const right = el('div', 'hud-right', el('div', 'switches', this.micButton, this.steady, ...this.audioPair('sound')), el('div', 'whereabouts', this.mates, this.map.corner))
     this.setMic('off')
-    this.hud.append(this.slats, left, right, el('div', 'panic', this.count, this.shelters), this.cross, this.swell, this.prompt, this.meter, this.toss, this.caption, this.meeting.box)
+    this.hud.append(this.stench, this.slats, left, right, el('div', 'panic', this.count, this.shelters), this.cross, this.swell, this.prompt, this.meter, this.toss, this.caption, this.meeting.box)
     if (isTouch) this.hud.append(this.stick, this.act, this.pointer)
     this.caption.setAttribute('aria-live', 'polite')
     this.feed.setAttribute('aria-live', 'polite')
@@ -797,6 +799,14 @@ export class Ui {
     this.meter.style.setProperty('--level', String(level))
   }
 
+  /** How much the air around this person smells, from 0 to 1. */
+  setStench(level: number) {
+    const value = String(level)
+    if (this.stench.dataset.level === value) return
+    this.stench.dataset.level = value
+    this.stench.style.opacity = value
+  }
+
   setAction(text: string) {
     if (this.prompt.dataset.text !== text) {
       this.prompt.dataset.text = text
@@ -826,6 +836,13 @@ export class Ui {
     this.alertBox.classList.add('on')
     clearTimeout(this.alertTimer)
     this.alertTimer = window.setTimeout(() => this.alertBox.classList.remove('on'), 3200)
+  }
+
+  /** Too much light in the eyes. */
+  dazzle() {
+    const glare = el('div', 'glare')
+    document.body.append(glare)
+    glare.animate([{ opacity: 1 }, { opacity: 0.9, offset: 0.35 }, { opacity: 0 }], { duration: 2200 }).onfinish = () => glare.remove()
   }
 
   setOnline(on: boolean) {

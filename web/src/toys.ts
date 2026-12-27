@@ -2,6 +2,7 @@ import { image } from './assets'
 import { button, el } from './dom'
 import { face, parts, sketch, snapshot, traits } from './faces'
 import { hold, isTouch } from './input'
+import { shipCards } from './toys-ship'
 import type { Kind, Show, Thing, ThingState, Toy } from './types'
 
 // Os painéis dos enigmas que servem a mais de um enredo. O nome e a explicação de cada um vêm do enredo, em `panels`.
@@ -101,6 +102,8 @@ function keypad(size: number, tools: ToyTools, done: (code: string) => void) {
 }
 
 export const toyCards: Record<Toy, Builder> = {
+  ...shipCards,
+
   medalhao(tools) {
     const frame = el('div', 'locket')
     return {

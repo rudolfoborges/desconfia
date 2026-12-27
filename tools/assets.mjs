@@ -175,11 +175,14 @@ const sheets = {
 // Vozes de catálogo, brasileiras. Vozes clonadas da conta ficam de fora.
 const voices = { assassino: 'V4EwucLeOdud0GK978gm', mordomo: 'RGbeQtiShYRDVCrd9b9w', fantasma: 'CstacWqMhJQlnfLPxRG4', papagaio: 'xcNJswC7UcxsIiCuih19',
   // Whoever the life buoy hits by mistake
-  swimmer: 'x8FWrDHAK5xiFTJLpnHq', mermaid: 'hd5xzUNI8bF3Lvk3KkTO', fisherman: 'ZYCQDYoXnl78dNdU6JeG' }
+  swimmer: 'x8FWrDHAK5xiFTJLpnHq', mermaid: 'hd5xzUNI8bF3Lvk3KkTO', fisherman: 'ZYCQDYoXnl78dNdU6JeG',
+  // The customs, on the phone
+  inspector: 'RJeuT9DsnIXyxLZG6HuV' }
 
 // Quem não é gente passa por um filtro depois: o falecido fica grave e com eco, e o papagaio, fino e apressado.
 const filters = {
   fantasma: 'asetrate=44100*0.86,aresample=44100,aecho=0.8:0.7:90|170:0.4|0.25',
+  inspector: 'highpass=f=380,lowpass=f=3000,acompressor=threshold=0.1:ratio=6,volume=1.8',
   papagaio: 'asetrate=44100*1.38,aresample=44100,atempo=0.92,acrusher=level_in=1:level_out=1:bits=9:mode=log:aa=1',
 }
 
@@ -193,6 +196,30 @@ const effects = {
   'water-jet': [1.5, 'Strong water jet from below hits a person with a comic gurgle and a splash, starts immediately'],
   'ship-crash': [3, 'A big ship scrapes and crashes against a rock, deep metal crunch, plates and glasses fall and break, comic, starts immediately'],
   'rocks-pass': [2, 'A big ship passes very close to rocks, waves washing on stone, a long wooden creak, then a small relieved ship horn toot'],
+  // The karaoke night
+  'diva-sings': [6, 'A proud, very loud and slightly out of tune opera soprano warms up on a stage: la la la up and down, wobbly vibrato, comic, dry, no instruments, continuous', true],
+  'diva-note': [1.1, 'An opera soprano holds one single long high trembling note, comic, dry, no instruments, starts immediately'],
+  'diva-scream': [2, 'A furious opera soprano lets out one absurdly high shriek that makes a wine glass crack at the end, comic, starts immediately'],
+  'mic-pop': [0.8, 'A microphone is snatched from a hand: cable pop, short squeal of feedback, starts immediately'],
+  'glass-clink': [0.6, 'One crystal champagne glass lands on top of another glass, bright delicate clink, dry, starts immediately'],
+  'glass-break': [1, 'One crystal glass falls on a wooden table and shatters, small, dry, starts immediately'],
+  dazzle: [0.9, 'Cartoon bright light in the eyes: a sharp shiny magical ping with a short high ring, starts immediately'],
+  'sour-note': [1, 'A person sings one horribly wrong off key note into a karaoke microphone and coughs, comic, starts immediately'],
+  'karaoke-band': [10, 'Cheap karaoke machine backing track, cheesy brega keyboard with drum machine, bouncy bass and fake brass, medium tempo, instrumental, no vocals, seamless loop', true],
+  // The smuggled cheese
+  'box-open': [1, 'A small wooden crate lid pops open with a creak and a cartoon spring boing inside, starts immediately'],
+  gag: [1.2, 'A person smells something horribly rotten and gags comically, a short disgusted groan and a gulp, starts immediately'],
+  'bag-grab': [0.8, 'A heavy suitcase is yanked off a conveyor belt, leather slap and a short effort grunt, starts immediately'],
+  smuggled: [1, 'A suitcase slides down a metal chute while somebody whistles innocently two notes, comic, starts immediately'],
+  claw: [1, 'A big metal crane claw drops on a chain and clamps shut, heavy mechanical clank, starts immediately'],
+  'cheese-drop': [2, 'A giant heavy wheel of cheese falls on a metal floor with a deep soft thud and rolls away rumbling, comic, starts immediately'],
+  'chute-splash': [2, 'Something very heavy slides down a metal chute and falls far below into the sea with a big deep splash, starts immediately'],
+  'radio-static': [1.5, 'An old ship radio: a burst of static, two beeps and a muffled grumpy voice mumbling gibberish, starts immediately'],
+  'hang-up': [0.8, 'An old heavy phone is slammed down, bell rattles once, starts immediately'],
+  flies: [5, 'A few fat flies buzz slowly around something smelly, close and dry, continuous, seamless loop', true],
+  'belt-hum': [5, 'An old airport conveyor belt runs slowly, soft motor hum with a light regular squeak, continuous, seamless loop', true],
+  'crane-motor': [4, 'A small electric overhead crane motor runs, steady low whirr with rattling chain, continuous, seamless loop', true],
+  'phone-ring': [3.2, 'An old wall telephone with two metal bells rings loudly, two rings then a short pause, dry, seamless loop', true],
   'livro-puxa': [1, 'An old heavy leather book slides out of a wooden shelf and creaks open, close and dry, starts immediately'],
   'carta-abre': [1, 'A thick old paper envelope is picked up and unfolded, crisp close paper rustle, starts immediately'],
   cuco: [3, 'Absurdly loud broken cuckoo clock: a cartoon cuckoo bird screeches cuckoo twice, with a metal spring boing'],

@@ -155,6 +155,28 @@ Object.assign(drawings, {
   },
 } satisfies typeof drawings)
 
+/** A silver tray, polished until it works as a mirror. It shows its face to where the person looks. */
+function silver(root: THREE.Group) {
+  const g = new THREE.Group()
+  g.scale.setScalar(0.74)
+  root.add(g)
+  const shine = () => paint(0xaebad6, 0.3)
+  g.add(part(tube(0.24, 0.24, 0.02, 18), shine(), [0, 0.25, 0], [Math.PI / 2, 0, 0]), part(new THREE.TorusGeometry(0.235, 0.024, 5, 20), paint(0xb9b3c9, 0.25), [0, 0.25, 0]))
+  for (const s of [-1, 1]) {
+    g.add(part(new THREE.TorusGeometry(0.05, 0.013, 4, 8), gold(), [s * 0.27, 0.25, 0]))
+    g.add(part(box(0.03, 0.26, 0.004), bone(), [-0.05, 0.27, s * 0.013], [0, 0, 0.6]), part(box(0.016, 0.16, 0.004), bone(), [0.03, 0.27, s * 0.013], [0, 0, 0.6]))
+  }
+}
+for (let i = 1; i <= 4; i++) drawings[`silver-${i}`] = silver
+
+/** The clothespin goes on the nose, and not in the hand. */
+export const PEG = 'clothespin'
+drawings[PEG] = (g) => {
+  const pine = () => paint(0xd8a566, 0.3)
+  for (const s of [-1, 1]) g.add(part(box(0.045, 0.3, 0.06), pine(), [s * 0.036, 0.15, 0], [0, 0, s * 0.1]))
+  g.add(part(new THREE.TorusGeometry(0.036, 0.013, 5, 10), paint(0xb9b3c9, 0.3), [0, 0.13, 0]), part(new THREE.TorusGeometry(0.036, 0.01, 5, 10), paint(0xb9b3c9, 0.3), [0, 0.13, 0.03]))
+}
+
 const sides = new Map<number, THREE.MeshLambertMaterial>()
 /** Folha fina, pintada dos dois lados. */
 function both(c: number) {
@@ -307,6 +329,11 @@ export class OwnHands {
       root.position.set(0, -0.36 + breath, -0.55)
       root.rotation.set(0.12, 0, 0)
       root.scale.setScalar(0.8)
+    } else if (load.item === PEG) {
+      // The person sees the tip of the own nose, with this on it.
+      root.position.set(0, -0.35 + breath, -0.42)
+      root.rotation.set(-0.7, 0, 0.12)
+      root.scale.setScalar(0.5)
     } else if (load.item) {
       root.position.set(0.27, -0.33 + breath, -0.5)
       root.rotation.set(0.1, Math.PI + 0.5, 0)

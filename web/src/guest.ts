@@ -1,6 +1,6 @@
 import * as THREE from 'three'
 import { collarBell } from './bell'
-import { emptyHands, Hands, type Load } from './carried'
+import { emptyHands, Hands, PEG, type Load } from './carried'
 import { characterOf } from './characters'
 import { Legs } from './legs'
 import { elbow, Rig } from './rig'
@@ -18,6 +18,7 @@ class Spring {
   }
 }
 
+const sideways = new THREE.Vector3(1, 0, 0)
 const near = (from: number, to: number, rate: number) => from + (to - from) * Math.min(1, rate)
 
 /** Personagem de quem joga: pernas que pisam de verdade e, da cintura para cima, um boneco de pano. */
@@ -45,6 +46,8 @@ export class Guest {
   private hands = new Hands()
   private grip = new THREE.Vector3()
   private other = new THREE.Vector3()
+  private gaze = new THREE.Quaternion()
+  private spin = new THREE.Quaternion()
   private bell = collarBell()
 
   constructor(id: string) {
@@ -138,7 +141,7 @@ export class Guest {
       let bend = 0.18 + Math.max(0, -drag) * 0.3 + Math.abs(swing) * 0.5 + hop * 0.5 + Math.sin(clock * 13 + lag * 7 - 1.1) * 0.15 * panic
       if (this.load.tray || this.load.load) [x, z, bend] = [0.75 + hop * 0.1, 0.12, 0.85]
       else if (side === 'R' && this.pointing > 0) [x, z, bend] = [1.35, 0.45, 0.05]
-      else if (side === 'R' && this.load.item) [x, z, bend] = [0.8 + hop * 0.2, 0.2, 0.7]
+      else if (side === 'R' && this.load.item && this.load.item !== PEG) [x, z, bend] = [0.8 + hop * 0.2, 0.2, 0.7]
       rig.turn(`${side}_Upperarm`, x * up + tip * 2.7, 0, out * (z * up - tip * 0.25) + sway * 0.5)
       rig.bend(`${side}_Forearm`, elbow[side], Math.max(-0.1, bend) * up + tip * 0.25)
       rig.turn(`${side}_Hand`, (drag * 0.6 + wave * 0.4 * panic + hop * 0.5) * up, 0, out * hop * 0.4)
@@ -160,6 +163,15 @@ export class Guest {
     const { root } = this.hands
     this.hands.show(dt, load)
     if (!load.peel && !load.item && !load.tray) return
+    if (load.item === PEG) {
+      const size = 1 + this.big.value * 1.25
+      rig.bone('Head')?.getWorldPosition(this.grip)
+      rig.facing('Head', this.gaze).premultiply(this.root.getWorldQuaternion(this.spin).invert())
+      root.position.copy(this.root.worldToLocal(this.grip)).add(this.other.set(0, 0.11, -0.21).multiplyScalar(size).applyQuaternion(this.gaze))
+      root.quaternion.copy(this.gaze).multiply(this.spin.setFromAxisAngle(sideways, -0.95)) // the handles stick out of the face
+      root.scale.setScalar(0.62 * size)
+      return
+    }
     rig.bone('R_Hand')?.getWorldPosition(this.grip)
     if (load.tray) {
       rig.bone('L_Hand')?.getWorldPosition(this.other)

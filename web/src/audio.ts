@@ -211,6 +211,19 @@ export class Sound {
     this.steps.pan.pan.setTargetAtTime(pan, this.ctx.currentTime, 0.12)
   }
 
+  private hums = new Map<string, { gain: GainNode; pan: StereoPannerNode }>()
+  /** Something of a plot that goes on and on, louder or softer. It only starts to exist when somebody hears it. */
+  hum(name: string, volume: number, pan = 0) {
+    let h = this.hums.get(name)
+    if (!h && volume > 0) {
+      h = this.loop(name)
+      if (h) this.hums.set(name, h)
+    }
+    if (!h || !this.ctx) return
+    h.gain.gain.setTargetAtTime(volume, this.ctx.currentTime, 0.04)
+    h.pan.pan.setTargetAtTime(pan, this.ctx.currentTime, 0.12)
+  }
+
   /** As taças da bandeja batendo uma na outra, de 0 a 1. */
   rattle(sway: number) {
     if (!sway && !this.glasses) return

@@ -265,6 +265,11 @@ type show struct {
 }
 
 // lookout is the sea ahead, only for who is on the open deck. The rocks go as x, z and radius.
+type smell struct {
+	T     string `json:"t"`
+	Level int    `json:"level"`
+}
+
 type lookout struct {
 	T     string       `json:"t"`
 	Rocks [][3]float64 `json:"rocks"`
@@ -478,6 +483,8 @@ func encode(msg any) ([]byte, error) {
 		return json.Marshal(show{"show", m.Kind, m.Nums, m.Names, m.Text})
 	case game.Lookout:
 		return json.Marshal(lookout{"lookout", append([][3]float64{}, each(m.Rocks, func(r game.Rock) [3]float64 { return [3]float64{r.X, r.Z, r.R} })...), m.Sail, m.Side})
+	case game.Smell:
+		return json.Marshal(smell{"smell", m.Level})
 	case game.Tune:
 		return json.Marshal(tune{"tune", m.Notes})
 	case game.Wires:

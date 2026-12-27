@@ -43,6 +43,12 @@ export class Rig {
     return j.rest
   }
 
+  /** How far the bone is turned from its rest pose, in the axes of the world. */
+  facing(name: string, out: THREE.Quaternion) {
+    const j = this.joints.get(name)
+    return j ? j.bone.getWorldQuaternion(out).multiply(this.turnTo.copy(j.after).invert()) : out.identity()
+  }
+
   turn(name: string, x: number, y = 0, z = 0) {
     this.apply(name, this.turnTo.setFromEuler(this.euler.set(x, y, z)))
   }

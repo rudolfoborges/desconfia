@@ -9,6 +9,8 @@ export type Kind =
   | 'bucket'
   | 'quadro-chaves' | 'camera' | 'posicao' | 'caixa' | 'elevador'
   | 'searchlight' | 'launcher' | 'melon' | 'drain' | 'hole' | 'pump' | 'helm'
+  | 'diva' | 'glass-tower' | 'stage-lamp' | 'hatch' | 'prompter' | 'karaoke'
+  | 'stash' | 'belt' | 'scanner' | 'crane' | 'chute' | 'radio' | 'hotline'
 
 /** Um ponto no piso. f é o andar: 0 é o térreo e -1 é o porão. */
 export interface Spot {
@@ -292,6 +294,9 @@ export interface GameEvent {
     | 'horn' | 'wave' | 'seasick' | 'bucket'
     | 'call' | 'lift' | 'ding' | 'overweight' | 'doorstop'
     | 'beam' | 'toss' | 'gripe' | 'rescued' | 'plunk' | 'bonk' | 'squash' | 'thump' | 'burst' | 'plug' | 'jet' | 'skim' | 'wreck'
+    | 'mic' | 'scream' | 'glass' | 'shatter' | 'collapse' | 'dazzle' | 'verse' | 'sour' | 'booed'
+    | 'stash' | 'cheese' | 'peg' | 'gag' | 'seized' | 'outrage' | 'smuggled' | 'claw' | 'chute' | 'slip-wheel'
+    | 'radio' | 'ringing' | 'stamped' | 'hangup' | 'unanswered' | 'busted'
   who?: number
   id?: string
   text?: string
@@ -305,6 +310,7 @@ export interface GameEvent {
 /** Os painéis dos enigmas novos, em toys.ts. */
 export type Toy =
   | 'medalhao' | 'cavalete' | 'bola' | 'album' | 'grimorio' | 'tabuleiro' | 'telefone' | 'montagem' | 'lavadora' | 'caldeira' | 'quadro-chaves' | 'camera' | 'caixa' | 'elevador' | 'helm'
+  | 'karaoke' | 'prompter' | 'scanner' | 'hotline'
 
 /** Quem mexe no painel aberto e quem assiste. by é 0 quando ele fechou; idle diz que dá para pegar a vez. */
 export interface Audience {
@@ -362,6 +368,8 @@ export type Incoming =
   | Show
   | Lookout
   | { t: 'tune'; notes: string[] }
+  /** How strong the cheese smells to this person, from 0 to 4; -1 is a closed nose. */
+  | { t: 'smell'; level: number }
   | { t: 'note'; id: string; who?: string }
   | { t: 'signal'; from: number; data: string }
   | { t: 'full' }

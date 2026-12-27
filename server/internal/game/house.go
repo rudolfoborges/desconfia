@@ -196,6 +196,12 @@ func (h House) crosses(a, b Vec, keep func(Box) bool) bool {
 }
 
 func segmentHits(a, b Vec, box Box) bool {
+	_, hits := segmentEnters(a, b, box)
+	return hits
+}
+
+// segmentEnters diz também em que parte do segmento ele entra na caixa, de 0 a 1.
+func segmentEnters(a, b Vec, box Box) (float64, bool) {
 	t0, t1 := 0.0, 1.0
 	clip := func(start, delta, lo, hi float64) bool {
 		if math.Abs(delta) < 1e-9 {
@@ -208,7 +214,8 @@ func segmentHits(a, b Vec, box Box) bool {
 		t0, t1 = math.Max(t0, u), math.Min(t1, v)
 		return t0 < t1
 	}
-	return clip(a.X, b.X-a.X, box.X1, box.X2) && clip(a.Z, b.Z-a.Z, box.Z1, box.Z2)
+	hits := clip(a.X, b.X-a.X, box.X1, box.X2) && clip(a.Z, b.Z-a.Z, box.Z1, box.Z2)
+	return t0, hits
 }
 
 // without devolve a mesma casa sem as portas que já abriram.

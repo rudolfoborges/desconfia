@@ -58,6 +58,16 @@ func (g *Game) tally(puzzle string) (found, total int) {
 		return t.Photo.Shot, t.Photo.Need
 	case puzzleRescue:
 		return t.Rescue.Saved, t.Rescue.Want
+	case puzzleStatue:
+		return t.Statue.Taken, t.Statue.Want
+	case puzzleGlasses:
+		return t.Glasses.Up, t.Glasses.Need
+	case puzzleScent:
+		return t.Scent.Found, t.Scent.Need
+	case puzzleXRay:
+		return t.XRay.Caught, t.XRay.Need
+	case puzzleCrane:
+		return t.Crane.Got, t.Crane.Need
 	}
 	return len(g.done.found[puzzle]), g.mystery.clues(puzzle)
 }
