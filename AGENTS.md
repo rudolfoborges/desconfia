@@ -18,6 +18,7 @@ Entre mais bonito, mais difícil e mais engraçado, vence o mais engraçado.
 - **A planta da casa vem do servidor.** O navegador desenha o que recebe. Depois de mover parede ou móvel, rode os testes: em cada cenário, eles conferem se tudo é alcançável, se a ronda do assassino está livre e se há esconderijo para todos.
 - **O que é de um cenário fica nos arquivos dele.** No servidor (`server/internal/game`), `mansion_house.go` tem planta, escadas, portas, esconderijos e rotas, e `mansion.go` junta a casa aos enredos dela. No navegador, `web/src/mansion.ts` tem papel de parede, enfeites, luzes, a vista de dentro de cada esconderijo e o aviso de cada rota. Um cenário novo entra em `Scenarios` (`scenario.go`) e em `sceneries` (`scenarios.ts`) com o mesmo id.
 - **O que é de um enredo fica nos arquivos dele.** Enredo é a história que se joga em uma casa: os enigmas, os objetos deles, o crime e as falas. No servidor são dois arquivos, como `mansion_dinner.go` (enigmas, objetos e crime) e `mansion_dinner_mystery.go` (sorteio e textos); no navegador, um, como `mansion-dinner.ts` (`props` são os objetos, `clues` são as pistas). Um enredo novo entra em `Plots` do cenário e em `plots` da mansão com o mesmo id. A regra de cada tipo de enigma fica à parte (`seats.go`, `band.go`), para outro enredo poder usar. Enredo que sai do ar passa de `Plots` para `retired`, no servidor, e continua em `plots`, no navegador: há salas guardadas com ele. O servidor escolhe o que o grupo jogou menos, pela conta que cada aparelho manda em `plays`.
+- **Enredo que precisa do lugar de um móvel** lista a caixa dele em `cleared` (`plot.go`), como a ilha faz com a piscina. A caixa ganha um id na planta e conta como porta aberta: o servidor, o navegador e o mapa deixam de ver o móvel só nesse enredo.
 - **A onda só existe em cenário com `sails`** (`wave.go`; no navegador, `wave.ts` empurra e inclina a vista). Fora dele, nada pode mudar, nem o sorteio: um número a mais tirado de `g.rng` já muda a partida dos outros cenários.
 - **Toda posição leva o andar** (`f`: −1 porão, 0 térreo, 1 andar de cima, 2 sótão). A escada é uma rampa, e na metade dela a pessoa troca de andar. As regras de parede, escada e visão existem dos dois lados, em `house.go` e `web/src/plan.ts`: mexeu em uma, mexa na outra.
 - **Computador, celular e tablet são iguais.** Toda ação nova precisa funcionar com teclado e mouse e com toque, na tela deitada de um celular.
@@ -93,7 +94,7 @@ Falas de personagem ficam em `web/src/lines.json`, que alimenta a legenda e a vo
 
 As falas `lugar-*` dizem o cômodo de cada esconderijo e tocam em sequência no apagão (`narrateAll`, em `audio.ts`). O nome vem de `rooms`, em `mansion.ts`: cômodo novo com esconderijo precisa dos dois. `tools/assets.mjs` corta o silêncio delas (`trim`), para a lista caber nos 10 segundos.
 
-A tela de carregamento não espera as falas `dica-*`, `fantasma-*` e `papagaio-*` (`late`, em `assets.ts`): elas são a maior parte dos sons e chegam por trás. Fala do mordomo que precisa tocar na hora, como a do apagão, entra na exceção de `late`.
+A tela de carregamento não espera as falas `dica-*`, `fantasma-*`, `papagaio-*` e `pilot-*` (`late`, em `assets.ts`): elas são a maior parte dos sons e chegam por trás. Fala do mordomo que precisa tocar na hora, como a do apagão, entra na exceção de `late`.
 
 ## Git
 

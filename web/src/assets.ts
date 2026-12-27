@@ -71,7 +71,7 @@ const done = new Set<string>()
 
 /** As falas compridas do mordomo, do falecido e do papagaio: chegam depois, por trás. Sem elas, a legenda já conta tudo.
  * As que abrem a partida e as do apagão não esperam. */
-const late = (url: string) => /^\/audio\/(dica-(?!apagao|falta-lugar|comeco|sabotador)|fantasma-|papagaio-|gripe-|owner-|inspector-)/.test(url)
+const late = (url: string) => /^\/audio\/(dica-(?!apagao|falta-lugar|comeco|sabotador)|fantasma-|papagaio-|gripe-|owner-|inspector-|pilot-)/.test(url)
 
 async function loadLate() {
   const queue = Object.keys(__ASSETS__).filter((url) => late(url) && !done.has(url))

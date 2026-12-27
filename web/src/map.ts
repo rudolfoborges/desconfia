@@ -152,7 +152,7 @@ class Drawing {
     c.fillStyle = '#463056'
     rect(floor)
     c.fillStyle = 'rgb(241 230 207 / 0.13)'
-    for (const b of boxes) if (!isWall(b) && b.kind !== 'porta' && b.kind !== 'porta-elevador') rect(b)
+    for (const b of boxes) if (!isWall(b) && b.kind !== 'porta' && b.kind !== 'porta-elevador' && !(b.id && isOpen(b.id))) rect(b)
     c.fillStyle = '#8fd0e8'
     for (const b of boxes) if (b.kind === 'porta-elevador') rect(b, this.big ? 5 : 3)
     for (const s of this.house.stairs) {

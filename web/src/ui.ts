@@ -7,6 +7,7 @@ import { HouseMap, type Hunter } from './map'
 import { discCard, pianoCard, seatsCard, type DiscCard, type PianoCard, type SeatsCard } from './dinner'
 import { letterCard, lieNote, memoList, NotebookPanel, type CaseView } from './notebook'
 import type { Place } from './scenarios'
+import { tornNames, tornPiece } from './torn'
 import { toyCards, type PanelText, type ToyCard } from './toys'
 import type { End, House, Kind, MeetingState, PlayerState, Puzzle, PuzzleState, Show, Tally, Thing, ThingState, Toy, Wires } from './types'
 
@@ -926,8 +927,8 @@ export class Ui {
     this.toyPanel?.show?.(m)
   }
 
-  tickToy(dt: number, things: ThingState[]) {
-    this.toyPanel?.tick?.(dt, things)
+  tickToy(dt: number, things: ThingState[], players: PlayerState[]) {
+    this.toyPanel?.tick?.(dt, things, players)
   }
 
   /** Errou: sacode o painel que estiver aberto. */
@@ -973,6 +974,11 @@ export class Ui {
 
   read(heading: string, text: string, lie = '') {
     this.openPanel('read', el('div', 'card paper', el('h2', '', heading), ...text.split('\n\n').map((p) => el('p', '', p)), lie && lieNote(lie), el('div', 'noted', this.closeButton('Fechar'), el('small', '', 'Anotado no seu caderno.'))))
+  }
+
+  /** A piece of the map in the hand: what is on each edge, to tell the others. */
+  torn(heading: string, left: number, right: number) {
+    this.openPanel('read', el('div', 'card paper torn-card', el('h2', '', heading), tornPiece(left, right) as unknown as HTMLElement, tornNames(left, right), el('div', 'noted', this.closeButton('Guardar na mão'), el('small', '', 'Anotado no seu caderno. Só você viu este pedaço.'))))
   }
 
   safe() {

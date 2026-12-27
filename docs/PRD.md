@@ -420,7 +420,7 @@ Nos três, o primeiro enigma abre o andar de serviço, o segundo abre a sala da 
 
 ## Terceiro cenário: o cruzeiro
 
-O *Inafundável II* faz a sua primeira viagem, e a tripulação muda de assunto quando alguém pergunta do *Inafundável I*. O mar está bravo, o porto está longe, e o assassino embarcou com pacote completo. O navio e os quatro enredos estão decididos, e os detalhes são proposta. A planta em blocos e a onda estão no ar desde 27/12/2026. O *Homem ao mar* está construído e tomou o lugar do enredo provisório, que saiu do sorteio. Faltam os outros três enredos.
+O *Inafundável II* faz a sua primeira viagem, e a tripulação muda de assunto quando alguém pergunta do *Inafundável I*. O mar está bravo, o porto está longe, e o assassino embarcou com pacote completo. O navio e os quatro enredos estão decididos, e os detalhes são proposta. A planta em blocos e a onda estão no ar desde 27/12/2026. Os quatro enredos estão construídos, e o provisório saiu do sorteio. Os móveis só do navio continuam em blocos.
 
 | Piso | Cômodos |
 | --- | --- |
@@ -483,13 +483,13 @@ flowchart TD
 | Karaokê | Estátua | A diva ensaia de costas, e o grupo precisa atravessar o salão e pegar o microfone dela. Quando ela para de cantar e se vira, ninguém pode se mexer. A onda não espera, então vale parar perto de uma parede | Quem se mexeu leva um agudo e volta ao começo | Congelar na hora certa |
 | | Torre de taças | Uma por vez, cada pessoa põe uma taça na torre do buffet, que balança com o navio. Soltar na hora errada entorta a torre, e a próxima pessoa pode endireitar pelo outro lado | A torre vem abaixo, e o garçom chora | Equilibrar no balanço |
 | | Espelhos | O fio do palco queimou, e só sobrou a luz da casa de máquinas. O grupo segura bandejas de prata e gira o corpo para rebater o facho até a saída que dá no palco | O facho acerta o olho de alguém, que solta a bandeja | Virar espelho |
-| | Karaokê | Quem está na ponte vê a letra e dita. Quem está no palco escolhe a próxima palavra no ritmo. Cantar de verdade só rende aplauso | A plateia vaia, e a música volta ao começo | Seguir o ritmo |
+| | Karaokê | Quem está na ponte vê a letra e dita. Quem está no palco escolhe a próxima palavra no ritmo. Cantar de verdade só rende aplauso | A plateia perdoa alguns erros. Depois vaia, e começa outra música | Seguir o ritmo |
 | Queijo clandestino | Faro | Quem sente o cheiro não aguenta chegar perto. Quem está com o prendedor no nariz pega o queijo, mas não sente nada. Um guia o outro | O queijo passa mal, e o cheiro muda de lugar | Quente ou frio |
 | | Raio X | As malas passam na esteira, sem parar. Quem está na tela vê a silhueta do que há dentro, sem a cor. Quem está na esteira vê a cor, sem o que há dentro. Juntos, separam as proibidas | A mala errada abre, e o dono aparece para reclamar | Decidir com a esteira andando |
 | | Guindaste | É uma máquina de pegar bichinho do tamanho do porão, com um queijo gigante no lugar do bichinho. Cada pessoa controla só uma direção do gancho. Em dupla, uma fica com duas. A onda balança tudo | O queijo escapa e rola pelo porão | Dividir o mesmo controle |
 | | Alfândega | O fiscal liga para cada pessoa em um telefone diferente e pergunta coisas sem resposta certa, como de quem é o queijo. O grupo inventa. Depois ele repete a pergunta a outra pessoa, que tem poucos segundos para dizer o mesmo. Com sabotador, vale com uma contradição | Ele percebe a contradição e pede tudo de novo, em três vias | Sustentar uma mentira |
 | Ilha | Mapa rasgado | Cada pessoa vê só os pedaços que pegou. O grupo combina a ordem por voz e monta o mapa virado para baixo | O mapa mostra outra ilha, também errada | Montar sem ver o todo |
-| | Recado na areia | A piscina encheu de areia, e quem anda nela deixa rastro. Do trampolim, alguém vê o desenho de cima e guia os passos até formar o sinal que o avião entende | O avião lê outra coisa e manda o que leu | Desenhar com os pés |
+| | Recado na areia | A piscina encheu de areia: quem anda não deixa nada, e quem para afunda e marca o lugar. Do trampolim, alguém vê o desenho de cima e diz por onde ir e onde parar, até formar o sinal que o avião entende | O avião lê outra coisa, a areia volta a ficar lisa, e um caranguejo gruda no pé de quem mais errou | Desenhar com os pés |
 | | Ímã | A ilha bagunça as bússolas: na casa de máquinas, quem tenta ir para a frente anda de lado. Quem está na porta vê a bússola e avisa para onde a direção virou. Quem entra leva a peça até o motor | Quem esbarra nos canos larga a peça, e a direção muda de novo | Brigar com o próprio controle |
 | | Desencalhe | O grupo faz a própria onda. Quem está na ponte vê a maré e dá o ritmo, e os outros correm juntos de um lado para o outro do convés. Com sabotador, vale com uma pessoa fora do ritmo | O navio assenta na areia, e a contagem recomeça | Correr todos juntos |
 
@@ -501,6 +501,28 @@ Estes números são proposta e foram escolhidos com partidas de robôs. O que va
 - **Melancia.** Ela rola pelo buffet e pelo salão. O ponto de partida e o ralo mudam a cada partida. Uma pessoa sozinha não segura a melancia no lugar certo, e quem fica na frente é atropelado.
 - **Vazamento.** Todos têm um lugar: uma pessoa na bomba e as outras em cima dos furos. Com tudo tampado, a água leva 16 segundos para sair. No meio do caminho, dois furos mudam de lugar.
 - **Leme.** São 4 trechos, cada um mais rápido que o anterior. As pedras só aparecem para quem está a céu aberto: nem o mapa nem a tela do piloto mostram. Com 3 pessoas ou mais, quem bate fica tonto por 10 segundos, e outra pessoa assume o leme.
+
+### Como ficou *A noite do karaokê*
+
+- **Estátua.** Metade do grupo, arredondada para cima, precisa trazer um microfone da diva. Antes de se virar, ela segura uma nota comprida, e de vez em quando a nota é só uma nota. Quem se mexe mais de 30 centímetros enquanto ela olha leva o agudo.
+- **Torre de taças.** São 6 a 8 taças, conforme o grupo. A mão balança mais depressa a cada taça, e a onda piora uma torre que já está torta.
+- **Espelhos.** São 2 bandejas para grupos de até 3 pessoas e 3 para os maiores. O facho precisa ficar 1,5 segundo na saída.
+- **Karaokê.** São 10 versos, e o tempo para escolher a palavra começa em 6 segundos e encolhe um pouco a cada verso. A plateia perdoa 2 erros, e mais um por pessoa assistindo, até 4. Depois da vaia vem outra música.
+
+### Como ficou o *Queijo clandestino*
+
+- **Faro.** São 12 esconderijos, com 2 queijos para até 4 pessoas e 3 para mais. O prendedor pula do nariz depois de 45 segundos, para mudar de dono. O cheiro aparece na tela como uma barra, porque o jogo não tem cheiro.
+- **Raio X.** Três regras dizem o que não pode embarcar em qual cor de mala. O grupo tira 4 malas proibidas, ou 5 com 4 pessoas ou mais. Mala errada para a esteira por 4,5 segundos, para o dono reclamar.
+- **Guindaste.** É 1 queijo para 2 pessoas e são 2 para mais. O gancho continua balançando depois que o carrinho para, então vale soltar antes do ponto.
+- **Alfândega.** São 3 perguntas por rodada. Há 20 segundos para chegar ao telefone, 10 para inventar e 8 para repetir. Com sabotador, o fiscal perdoa uma contradição.
+
+### Como ficou *A ilha que não está no mapa*
+
+- **Mapa rasgado.** São 5 pedaços para 2 pessoas, 6 para 3 ou 4, e 7 para 5 ou 6. Ninguém vê todos: quem já olhou a sua parte precisa chamar outra pessoa. As bordas têm desenhos com nome fácil de falar, e o que cada pessoa viu fica no caderno dela. Quem segura um pedaço por mais de 75 segundos perde para uma gaivota. O mapa errado sai voando e volta a se espalhar.
+- **Recado na areia.** Quem para por 0,7 segundo marca o lugar, e parar de novo em cima alisa. Com mais de 3 marcas erradas, o avião entende outra coisa e a areia volta a ficar lisa. O caranguejo só aparece com 3 pessoas ou mais, para não travar uma dupla: por 35 segundos, quem está com ele não marca nada. O desenho cresce com o grupo.
+- **Ímã.** São 2 peças para 2 pessoas e 3 para mais. As direções viram a cada 11 segundos, e a bússola mostra a próxima 3 segundos antes. Cano encostado, peça no chão, direção trocada.
+- **Desencalhe.** São 5 balanços seguidos, e o tempo para atravessar o convés cai de 5,4 para 4 segundos. Os lados têm cor, vermelho e verde, pintados no convés e no painel, porque ninguém lembra o que é bombordo. Com sabotador, vale com uma pessoa fora do lugar.
+- **A ilha existe, para quem olha.** Ela aparece do lado do convés, com uma placa e um morador que acena. Quando o navio desencalha, ela some.
 
 O que muda a cada partida é sorteado, como nos outros cenários: onde está o boneco, o caminho da melancia, as malas, as perguntas do fiscal. As letras do karaokê são inventadas por nós, para não usar música de ninguém.
 

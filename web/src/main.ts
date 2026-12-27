@@ -12,6 +12,7 @@ import { Input, isTouch } from './input'
 import linesJson from './lines.json'
 import { aim } from './cruise-belt'
 import { ways } from './cruise-crane'
+import { splash } from './cruise-sandpit'
 import { LINE as STAGE_LINE } from './cruise-diva'
 import { hanging } from './cruise-glasses'
 import { sight } from './cruise-helm'
@@ -46,6 +47,8 @@ const [DECK, HOLD] = [2, -1]
 const FOOTHOLD = 0.75
 /** How much the view leans, in radians, with everybody on the same side. */
 const CROOKED = 0.12
+/** How long the ship leans when the tide pulls it, in seconds. */
+const HEAVE = 2.4
 
 // ---------- Estado ----------
 
@@ -110,6 +113,11 @@ let eyeLevel = 0
 let me: Spot = { x: 6, z: 7.6, f: 0 }
 /** How strong the cheese smells here, from 0 to 4; -1 with the clothespin on. */
 let smell = 0
+/** How many quarters of a turn the magnet of the island takes the legs of this person. */
+let spun = 0
+let spunBefore = false
+/** The tide pulls the ship to one side: which one, and how much of it is left. */
+const heave = { side: 0, left: 0 }
 
 const people = new People()
 const pointers = new Pointers()
@@ -170,7 +178,7 @@ function fillScreen() {
 }
 
 /** Os painéis dos enigmas: fechar um deles passa a vez para quem estava assistindo. */
-const seated = new Set(['cofre', 'relogio', 'arca', 'lugares', 'piano', 'cavalete', 'montagem', 'caixa', 'disjuntor', 'gramofone', 'medalhao', 'bola', 'album', 'grimorio', 'tabuleiro', 'telefone', 'lavadora', 'caldeira', 'quadro-chaves', 'camera', 'helm', 'karaoke', 'prompter', 'scanner', 'hotline'])
+const seated = new Set(['cofre', 'relogio', 'arca', 'lugares', 'piano', 'cavalete', 'montagem', 'caixa', 'disjuntor', 'gramofone', 'medalhao', 'bola', 'album', 'grimorio', 'tabuleiro', 'telefone', 'lavadora', 'caldeira', 'quadro-chaves', 'camera', 'helm', 'karaoke', 'prompter', 'scanner', 'hotline', 'map-table', 'springboard', 'compass', 'tide'])
 /** What only works with the button down. */
 const firm = new Set<Thing['kind']>(['alavanca', 'launcher', 'pump', 'crane'])
 const isFirm = (o?: Thing) => !!o && firm.has(o.kind) && o.id !== 'crane-grab'
@@ -274,7 +282,8 @@ function receive(m: Incoming) {
       setPlot(m.plot)
       setFinds(m.finds)
       input.yaw = input.pitch = 0
-      stumble = hop = smell = 0
+      stumble = hop = smell = spun = heave.left = 0
+      spunBefore = false
       sniffed = false
       warned = told = false
       saboteur = undefined
@@ -288,6 +297,13 @@ function receive(m: Incoming) {
       break
     case 'read':
       takeAndRead(m.title, m.text, m.lie)
+      break
+    case 'torn':
+      sound.play('livro-puxa', 0.7)
+      openPanel(() => ui.torn(m.title, m.left, m.right))
+      break
+    case 'spin':
+      onSpin(m.turn)
       break
     case 'role':
       saboteur = m.saboteur
@@ -1244,7 +1260,102 @@ function onCheeseEvent(e: GameEvent, who: string, self: boolean, at: Spot, place
       if (by) people.point(by.id)
       break
     }
+    default:
+      onIslandEvent(e, who, self, at)
   }
+}
+
+/** The pilot speaks on the radio, and the whole ship hears. */
+function pilot(line: string, wait: number) {
+  setTimeout(() => {
+    if (!playing() && !ui.panelKind) return
+    sound.narrate(line)
+    ui.say(lines[line].text)
+  }, wait)
+}
+
+/** The magnet of the island turned the legs of this person, or let go of them. */
+function onSpin(turn: number) {
+  if (turn && turn !== spun) {
+    sound.play('magnet-turn', 0.7)
+    ui.toast(spunBefore ? 'Virou de novo!' : 'O ímã da ilha virou suas pernas: cada direção leva para outro lado. Quem está na bússola sabe qual.')
+    spunBefore = true
+  }
+  spun = turn
+}
+
+/** When this person was last told about sinking: once is enough for a while. */
+let sankAt = -Infinity
+
+/** What happens in A ilha que não está no mapa. */
+function onIslandEvent(e: GameEvent, who: string, self: boolean, at: Spot) {
+  const { view } = world!
+  const table = thing('map-table') ?? at
+  switch (e.k) {
+    case 'lay':
+      playAt('map-lay', table, 1)
+      ui.toast(`${self ? 'Você' : who} pôs um pedaço na mesa.`)
+      break
+    case 'take':
+      playAt('map-lay', table, 0.8)
+      ui.toast(`${self ? 'Você' : who} pegou um pedaço de volta.`)
+      break
+    case 'wrong-map':
+      playAt('map-fly', at, 1.3)
+      hint(`wrong-island-${e.turn ?? 0}`, { loud: true, wait: 600 })
+      break
+    case 'gull':
+      playAt('gull-steal', at, 1.3)
+      if (!self) ui.toast(`Uma gaivota roubou o pedaço de ${who} e largou por aí.`)
+      break
+    case 'sink':
+      Object.assign(splash, { x: at.x, z: at.z, down: !!e.turn, plane: false })
+      view.startle('sand')
+      playAt(e.turn ? 'sand-sink' : 'sand-smooth', at, 1)
+      if (self && performance.now() - sankAt > 15000) {
+        sankAt = performance.now()
+        ui.toast(e.turn ? 'Você parou, afundou e deixou uma marca.' : 'Você alisou a areia.')
+      }
+      break
+    case 'misread':
+      flyOver()
+      pilot(`pilot-${e.turn ?? 0}`, 2300)
+      if (e.text !== 'crab') break
+      setTimeout(() => {
+        playAt('crab-grab', by(e.who) ?? at, 1.2)
+        if (!self) ui.toast(`Um caranguejo grudou no pé de ${who}.`)
+      }, 1200)
+      break
+    case 'part':
+      playAt('part-fit', at, 1.2)
+      ui.toast(`${self ? 'Você' : who} encaixou uma peça no motor!`)
+      break
+    case 'zap':
+      playAt('magnet-zap', at, 1.2)
+      view.startle(e.id!)
+      if (self) tumble(1)
+      ui.toast(self ? 'Choque! A peça caiu no chão, e as direções viraram.' : `${who} encostou em um cano: a peça caiu, e as direções viraram.`)
+      break
+    case 'heave':
+      Object.assign(heave, { side: Math.sign(e.x ?? 0), left: HEAVE })
+      sound.play('hull-heave', 0.9)
+      ui.toast(`O navio balançou! Seguidos: ${e.turn ?? 0}.`)
+      break
+    case 'aground':
+      sound.play('hull-settle', 0.9)
+      Object.assign(heave, { side: Math.sign(e.x ?? 0), left: HEAVE / 3 })
+      ui.toast(e.who ? `${self ? 'Você ficou' : `${who} ficou`} do lado errado, e o navio assentou. De novo!` : 'Ninguém gritou, ninguém correu. O navio assentou de novo.')
+      break
+  }
+}
+
+const by = (id?: number) => state?.players.find((p) => p.id === id)
+
+/** The plane that reads the sand. */
+function flyOver() {
+  splash.plane = true
+  world!.view.startle('sand')
+  sound.play('plane-pass', 0.9)
 }
 
 /** O meio da porta do elevador, de onde saem os barulhos dele. */
@@ -1258,6 +1369,7 @@ const panelsOf: Record<string, string[]> = {
   luz: ['disjuntor'], mesa: ['lugares'], orquestra: ['gramofone', 'piano'],
   retrato: ['medalhao', 'cavalete'], fantasma: ['bola', 'album'], danca: ['grimorio'], servico: ['telefone', 'montagem'], meias: ['lavadora'],
   despertar: ['quadro-chaves'], foto: ['camera'], conta: ['caixa'], karaoke: ['prompter'], xray: ['scanner'], customs: ['hotline'],
+  map: ['map-table'], sand: ['springboard'], magnet: ['compass'], refloat: ['tide'],
 }
 
 function onSolved(id: string) {
@@ -1268,7 +1380,14 @@ function onSolved(id: string) {
   if (id === 'relogio') sound.play('cuco', 0.4)
   if (id === 'brinde') sound.play('tintim', 1)
   if (id === 'orquestra') ['vaca', 'galo', 'burro'].forEach((b, i) => setTimeout(() => sound.play(`bicho-${b}`, 0.5), i * 260)) // a orquestra inteira
-  hint(`resolvido-${id}`, { loud: true, wait: 1100 })
+  if (id === 'sand') {
+    flyOver()
+    pilot('pilot-ok', 2300)
+  }
+  if (id === 'refloat') Object.assign(heave, { side: 1, left: HEAVE })
+  // The butler waits for the pilot to finish.
+  if (id === 'sand') setTimeout(() => playing() && hint(`resolvido-${id}`, { loud: true }), 7000)
+  else hint(`resolvido-${id}`, { loud: true, wait: 1100 })
   if (told || !world!.plot.clues.some((c) => c.puzzle === id)) return
   told = true
   setTimeout(() => {
@@ -1430,6 +1549,14 @@ const verbs: Record<Thing['kind'], (t: Thing) => string> = {
   crane: (t) => (t.id in ways ? `Segurar e levar o gancho ${pointing(ways[t.id])}` : pieces.get('hook')?.n ? 'Abrir a garra' : 'Descer a garra'),
   chute: () => '',
   radio: () => 'Chamar a alfândega',
+  torn: () => '',
+  'map-table': () => 'Montar o mapa',
+  sand: () => '',
+  springboard: () => 'Subir no trampolim',
+  compass: () => 'Ler a bússola',
+  motor: () => (mine()?.item && !mine()!.item!.startsWith('torn-') ? 'Encaixar a peça' : 'Olhar o motor'),
+  pipe: () => '',
+  tide: () => 'Ler a maré',
   hotline: (t) => `${calls(t.id) === you ? 'Atender' : calls(t.id) ? 'Escutar' : 'Pegar'} ${t.label}`,
 }
 
@@ -1473,9 +1600,10 @@ const puzzleOf: Partial<Record<Thing['kind'], string>> = {
   'quadro-chaves': 'despertar', camera: 'foto', caixa: 'conta',
   searchlight: 'rescue', launcher: 'rescue', pump: 'leak', helm: 'helm',
   diva: 'statue', 'glass-tower': 'glasses', prompter: 'karaoke', karaoke: 'karaoke',
+  'map-table': 'map', springboard: 'sand', compass: 'magnet', motor: 'magnet', tide: 'refloat',
   stash: 'scent', belt: 'xray', scanner: 'xray', crane: 'crane', radio: 'customs', hotline: 'customs',
 }
-const scenic = new Set<Thing['kind']>(['velorio', 'posicao', 'ladrilho', 'enfeite', 'bucket', 'melon', 'drain', 'hole', 'stage-lamp', 'hatch', 'chute'])
+const scenic = new Set<Thing['kind']>(['velorio', 'posicao', 'ladrilho', 'enfeite', 'bucket', 'melon', 'drain', 'hole', 'stage-lamp', 'hatch', 'chute', 'sand', 'pipe'])
 
 const letterReady = (o: Thing) => o.id === world!.plot.letter && book.voting && !book.letter
 
@@ -1559,9 +1687,15 @@ function tumble(seconds: number, along?: [number, number]) {
   slide = along && [...along]
 }
 
+/** The directions as the magnet left them. The same turns as the panel of the compass shows. */
+function turned(w: { x: number; y: number; run: boolean }) {
+  for (let i = 0; i < spun; i++) w = { x: w.y, y: -w.x, run: w.run }
+  return w
+}
+
 function walk(dt: number) {
   // Na reunião, dá para virar a cabeça, mas não para sair da roda.
-  const w = state!.meeting ? { x: 0, y: 0, run: false } : input.walk()
+  const w = state!.meeting ? { x: 0, y: 0, run: false } : turned(input.walk())
   if (stumble > 0) {
     stumble = Math.max(0, stumble - dt)
     if (slide) {
@@ -1649,6 +1783,11 @@ function placeCamera(dt: number) {
   camera.rotation.set(input.pitch + (1.25 - input.pitch) * lookUp, input.yaw, roll)
   // The person stays up straight, and the ship leans around them.
   if (look.sail) camera.quaternion.premultiply(leaning.setFromAxisAngle(along, -swell.angle))
+  if (look.sail && heave.left > 0) {
+    heave.left = Math.max(0, heave.left - dt)
+    const t = 1 - heave.left / HEAVE
+    if (!swell.steady) camera.quaternion.premultiply(leaning.setFromAxisAngle(along, -heave.side * Math.sin(t * Math.PI) * 0.15))
+  }
   crook(dt)
 }
 
@@ -1854,7 +1993,7 @@ function frame(now: number) {
   view.update(dt, {
     me, dark: state.dark, lever: state.lever !== 0, hands: state.hands, done: solved, doors: progress.doors, disc: !!state.disc, tray: state.players.some((p) => p.tray),
     loads: state.players.filter((p) => p.load).length, things: pieces, lift: { at: plan.cabin, open: plan.liftAt }, ground: (p) => plan.height(p) })
-  ui.tickToy(dt, state.things ?? [])
+  ui.tickToy(dt, state.things ?? [], state.players)
   people.draw(dt, state.phase, you, plan, look, (f) => view.sees(f))
   drawKiller(dt)
   hearTheShow()

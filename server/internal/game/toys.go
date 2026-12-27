@@ -35,6 +35,10 @@ type Toys struct {
 	XRay     XRay
 	Crane    Crane
 	Customs  Customs
+	Map      TornMap
+	Sand     Sand
+	Magnet   Magnet
+	Refloat  Refloat
 }
 
 func newToys() Toys {
@@ -52,6 +56,9 @@ func newToys() Toys {
 		Scent:   Scent{Level: map[int]int{}, Retch: map[int]float64{}},
 		Crane:   Crane{Hold: map[string]int{}},
 		Customs: Customs{Last: map[int]int{}, Heard: map[int]bool{}},
+		Map:     TornMap{Seen: map[int][]string{}, Held: map[string]float64{}},
+		Sand:    Sand{Wrong: map[int]int{}, Feet: map[int]Foot{}},
+		Magnet:  Magnet{Told: map[int]int{}, Near: map[int]bool{}},
 	}
 }
 
@@ -65,6 +72,8 @@ func (t Toys) filled() Toys {
 	t.Statue.From, t.Statue.Fair, t.Mirrors.Glare = filled(t.Statue.From), filled(t.Statue.Fair), filled(t.Mirrors.Glare)
 	t.Scent.Level, t.Scent.Retch, t.Crane.Hold = filled(t.Scent.Level), filled(t.Scent.Retch), filled(t.Crane.Hold)
 	t.Customs.Last, t.Customs.Heard = filled(t.Customs.Last), filled(t.Customs.Heard)
+	t.Map.Seen, t.Map.Held, t.Sand.Wrong, t.Sand.Feet = filled(t.Map.Seen), filled(t.Map.Held), filled(t.Sand.Wrong), filled(t.Sand.Feet)
+	t.Magnet.Told, t.Magnet.Near = filled(t.Magnet.Told), filled(t.Magnet.Near)
 	return t
 }
 
@@ -120,6 +129,14 @@ const (
 	kindChute   = "chute"
 	kindRadio   = "radio"
 	kindHotline = "hotline"
+
+	kindMapTable    = "map-table"
+	kindSand        = "sand"
+	kindSpringboard = "springboard"
+	kindCompass     = "compass"
+	kindMotor       = "motor"
+	kindPipe        = "pipe"
+	kindTide        = "tide"
 )
 
 // Show é o que o painel aberto mostra agora, só para quem está nele. O sentido de cada campo depende do painel.
@@ -224,6 +241,16 @@ func (g *Game) useToy(p *player, o Object) {
 		g.useRadio(p)
 	case kindHotline:
 		g.useHotline(p, o.ID)
+	case kindMapTable:
+		g.useMapTable(p)
+	case kindSpringboard:
+		g.useSpringboard(p)
+	case kindCompass:
+		g.useCompass(p)
+	case kindMotor:
+		g.useMotor(p)
+	case kindTide:
+		g.useTide(p)
 	}
 }
 
@@ -256,6 +283,8 @@ func (g *Game) handleToy(p *player, a Action) {
 		g.pullBag(p, a.Turn)
 	case "answer":
 		g.answerCall(p, a.Turn)
+	case "lay":
+		g.layPiece(p, a.Turn)
 	}
 }
 
@@ -281,6 +310,10 @@ func (g *Game) tickToys(dt float64) {
 	g.tickXRay(dt)
 	g.tickCrane(dt)
 	g.tickCustoms(dt)
+	g.tickMap(dt)
+	g.tickSand(dt)
+	g.tickMagnet(dt)
+	g.tickRefloat(dt)
 }
 
 // buttonUp is somebody letting go of what only works while it is held.
@@ -343,7 +376,8 @@ func (g *Game) things() []ThingState {
 	}
 	return slices.Concat(list, g.rescueThings(), g.melonThings(), g.leakThings(), g.helmThings(),
 		g.statueThings(), g.glassThings(), g.mirrorThings(), g.karaokeThings(),
-		g.xrayThings(), g.craneThings(), g.customsThings())
+		g.xrayThings(), g.craneThings(), g.customsThings(),
+		g.mapThings(), g.sandThings(), g.magnetThings())
 }
 
 // layToys acerta o lugar das peças que andam, depois que a casa foi montada de novo.
@@ -353,6 +387,10 @@ func (g *Game) layToys() {
 	}
 	if _, ok := g.objects[kindLoad]; ok {
 		g.layLoad()
+	}
+	g.layMap()
+	for _, id := range g.toys.Magnet.In {
+		delete(g.objects, id)
 	}
 }
 

@@ -31,6 +31,9 @@ const (
 // Area is a part of a floor.
 type Area struct{ X1, Z1, X2, Z2 float64 }
 
+// middle is the center of the area, on floor 0.
+func (a Area) middle() Vec { return Vec{X: (a.X1 + a.X2) / 2, Z: (a.Z1 + a.Z2) / 2} }
+
 func (a Area) holds(p Vec) bool { return p.X > a.X1 && p.X < a.X2 && p.Z > a.Z1 && p.Z < a.Z2 }
 
 type Melon struct {

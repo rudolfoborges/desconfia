@@ -39,7 +39,7 @@ func (s *screen) receive(me *player, msg any) {
 		case s.by != 0:
 			*s = screen{}
 		}
-	case Read:
+	case Read, Torn:
 		*s = screen{kind: "read"}
 	case Event:
 		washer := s.kind == kindWasher && (m.Kind == "splash" || m.Kind == "pair" && (m.Who == me.id || m.Text == me.name))
@@ -288,7 +288,7 @@ func (c *chaos) step(spots []string) {
 	default:
 		kinds := []string{"code", "symbols", "seats", "key", "face", "ask", "accuse-ghost", "dish", "pair", "snap", "pull", "turn", "ring", "steer"}
 		if c.scenario.sails {
-			kinds = append(kinds, "sing", "answer", "bag")
+			kinds = append(kinds, "sing", "answer", "bag", "lay")
 		}
 		send(Action{Kind: kinds[r.IntN(len(kinds))], Code: "0000", Turn: r.IntN(6)})
 	}

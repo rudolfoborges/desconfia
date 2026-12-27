@@ -15,6 +15,7 @@ type Plot struct {
 	Objects   []Object // o que só existe neste enredo: os enigmas e as pistas do crime
 
 	doors   map[string][]string // os enigmas que destrancam cada porta da casa
+	cleared []string            // boxes of the house that this plot takes away
 	slots   []Object            // lugares onde um achado sorteado pode aparecer
 	mystery func(*draw)
 }

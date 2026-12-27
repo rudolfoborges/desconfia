@@ -25,7 +25,7 @@ func newProgress() progress {
 }
 
 func (g *Game) progress() Progress {
-	p := Progress{Doors: []string{}, Pot: slices.Concat(g.stew.pot, g.toys.Stamps.Done)}
+	p := Progress{Doors: []string{}, Pot: slices.Concat(g.stew.pot, g.toys.Stamps.Done, g.toys.Map.down(), g.toys.Magnet.In)}
 	if g.done.done[puzzleStamps] {
 		p.Pot = append(p.Pot, paperID)
 	}
@@ -68,6 +68,12 @@ func (g *Game) tally(puzzle string) (found, total int) {
 		return t.XRay.Caught, t.XRay.Need
 	case puzzleCrane:
 		return t.Crane.Got, t.Crane.Need
+	case puzzleMap:
+		return t.Map.laid(), len(t.Map.Slots)
+	case puzzleMagnet:
+		return len(t.Magnet.In), t.Magnet.Need
+	case puzzleRefloat:
+		return t.Refloat.Count, t.Refloat.Need
 	}
 	return len(g.done.found[puzzle]), g.mystery.clues(puzzle)
 }

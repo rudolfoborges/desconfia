@@ -35,6 +35,21 @@ export const stripes = (base: string, other: string, line: string) => pattern(`s
   }
 })
 
+/** Wet sand, combed by the wind, with a bit of shell here and there. */
+export const ripples = (base: string, dark: string, light: string) => pattern(`ripples:${base}`, (c) => {
+  fill(c, base)
+  c.lineWidth = 3
+  for (let y = 8; y < 256; y += 16) {
+    for (const [tint, down] of [[dark, 0], [light, 4]] as const) {
+      c.strokeStyle = tint
+      c.beginPath()
+      for (let x = 0; x <= 256; x += 8) c.lineTo(x, y + down + Math.sin((x / 256) * Math.PI * 4 + y * 0.4) * 4)
+      c.stroke()
+    }
+  }
+  for (let i = 0; i < 90; i++) fill(c, i % 3 ? dark : light, (i * 97) % 256, (i * 61) % 256, 3, 3)
+})
+
 /** Little fish, and one of them goes the wrong way. */
 export const fishes = (base: string, fish: string) => pattern(`fishes:${base}`, (c) => {
   fill(c, base)

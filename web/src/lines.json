@@ -2180,5 +2180,195 @@
     "by": "inspector",
     "text": "Ninguém atende? Eu tenho o dia todo. E uma cadeira ótima.",
     "voice": "[calm, menacing, bureaucratic] Ninguém atende? Eu tenho o dia todo. E uma cadeira ótima."
+  },
+  "dica-comeco-island": {
+    "by": "mordomo",
+    "text": "Boa noite, Inafundável II! Encalhamos em uma ilha que não existe. Catem os pedaços do mapa, e não parem na areia da piscina.",
+    "voice": "[formal, worried] Boa noite, Inafundável II! Encalhamos em uma ilha... que não existe. Catem os pedaços do mapa, e não parem na areia da piscina."
+  },
+  "dica-door-engine-map": {
+    "by": "mordomo",
+    "text": "Trancada. Só o mapa sabe onde está a chave, e ele está em pedaços. Eu também.",
+    "voice": "[weary] Trancada. Só o mapa sabe onde está a chave, e ele está em pedaços. [sighs] Eu também."
+  },
+  "dica-door-bridge-sand": {
+    "by": "mordomo",
+    "text": "A ponte fica trancada até alguém avisar que estamos aqui. O avião só lê recado escrito na areia.",
+    "voice": "[matter-of-fact] A ponte fica trancada até alguém avisar que estamos aqui. O avião só lê recado escrito na areia."
+  },
+  "dica-ajuda-map-usar": {
+    "by": "mordomo",
+    "text": "Cada pedaço combina com o vizinho pelo desenho da borda. Contem o que viram, combinem a ordem e montem na mesa do salão.",
+    "voice": "[helpful] Cada pedaço combina com o vizinho pelo desenho da borda. Contem o que viram, combinem a ordem, e montem na mesa do salão."
+  },
+  "dica-ajuda-map-achar": {
+    "by": "mordomo",
+    "text": "Ainda falta pedaço de mapa. Achem antes que uma gaivota ache.",
+    "voice": "[whispering] Ainda falta pedaço de mapa. [pause] Achem antes que uma gaivota ache."
+  },
+  "dica-resolvido-map": {
+    "by": "mordomo",
+    "text": "O mapa está inteiro! O xis marcava a chave da casa de máquinas. Estava no meu bolso. Que ilha curiosa.",
+    "voice": "[excited] O mapa está inteiro! O xis marcava a chave da casa de máquinas. [embarrassed] Estava no meu bolso. Que ilha curiosa."
+  },
+  "dica-pronto-map": {
+    "by": "mordomo",
+    "text": "O mapa já está montado. Diz aqui que estamos perdidos, mas com muita precisão.",
+    "voice": "[deadpan] O mapa já está montado. Diz aqui que estamos perdidos... mas com muita precisão."
+  },
+  "dica-map-enough": {
+    "by": "mordomo",
+    "text": "Você já viu pedaços demais. Mapa é como fofoca: cada um sabe um pouco. Chame outra pessoa.",
+    "voice": "[scolding] Você já viu pedaços demais. Mapa é como fofoca: cada um sabe um pouco. Chame outra pessoa."
+  },
+  "dica-map-hand": {
+    "by": "mordomo",
+    "text": "Para pôr um pedaço, venha com ele na mão e escolha um lugar vazio. Para tirar, venha de mãos vazias.",
+    "voice": "[patient] Para pôr um pedaço, venha com ele na mão, e escolha um lugar vazio. Para tirar, venha de mãos vazias."
+  },
+  "dica-map-gull": {
+    "by": "mordomo",
+    "text": "Uma gaivota levou o seu pedaço do mapa. Ela também quer sair daqui.",
+    "voice": "[surprised] Uma gaivota levou o seu pedaço do mapa! [sympathetic] Ela também quer sair daqui."
+  },
+  "dica-wrong-island-0": {
+    "by": "mordomo",
+    "text": "Isto não é a ilha. É o mapa de um shopping. Estamos ao lado da praça de alimentação.",
+    "voice": "[confused] Isto não é a ilha. É o mapa de um shopping. [pause] Estamos ao lado da praça de alimentação."
+  },
+  "dica-wrong-island-1": {
+    "by": "mordomo",
+    "text": "Vocês montaram a receita de pudim da minha tia. O vento não gostou, e olhe que o pudim é bom.",
+    "voice": "[amused] Vocês montaram a receita de pudim da minha tia. O vento não gostou... e olhe que o pudim é bom."
+  },
+  "dica-wrong-island-2": {
+    "by": "mordomo",
+    "text": "Segundo este mapa, estamos dentro de um camelo.",
+    "voice": "[grave] Segundo este mapa... estamos dentro de um camelo."
+  },
+  "dica-wrong-island-3": {
+    "by": "mordomo",
+    "text": "Aqui diz que a ilha é plana, e que acaba logo ali. Não vou conferir.",
+    "voice": "[nervous] Aqui diz que a ilha é plana, e que acaba logo ali. [pause] Não vou conferir."
+  },
+  "dica-wrong-island-4": {
+    "by": "mordomo",
+    "text": "Vocês montaram o rosto de um homem. Ele parece decepcionado.",
+    "voice": "[uneasy] Vocês montaram o rosto de um homem. [pause] Ele parece decepcionado."
+  },
+  "dica-wrong-island-5": {
+    "by": "mordomo",
+    "text": "Este mapa diz que o tesouro está embaixo da minha cama. Montem outro. Por favor.",
+    "voice": "[panicking] Este mapa diz que o tesouro está embaixo da minha cama! Montem outro. Por favor."
+  },
+  "dica-ajuda-sand-usar": {
+    "by": "mordomo",
+    "text": "Do trampolim, uma pessoa vê o desenho e guia as outras. Na areia, quem para afunda. Continuem andando até saber onde parar.",
+    "voice": "[helpful] Do trampolim, uma pessoa vê o desenho, e guia as outras. Na areia, quem para afunda. Continuem andando até saber onde parar."
+  },
+  "dica-resolvido-sand": {
+    "by": "mordomo",
+    "text": "O avião entendeu! Jogou a chave da ponte e um folheto de turismo. Fiquem com a chave.",
+    "voice": "[joyful] O avião entendeu! Jogou a chave da ponte... e um folheto de turismo. Fiquem com a chave."
+  },
+  "dica-pronto-sand": {
+    "by": "mordomo",
+    "text": "O recado já foi lido. Agora é só areia, e ela vai sair das nossas roupas por uns três anos.",
+    "voice": "[resigned] O recado já foi lido. Agora é só areia, e ela vai sair das nossas roupas... por uns três anos."
+  },
+  "dica-sand-crab": {
+    "by": "mordomo",
+    "text": "Um caranguejo grudou no seu pé. Com ele aí, você não marca a areia. Não puxe: ele é sensível.",
+    "voice": "[alarmed] Um caranguejo grudou no seu pé! Com ele aí, você não marca a areia. [gentle] Não puxe... ele é sensível."
+  },
+  "dica-ajuda-magnet-usar": {
+    "by": "mordomo",
+    "text": "A ilha é um ímã, e na casa de máquinas as direções mudam. Alguém lê a bússola da porta e guia quem leva a peça. Longe dos canos!",
+    "voice": "[helpful] A ilha é um ímã, e na casa de máquinas as direções mudam. Alguém lê a bússola da porta, e guia quem leva a peça. [urgent] Longe dos canos!"
+  },
+  "dica-ajuda-magnet-achar": {
+    "by": "mordomo",
+    "text": "Ainda falta peça no motor. Elas rolaram pelo porão, que é o que elas sempre quiseram.",
+    "voice": "[tired] Ainda falta peça no motor. Elas rolaram pelo porão... que é o que elas sempre quiseram."
+  },
+  "dica-resolvido-magnet": {
+    "by": "mordomo",
+    "text": "O motor pegou! Fez um barulho horrível, que é o normal dele. Agora, falta desencalhar.",
+    "voice": "[relieved] O motor pegou! Fez um barulho horrível, que é o normal dele. Agora, falta desencalhar."
+  },
+  "dica-pronto-magnet": {
+    "by": "mordomo",
+    "text": "O motor já está funcionando. Não encoste, não elogie e não olhe muito.",
+    "voice": "[whispering] O motor já está funcionando. Não encoste, não elogie, e não olhe muito."
+  },
+  "dica-magnet-early": {
+    "by": "mordomo",
+    "text": "Ainda não. Primeiro, o mapa. Sem ele, o motor nem sabe para onde não ir.",
+    "voice": "[dry] Ainda não. Primeiro, o mapa. Sem ele, o motor nem sabe para onde não ir."
+  },
+  "dica-magnet-part": {
+    "by": "mordomo",
+    "text": "O motor quer uma peça. Está no porão, do outro lado da parede. Traga na mão, e de preferência sem choque.",
+    "voice": "[patient] O motor quer uma peça. Está no porão, do outro lado da parede. Traga na mão... e de preferência sem choque."
+  },
+  "dica-refloat-early": {
+    "by": "mordomo",
+    "text": "Ainda não. Sem o motor e sem o recado na areia, seria só um navio parado com gente correndo.",
+    "voice": "[dry] Ainda não. Sem o motor e sem o recado na areia, seria só um navio parado... com gente correndo."
+  },
+  "dica-ajuda-refloat-usar": {
+    "by": "mordomo",
+    "text": "Alguém fica na ponte e grita: vermelho ou verde. Os outros correm juntos para esse lado do convés, antes que o tempo acabe.",
+    "voice": "[commanding] Alguém fica na ponte e grita: vermelho, ou verde! Os outros correm juntos para esse lado do convés, antes que o tempo acabe."
+  },
+  "dica-ajuda-refloat-achar": {
+    "by": "mordomo",
+    "text": "Faltam balanços, e eles têm de ser seguidos. Quem fica no meio do convés encalha todo mundo.",
+    "voice": "[stern] Faltam balanços, e eles têm de ser seguidos. Quem fica no meio do convés... encalha todo mundo."
+  },
+  "dica-resolvido-refloat": {
+    "by": "mordomo",
+    "text": "Desencalhamos! E a ilha sumiu do mapa outra vez. No fundo da panela há uma carta, que mostra uma pista para todos. Agora, digam quem é.",
+    "voice": "[overjoyed] Desencalhamos! E a ilha sumiu do mapa outra vez. [serious] No fundo da panela há uma carta, que mostra uma pista para todos. Agora, digam quem é."
+  },
+  "dica-pronto-refloat": {
+    "by": "mordomo",
+    "text": "Já estamos navegando. Parem de correr, que eu enjoo.",
+    "voice": "[nauseous] Já estamos navegando. Parem de correr... que eu enjoo."
+  },
+  "pilot-0": {
+    "by": "pilot",
+    "text": "Recebido, navio! Vocês querem uma feijoada para seis. Com ou sem laranja? Câmbio.",
+    "voice": "[cheerful pilot on the radio] Recebido, navio! Vocês querem uma feijoada para seis. Com ou sem laranja? Câmbio."
+  },
+  "pilot-1": {
+    "by": "pilot",
+    "text": "Li direitinho: \"estamos ótimos, não voltem\". Boa estadia! Câmbio.",
+    "voice": "[cheerful pilot on the radio] Li direitinho: estamos ótimos, não voltem. Boa estadia! Câmbio."
+  },
+  "pilot-2": {
+    "by": "pilot",
+    "text": "Vocês desenharam a minha sogra! Ficou igualzinha. Câmbio.",
+    "voice": "[delighted, laughing] Vocês desenharam a minha sogra! Ficou igualzinha. Câmbio."
+  },
+  "pilot-3": {
+    "by": "pilot",
+    "text": "Entendido. \"Vende-se navio, pouco uso.\" Quanto? Câmbio.",
+    "voice": "[interested] Entendido. Vende-se navio, pouco uso. [pause] Quanto? Câmbio."
+  },
+  "pilot-4": {
+    "by": "pilot",
+    "text": "Que palavrão! Tem criança neste avião. Câmbio.",
+    "voice": "[shocked, offended] Que palavrão! Tem criança neste avião. Câmbio!"
+  },
+  "pilot-5": {
+    "by": "pilot",
+    "text": "Parabéns pelo casamento! Vou soltar arroz. Câmbio.",
+    "voice": "[moved, cheerful] Parabéns pelo casamento! Vou soltar arroz. Câmbio."
+  },
+  "pilot-ok": {
+    "by": "pilot",
+    "text": "Ah, é socorro! Por que não disseram antes? Já anotei na mão. Câmbio, desligo!",
+    "voice": "[surprised, cheerful] Ah, é socorro! Por que não disseram antes? Já anotei na mão. Câmbio, desligo!"
   }
 }

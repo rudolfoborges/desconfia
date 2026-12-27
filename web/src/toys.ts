@@ -2,8 +2,9 @@ import { image } from './assets'
 import { button, el } from './dom'
 import { face, parts, sketch, snapshot, traits } from './faces'
 import { hold, isTouch } from './input'
+import { islandCards } from './toys-island'
 import { shipCards } from './toys-ship'
-import type { Kind, Show, Thing, ThingState, Toy } from './types'
+import type { Kind, PlayerState, Show, Thing, ThingState, Toy } from './types'
 
 // Os painéis dos enigmas que servem a mais de um enredo. O nome e a explicação de cada um vêm do enredo, em `panels`.
 
@@ -36,7 +37,7 @@ export interface ToyCard {
   /** Copia o que a pessoa que está mexendo já escolheu. */
   mirror?(code: string): void
   /** A cada quadro, com as peças que se mexem na casa. */
-  tick?(dt: number, things: ThingState[]): void
+  tick?(dt: number, things: ThingState[], players: PlayerState[]): void
   /** The panel closed. */
   stop?(): void
 }
@@ -103,6 +104,7 @@ function keypad(size: number, tools: ToyTools, done: (code: string) => void) {
 
 export const toyCards: Record<Toy, Builder> = {
   ...shipCards,
+  ...islandCards,
 
   medalhao(tools) {
     const frame = el('div', 'locket')

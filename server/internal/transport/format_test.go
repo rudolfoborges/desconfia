@@ -39,8 +39,10 @@ func TestMessageFormat(t *testing.T) {
 		`{"t":"progress","puzzles":[],"doors":[],"pot":["pato"],"strewn":[{"id":"coroa","f":-1,"x":1,"z":2}]}`: game.Progress{Puzzles: []game.PuzzleState{}, Doors: []string{}, Pot: []string{"pato"}, Strewn: []game.Strewn{{ID: "coroa", F: -1, X: 1, Z: 2}}},
 		`{"t":"moved"}`:            rooms.Moved{},
 		`{"t":"smell","level":-1}`: game.Smell{Level: -1},
-		`{"t":"lookout","rocks":[[-31,5.5,3.6]],"sail":2.7,"side":-1.2}`: game.Lookout{Rocks: []game.Rock{{X: -31, Z: 5.5, R: 3.6}}, Sail: 2.7, Side: -1.2},
-		`{"t":"lookout","rocks":[],"sail":2.7,"side":0}`:                 game.Lookout{Sail: 2.7},
+		`{"t":"spin","turn":3}`:    game.Spin{Turn: 3},
+		`{"t":"torn","title":"Pedaço","text":"Bordas","left":-1,"right":4}`: game.Torn{Title: "Pedaço", Text: "Bordas", Left: -1, Right: 4},
+		`{"t":"lookout","rocks":[[-31,5.5,3.6]],"sail":2.7,"side":-1.2}`:    game.Lookout{Rocks: []game.Rock{{X: -31, Z: 5.5, R: 3.6}}, Sail: 2.7, Side: -1.2},
+		`{"t":"lookout","rocks":[],"sail":2.7,"side":0}`:                    game.Lookout{Sail: 2.7},
 		`{"t":"end","won":true,"left":9,"solved":4,"total":4,"answer":"era","crime":[{"label":"Quem","truth":"o general","said":""}],"ranking":[{"id":1,"name":"Ana","character":"chef","score":100,"title":"X"}],"saboteur":1}`: game.End{Won: true, Left: 9, Solved: 4, Total: 4, Answer: "era", Crime: []game.Verdict{{Label: "Quem", Truth: "o general"}}, Ranking: []game.Rank{{ID: 1, Name: "Ana", Character: "chef", Score: 100, Title: "X"}}, Saboteur: 1},
 		`{"t":"s","phase":"playing","left":1,"total":2,"paused":false,"dark":true,"coming":3,"hides":["sofa"],"lever":0,"hands":0,"disc":4,"players":[{"id":1,"name":"Ana","character":"chef","chose":true,"on":true,"f":1,"x":1,"z":2,"yaw":3,"run":true,"fall":false,"hide":"sofa","closet":"","peel":true,"soup":"fina","bell":true,"item":"pato","tray":true,"sway":0.5}],"peels":[{"who":1,"f":0,"x":3,"z":4}],"killer":{"f":2,"x":1,"z":2,"yaw":3,"fall":false,"blind":true,"sniff":true},"meeting":{"left":9,"voted":[1]}}`: game.State{
 			Phase: game.Playing, Left: 1, Total: 2, Dark: true, Coming: 3, Disc: 4, Hides: []string{"sofa"},

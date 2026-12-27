@@ -105,6 +105,8 @@ export class HouseView {
   private byId = new Map<string, Gadget>()
   /** O que está na mão de quem lê. */
   private held?: { g: THREE.Object3D; id: string; from: THREE.Vector3; turn: THREE.Quaternion; to: THREE.Vector3; face: THREE.Quaternion; t: number; back: boolean }
+  /** What goes away with a box that this plot takes out of the way. */
+  private leaving: { id: string; o: THREE.Object3D }[] = []
   private doors: { id: string; swing: (open: boolean, dt: number) => void }[] = []
   private lamps: Lamp[] = []
   private pool: { light: THREE.PointLight; lamp?: Lamp; level: number }[] = []
@@ -144,6 +146,11 @@ export class HouseView {
   floorOf = (f: number) => this.floors.get(f)!
   add = (f: number, ...objects: THREE.Object3D[]) => void this.floors.get(f)!.add(...objects)
 
+  /** Something that is only there with that box. */
+  belongs(id: string, o: THREE.Object3D) {
+    this.leaving.push({ id, o })
+  }
+
   private furnish(b: Box) {
     if (b.kind === 'parede' || b.kind === 'lado-escada') return
     const g = new THREE.Group()
@@ -167,6 +174,10 @@ export class HouseView {
       const hinge = g.position.z < 10 ? 1 : -1 // do lado da parede de fora
       this.doors.push({ id: b.id!, swing: doorLeaf(g, d, b.h, hinge, hinge * away * 1.4) })
       return
+    }
+    if (b.id) {
+      g.userData.moves = true // it may not be in this plot
+      this.leaving.push({ id: b.id, o: g })
     }
     const turn = unturned.has(b.kind) ? 0 : facing(b, this.house)
     g.rotation.y = turn
@@ -480,6 +491,7 @@ export class HouseView {
       star.rotation.y = this.time * 2
     }
     for (const d of this.doors) d.swing(s.doors.includes(d.id), dt)
+    for (const l of this.leaving) l.o.visible = !s.doors.includes(l.id)
     if (!this.cabin) return
     const all = this.house.floors.map((f) => f.f)
     for (const { f, move } of this.gates) move(dt, s.lift.open === f, s.lift.at, Math.min(...all), Math.max(...all))

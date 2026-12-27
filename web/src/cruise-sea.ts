@@ -104,6 +104,9 @@ const swellAt = (x: number, z: number, t: number) => Math.sin(x * 0.42 + t * 1.1
 /** The height of the water at a point, in the world. */
 export const waterAt = (x: number, z: number) => LEVEL + swellAt(x, z, tide.time) + (z - tide.eye) * Math.sin(tide.angle)
 
+/** The sea with no waves at a distance to the side, and how much it leans for who is on the ship. */
+export const seaLevel = (z: number) => ({ y: LEVEL + (z - tide.eye) * Math.sin(tide.angle), angle: tide.angle })
+
 export class Ocean {
   private outside = new THREE.Group()
   private water: THREE.Mesh<THREE.PlaneGeometry>

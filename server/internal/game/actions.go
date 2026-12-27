@@ -187,6 +187,10 @@ func (g *Game) use(p *player, id string) {
 	case kindTable:
 		g.serve(p)
 	case kindItem:
+		if isTorn(id) {
+			g.takeTorn(p, id)
+			return
+		}
 		g.takeItem(p, id)
 	case kindBell:
 		g.useBell(p)

@@ -94,6 +94,12 @@ func cabins(closets map[int]string, bunks []int) ([]Box, []Object) {
 	return boxes, objects
 }
 
+// named gives an id to a box, so a plot can take it away.
+func named(id string, b Box) Box {
+	b.ID = id
+	return b
+}
+
 func bucket(x, z float64) Object {
 	return thing(fmt.Sprintf("bucket-%g-%g", x, z), kindBucket, "o balde", x, 0.3, z)
 }
@@ -209,7 +215,7 @@ func cruiseHouse() House {
 		door("door-bridge", 7.75, 5.2, 7.95, 6.8), lintel(7.7, 5.2, 8, 6.8),
 		item("console", 2.35, 3.8, 3.05, 5.2, 1), item("console", 2.35, 6.8, 3.05, 8.2, 1),
 
-		item("pool", 11.4, 4.3, 16.8, 7.7, 0.4),
+		named(poolID, item("pool", 11.4, 4.3, 16.8, 7.7, 0.4)),
 		item("deck-bar", 19.2, 4.4, 21.6, 5.6, 1.15),
 		item("funnel", 24, 4.8, 26.2, 7, 3.2),
 		item("lifeboat", 9.8, 0.4, 13.4, 1.7, 1.6),

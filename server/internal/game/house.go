@@ -28,7 +28,7 @@ type Floor struct {
 // Box é uma parede, uma porta ou um móvel. Y é a altura da base; quando Y > 0 dá para passar por baixo.
 type Box struct {
 	Kind string
-	ID   string // só as portas, que podem abrir
+	ID   string // só as portas, que podem abrir, e o que algum enredo tira do lugar
 	F    int
 	X1   float64
 	Z1   float64

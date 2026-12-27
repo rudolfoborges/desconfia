@@ -177,12 +177,15 @@ const voices = { assassino: 'V4EwucLeOdud0GK978gm', mordomo: 'RGbeQtiShYRDVCrd9b
   // Whoever the life buoy hits by mistake
   swimmer: 'x8FWrDHAK5xiFTJLpnHq', mermaid: 'hd5xzUNI8bF3Lvk3KkTO', fisherman: 'ZYCQDYoXnl78dNdU6JeG',
   // The customs, on the phone
-  inspector: 'RJeuT9DsnIXyxLZG6HuV' }
+  inspector: 'RJeuT9DsnIXyxLZG6HuV',
+  // The plane that reads the sand
+  pilot: 'CQvWt7QRuInVGJUccjBp' }
 
 // Quem não é gente passa por um filtro depois: o falecido fica grave e com eco, e o papagaio, fino e apressado.
 const filters = {
   fantasma: 'asetrate=44100*0.86,aresample=44100,aecho=0.8:0.7:90|170:0.4|0.25',
   inspector: 'highpass=f=380,lowpass=f=3000,acompressor=threshold=0.1:ratio=6,volume=1.8',
+  pilot: 'highpass=f=420,lowpass=f=2900,acrusher=level_in=1:level_out=1:bits=10:mode=log:aa=1,acompressor=threshold=0.1:ratio=6,volume=1.8',
   papagaio: 'asetrate=44100*1.38,aresample=44100,atempo=0.92,acrusher=level_in=1:level_out=1:bits=9:mode=log:aa=1',
 }
 
@@ -206,6 +209,19 @@ const effects = {
   dazzle: [0.9, 'Cartoon bright light in the eyes: a sharp shiny magical ping with a short high ring, starts immediately'],
   'sour-note': [1, 'A person sings one horribly wrong off key note into a karaoke microphone and coughs, comic, starts immediately'],
   'karaoke-band': [10, 'Cheap karaoke machine backing track, cheesy brega keyboard with drum machine, bouncy bass and fake brass, medium tempo, instrumental, no vocals, seamless loop', true],
+  // The island that is not on the map
+  'map-lay': [0.7, 'A stiff old parchment is slapped flat on a wooden table, dry paper sound, starts immediately'],
+  'map-fly': [2, 'A sudden gust of wind blows many papers off a table, loud flapping paper sheets flying away, comic whoosh, starts immediately'],
+  'gull-steal': [1.6, 'A rude seagull screams right next to the ear, big wings flap and paper is snatched away, comic, starts immediately'],
+  'sand-sink': [0.8, 'A foot sinks into deep wet sand with a soft slurp and a comic plop, dry, starts immediately'],
+  'sand-smooth': [0.7, 'A hand smooths dry sand flat with one quick swipe, soft, dry, starts immediately'],
+  'plane-pass': [4, 'An old small propeller plane flies low overhead, sputtering engine passing by from left to right, comic, starts immediately'],
+  'crab-grab': [1, 'Cartoon crab claws click twice and pinch, followed by a small squeaky boing, starts immediately'],
+  'magnet-zap': [1.2, 'Loud electric zap from a metal pipe, sparks, then a small metal part clatters on an iron floor, comic, starts immediately'],
+  'magnet-turn': [1.2, 'A big magnetic field shifts: deep wobbling hum with a metallic warble that slides up, starts immediately'],
+  'part-fit': [1.2, 'A metal engine part is pushed into place, heavy clunk and three quick ratchet clicks, starts immediately'],
+  'hull-heave': [2.5, 'A huge ship hull stuck on sand rocks to one side, long deep metal groan and sand scraping, starts immediately'],
+  'hull-settle': [2, 'A huge ship falls back on wet sand with a deep heavy thud, plates and glasses rattle, a sad creak at the end, comic, starts immediately'],
   // The smuggled cheese
   'box-open': [1, 'A small wooden crate lid pops open with a creak and a cartoon spring boing inside, starts immediately'],
   gag: [1.2, 'A person smells something horribly rotten and gags comically, a short disgusted groan and a gulp, starts immediately'],

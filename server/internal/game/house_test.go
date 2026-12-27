@@ -10,7 +10,7 @@ import (
 func opened(s Scenario) House {
 	open := map[string]bool{}
 	for _, b := range s.house.Boxes {
-		open[b.ID] = b.ID != ""
+		open[b.ID] = b.ID != "" && b.ID != poolID // each plot says if the pool is there
 	}
 	h := s.house.without(open)
 	h.Boxes = slices.DeleteFunc(h.Boxes, func(b Box) bool { return b.Kind == kindGate })
@@ -49,7 +49,7 @@ func TestEverythingIsReachable(t *testing.T) {
 		w := newWalks(h)
 		far := w.from(s.spawns[0])
 		// near confere se existe um ponto livre e alcançável de onde dá para usar o objeto.
-		near := func(o Object) bool {
+		near := func(h House, far map[square]float64, o Object) bool {
 			for sq := range far {
 				if p := sq.pos(); dist(p, o.pos()) <= reach-0.6 && !h.crosses(p, o.pos(), Box.wall) {
 					return true
@@ -57,14 +57,25 @@ func TestEverythingIsReachable(t *testing.T) {
 			}
 			return false
 		}
-		places := slices.Concat(s.house.Objects, s.bells)
-		for _, p := range s.Plots {
-			places = slices.Concat(places, p.Objects, p.slots)
-		}
-		for _, o := range places {
-			if !near(o) {
-				t.Errorf("ninguém alcança %s %q (andar %d, %.1f, %.1f)", o.Kind, o.ID, o.F, o.X, o.Z)
+		check := func(h House, far map[square]float64, places []Object) {
+			for _, o := range places {
+				if !near(h, far, o) {
+					t.Errorf("ninguém alcança %s %q (andar %d, %.1f, %.1f)", o.Kind, o.ID, o.F, o.X, o.Z)
+				}
 			}
+		}
+		check(h, far, slices.Concat(s.house.Objects, s.bells))
+		for _, p := range s.Plots {
+			h, far := h, far
+			if len(p.cleared) > 0 {
+				gone := map[string]bool{}
+				for _, id := range p.cleared {
+					gone[id] = true
+				}
+				h = h.without(gone)
+				far = newWalks(h).from(s.spawns[0])
+			}
+			check(h, far, slices.Concat(p.Objects, p.slots))
 		}
 		for _, v := range s.spawns {
 			if h.blocked(v, bodyWidth) || math.IsInf(to(far, v), 1) {

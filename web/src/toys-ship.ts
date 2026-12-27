@@ -8,14 +8,14 @@ import type { Toy } from './types'
 
 type Builder = (tools: ToyTools, size: number, names: string[]) => ToyCard
 
-const live = (cls: string) => {
+export const live = (cls: string) => {
   const p = el('p', cls)
   p.setAttribute('aria-live', 'polite')
   return p
 }
 
 /** A bar that empties by itself between two messages of the server. */
-function fuse() {
+export function fuse() {
   const fill = el('b')
   const bar = el('div', 'fuse', fill)
   let [left, whole] = [0, 1]

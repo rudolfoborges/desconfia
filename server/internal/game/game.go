@@ -97,6 +97,9 @@ func (g *Game) start() {
 	g.mystery, g.finds, g.toys = d.finish()
 	g.file = newCase(g.plot.drawCrime(g.rng))
 	g.done, g.lever, g.hands, g.wires, g.hides, g.peels = newProgress(), 0, 0, wires{}, nil, nil
+	for _, id := range g.plot.cleared {
+		g.done.open[id] = true
+	}
 	g.band, g.stew = band{}, newStew()
 	g.shuffleWires()
 	g.meeting = meeting{}

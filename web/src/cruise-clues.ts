@@ -94,4 +94,44 @@ export const clues: PlotLook['clues'] = {
     g.add(part(ball(0.05), paint(0x8b8fa3, 0.2), [-0.17, 0.005, 0.02]), part(ball(0.034), paint(0x8b8fa3, 0.2), [-0.17, 0.02, 0.08]), part(box(0.012, 0.03, 0.02), paint(0xb23350, 0.5), [-0.17, -0.01, 0.105]), part(tube(0.006, 0.004, 0.16, 4), paint(0xe79ab0, 0.3), [-0.17, -0.02, -0.1], [Math.PI / 2, 0, 0]))
     for (const s of [-1, 1]) g.add(part(ball(0.018), paint(0xe79ab0, 0.3), [-0.17 + s * 0.028, 0.05, 0.075]))
   },
+  postcard(g) {
+    g.rotation.y = 0.35
+    g.add(part(box(0.36, 0.012, 0.24), bone(), [0, -0.02, 0]), part(box(0.32, 0.013, 0.11), paint(0x5fb8c9, 0.4), [0, -0.018, -0.045]), part(box(0.32, 0.013, 0.09), paint(0xe3c683, 0.4), [0, -0.018, 0.055]), part(tube(0.035, 0.035, 0.014, 10), paint(0xeab13c, 0.8), [0.1, -0.016, -0.06]))
+    g.add(part(box(0.014, 0.014, 0.09), paint(0x7d4a35), [-0.08, -0.012, 0.01], [0, 0.2, 0]))
+    for (const r of [-0.9, -0.2, 0.5, 1.2]) g.add(part(box(0.08, 0.013, 0.016), paint(0x3f7f45, 0.4), [-0.09 + Math.sin(r) * 0.03, -0.01, -0.045], [0, r, 0]))
+  },
+  coconut(g) {
+    g.rotation.y = -0.4
+    g.add(part(ball(0.17, 2), paint(0x7a4a28, 0.15), [0, 0.12, 0]), part(tube(0.05, 0.08, 0.05, 6), paint(0x9a6a3c, 0.15), [0, 0.28, 0]))
+    for (const s of [-1, 1]) g.add(part(ball(0.022), ink(), [s * 0.05, 0.2, 0.135]))
+    for (let i = 0; i < 3; i++) g.add(part(box(0.15 - i * 0.03, 0.014, 0.01), bone(), [0, 0.13 - i * 0.04, 0.168 - i * 0.012], [0, 0, 0.1 - i * 0.12]))
+  },
+  bottle(g) {
+    g.rotation.y = 0.7
+    const glass = new THREE.MeshLambertMaterial({ color: 0x5fb8a0, emissive: 0x2f7d6d, emissiveIntensity: 0.5, transparent: true, opacity: 0.55 })
+    g.add(part(tube(0.09, 0.09, 0.3, 10), glass, [0, 0.06, 0], [0, 0, Math.PI / 2]), part(tube(0.035, 0.08, 0.1, 9), glass, [0.2, 0.06, 0], [0, 0, -Math.PI / 2]), part(tube(0.032, 0.032, 0.08, 8), glass, [0.28, 0.06, 0], [0, 0, Math.PI / 2]), part(tube(0.036, 0.036, 0.05, 7), paint(0xc79257, 0.2), [0.33, 0.06, 0], [0, 0, Math.PI / 2]))
+    g.add(part(tube(0.035, 0.035, 0.24, 7), bone(), [-0.01, 0.05, 0], [0, 0, Math.PI / 2]), part(tube(0.037, 0.037, 0.02, 7), paint(0xb23350, 0.5), [-0.01, 0.05, 0], [0, 0, Math.PI / 2]))
+  },
+  flag(g) {
+    g.rotation.y = -0.3
+    g.add(part(box(0.46, 0.016, 0.32), ink(), [0, -0.02, 0]), part(box(0.1, 0.02, 0.32), ink(), [0.24, -0.01, 0.01], [0, 0, 0.25]), part(tube(0.018, 0.018, 0.5, 6), paint(0x8a5a34), [-0.24, 0, 0.02], [Math.PI / 2, 0, 0]))
+    g.add(part(ball(0.06), bone(), [0, -0.005, -0.03]), part(box(0.06, 0.02, 0.04), bone(), [0, 0, 0.03]))
+    for (const s of [-1, 1]) g.add(part(ball(0.017), paint(0xb23350, 0.5), [s * 0.024, 0.045, -0.035]), part(box(0.24, 0.014, 0.024), bone(), [0, -0.006, 0.09], [0, s * 0.5, 0]))
+  },
+  'old-compass'(g) {
+    g.rotation.y = 0.5
+    g.add(part(tube(0.14, 0.14, 0.04, 14), gold(), [0, 0, 0]), part(tube(0.115, 0.115, 0.044, 14), bone(), [0, 0.001, 0]), part(tube(0.14, 0.14, 0.025, 14), gold(), [0, 0.12, -0.17], [1.1, 0, 0]), part(new THREE.TorusGeometry(0.035, 0.01, 4, 9), gold(), [0, 0.01, 0.17], [Math.PI / 2, 0, 0]))
+    // The needle bent and points to the ceiling.
+    g.add(part(new THREE.ConeGeometry(0.014, 0.12, 4), paint(0xe0533d, 0.6), [0.02, 0.07, 0], [0, 0, -0.4]), part(box(0.012, 0.01, 0.17), ink(), [0.03, 0.025, 0.02], [0, 0.7, 0]), part(box(0.012, 0.01, 0.08), ink(), [-0.03, 0.025, 0.03], [0, -0.5, 0]))
+  },
+  feather(g) {
+    g.rotation.y = -0.6
+    const quill = part(tube(0.007, 0.011, 0.5, 5), bone(), [0, 0.01, 0], [Math.PI / 2, 0, 0])
+    g.add(quill)
+    for (let i = 0; i < 9; i++) {
+      const [z, w] = [-0.22 + i * 0.042, 0.05 + Math.sin(((i + 1) / 10) * Math.PI) * 0.06]
+      for (const s of [-1, 1]) g.add(part(box(w, 0.008, 0.045), paint([0xe0533d, 0xe0533d, 0xeab13c, 0xeab13c, 0x3f7fb0][Math.floor(i / 2)] ?? 0x3f7fb0, 0.5), [s * w * 0.45, 0.012, z], [0, s * 0.5, s * 0.15]))
+    }
+    g.add(part(box(0.14, 0.01, 0.09), bone(), [0.12, 0, 0.2], [0, 0.3, 0]), part(box(0.09, 0.012, 0.012), ink(), [0.12, 0.004, 0.2], [0, 0.3, 0]))
+  },
 }

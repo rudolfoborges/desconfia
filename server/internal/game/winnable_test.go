@@ -368,7 +368,7 @@ func TestEveryPlotIsWinnable(t *testing.T) {
 					use(g, 1, door)
 				}
 			}
-			if len(g.progress().Doors) != len(p.doors) || !g.file.voting {
+			if len(g.progress().Doors) != len(p.doors)+len(p.cleared) || !g.file.voting {
 				t.Fatalf("semente %d: portas %v, resposta %v", seed, g.progress().Doors, g.file.voting)
 			}
 			g.Drain()

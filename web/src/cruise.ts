@@ -5,6 +5,7 @@ import { karaoke } from './cruise-karaoke'
 import { diamonds, fishes, planks, plates, stripes } from './cruise-patterns'
 import { overboard } from './cruise-overboard'
 import { rehearsal } from './cruise-rehearsal'
+import { island } from './cruise-island'
 import { fishbowl, Ocean, porthole } from './cruise-sea'
 import { backDoor, E, N, S, sign, W } from './decor'
 import { flame } from './furniture'
@@ -160,7 +161,9 @@ function openDeck(view: HouseView, ocean: Ocean) {
   // The flagpole at the stern, with a sock. The flag shrank.
   view.add(2, part(tube(0.03, 0.05, 3.2, 6), paint(0xe9e4ee), [29.5, 1.6, 6]), part(box(0.02, 0.42, 0.7), paint(0xb23350, 0.1), [29.5, 2.9, 6.4]), part(box(0.022, 0.1, 0.7), paint(0xf1e6cf, 0.1), [29.5, 2.9, 6.4]))
   ocean.loose(2, beachBall(0.24), 9, 0.24, 0.7, 11.3, 0.24)
-  ocean.loose(2, duck(), 14, 0.3, 5, 7, 1, false)
+  const swimmer = duck()
+  ocean.loose(2, swimmer, 14, 0.3, 5, 7, 1, false)
+  view.belongs('pool', swimmer)
 }
 
 function below(view: HouseView, ocean: Ocean) {
@@ -193,7 +196,7 @@ export const cruise: Scenery = {
   inside: 'no navio',
   soup: 'a sopa do dia (de ontem)',
   music: 'musica-hotel',
-  plots: { overboard, karaoke, cheese, rehearsal },
+  plots: { overboard, karaoke, cheese, island, rehearsal },
   dress(view) {
     ocean = new Ocean(view)
     raise(view.house, rooms(), view.add)

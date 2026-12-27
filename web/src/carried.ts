@@ -177,6 +177,35 @@ drawings[PEG] = (g) => {
   g.add(part(new THREE.TorusGeometry(0.036, 0.013, 5, 10), paint(0xb9b3c9, 0.3), [0, 0.13, 0]), part(new THREE.TorusGeometry(0.036, 0.01, 5, 10), paint(0xb9b3c9, 0.3), [0, 0.13, 0.03]))
 }
 
+/** A piece of the map, always with its back to who looks: what is on the edges is only for who holds it. */
+function tornMap(g: THREE.Group) {
+  const paper = () => paint(0xd9bb7c, 0.35)
+  g.add(part(box(0.3, 0.36, 0.012), paper(), [0, 0.2, 0], [-0.14, 0, 0.05]), part(box(0.12, 0.33, 0.012), paper(), [0.15, 0.2, -0.002], [-0.14, 0, -0.12]), part(box(0.12, 0.33, 0.012), paper(), [-0.15, 0.19, -0.002], [-0.14, 0, 0.16]))
+  for (const s of [-1, 1]) for (const r of [0.78, -0.78]) g.add(part(box(0.13, 0.024, 0.004), paint(0xa3352f, 0.4), [0, 0.2, s * 0.01], [-0.14, 0, r]))
+  g.add(part(new THREE.TorusGeometry(0.085, 0.008, 4, 12), paint(0x8a6a3a, 0.2), [0, 0.2, 0.008], [-0.14, 0, 0]))
+}
+for (let i = 1; i <= 7; i++) drawings[`torn-${i}`] = tornMap
+
+// The parts of the engine
+Object.assign(drawings, {
+  'spark-plug'(g) {
+    g.add(part(tube(0.05, 0.05, 0.16, 9), bone(), [0, 0.28, 0]), part(tube(0.022, 0.022, 0.08, 7), paint(0xb9b3c9, 0.3), [0, 0.4, 0]), part(tube(0.085, 0.085, 0.07, 6), gold(), [0, 0.17, 0]), part(tube(0.055, 0.05, 0.12, 9), paint(0x8b8fa3, 0.25), [0, 0.08, 0]), part(new THREE.TorusGeometry(0.03, 0.009, 4, 8, Math.PI), paint(0x8b8fa3, 0.25), [0.012, 0.015, 0], [0, 0, Math.PI]))
+    g.add(part(ball(0.022), paint(0xbfe9ff, 1), [0.01, 0.005, 0]))
+  },
+  'fan-belt'(g) {
+    const rubber = part(new THREE.TorusGeometry(0.17, 0.034, 5, 18), paint(0x2c2733, 0.2), [0, 0.22, 0])
+    rubber.scale.set(0.75, 1.1, 1)
+    g.add(rubber)
+    for (let i = 0; i < 12; i++) g.add(part(box(0.02, 0.03, 0.075), paint(0x5d5568, 0.3), [Math.cos(i * 0.524) * 0.112, 0.22 + Math.sin(i * 0.524) * 0.165, 0], [0, 0, i * 0.524]))
+    g.add(part(box(0.1, 0.05, 0.075), paint(0xe79ab0, 0.4), [0.125, 0.22, 0], [0, 0, 0.1])) // a plaster on the crack
+  },
+  'extra-screw'(g) {
+    const steel = () => paint(0xb9b3c9, 0.3)
+    g.add(part(tube(0.12, 0.12, 0.06, 6), steel(), [0, 0.36, 0]), part(tube(0.055, 0.05, 0.3, 8), steel(), [0, 0.18, 0]), part(cone(0.05, 0.07, 8), steel(), [0, 0, 0], [Math.PI, 0, 0]), part(box(0.18, 0.02, 0.03), dark(), [0, 0.392, 0]))
+    for (let i = 0; i < 6; i++) g.add(part(new THREE.TorusGeometry(0.056, 0.011, 4, 10), gold(), [0, 0.06 + i * 0.042, 0], [Math.PI / 2 + 0.16, 0, 0]))
+  },
+} satisfies typeof drawings)
+
 const sides = new Map<number, THREE.MeshLambertMaterial>()
 /** Folha fina, pintada dos dois lados. */
 function both(c: number) {

@@ -11,6 +11,7 @@ export type Kind =
   | 'searchlight' | 'launcher' | 'melon' | 'drain' | 'hole' | 'pump' | 'helm'
   | 'diva' | 'glass-tower' | 'stage-lamp' | 'hatch' | 'prompter' | 'karaoke'
   | 'stash' | 'belt' | 'scanner' | 'crane' | 'chute' | 'radio' | 'hotline'
+  | 'torn' | 'map-table' | 'sand' | 'springboard' | 'compass' | 'motor' | 'pipe' | 'tide'
 
 /** Um ponto no piso. f é o andar: 0 é o térreo e -1 é o porão. */
 export interface Spot {
@@ -297,6 +298,7 @@ export interface GameEvent {
     | 'mic' | 'scream' | 'glass' | 'shatter' | 'collapse' | 'dazzle' | 'verse' | 'sour' | 'booed'
     | 'stash' | 'cheese' | 'peg' | 'gag' | 'seized' | 'outrage' | 'smuggled' | 'claw' | 'chute' | 'slip-wheel'
     | 'radio' | 'ringing' | 'stamped' | 'hangup' | 'unanswered' | 'busted'
+    | 'lay' | 'wrong-map' | 'gull' | 'sink' | 'misread' | 'part' | 'zap' | 'heave' | 'aground'
   who?: number
   id?: string
   text?: string
@@ -311,6 +313,7 @@ export interface GameEvent {
 export type Toy =
   | 'medalhao' | 'cavalete' | 'bola' | 'album' | 'grimorio' | 'tabuleiro' | 'telefone' | 'montagem' | 'lavadora' | 'caldeira' | 'quadro-chaves' | 'camera' | 'caixa' | 'elevador' | 'helm'
   | 'karaoke' | 'prompter' | 'scanner' | 'hotline'
+  | 'map-table' | 'springboard' | 'compass' | 'tide'
 
 /** Quem mexe no painel aberto e quem assiste. by é 0 quando ele fechou; idle diz que dá para pegar a vez. */
 export interface Audience {
@@ -370,6 +373,10 @@ export type Incoming =
   | { t: 'tune'; notes: string[] }
   /** How strong the cheese smells to this person, from 0 to 4; -1 is a closed nose. */
   | { t: 'smell'; level: number }
+  /** A piece of the map, only for who picked it up: the drawing on each edge, by its place in torn.ts, or -1. */
+  | { t: 'torn'; title: string; text: string; left: number; right: number }
+  /** How many quarters of a turn the directions are off for this person. */
+  | { t: 'spin'; turn: number }
   | { t: 'note'; id: string; who?: string }
   | { t: 'signal'; from: number; data: string }
   | { t: 'full' }

@@ -25,7 +25,7 @@ export interface CaseActions {
 type Page = 'notas' | 'pistas' | 'resposta'
 
 /** O poema dá a ordem dos outros, então vem primeiro; o bilhete do cofre já é passado. */
-const memoOrder: Kind[] = ['quadro', 'livro', 'carta', 'marca', 'cofre']
+const memoOrder: Kind[] = ['quadro', 'livro', 'carta', 'marca', 'cofre', 'torn']
 
 /** O que a pessoa já leu, para consultar sem ter que voltar até o lugar. Sem tipos, mostra tudo. */
 export function memoList(memos: Memo[], kinds: Kind[] = memoOrder) {
