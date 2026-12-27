@@ -1,6 +1,9 @@
 package game
 
-import "reflect"
+import (
+	"reflect"
+	"slices"
+)
 
 // Toys guarda o andamento dos enigmas que têm peças próprias. Cada um tem o seu arquivo.
 // Todos os campos são exportados, porque a partida guardada leva esta estrutura inteira.
@@ -20,6 +23,10 @@ type Toys struct {
 	Wake     Wake
 	Photo    Photo
 	Lift     Lift
+	Rescue   Rescue
+	Melon    Melon
+	Leak     Leak
+	Helm     Helm
 }
 
 func newToys() Toys {
@@ -30,6 +37,8 @@ func newToys() Toys {
 		Socks:   Socks{In: map[string]int{}, Paired: map[string]bool{}},
 		Boiler:  Boiler{Weights: map[string]int{}, Open: map[string]bool{}},
 		Dance:   Dance{Tile: -1},
+		Melon:   Melon{Grudge: map[int]float64{}, Hits: map[int]int{}},
+		Leak:    Leak{By: map[string]int{}},
 	}
 }
 
@@ -39,6 +48,7 @@ func (t Toys) filled() Toys {
 	t.Twins.Odd, t.Twins.Signs = filled(t.Twins.Odd), filled(t.Twins.Signs)
 	t.Socks.In, t.Socks.Paired = filled(t.Socks.In), filled(t.Socks.Paired)
 	t.Boiler.Weights, t.Boiler.Open = filled(t.Boiler.Weights), filled(t.Boiler.Open)
+	t.Melon.Grudge, t.Melon.Hits, t.Leak.By = filled(t.Melon.Grudge), filled(t.Melon.Hits), filled(t.Leak.By)
 	return t
 }
 
@@ -71,6 +81,14 @@ const (
 	kindMark2   = "posicao"
 	kindTill    = "caixa"
 	kindLift    = "elevador"
+
+	kindSearchlight = "searchlight"
+	kindLauncher    = "launcher"
+	kindMelon       = "melon"
+	kindDrain       = "drain"
+	kindHole        = "hole"
+	kindPump        = "pump"
+	kindHelm        = "helm"
 )
 
 // Show é o que o painel aberto mostra agora, só para quem está nele. O sentido de cada campo depende do painel.
@@ -147,6 +165,14 @@ func (g *Game) useToy(p *player, o Object) {
 		g.useTill(p)
 	case kindLift:
 		g.useLift(p, o.F)
+	case kindSearchlight:
+		g.useSearchlight(p)
+	case kindLauncher:
+		g.useLauncher(p)
+	case kindPump:
+		g.usePump(p)
+	case kindHelm:
+		g.useHelm(p)
 	}
 }
 
@@ -169,6 +195,8 @@ func (g *Game) handleToy(p *player, a Action) {
 		g.snap(p)
 	case "ride":
 		g.ride(p, a.Turn)
+	case "steer":
+		g.steer(p, a.Turn)
 	}
 }
 
@@ -182,6 +210,18 @@ func (g *Game) tickToys(dt float64) {
 	g.holdPressure(dt)
 	g.waitCall(dt)
 	g.runLift(dt)
+	g.tickRescue(dt)
+	g.tickMelon(dt)
+	g.tickLeak(dt)
+	g.tickHelm(dt)
+}
+
+// buttonUp is somebody letting go of what only works while it is held.
+func (g *Game) buttonUp(p *player) {
+	g.toss(p)
+	if g.toys.Leak.Pump == p.id {
+		g.toys.Leak.Pump = 0
+	}
 }
 
 // leaveToy limpa o que dependia de a pessoa estar no painel.
@@ -198,6 +238,8 @@ func (g *Game) leaveToy(kind string, id int) {
 		g.hangUp()
 	case kindKeys:
 		g.toys.Wake.Room = ""
+	case kindHelm:
+		g.toys.Helm.Wheel = 0
 	}
 }
 
@@ -231,7 +273,7 @@ func (g *Game) things() []ThingState {
 		}
 		list = append(list, ThingState{ID: kindLift, F: t.Lift.At, N: n, X: float64(t.Lift.To)})
 	}
-	return list
+	return slices.Concat(list, g.rescueThings(), g.melonThings(), g.leakThings(), g.helmThings())
 }
 
 // layToys acerta o lugar das peças que andam, depois que a casa foi montada de novo.

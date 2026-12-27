@@ -97,6 +97,13 @@ interface Roller {
   spins: boolean
 }
 
+/** How the water is right now, for what floats in it. */
+const tide = { time: 0, angle: 0, eye: 0 }
+const swellAt = (x: number, z: number, t: number) => Math.sin(x * 0.42 + t * 1.1) * 0.34 + Math.sin(z * 0.55 - t * 0.9 + x * 0.21) * 0.3
+
+/** The height of the water at a point, in the world. */
+export const waterAt = (x: number, z: number) => LEVEL + swellAt(x, z, tide.time) + (z - tide.eye) * Math.sin(tide.angle)
+
 export class Ocean {
   private outside = new THREE.Group()
   private water: THREE.Mesh<THREE.PlaneGeometry>
@@ -128,6 +135,7 @@ export class Ocean {
   update(dt: number, swell: Swell, eye: THREE.Vector3) {
     this.clock += dt
     const t = this.clock
+    Object.assign(tide, { time: t, angle: swell.angle, eye: eye.z })
     const lean = swell.angle * 1.9
     this.glass.forEach(({ side, map }, i) => (map.offset.y = -side * lean + Math.sin(t * 0.8 + i) * 0.018))
     this.outside.visible = this.view.sees(DECK)
@@ -156,7 +164,7 @@ export class Ocean {
     for (let i = 0; i < at.count; i++) {
       const [x, z] = [at.getX(i) + cx, at.getZ(i) + cz]
       const under = x > HULL.x1 && x < HULL.x2 && z > HULL.z1 && z < HULL.z2
-      at.setY(i, under ? -14 : Math.sin(x * 0.42 + t * 1.1) * 0.34 + Math.sin(z * 0.55 - t * 0.9 + x * 0.21) * 0.3)
+      at.setY(i, under ? -14 : swellAt(x, z, t))
     }
     at.needsUpdate = true
   }

@@ -314,6 +314,18 @@ var solvers = map[string]func(*testing.T, *Game){
 			g.Handle(1, Action{Kind: "snap"})
 		}
 	},
+	puzzleRescue: saveTheDolls,
+	puzzleMelon: func(t *testing.T, g *Game) {
+		for i, p := range g.players {
+			p.pos = Vec{13.2 + 0.6*float64(i), 4, 0}
+		}
+		rollTheMelon(g, 0.4, 300)
+		for _, p := range g.players {
+			p.fall = false
+		}
+	},
+	puzzleLeak: dryTheHull,
+	puzzleHelm: sailThrough,
 	puzzleBill: func(t *testing.T, g *Game) {
 		use(g, 1, kindTill)
 		g.Handle(1, Action{Kind: "code", Code: g.mystery.code})

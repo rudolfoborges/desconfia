@@ -7,7 +7,7 @@ import { hotel } from './hotel'
 import type { HouseView } from './house'
 import { mansion } from './mansion'
 import type { PanelText } from './toys'
-import type { Kind, Thing, Toy } from './types'
+import type { Kind, Rect, Thing, Toy } from './types'
 import type { Swell } from './wave'
 
 /** O que se vê de dentro de um armário ou esconderijo. */
@@ -49,6 +49,8 @@ export interface PlotLook {
   verbs?: Partial<Record<Kind, string>>
   /** O que balança na bandeja deste enredo, e o nome do que se leva em dupla. Os dois com o artigo. */
   carry?: { tray?: { name: string; serving: Serving }; load?: string }
+  /** Where the floor leans to the side the group is on. The view leans with it. */
+  crooked?: Rect & { f: number }
 }
 
 /** Uma peça de enredo no lugar. `turn` é para onde ela vira; sem isso, fica de costas para a parede mais perto. */

@@ -1,7 +1,7 @@
 import { image } from './assets'
 import { button, el } from './dom'
 import { face, parts, sketch, snapshot, traits } from './faces'
-import { isTouch } from './input'
+import { hold, isTouch } from './input'
 import type { Kind, Show, Thing, ThingState, Toy } from './types'
 
 // Os painéis dos enigmas que servem a mais de um enredo. O nome e a explicação de cada um vêm do enredo, em `panels`.
@@ -36,6 +36,8 @@ export interface ToyCard {
   mirror?(code: string): void
   /** A cada quadro, com as peças que se mexem na casa. */
   tick?(dt: number, things: ThingState[]): void
+  /** The panel closed. */
+  stop?(): void
 }
 
 type Builder = (tools: ToyTools, size: number, names: string[]) => ToyCard
@@ -288,6 +290,78 @@ export const toyCards: Record<Toy, Builder> = {
         clock = 0
         const [x, z] = push()
         tools.send({ t: 'push', x: +x.toFixed(2), z: +z.toFixed(2) })
+      },
+    }
+  },
+
+  helm(tools) {
+    const wheel = el('div', 'wheel', ...Array.from({ length: 8 }, (_, i) => {
+      const spoke = el('i', i ? '' : 'top')
+      spoke.style.rotate = `${i * 45}deg`
+      return spoke
+    }), el('b'))
+    const marks = el('ol', 'stretches')
+    const status = live('status')
+    // 1 is to port, on the left of who looks ahead, and -1 to starboard.
+    const sides = new Map<number, HTMLButtonElement>()
+    const held = new Map<string, number>()
+    let [sent, turned] = [0, 0]
+    const steer = () => {
+      const turn = [...held.values()].at(-1) ?? 0
+      if (turn === sent) return
+      sent = turn
+      if (turn) tools.tap()
+      tools.send({ t: 'steer', turn })
+    }
+    for (const [turn, name, key] of [[1, 'Bombordo', 'A'], [-1, 'Boreste', 'D']] as const) {
+      const b = el('button', 'side', el('span', 'way', turn > 0 ? '◀' : '▶'), el('strong', '', name), isTouch ? '' : el('kbd', '', key))
+      b.type = 'button'
+      b.addEventListener('pointerdown', (e) => {
+        e.preventDefault()
+        hold(b, e)
+        held.set(`p${e.pointerId}`, turn)
+        steer()
+      })
+      for (const type of ['pointerup', 'pointercancel'] as const) b.addEventListener(type, (e) => {
+        held.delete(`p${e.pointerId}`)
+        steer()
+      })
+      b.addEventListener('contextmenu', (e) => e.preventDefault())
+      sides.set(turn, b)
+    }
+    const card = el('div', 'card toy', tools.side([], marks, status), el('div', 'pad helm', wheel, el('div', 'sides', ...sides.values()), el('p', 'small', isTouch ? 'Segure o lado para girar.' : 'Segure A ou D, as setas ou o botão.')))
+    const keys: Record<string, number> = { KeyA: 1, ArrowLeft: 1, KeyD: -1, ArrowRight: -1 }
+    card.addEventListener('keydown', (e) => {
+      if (!keys[e.code]) return
+      e.preventDefault()
+      if (!e.repeat) held.set(e.code, keys[e.code])
+      steer()
+    })
+    const lift = (e: KeyboardEvent) => {
+      if (held.delete(e.code)) steer()
+    }
+    const letGo = () => {
+      held.clear()
+      steer()
+    }
+    addEventListener('keyup', lift)
+    addEventListener('blur', letGo)
+    return {
+      card,
+      stop() {
+        removeEventListener('keyup', lift)
+        removeEventListener('blur', letGo)
+      },
+      show({ nums = [] }) {
+        const [passed, total, turn] = nums
+        marks.replaceChildren(...Array.from({ length: total }, (_, i) => el('li', i < passed ? 'done' : i === passed ? 'now' : '')))
+        status.textContent = passed ? `${passed} de ${total} trechos para trás.` : 'O navio já está andando. Perguntem o lado!'
+        for (const [side, b] of sides) b.classList.toggle('on', side === turn)
+      },
+      tick(dt, things) {
+        const speed = things.find((t) => t.id === 'helm')?.x ?? 0
+        turned += (speed * -150 - turned) * Math.min(1, dt * 8)
+        wheel.style.rotate = `${turned}deg`
       },
     }
   },

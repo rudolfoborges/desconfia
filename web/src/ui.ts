@@ -127,6 +127,8 @@ export interface Shelter {
 }
 
 export interface UiActions {
+  /** The view turns, by a drag in px. */
+  look(dx: number, dy: number): void
   create(name: string, scenario: string): void
   join(name: string, code: string): void
   start(): void
@@ -272,7 +274,19 @@ export class Ui {
       actions.press()
       hold(this.act, e)
     })
-    for (const type of ['pointerup', 'pointercancel'] as const) this.act.addEventListener(type, () => actions.release())
+    // Aiming and holding take the same thumb: dragging it on the button turns the view.
+    let thumb: { id: number; x: number; y: number } | undefined
+    this.act.addEventListener('pointerdown', (e) => (thumb = e.pointerType === 'mouse' ? undefined : { id: e.pointerId, x: e.clientX, y: e.clientY }))
+    this.act.addEventListener('pointermove', (e) => {
+      if (thumb?.id !== e.pointerId) return
+      actions.look(e.clientX - thumb.x, e.clientY - thumb.y)
+      thumb.x = e.clientX
+      thumb.y = e.clientY
+    })
+    for (const type of ['pointerup', 'pointercancel'] as const) this.act.addEventListener(type, () => {
+      thumb = undefined
+      actions.release()
+    })
     this.pointer.addEventListener('pointerdown', (e) => {
       e.preventDefault()
       actions.point()
@@ -769,10 +783,18 @@ export class Ui {
   /** Uma barra que não pode encher: o barulho de quem está escondido ou o balanço da bandeja. undefined esconde. */
   setMeter(name: string, level?: number) {
     this.meter.classList.toggle('on', level !== undefined)
+    this.meter.classList.remove('amount')
     if (level === undefined) return
     if (this.meterName.textContent !== name) this.meterName.textContent = name
     this.meter.classList.toggle('loud', level >= 1)
     this.meter.style.setProperty('--level', String(Math.min(1, level * 0.7)))
+  }
+
+  /** A bar that only tells how much, from 0 to 1: the strength of a throw, the water in the hold. */
+  setGauge(name: string, level: number) {
+    this.setMeter(name, 0)
+    this.meter.classList.add('amount')
+    this.meter.style.setProperty('--level', String(level))
   }
 
   setAction(text: string) {
@@ -862,6 +884,7 @@ export class Ui {
     const kind = this.panelKind
     this.panelKind = ''
     this.discPanel?.stop()
+    this.toyPanel?.stop?.()
     this.clockFace = this.wiresCard = this.chestSlots = this.seatsPanel = this.discPanel = this.pianoPanel = this.toyPanel = undefined
     this.mirror = undefined
     this.watching = false

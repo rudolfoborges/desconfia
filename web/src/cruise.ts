@@ -1,6 +1,7 @@
 import * as THREE from 'three'
-import { beachBall, duck, melon } from './cruise-furniture'
+import { beachBall, duck } from './cruise-furniture'
 import { diamonds, fishes, planks, plates, stripes } from './cruise-patterns'
+import { overboard } from './cruise-overboard'
 import { rehearsal } from './cruise-rehearsal'
 import { fishbowl, Ocean, porthole } from './cruise-sea'
 import { backDoor, E, N, S, sign, W } from './decor'
@@ -99,7 +100,6 @@ function salonFloor(view: HouseView, ocean: Ocean) {
   const pans = paint(color.iron)
   view.add(0, part(tube(0.02, 0.02, 2.4, 5), pans, [4.3, 2.4, 10.7], [0, 0, Math.PI / 2]))
   ;[0.16, 0.2, 0.14, 0.18].forEach((r, i) => view.add(0, part(tube(r, r * 0.75, 0.14, 9), paint(i % 2 ? 0xb0603a : 0x8b8fa3), [3.5 + i * 0.55, 2.04, 10.7], [0, 0, 0.1 - i * 0.07]), part(box(0.03, 0.3, 0.03), pans, [3.5 + i * 0.55, 2.25, 10.7])))
-  ocean.loose(0, melon(0.17), 11.2, 0.17, 0.5, 6.8, 0.17)
 }
 
 function cabins(view: HouseView, ocean: Ocean) {
@@ -191,7 +191,7 @@ export const cruise: Scenery = {
   inside: 'no navio',
   soup: 'a sopa do dia (de ontem)',
   music: 'musica-hotel',
-  plots: { rehearsal },
+  plots: { overboard, rehearsal },
   dress(view) {
     ocean = new Ocean(view)
     raise(view.house, rooms(), view.add)

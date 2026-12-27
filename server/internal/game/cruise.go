@@ -5,7 +5,7 @@ package game
 var cruise = Scenario{
 	ID:     "cruise",
 	Name:   "O cruzeiro",
-	Plots:  []Plot{rehearsalPlot},
+	Plots:  []Plot{overboardPlot},
 	house:  cruiseHouse(),
 	spawns: on(0, 13.2, 4, 14.6, 3.2, 16, 4, 13.4, 5.4, 14.8, 5.2, 16.2, 5.4),
 	routes: cruiseRoutes,
@@ -19,6 +19,8 @@ var cruise = Scenario{
 	},
 	circle: Circle{Vec{14.6, 4.2, 0}, 1.6},
 	sails:  true,
+
+	retired: []Plot{rehearsalPlot},
 }
 
 // cabinFront is where someone stands after leaving the closet of a cabin.

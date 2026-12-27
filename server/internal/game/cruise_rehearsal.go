@@ -6,7 +6,7 @@ import (
 )
 
 // A provisional plot to try the ship in blocks: four puzzles that already exist, in the places the final plots will use.
-// It goes away when the four plots of the PRD arrive.
+// It is out of the draw since Homem ao mar, and the file goes away once no saved room uses it.
 
 var rehearsalPlot = Plot{
 	ID:   "rehearsal",

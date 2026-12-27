@@ -147,6 +147,11 @@ export class Input {
     else this.keys.delete(e.code)
   }
 
+  /** A finger that dragged on something else, in px. */
+  drag(dx: number, dy: number) {
+    if (this.enabled) this.look(dx, dy, 0.0062)
+  }
+
   private look(dx: number, dy: number, speed: number) {
     this.yaw -= dx * speed
     this.pitch = Math.max(-1.2, Math.min(1.2, this.pitch - dy * speed))

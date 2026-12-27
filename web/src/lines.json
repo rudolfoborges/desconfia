@@ -1715,5 +1715,125 @@
     "by": "mordomo",
     "text": "Bem-vindos a bordo do Inafundável II. Alguém morre à meia-noite, e o primeiro Inafundável não é assunto.",
     "voice": "[grandly] Bem-vindos a bordo do Inafundável... Dois. [deadpan] Alguém morre à meia-noite, e o primeiro Inafundável não é assunto."
+  },
+  "dica-comeco-overboard": {
+    "by": "mordomo",
+    "text": "Bem-vindos ao Inafundável II. Alguém vai ao mar à meia-noite, e não vai ser para nadar. Comecem pelo convés e pelo salão.",
+    "voice": "[grandly] Bem-vindos ao Inafundável... Dois. [deadpan] Alguém vai ao mar à meia-noite, e não vai ser para nadar. Comecem pelo convés, e pelo salão."
+  },
+  "dica-door-engine-rescue": {
+    "by": "mordomo",
+    "text": "A casa de máquinas está trancada. A chave está no bolso de um boneco, e o boneco está no mar.",
+    "voice": "[sighs] A casa de máquinas está trancada. A chave está no bolso de um boneco... e o boneco está no mar."
+  },
+  "dica-door-bridge-melon": {
+    "by": "mordomo",
+    "text": "A ponte está trancada. A chave desceu pelo ralo da pista de dança, e o ralo entupiu.",
+    "voice": "[tired] A ponte está trancada. A chave desceu pelo ralo da pista de dança... e o ralo entupiu."
+  },
+  "dica-ajuda-rescue-achar": {
+    "by": "mordomo",
+    "text": "Os bonecos de treino boiam no escuro, do lado do convés. Um mira o holofote, e outro joga a boia.",
+    "voice": "[impatient] Os bonecos de treino boiam no escuro, do lado do convés. Um mira o holofote, e outro joga a boia."
+  },
+  "dica-ajuda-rescue-usar": {
+    "by": "mordomo",
+    "text": "Segurem o botão da boia para pegar força, e soltem. Quem está no holofote avisa se foi perto ou longe.",
+    "voice": "[impatient] Segurem o botão da boia para pegar força, e soltem. Quem está no holofote avisa se foi perto, ou longe."
+  },
+  "dica-ajuda-melon-usar": {
+    "by": "mordomo",
+    "text": "O salão inclina para onde vocês vão. Fiquem juntos do lado do ralo, e saiam da frente da melancia.",
+    "voice": "[impatient] O salão inclina para onde vocês vão. Fiquem juntos do lado do ralo... e saiam da frente da melancia."
+  },
+  "dica-ajuda-leak-usar": {
+    "by": "mordomo",
+    "text": "Um segura a bomba, e os outros ficam em cima dos buracos. Quando um buraco muda de lugar, corram para o novo.",
+    "voice": "[impatient] Um segura a bomba, e os outros ficam em cima dos buracos. Quando um buraco muda de lugar, corram para o novo."
+  },
+  "dica-ajuda-helm-usar": {
+    "by": "mordomo",
+    "text": "Um fica no leme, e outro na proa, gritando o lado. Da ponte não se vê nada, e as gaivotas estão orgulhosas.",
+    "voice": "[impatient] Um fica no leme, e outro na proa, gritando o lado. [deadpan] Da ponte não se vê nada, e as gaivotas estão orgulhosas."
+  },
+  "dica-resolvido-rescue": {
+    "by": "mordomo",
+    "text": "Todos os bonecos a bordo! Um deles estava com a chave da casa de máquinas no bolso.",
+    "voice": "[surprised] Todos os bonecos a bordo! Um deles estava com a chave da casa de máquinas no bolso."
+  },
+  "dica-resolvido-melon": {
+    "by": "mordomo",
+    "text": "A melancia passou! O ralo desentupiu e devolveu a chave da ponte. E uma dentadura.",
+    "voice": "[surprised] A melancia passou! O ralo desentupiu, e devolveu a chave da ponte. [disgusted] E uma dentadura."
+  },
+  "dica-resolvido-leak": {
+    "by": "mordomo",
+    "text": "Secou! O leme voltou a funcionar. Obrigado a quem emprestou o pé.",
+    "voice": "[relieved sigh] Secou! O leme voltou a funcionar. [deadpan] Obrigado a quem emprestou o pé."
+  },
+  "dica-resolvido-helm": {
+    "by": "mordomo",
+    "text": "Passamos por todas as pedras! No fundo da panela há uma carta, que mostra uma pista para todos. Depois, é com vocês.",
+    "voice": "[surprised] Passamos por todas as pedras! No fundo da panela há uma carta, que mostra uma pista para todos. [ominously] Depois, é com vocês."
+  },
+  "dica-pronto-rescue": {
+    "by": "mordomo",
+    "text": "Não sobrou ninguém na água. Que eu saiba.",
+    "voice": "[relieved] Não sobrou ninguém na água. [suspicious] Que eu saiba."
+  },
+  "dica-pronto-leak": {
+    "by": "mordomo",
+    "text": "Já está seco. Deixem a bomba em paz, ela é mais velha do que eu.",
+    "voice": "[tired] Já está seco. Deixem a bomba em paz... ela é mais velha do que eu."
+  },
+  "dica-pronto-helm": {
+    "by": "mordomo",
+    "text": "Já passamos pelas pedras. Agora larguem o leme, por favor.",
+    "voice": "[nervously] Já passamos pelas pedras. Agora larguem o leme. Por favor."
+  },
+  "dica-leak-early": {
+    "by": "mordomo",
+    "text": "A bomba está travada. Primeiro tirem os bonecos do mar.",
+    "voice": "[sighs] A bomba está travada. Primeiro tirem os bonecos do mar."
+  },
+  "dica-helm-early": {
+    "by": "mordomo",
+    "text": "O leme está travado. Primeiro sequem a casa de máquinas: navio cheio de água não faz curva.",
+    "voice": "[sighs] O leme está travado. Primeiro sequem a casa de máquinas. [deadpan] Navio cheio de água não faz curva."
+  },
+  "dica-helm-dizzy": {
+    "by": "mordomo",
+    "text": "Quem acabou de bater ainda está vendo estrelas. Outra pessoa pega o leme.",
+    "voice": "[deadpan] Quem acabou de bater ainda está vendo estrelas. Outra pessoa pega o leme."
+  },
+  "dica-helm-crash": {
+    "by": "mordomo",
+    "text": "{quem} achou uma pedra, com o navio. Este pedaço começa de novo.",
+    "voice": "[exasperated] Acharam uma pedra... com o navio. Este pedaço começa de novo."
+  },
+  "dica-leak-burst": {
+    "by": "mordomo",
+    "text": "Um buraco desistiu, e abriu outro. Procurem o jato novo!",
+    "voice": "[alarmed] Um buraco desistiu... e abriu outro! Procurem o jato novo!"
+  },
+  "dica-melon-squash": {
+    "by": "mordomo",
+    "text": "{quem} virou tapete. A melancia voltou para o buffet.",
+    "voice": "[laughs] Virou tapete! A melancia voltou para o buffet."
+  },
+  "gripe-1": {
+    "by": "swimmer",
+    "text": "Eu nado aqui toda noite, meu filho! Joga essa boia na sua avó!",
+    "voice": "[shouting, offended] Eu nado aqui toda noite, meu filho! Joga essa boia na sua avó!"
+  },
+  "gripe-2": {
+    "by": "mermaid",
+    "text": "Eu estou ensaiando! O show é às onze, e é sem boia!",
+    "voice": "[dramatic, offended] Eu estou ensaiando! O show é às onze... e é SEM boia!"
+  },
+  "gripe-3": {
+    "by": "fisherman",
+    "text": "Três dias sem um peixe, e o primeiro que morde é uma boia!",
+    "voice": "[shouting, exasperated] Três dias sem um peixe! E o primeiro que morde... é uma boia!"
   }
 }

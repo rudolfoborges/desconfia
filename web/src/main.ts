@@ -9,6 +9,7 @@ import { FullScreen } from './fullscreen'
 import { HouseView } from './house'
 import { Input, isTouch } from './input'
 import linesJson from './lines.json'
+import { sight } from './cruise-helm'
 import { HideMarks, Pointers, shelterName } from './marks'
 import { Connection, countPlay, createRoom, voiceServers } from './net'
 import type { CaseView } from './notebook'
@@ -32,6 +33,12 @@ const BODY = 0.32
 const WALK = 2.5
 const RUN = 4
 const REACH = 2
+/** Where the rescue and the helm are, and where the water comes in. */
+const [DECK, HOLD] = [2, -1]
+/** The same number as holeReach, in leak.go. */
+const FOOTHOLD = 0.75
+/** How much the view leans, in radians, with everybody on the same side. */
+const CROOKED = 0.12
 
 // ---------- Estado ----------
 
@@ -66,6 +73,7 @@ let connection: Connection | undefined
 let room = ''
 let target: Thing | undefined
 let holding = false
+let heldAt = 0
 /** The action button is down. */
 let pressing = false
 const offer = new Offer<Thing>()
@@ -116,6 +124,7 @@ const ui = new Ui(document.querySelector('#ui')!, {
   fill: fillScreen,
   press,
   release,
+  look: (dx, dy) => input.drag(dx, dy),
   point,
   drop,
   code: (code) => connection?.send({ t: 'code', code }),
@@ -152,7 +161,9 @@ function fillScreen() {
 }
 
 /** Os painéis dos enigmas: fechar um deles passa a vez para quem estava assistindo. */
-const seated = new Set(['cofre', 'relogio', 'arca', 'lugares', 'piano', 'cavalete', 'montagem', 'caixa', 'disjuntor', 'gramofone', 'medalhao', 'bola', 'album', 'grimorio', 'tabuleiro', 'telefone', 'lavadora', 'caldeira', 'quadro-chaves', 'camera'])
+const seated = new Set(['cofre', 'relogio', 'arca', 'lugares', 'piano', 'cavalete', 'montagem', 'caixa', 'disjuntor', 'gramofone', 'medalhao', 'bola', 'album', 'grimorio', 'tabuleiro', 'telefone', 'lavadora', 'caldeira', 'quadro-chaves', 'camera', 'helm'])
+/** What only works with the button down. */
+const firm = new Set<Thing['kind']>(['alavanca', 'launcher', 'pump'])
 
 const playing = () => state?.phase === 'playing' && !ui.panelKind
 const mine = () => state?.players.find((p) => p.id === you)
@@ -248,6 +259,7 @@ function receive(m: Incoming) {
       onNotebook(m)
       break
     case 'start':
+      if (outdated(world!.id, m.plot)) break
       countPlay(m.plot.id)
       setPlot(m.plot)
       setFinds(m.finds)
@@ -319,6 +331,9 @@ function receive(m: Incoming) {
     case 'tune':
       ui.tune(m.notes)
       break
+    case 'lookout':
+      sight(m)
+      break
     case 'wires':
       ui.updateWires(m)
       break
@@ -358,7 +373,24 @@ function receive(m: Incoming) {
   }
 }
 
+/** The server is newer than this page and has a story the page does not know: another page is needed. */
+function outdated(scenario: string, plot: Plot) {
+  const key = 'desconfia:recarregou'
+  if (sceneries[scenario]?.plots[plot.id]) {
+    sessionStorage.removeItem(key)
+    return false
+  }
+  connection?.stop()
+  if (sessionStorage.getItem(key)) ui.message('Saiu uma versão nova do jogo', 'Feche esta aba e abra o link de novo.')
+  else {
+    sessionStorage.setItem(key, '1')
+    location.reload()
+  }
+  return true
+}
+
 function welcome(m: Welcome) {
+  if (outdated(m.scenario.id, m.plot)) return
   you = m.you
   maxPlayers = m.max
   if (!world) {
@@ -529,6 +561,7 @@ function onState(s: State) {
   const before = state
   state = s
   pieces = new Map(s.things?.map((t) => [t.id, t]))
+  loosen()
   if (s.phase !== before?.phase) {
     if (s.phase === 'lobby') ui.lobby(room, maxPlayers)
     if (s.phase === 'playing' && document.body.dataset.screen !== 'game') ui.game()
@@ -972,6 +1005,70 @@ function onToyEvent(e: GameEvent, who: string, self: boolean, place?: Thing) {
       sound.buzz()
       hint('elevador-porta', { who, wait: 500 })
       break
+    case 'beam':
+      sound.click()
+      if (!self) ui.toast(`${who} está no holofote. Falta quem jogue a boia.`)
+      break
+    case 'toss':
+      playAt('buoy-throw', by)
+      break
+    case 'plunk':
+      playAt('buoy-splash', { ...at, f: DECK })
+      if (me.f === DECK) ui.toast({ short: 'Faltou força.', long: 'Passou do ponto.', wide: 'Foi para o lado.' }[e.id ?? ''] ?? 'Caiu longe de todo mundo.')
+      break
+    case 'gripe': {
+      if (me.f !== DECK) break
+      const line = `gripe-${e.turn}`
+      playAt('buoy-bonk', { ...at, f: DECK }, 0.8)
+      setTimeout(() => playAt(line, { ...at, f: DECK }, 1.6), 250)
+      ui.say(lines[line].text)
+      break
+    }
+    case 'rescued':
+      sound.open()
+      view.startle('launcher')
+      ui.toast(self ? 'Você pescou um boneco!' : `${who} pescou um boneco!`)
+      break
+    case 'bonk':
+      playAt('buoy-bonk', at, 1.2)
+      if (self) tumble(0.95)
+      if (e.who) ui.toast(self ? 'Uma boia acertou você em cheio.' : `A boia acertou ${who} em cheio.`)
+      break
+    case 'squash':
+      playAt('melon-squash', at, 1.2)
+      if (self) tumble(1.7, heading)
+      hint('melon-squash', { who, wait: 1300 })
+      break
+    case 'thump':
+      playAt('melon-thump', at, 0.8)
+      break
+    case 'burst':
+      playAt('hull-burst', at, 1.3)
+      hint('leak-burst', { wait: 700 })
+      break
+    case 'plug':
+      playAt('plop', at, 0.7)
+      if (self) ui.toast('Tapou! Fique em cima do buraco.')
+      break
+    case 'jet':
+      playAt('water-jet', at, 1.2)
+      if (self) tumble(1.2, heading)
+      ui.toast(self ? 'Você saiu do buraco e levou um jato.' : `${who} saiu do buraco e levou um jato.`)
+      break
+    case 'skim':
+      sound.play('rocks-pass', 0.7)
+      ui.toast('Passou raspando!')
+      break
+    case 'wreck':
+      sound.play('ship-crash', 1)
+      view.startle('helm')
+      if (ui.panelKind === 'helm') {
+        ui.closePanel(false)
+        input.setEnabled(playing())
+      }
+      if (!mine()?.closet && !mine()?.hide) tumble(1.3, [-1, 0]) // the ship stops, and everybody goes on
+      hint('helm-crash', { who, wait: 1600 })
+      break
   }
 }
 
@@ -1024,7 +1121,10 @@ function use(o: Thing) {
   report(performance.now()) // the server judges the reach by the last step it knows
   connection?.send({ t: 'use', id: o.id })
   used = o
-  if (o.kind === 'alavanca') holding = true
+  if (firm.has(o.kind)) {
+    holding = true
+    heldAt = performance.now()
+  }
 }
 
 /** An object just passed is still good as long as the server would accept it. */
@@ -1033,9 +1133,21 @@ function withinReach(o: Thing) {
   return at.f === me.f && offered(o) && Math.hypot(at.x - me.x, at.z - me.z) < REACH + 0.15 && world!.plan.clear(me, at)
 }
 
+/** The server may end it first: the buoy goes by itself after a while, and nobody pumps from far away. */
+function loosen() {
+  if (!holding || !used || performance.now() - heldAt < 900) return // the answer takes a while to come
+  const piece = pieces.get(used.id)
+  if (used.kind === 'launcher' && !(piece && piece.n > 0 && piece.n <= 100)) holding = false
+  if (used.kind === 'pump' && !piece?.x) holding = false
+}
+
 function release() {
+  const firmly = pressing && !!used && firm.has(used.kind)
   pressing = false
-  if (holding) connection?.send({ t: 'release' })
+  if (holding || firmly) {
+    report(performance.now()) // a throw goes where the person is looking now
+    connection?.send({ t: 'release' })
+  }
   holding = false
 }
 
@@ -1117,6 +1229,36 @@ const verbs: Record<Thing['kind'], (t: Thing) => string> = {
   ladrilho: () => '',
   enfeite: () => '',
   bucket: () => '',
+  searchlight: () => (onLight() ? 'Largar o holofote' : 'Pegar o holofote'),
+  launcher: () => 'Jogar a boia: segure e solte',
+  pump: () => 'Bombear: segure o botão',
+  helm: () => 'Pegar o leme',
+  melon: () => '',
+  drain: () => '',
+  hole: () => '',
+}
+
+/** What to do with the button that is down, while the hand is busy. */
+const busy: Partial<Record<Thing['kind'], string>> = { launcher: 'Solte para jogar', pump: 'Segure! Você está bombeando.' }
+
+/** This person has the searchlight. */
+const onLight = () => pieces.get('searchlight')?.n === you
+
+/** The wave does not take who has a hand on a puzzle, or a foot stuck in a hole. */
+function braced() {
+  if (ui.panelKind || holding || onLight()) return true
+  for (const { id, n } of pieces.values()) {
+    if (n !== 2 || !id.startsWith('hole-')) continue
+    const at = thing(id)
+    if (at && at.f === me.f && Math.hypot(at.x - me.x, at.z - me.z) <= FOOTHOLD) return true
+  }
+  return false
+}
+
+/** How strong the throw would be now. The same back and forth as strength(), in rescue.go. */
+function strength() {
+  const t = ((performance.now() - heldAt) / 1500) % 2
+  return Math.min(t, 2 - t)
 }
 
 /** O enigma de cada peça: resolvido, não há mais o que fazer nela. */
@@ -1124,8 +1266,9 @@ const puzzleOf: Partial<Record<Thing['kind'], string>> = {
   medalhao: 'retrato', cavalete: 'retrato', bicho: 'bicho', caixao: 'caixao', carimbo: 'cartorio', tabeliao: 'cartorio', vela: 'velas', bola: 'fantasma', album: 'fantasma',
   grimorio: 'danca', tabuleiro: 'tabuleiro', telefone: 'servico', montagem: 'servico', plaquinha: 'quartos', campainha: 'quartos', lavadora: 'meias', caldeira: 'caldeira', aquecedor: 'caldeira',
   'quadro-chaves': 'despertar', camera: 'foto', caixa: 'conta',
+  searchlight: 'rescue', launcher: 'rescue', pump: 'leak', helm: 'helm',
 }
-const scenic = new Set<Thing['kind']>(['velorio', 'posicao', 'ladrilho', 'enfeite', 'bucket'])
+const scenic = new Set<Thing['kind']>(['velorio', 'posicao', 'ladrilho', 'enfeite', 'bucket', 'melon', 'drain', 'hole'])
 
 const letterReady = (o: Thing) => o.id === world!.plot.letter && book.voting && !book.letter
 
@@ -1138,6 +1281,8 @@ function verbFor(o: Thing) {
 function offered(o: Thing) {
   if (scenic.has(o.kind)) return false
   const puzzle = puzzleOf[o.kind]
+  if (o.kind === 'launcher' && !holding && pieces.get(o.id)?.n) return false // somebody has it, or it is at sea
+  if (o.kind === 'pump' && !holding && pieces.get(o.id)?.x) return false
   if (puzzle) return !solved.has(puzzle) || letterReady(o)
   if (o.kind === 'hospede') return mine()?.tray ? solved.has('servico') === false : world!.plot.puzzles.some((p) => p.id === 'despertar') && !solved.has('despertar')
   if (o.kind === 'elevador') {
@@ -1157,6 +1302,7 @@ function offered(o: Thing) {
 
 /** O objeto ao alcance que está mais no centro do olhar. */
 function findTarget() {
+  if (onLight() && !state!.dark) return thing('searchlight') // with both hands on it, wherever the eyes are
   let best: Thing | undefined
   let bestScore = 0.5
   const [fx, fz] = [-Math.sin(input.yaw), -Math.cos(input.yaw)]
@@ -1202,8 +1348,7 @@ function walk(dt: number) {
   const dx = (w.x * cos - w.y * sin) * speed * dt
   const dz = (-w.x * sin - w.y * cos) * speed * dt
   const moving = Math.hypot(dx, dz) > 0.0005
-  // Whoever has a hand on a panel holds on to it.
-  const pushed = swell.push(dt, ui.panelKind ? undefined : state!.sea, me, BODY, world!.plan, { z: dz, moving, run: w.run })
+  const pushed = swell.push(dt, braced() ? undefined : state!.sea, me, BODY, world!.plan, { z: dz, moving, run: w.run })
   me = pushed.at
   if (pushed.fell && stumble <= 0) {
     tumble(1.5, heading)
@@ -1278,6 +1423,21 @@ function placeCamera(dt: number) {
   camera.rotation.set(input.pitch + (1.25 - input.pitch) * lookUp, input.yaw, roll)
   // The person stays up straight, and the ship leans around them.
   if (look.sail) camera.quaternion.premultiply(leaning.setFromAxisAngle(along, -swell.angle))
+  crook(dt)
+}
+
+/** The floor of the plot that leans with the weight of the group. */
+const crooked = { x: 0, z: 0 }
+const across = new THREE.Vector3(0, 0, 1)
+function crook(dt: number) {
+  const area = world!.cast.crooked
+  if (!area) return
+  const lean = pieces.get('lean')
+  const inside = lean && !swell.steady && me.f === area.f && me.x > area.x1 && me.x < area.x2 && me.z > area.z1 && me.z < area.z2
+  const rate = Math.min(1, dt * 4)
+  crooked.x += ((inside ? lean.x : 0) * CROOKED - crooked.x) * rate
+  crooked.z += ((inside ? lean.z : 0) * CROOKED - crooked.z) * rate
+  camera.quaternion.premultiply(leaning.setFromAxisAngle(across, crooked.x)).premultiply(leaning.setFromAxisAngle(along, -crooked.z))
 }
 
 function drawKiller(dt: number) {
@@ -1342,7 +1502,10 @@ function listen(dt: number, self: PlayerState) {
   if (!state!.killer?.sniff) sniffed = false
   const level = self.hide ? voice.noise(dt) : undefined
   const now = performance.now()
+  const water = me.f === HOLD && pieces.get('pump')
   if (level !== undefined) ui.setMeter('Seu barulho', level)
+  else if (holding && used?.kind === 'launcher') ui.setGauge('Força', strength())
+  else if (water) ui.setGauge('Água', water.n / 100)
   else {
     // A barra cheia é a hora de cair.
     const { carry } = world!.cast
@@ -1357,10 +1520,11 @@ function listen(dt: number, self: PlayerState) {
 function drawHud(self: PlayerState) {
   const s = state!
   target = self.closet || self.hide || s.meeting ? undefined : findTarget()
-  // The lever only counts with the finger still on it.
-  if (offer.show(target, performance.now()) && (target!.kind !== 'alavanca' || pressing)) use(target!)
+  // What has to be held only counts with the finger still on it.
+  if (offer.show(target, performance.now()) && (!firm.has(target!.kind) || pressing)) use(target!)
   ui.updateMeeting(s.meeting, s.players, you)
   let action = target ? verbFor(target) : ''
+  if (holding && used && busy[used.kind]) action = busy[used.kind]!
   if (self.closet) action = 'Bater na porta'
   if (self.hide) action = 'Sair do esconderijo'
   ui.setAction(action)

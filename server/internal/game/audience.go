@@ -40,6 +40,7 @@ var panels = map[string]panel{
 	kindWasher:  {puzzle: puzzleSocks},
 	kindKeys:    {puzzle: puzzleWake},
 	kindCamera:  {puzzle: puzzlePhoto},
+	kindHelm:    {puzzle: puzzleHelm, swap: true},
 	kindBoard:   {puzzle: puzzleBoard, shared: true},
 	kindBoiler:  {puzzle: puzzleBoiler, shared: true},
 }

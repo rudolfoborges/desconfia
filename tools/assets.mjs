@@ -173,7 +173,9 @@ const sheets = {
 }
 
 // Vozes de catálogo, brasileiras. Vozes clonadas da conta ficam de fora.
-const voices = { assassino: 'V4EwucLeOdud0GK978gm', mordomo: 'RGbeQtiShYRDVCrd9b9w', fantasma: 'CstacWqMhJQlnfLPxRG4', papagaio: 'xcNJswC7UcxsIiCuih19' }
+const voices = { assassino: 'V4EwucLeOdud0GK978gm', mordomo: 'RGbeQtiShYRDVCrd9b9w', fantasma: 'CstacWqMhJQlnfLPxRG4', papagaio: 'xcNJswC7UcxsIiCuih19',
+  // Whoever the life buoy hits by mistake
+  swimmer: 'x8FWrDHAK5xiFTJLpnHq', mermaid: 'hd5xzUNI8bF3Lvk3KkTO', fisherman: 'ZYCQDYoXnl78dNdU6JeG' }
 
 // Quem não é gente passa por um filtro depois: o falecido fica grave e com eco, e o papagaio, fino e apressado.
 const filters = {
@@ -182,6 +184,15 @@ const filters = {
 }
 
 const effects = {
+  'buoy-throw': [1, 'A heavy rubber life ring is thrown hard through the air, big whoosh with a rope unwinding fast, a short effort grunt, starts immediately'],
+  'buoy-splash': [1.5, 'A life ring slaps flat onto sea water, one wet smack and splash, close, starts immediately'],
+  'buoy-bonk': [1, 'Cartoon rubber life ring bonks somebody on the head, squeaky hollow rubber boing, starts immediately'],
+  'melon-squash': [2, 'Cartoon: a heavy rolling melon runs over a person, a squeaky yelp, a wet fruity squish and a body flopping on a wooden floor, starts immediately'],
+  'melon-thump': [0.6, 'One heavy hollow watermelon bumps into a wooden wall, short dull knock, starts immediately'],
+  'hull-burst': [2, 'A metal ship hull plate pops open, loud metallic pang followed by a strong spraying water jet, starts immediately'],
+  'water-jet': [1.5, 'Strong water jet from below hits a person with a comic gurgle and a splash, starts immediately'],
+  'ship-crash': [3, 'A big ship scrapes and crashes against a rock, deep metal crunch, plates and glasses fall and break, comic, starts immediately'],
+  'rocks-pass': [2, 'A big ship passes very close to rocks, waves washing on stone, a long wooden creak, then a small relieved ship horn toot'],
   'livro-puxa': [1, 'An old heavy leather book slides out of a wooden shelf and creaks open, close and dry, starts immediately'],
   'carta-abre': [1, 'A thick old paper envelope is picked up and unfolded, crisp close paper rustle, starts immediately'],
   cuco: [3, 'Absurdly loud broken cuckoo clock: a cartoon cuckoo bird screeches cuckoo twice, with a metal spring boing'],

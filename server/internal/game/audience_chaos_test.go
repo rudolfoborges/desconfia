@@ -43,7 +43,8 @@ func (s *screen) receive(me *player, msg any) {
 		*s = screen{kind: "read"}
 	case Event:
 		washer := s.kind == kindWasher && (m.Kind == "splash" || m.Kind == "pair" && (m.Who == me.id || m.Text == me.name))
-		if m.Kind == "caught" && m.Who == me.id || m.Kind == "meet" || m.Kind == "solved" && panels[s.kind].puzzle == m.ID || m.Kind == "tray" && s.kind == kindCounter || washer {
+		crash := m.Kind == "wreck" && s.kind == kindHelm
+		if crash || m.Kind == "caught" && m.Who == me.id || m.Kind == "meet" || m.Kind == "solved" && panels[s.kind].puzzle == m.ID || m.Kind == "tray" && s.kind == kindCounter || washer {
 			*s = screen{}
 		}
 	}
@@ -267,7 +268,7 @@ func (c *chaos) step(spots []string) {
 			c.do("resolve de fora", 0, func() { c.solve(panels[s.kind].puzzle, p) })
 		}
 	default:
-		kinds := []string{"code", "symbols", "seats", "key", "face", "ask", "accuse-ghost", "dish", "pair", "snap", "pull", "turn", "ring"}
+		kinds := []string{"code", "symbols", "seats", "key", "face", "ask", "accuse-ghost", "dish", "pair", "snap", "pull", "turn", "ring", "steer"}
 		send(Action{Kind: kinds[r.IntN(len(kinds))], Code: "0000", Turn: r.IntN(6)})
 	}
 }
@@ -294,6 +295,13 @@ func TestAudienceSurvivesChaos(t *testing.T) {
 					}
 					for _, p := range g.players {
 						c.screens[p.id] = &screen{}
+					}
+					for _, z := range plot.Puzzles { // the helm only answers after the others
+						if z.ID == puzzleHelm {
+							for _, id := range z.Needs {
+								g.done.done[id] = true
+							}
+						}
 					}
 					for range 500 {
 						if g.phase != Playing {

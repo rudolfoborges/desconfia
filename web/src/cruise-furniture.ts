@@ -2,7 +2,7 @@ import * as THREE from 'three'
 import type { Maker } from './furniture'
 import { moving, type Gadget } from './gadgets'
 import { ball, box, color, paint, part, tube } from './models'
-import { blob, bone, dark, gold, ink, iron, lettering, wood } from './props'
+import { blob, bone, gold, ink, iron, lettering, wood } from './props'
 import { surface, tiledBox } from './surfaces'
 
 // The furniture of the cruise ship, still in blocks. Back to -z and front to +z; w is the width and d the depth.
@@ -216,13 +216,3 @@ export function beachBall(r: number) {
   for (let i = 0; i < 6; i++) g.add(part(new THREE.SphereGeometry(r, 4, 8, (i * Math.PI) / 3, Math.PI / 3), paint([0xb23350, 0xf1e6cf, 0x3f6ea0][i % 3], 0.2)))
   return g
 }
-
-/** A melon that ran away from the buffet. */
-export function melon(r: number) {
-  const g = new THREE.Group()
-  blob(g, 0x4f8f5a, 0, 0, 0, r, r, r, 0.15)
-  for (let i = 0; i < 4; i++) g.add(part(new THREE.TorusGeometry(r, 0.018, 4, 12), paint(0x9fcf5a, 0.2), [0, 0, 0], [0, (i * Math.PI) / 4, 0]))
-  for (const s of [-1, 1]) g.add(part(ball(0.05), bone(), [s * 0.07, 0.05, -r + 0.01]), part(ball(0.022), dark(), [s * 0.07, 0.05, -r - 0.035]))
-  return g
-}
-

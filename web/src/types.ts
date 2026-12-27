@@ -8,6 +8,7 @@ export type Kind =
   | 'telefone' | 'montagem' | 'hospede' | 'plaquinha' | 'campainha' | 'enfeite' | 'lavadora' | 'caldeira' | 'aquecedor'
   | 'bucket'
   | 'quadro-chaves' | 'camera' | 'posicao' | 'caixa' | 'elevador'
+  | 'searchlight' | 'launcher' | 'melon' | 'drain' | 'hole' | 'pump' | 'helm'
 
 /** Um ponto no piso. f é o andar: 0 é o térreo e -1 é o porão. */
 export interface Spot {
@@ -290,6 +291,7 @@ export interface GameEvent {
     | 'complaint' | 'knock' | 'wrong-room' | 'sign' | 'alarm' | 'splash' | 'pair' | 'hiss' | 'whistle' | 'snore' | 'awake' | 'blurry' | 'snap' | 'till'
     | 'horn' | 'wave' | 'seasick' | 'bucket'
     | 'call' | 'lift' | 'ding' | 'overweight' | 'doorstop'
+    | 'beam' | 'toss' | 'gripe' | 'rescued' | 'plunk' | 'bonk' | 'squash' | 'thump' | 'burst' | 'plug' | 'jet' | 'skim' | 'wreck'
   who?: number
   id?: string
   text?: string
@@ -302,7 +304,7 @@ export interface GameEvent {
 
 /** Os painéis dos enigmas novos, em toys.ts. */
 export type Toy =
-  | 'medalhao' | 'cavalete' | 'bola' | 'album' | 'grimorio' | 'tabuleiro' | 'telefone' | 'montagem' | 'lavadora' | 'caldeira' | 'quadro-chaves' | 'camera' | 'caixa' | 'elevador'
+  | 'medalhao' | 'cavalete' | 'bola' | 'album' | 'grimorio' | 'tabuleiro' | 'telefone' | 'montagem' | 'lavadora' | 'caldeira' | 'quadro-chaves' | 'camera' | 'caixa' | 'elevador' | 'helm'
 
 /** Quem mexe no painel aberto e quem assiste. by é 0 quando ele fechou; idle diz que dá para pegar a vez. */
 export interface Audience {
@@ -319,6 +321,14 @@ export interface Show {
   nums?: number[]
   names?: string[]
   text?: string
+}
+
+/** The rocks ahead, only for who is on the open deck: x, z and radius. `sail` and `side` say how fast they come, in meters per second. */
+export interface Lookout {
+  t: 'lookout'
+  rocks: [number, number, number][]
+  sail: number
+  side: number
 }
 
 export interface Welcome extends Spot {
@@ -350,6 +360,7 @@ export type Incoming =
   | Audience
   | { t: 'draft'; code: string }
   | Show
+  | Lookout
   | { t: 'tune'; notes: string[] }
   | { t: 'note'; id: string; who?: string }
   | { t: 'signal'; from: number; data: string }

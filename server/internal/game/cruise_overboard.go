@@ -1,0 +1,65 @@
+package game
+
+// Homem ao mar: somebody goes into the water at midnight, and it will not be an accident.
+
+var overboardPlot = Plot{
+	ID:   "overboard",
+	Name: "Homem ao mar",
+	Puzzles: []Puzzle{
+		{ID: puzzleRescue, Label: "Boia", Clues: "bonecos",
+			Goal: "Os bonecos de treino caíram no mar escuro. Um mira o holofote, e outro joga a boia: segure o botão para pegar força e solte."},
+		{ID: puzzleMelon, Label: "Melancia",
+			Goal: "O salão inclina para o lado em que vocês estão. Corram juntos e façam a melancia rolar até o ralo da pista de dança. Saiam da frente."},
+		{ID: puzzleLeak, Label: "Vazamento", Needs: []string{puzzleRescue},
+			Goal: "A casa de máquinas está enchendo. Um segura a bomba, e os outros ficam em cima dos buracos. Quem sai leva um jato."},
+		{ID: puzzleHelm, Label: "Leme", Needs: []string{puzzleMelon, puzzleLeak},
+			Goal: "O vidro da ponte está coberto de cocô de gaivota. Quem está na proa, lá fora, vê as pedras e grita o lado para quem segura o leme."},
+	},
+	doors: map[string][]string{
+		"door-engine": {puzzleRescue},
+		"door-bridge": {puzzleMelon},
+	},
+	Questions: []Question{
+		{ID: "quem", Label: "Quem", Options: []string{"o capitão", "a salva-vidas", "o náufrago", "a sereia do show", "o pescador", "o fiscal de boia"}},
+		{ID: "onde", Label: "Onde", Options: []string{"na piscina", "no bote", "na casa de máquinas", "no buffet", "na cabine 7", "na ponte de comando"}},
+		{ID: "como", Label: "Como", Options: []string{"com uma âncora no pé", "com uma boia furada", "com um peixe vencido", "com uma prancha ensaboada", "com um apito no ouvido", "com uma gaivota treinada"}},
+	},
+	Clues: []Clue{
+		{ID: "whistle", Label: "Apito", Puzzle: puzzleRescue, Question: "quem", clears: true,
+			text: "Riscado no apito: \"já risquei da lista %s.\n\nSobrou gente demais para um bote só\"."},
+		{ID: "buoy", Label: "Boia com recado", Puzzle: puzzleRescue, Question: "onde",
+			text: "Na boia, com caneta: \"vai ser em um destes lugares: %s.\n\nLevar troca de roupa\"."},
+		{ID: "napkin", Label: "Guardanapo do buffet", Puzzle: puzzleMelon, Question: "como",
+			text: "Escrito com maionese: \"o plano é um destes: %s.\n\nQuem achar isto, traga mais guardanapo\"."},
+		{ID: "ticket", Label: "Bilhete da cabine", Puzzle: puzzleMelon, Question: "quem",
+			text: "No verso da passagem: \"só um destes pagou a passagem só de ida da vítima: %s.\n\nQue pessoa atenciosa\"."},
+		{ID: "label", Label: "Etiqueta da carga", Puzzle: puzzleLeak, Question: "onde", clears: true,
+			text: "Colada na carga: \"não entregar %s.\n\nLá tem testemunha\"."},
+		{ID: "wrench", Label: "Chave inglesa", Puzzle: puzzleLeak, Question: "como", clears: true,
+			text: "Um papel enrolado na chave: \"testei e não funciona %s.\n\nO manual do assassino mentiu\"."},
+	},
+	Letter:  "caldeirao",
+	slots:   overboardSlots(),
+	mystery: overboardMystery,
+	Objects: []Object{
+		place(2, kindSearchlight, kindSearchlight, "o holofote", 15.3, 1.1, 0.5),
+		place(2, kindLauncher, kindLauncher, "a boia", 18.3, 1, 0.5),
+		place(2, kindHelm, kindHelm, "o leme", 3.3, 1.1, 6),
+		place(-1, kindPump, kindPump, "a bomba", 16.4, 1, 7.2),
+		place(-1, "hole-1", kindHole, "o buraco", 5.6, 0, 4.2),
+		place(-1, "hole-2", kindHole, "o buraco", 8.4, 0, 2.6),
+		place(-1, "hole-3", kindHole, "o buraco", 12.2, 0, 2.6),
+		place(-1, "hole-4", kindHole, "o buraco", 15.4, 0, 3.4),
+		place(-1, "hole-5", kindHole, "o buraco", 6.2, 0, 9.6),
+		place(-1, "hole-6", kindHole, "o buraco", 10.2, 0, 10.2),
+		place(-1, "hole-7", kindHole, "o buraco", 14.2, 0, 10.4),
+		place(-1, "hole-8", kindHole, "o buraco", 19.4, 0, 4),
+
+		place(2, "whistle", kindClue, "o apito", 19.8, 1.21, 5),
+		place(2, "buoy", kindClue, "a boia com recado", 14.4, 0.05, 2.6),
+		place(0, "napkin", kindClue, "o guardanapo", 15.6, 0.95, 10.7),
+		place(1, "ticket", kindClue, "o bilhete", 29.6, 0.96, 6.4),
+		place(-1, "label", kindClue, "a etiqueta", 21.2, 0.05, 4.4),
+		place(-1, "wrench", kindClue, "a chave inglesa", 13.6, 0.05, 6.4),
+	},
+}

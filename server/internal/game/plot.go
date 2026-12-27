@@ -40,7 +40,7 @@ func (s Scenario) plot(id string) (Plot, bool) {
 	if id == "" {
 		return s.Plots[0], true
 	}
-	for _, p := range s.Plots {
+	for _, p := range slices.Concat(s.Plots, s.retired) {
 		if p.ID == id {
 			return p, true
 		}

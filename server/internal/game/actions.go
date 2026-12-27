@@ -45,6 +45,7 @@ func (g *Game) Handle(id int, a Action) {
 		if g.lever == p.id {
 			g.dropLever()
 		}
+		g.buttonUp(p)
 	case "unhide":
 		g.leaveHide(p)
 	case "drop":

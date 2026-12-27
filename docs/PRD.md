@@ -416,7 +416,7 @@ Nos três, o primeiro enigma abre o andar de serviço, o segundo abre a sala da 
 
 ## Terceiro cenário: o cruzeiro
 
-O *Inafundável II* faz a sua primeira viagem, e a tripulação muda de assunto quando alguém pergunta do *Inafundável I*. O mar está bravo, o porto está longe, e o assassino embarcou com pacote completo. O navio e os quatro enredos estão decididos, e os detalhes são proposta. A planta em blocos e a onda estão no ar desde 27/12/2026, com um enredo provisório feito de enigmas antigos. Ele sai assim que o *Homem ao mar* ficar pronto.
+O *Inafundável II* faz a sua primeira viagem, e a tripulação muda de assunto quando alguém pergunta do *Inafundável I*. O mar está bravo, o porto está longe, e o assassino embarcou com pacote completo. O navio e os quatro enredos estão decididos, e os detalhes são proposta. A planta em blocos e a onda estão no ar desde 27/12/2026. O *Homem ao mar* está construído e tomou o lugar do enredo provisório, que saiu do sorteio. Faltam os outros três enredos.
 
 | Piso | Cômodos |
 | --- | --- |
@@ -433,7 +433,7 @@ A novidade é a onda. O chão inclina, e tudo o que não está preso escorrega p
 - **Dá para se defender.** Quem anda contra a inclinação fica no lugar, e quem para encostado em uma parede se segura. Quem corre a favor cai, no máximo uma vez por onda. Não há botão novo, então vale igual no celular.
 - **Vale para o que se carrega.** A bandeja balança mais, e as cascas de banana no chão mudam de lugar.
 - **Vale para o assassino.** Ele também escorrega. Às vezes enjoa, larga a busca e corre para o balde mais próximo. Enquanto está ocupado, não vê ninguém.
-- **Ela não decide a partida.** Não vem onda na contagem do apagão, vem no máximo uma enquanto o assassino está a bordo, e ninguém escorrega para fora do esconderijo nem do painel de um enigma.
+- **Ela não decide a partida.** Não vem onda na contagem do apagão, vem no máximo uma enquanto o assassino está a bordo, e ninguém escorrega para fora do esconderijo nem de um enigma: quem está em um painel, no holofote, na boia ou na bomba se segura, e quem tampa um furo está com o pé entalado.
 - **É a desculpa perfeita do sabotador.** "Foi a onda" serve para inocente e para culpado.
 - **Não pode enjoar quem joga.** A vista inclina pouco, e o botão das ondinhas, ou a tecla O, deixa a tela reta. Quem pede menos movimento no aparelho já entra com ela ligada. O empurrão continua igual para todos.
 - **Não pesa no celular.** O que inclina é a vista e o mar lá fora. Os móveis não se mexem. Só rolam a melancia do salão, a bola do convés e o barril do porão, de enfeite.
@@ -488,6 +488,15 @@ flowchart TD
 | | Recado na areia | A piscina encheu de areia, e quem anda nela deixa rastro. Do trampolim, alguém vê o desenho de cima e guia os passos até formar o sinal que o avião entende | O avião lê outra coisa e manda o que leu | Desenhar com os pés |
 | | Ímã | A ilha bagunça as bússolas: na casa de máquinas, quem tenta ir para a frente anda de lado. Quem está na porta vê a bússola e avisa para onde a direção virou. Quem entra leva a peça até o motor | Quem esbarra nos canos larga a peça, e a direção muda de novo | Brigar com o próprio controle |
 | | Desencalhe | O grupo faz a própria onda. Quem está na ponte vê a maré e dá o ritmo, e os outros correm juntos de um lado para o outro do convés. Com sabotador, vale com uma pessoa fora do ritmo | O navio assenta na areia, e a contagem recomeça | Correr todos juntos |
+
+### Como ficou o *Homem ao mar*
+
+Estes números são proposta e foram escolhidos com partidas de robôs. O que vale é o que o grupo achar jogando.
+
+- **Boia.** São 2 bonecos para 2 pessoas, 3 para 3 ou 4 pessoas, e 4 para 5 ou 6. Só aparece no mar quem está na luz do holofote. A força sobe e desce enquanto o botão está apertado, e quem segura por 6 segundos joga sem querer, para ninguém prender a única boia. Dois outros boiam no escuro sem pedir ajuda: são sorteados entre um nadador, uma sereia e um pescador, e cada um reclama do seu jeito. Boia jogada para trás acerta quem estiver no convés, até o assassino.
+- **Melancia.** Ela rola pelo buffet e pelo salão. O ponto de partida e o ralo mudam a cada partida. Uma pessoa sozinha não segura a melancia no lugar certo, e quem fica na frente é atropelado.
+- **Vazamento.** Todos têm um lugar: uma pessoa na bomba e as outras em cima dos furos. Com tudo tampado, a água leva 16 segundos para sair. No meio do caminho, dois furos mudam de lugar.
+- **Leme.** São 4 trechos, cada um mais rápido que o anterior. As pedras só aparecem para quem está a céu aberto: nem o mapa nem a tela do piloto mostram. Com 3 pessoas ou mais, quem bate fica tonto por 10 segundos, e outra pessoa assume o leme.
 
 O que muda a cada partida é sorteado, como nos outros cenários: onde está o boneco, o caminho da melancia, as malas, as perguntas do fiscal. As letras do karaokê são inventadas por nós, para não usar música de ninguém.
 

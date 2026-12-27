@@ -17,6 +17,7 @@ type Scenario struct {
 	circle       Circle         // onde todos ficam na reunião do sino
 	lift         *Shaft         // nil onde não há elevador
 	sails        bool           // the floor tilts with the waves, as in wave.go
+	retired      []Plot         // out of the draw, but a room saved with one of them still gets to the end
 }
 
 // Route é um caminho do assassino. O ID dá nome ao barulho e à fala do mordomo que avisam a chegada.
