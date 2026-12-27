@@ -42,6 +42,11 @@ export class Prowler {
     scene.add(this.lift, this.fan)
   }
 
+  /** The height of the floor under him. */
+  get height() {
+    return this.lift.position.y
+  }
+
   get at() {
     return this.killer.root.position
   }
@@ -74,6 +79,7 @@ export class Prowler {
     }
     killer.visible = true
     killer.crowned = !!k.crown
+    killer.ill = k.ill ?? ''
     this.lift.visible = sees(k.f)
     const moving = towards(killer.root, k.x, k.z, k.yaw, dt, 5)
     const spot = { x: killer.root.position.x, z: killer.root.position.z, f: k.f }

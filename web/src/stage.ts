@@ -22,6 +22,12 @@ torch.target.position.set(0, -0.1, -4)
 camera.add(torch, torch.target)
 scene.add(camera)
 
+/** Colder and closer, for a place without much light. */
+export function darken() {
+  ;(scene.background as THREE.Color).set(0x070b0d)
+  scene.fog = new THREE.FogExp2(0x0a1214, 0.055)
+}
+
 let covered = 0
 let drawn = 0
 
@@ -51,13 +57,21 @@ new ResizeObserver(([{ target }]) => target.clientWidth + target.clientHeight * 
 resize()
 
 /** Manda materiais e imagens para a placa de vídeo antes da partida, para ninguém chegar junto com uma travada. */
-export function warmUp() {
+export function warmUp(reflects = false) {
   const hidden: THREE.Object3D[] = []
   scene.traverse((o) => {
     if (!o.visible) hidden.push(o)
     o.visible = true
   })
   renderer.compile(scene, camera)
+  if (reflects) {
+    // A picture of the scene uses other programs than the screen does.
+    const target = new THREE.WebGLRenderTarget(4, 4, { type: THREE.HalfFloatType })
+    renderer.setRenderTarget(target)
+    renderer.compile(scene, camera)
+    renderer.setRenderTarget(null)
+    target.dispose()
+  }
   scene.traverse((o) => {
     if (!(o instanceof THREE.Mesh)) return
     for (const m of [o.material].flat()) if (m.map) renderer.initTexture(m.map)

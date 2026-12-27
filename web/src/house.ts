@@ -6,11 +6,13 @@ import { itemModel } from './carried'
 import { bucket, cruiseGadgets } from './cruise-furniture'
 import { flame, makers, shelfBelow } from './furniture'
 import { doorLeaf, gadgets, type Gadget, type Mood } from './gadgets'
+import { Gloom } from './gloom'
 import { liftCabin, liftGate } from './lift'
-import { color, paint, part } from './models'
+import { box, color, paint, part, tube } from './models'
 import { STORY } from './plan'
 import { fruitBowl } from './pranks'
 import type { PlotLook } from './scenarios'
+import { torch } from './stage'
 import type { Box, House, Plot, Spot, Thing } from './types'
 
 /** Quantas luzes de verdade a casa acende ao mesmo tempo: as mais perto de quem olha. */
@@ -20,6 +22,8 @@ interface Lamp extends Spot {
   power: number
   /** Só acende depois que a luz do porão volta. */
   late: boolean
+  /** It fails now and then. */
+  bad: boolean
 }
 
 /** Uma peça que anda pela casa. `home` é onde ela fica depois que o enigma dela é resolvido. */
@@ -65,7 +69,7 @@ function facing(b: Box, house: House) {
   }
   // Móvel comprido encosta sempre pelo lado comprido. Nos outros, ele só desempata no canto.
   const long = Math.max(w, d) > 2 * Math.min(w, d)
-  const bed = b.kind === 'cama-hotel' // a cama encosta pela cabeceira, que é o lado curto
+  const bed = b.kind === 'cama-hotel' || b.kind === 'hospital-bed' // a cama encosta pela cabeceira, que é o lado curto
   const bias = (w >= d === !bed ? 1 : -1) * (long || bed ? 100 : 0.12)
   const options: [number, number][] = [
     [near.north - bias, 0], [near.south - bias, Math.PI], [near.west + bias, Math.PI / 2], [near.east + bias, -Math.PI / 2],
@@ -109,17 +113,28 @@ export class HouseView {
   private leaving: { id: string; o: THREE.Object3D }[] = []
   private doors: { id: string; swing: (open: boolean, dt: number) => void }[] = []
   private lamps: Lamp[] = []
-  private pool: { light: THREE.PointLight; lamp?: Lamp; level: number }[] = []
+  private pool: { light: THREE.PointLight | THREE.SpotLight; lamp?: Lamp; level: number }[] = []
   private ambient = new THREE.HemisphereLight(0xb9a6e6, 0x6b4a63, 1)
   private power = 1
   private time = 0
+  private doorsBefore = ''
+  /** Only where the light is darker, with shadows and a wet floor. */
+  readonly gloom?: Gloom
+  /** Whether nothing stands between two spots. Set by whoever knows the walls. */
+  sight?: (a: Spot, b: Spot) => boolean
 
-  constructor(readonly house: House) {
+  constructor(readonly house: House, { gloomy = false } = {}) {
+    if (gloomy) {
+      this.gloom = new Gloom(house, this.root, torch)
+      this.ambient.color.set(0x86aeb0)
+      this.ambient.groundColor.set(0x1c2a2c)
+    }
     for (const f of house.floors) {
       const g = new THREE.Group()
       const [finds, props] = [new THREE.Group(), new THREE.Group()]
       finds.userData.moves = props.userData.moves = true
       g.position.y = f.f * STORY
+      g.userData.floor = true
       g.add(finds, props)
       this.finds.set(f.f, finds)
       this.props.set(f.f, props)
@@ -127,7 +142,7 @@ export class HouseView {
       this.root.add(g)
     }
     for (let i = 0; i < REAL_LIGHTS; i++) {
-      const light = new THREE.PointLight(0xffdcb0, 0, 15, 1.5)
+      const light = this.gloom?.light() ?? new THREE.PointLight(0xffdcb0, 0, 15, 1.5)
       this.pool.push({ light, level: 0 })
       this.root.add(light)
     }
@@ -191,16 +206,21 @@ export class HouseView {
   }
 
   /** Lustre no teto, ou uma lâmpada pendurada nos andares sem luxo. */
-  lamp(f: number, x: number, z: number, power: number, { bare = false, late = false } = {}) {
+  lamp(f: number, x: number, z: number, power: number, { bare = false, late = false, tube: kind = '' as '' | 'good' | 'bad' } = {}) {
     const g = new THREE.Group()
     g.position.set(x, 2.62, z)
     g.add(part(new THREE.CylinderGeometry(0.02, 0.02, 0.5, 4), paint(color.iron), [0, 0.32, 0]))
-    if (bare) g.add(part(new THREE.CylinderGeometry(0.05, 0.2, 0.14, 7), paint(color.iron), [0, 0.06, 0]), part(new THREE.IcosahedronGeometry(0.08, 1), late ? this.lateBulb : flame, [0, -0.04, 0]))
+    if (kind) {
+      const bulb = kind === 'bad' ? badTube : goodTube
+      for (const s of [-1, 1]) g.add(part(tube(0.028, 0.028, 1.2, 6), bulb, [0, 0.12, s * 0.07], [0, 0, Math.PI / 2]))
+      g.add(part(box(1.3, 0.05, 0.3), paint(0x59625e), [0, 0.17, 0]))
+      if (kind === 'bad') g.rotation.z = 0.12
+    } else if (bare) g.add(part(new THREE.CylinderGeometry(0.05, 0.2, 0.14, 7), paint(color.iron), [0, 0.06, 0]), part(new THREE.IcosahedronGeometry(0.08, 1), late ? this.lateBulb : flame, [0, -0.04, 0]))
     else {
       g.add(part(new THREE.CylinderGeometry(0.42, 0.42, 0.06, 8), paint(color.mustard, 0.1)))
       for (let i = 0; i < 6; i++) g.add(part(new THREE.ConeGeometry(0.045, 0.16, 5), flame, [Math.cos(i * 1.047) * 0.36, 0.12, Math.sin(i * 1.047) * 0.36]))
     }
-    this.lamps.push({ f, x, z, power, late })
+    this.lamps.push({ f, x, z, power, late, bad: kind === 'bad' })
     this.add(f, g)
   }
 
@@ -212,6 +232,7 @@ export class HouseView {
   }
 
   setFinds(list: Thing[]) {
+    this.gloom?.redraw()
     for (const g of this.finds.values()) g.clear()
     this.found.clear()
     this.findGadgets = []
@@ -352,6 +373,7 @@ export class HouseView {
 
   /** Troca as peças e as pistas da casa pelas do enredo desta partida. */
   setPlot(plot: Plot, look: PlotLook) {
+    this.gloom?.redraw()
     this.light = plot.light
     this.cast = look
     this.propGadgets = []
@@ -477,9 +499,18 @@ export class HouseView {
     const lit = !this.light || s.done.has(this.light)
     flame.emissiveIntensity = 1.2 * this.power * flicker
     this.lateBulb.emissiveIntensity = lit ? 1.2 * this.power * flicker : 0
+    goodTube.emissiveIntensity = 1.5 * this.power * flicker
+    badTube.emissiveIntensity = 1.5 * this.power * flicker * stutter(this.time)
     this.shine(dt, me, lit, this.power * flicker * breath)
     const gloom = !lit && this.lamps.some((l) => l.f === me.f && l.late) ? 0.4 : 1
-    this.ambient.intensity += (0.4 + 1.5 * this.power * gloom - this.ambient.intensity) * Math.min(1, dt * 6)
+    const day = this.gloom ? 0.18 + 0.3 * this.power : 0.4 + 1.5 * this.power * gloom
+    this.ambient.intensity += (day - this.ambient.intensity) * Math.min(1, dt * 6)
+    if (this.gloom) {
+      const doors = s.doors.join()
+      if (doors !== this.doorsBefore) this.gloom.redraw()
+      this.doorsBefore = doors
+      this.gloom.update(dt, me)
+    }
 
     const mood: Mood = { ...s, dt, time: this.time, lit }
     for (const { gadget } of this.machines) gadget.update(mood)
@@ -520,21 +551,35 @@ export class HouseView {
 
   /** Leva as poucas luzes de verdade para os lustres mais próximos, apagando uma antes de mudar de lugar. */
   private shine(dt: number, me: Spot, lit: boolean, power: number) {
-    const near = this.lamps
-      .filter((l) => l.f === me.f && (lit || !l.late))
-      .sort((p, q) => Math.hypot(p.x - me.x, p.z - me.z) - Math.hypot(q.x - me.x, q.z - me.z))
-      .slice(0, this.pool.length)
+    const far = new Map(this.lamps.filter((l) => l.f === me.f && (lit || !l.late)).map((l) => [l, Math.hypot(l.x - me.x, l.z - me.z)]))
+    let near = [...far.keys()].sort((p, q) => far.get(p)! - far.get(q)!)
+    if (this.gloom && this.sight) {
+      // Here a wall does stop the light, so a lamp in the next room is a waste. One that is on stays a little longer, not to blink at each door.
+      near = near.slice(0, 9)
+      for (const l of near) far.set(l, far.get(l)! + (this.sight(me, l) ? 0 : 7) - (this.pool.some((p) => p.lamp === l) ? 1.2 : 0))
+      near.sort((p, q) => far.get(p)! - far.get(q)!)
+    }
+    near = near.slice(0, this.pool.length)
     const idle = near.filter((l) => !this.pool.some((p) => p.lamp === l))
     for (const p of this.pool) {
       const stays = !!p.lamp && near.includes(p.lamp)
       p.level = Math.max(0, Math.min(1, p.level + (stays ? dt : -dt) * 4))
       if (!stays && p.level === 0) {
         p.lamp = idle.shift()
-        if (p.lamp) p.light.position.set(p.lamp.x, p.lamp.f * STORY + 2.35, p.lamp.z)
+        if (p.lamp && this.gloom) this.gloom.place(p.light, p.lamp.x, p.lamp.f * STORY + 2.35, p.lamp.z)
+        else if (p.lamp) p.light.position.set(p.lamp.x, p.lamp.f * STORY + 2.35, p.lamp.z)
       }
-      p.light.intensity = p.lamp ? p.lamp.power * p.level * power : 0
+      p.light.intensity = p.lamp ? p.lamp.power * (this.gloom ? 2.2 : 1) * p.level * power * (p.lamp.bad ? stutter(this.time) : 1) : 0
     }
   }
+}
+
+const coldTube = () => new THREE.MeshLambertMaterial({ color: 0xdff5ea, emissive: 0xcff5e2, emissiveIntensity: 1.5 })
+const [goodTube, badTube] = [coldTube(), coldTube()]
+
+/** A tube at the end of its life: fine for a while, and then it blinks. Never more than three times a second. */
+function stutter(time: number) {
+  return Math.sin(time * 0.9) + Math.sin(time * 2.3 + 1) > 1.15 && Math.sin(time * 17) < 0 ? 0.12 : 1
 }
 
 /** O achado brilha um pouco, para se destacar no escuro. A cópia do material é só dele, porque perde o brilho quando é lido. */

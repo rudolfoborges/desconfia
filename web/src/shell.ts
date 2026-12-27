@@ -17,11 +17,34 @@ export interface Room extends Rect {
   /** Meia parede de madeira com rodateto. */
   panel?: boolean
   beams?: boolean
+  /** The paper is one picture from the floor to the ceiling, instead of a tile. */
+  tall?: boolean
+  ceiling?: THREE.Material
   /** Under the sky: no ceiling. */
   open?: boolean
 }
 
 type Add = (f: number, ...o: THREE.Object3D[]) => void
+
+/** What the frames and the stairs are made of. */
+export interface Trim {
+  core: THREE.Material
+  trim: THREE.Material
+  step: THREE.Material
+  tread: THREE.Material
+  runner: THREE.Material
+}
+
+const timber = (): Trim => ({ core: paint(color.woodDark), trim: paint(color.wood), step: paint(color.wood), tread: paint(color.woodLight), runner: paint(color.wine) })
+
+const TILE = 2.2
+
+/** Stretches the paper so that one picture goes from the floor to the ceiling. `y` is where this piece of wall starts. */
+function upright(geo: THREE.BufferGeometry, y: number) {
+  const uv = geo.attributes.uv
+  for (let i = 0; i < uv.count; i++) uv.setXY(i, (uv.getX(i) * TILE) / WALL, (y + uv.getY(i) * TILE) / WALL)
+  return geo
+}
 
 /** O poço do elevador atravessa todos os andares, menos o chão do mais baixo e o teto do mais alto. */
 function shaftOf(house: House, f: number): Rect[] {
@@ -53,16 +76,15 @@ function pieces(b: Box, rooms: Room[]): Box[] {
   return marks.slice(1).map((end, i) => (wide ? { ...b, x1: marks[i], x2: end } : { ...b, z1: marks[i], z2: end }))
 }
 
-function walls(house: House, rooms: Room[], add: Add) {
-  const wood = paint(color.woodDark)
-  const trim = paint(color.wood)
+function walls(house: House, rooms: Room[], add: Add, { core: wood, trim }: Trim) {
   for (const whole of house.boxes.filter((b) => b.kind === 'parede')) {
     const near = rooms.filter((r) => r.f === whole.f)
     for (const b of pieces(whole, near)) {
       const [w, d, x, z] = [b.x2 - b.x1, b.z2 - b.z1, (b.x1 + b.x2) / 2, (b.z1 + b.z2) / 2]
       const at = (px: number, pz: number) => near.find((r) => inside(r, px, pz))
       const sides = [at(b.x2 + 0.3, z), at(b.x1 - 0.3, z), undefined, undefined, at(x, b.z2 + 0.3), at(x, b.z1 - 0.3)]
-      const wall = part(tiledBox(w, b.h, d, 2.2), wood, [x, b.y + b.h / 2, z])
+      const geo = tiledBox(w, b.h, d, TILE)
+      const wall = part(near.some((r) => r.tall) ? upright(geo, b.y) : geo, wood, [x, b.y + b.h / 2, z])
       wall.material = sides.map((r) => r?.paper ?? wood) as unknown as THREE.Material
       add(b.f, wall)
 
@@ -94,7 +116,7 @@ function floors(house: House, rooms: Room[], add: Add) {
     const [below, above] = [house.stairs.filter((s) => s.f === r.f - 1), house.stairs.filter((s) => s.f === r.f)]
     add(r.f, slab(r, [...below, ...shaftOf(house, r.f - 1)], r.tile, r.floor, 0))
     if (r.open) continue
-    add(r.f, slab(r, [...above, ...shaftOf(house, r.f + 1)], 1, ceiling, WALL, true))
+    add(r.f, slab(r, [...above, ...shaftOf(house, r.f + 1)], 1, r.ceiling ?? ceiling, WALL, true))
     if (!r.beams) continue
     for (let x = r.x1 + 2; x < r.x2 - 1; x += 4) {
       const cut = above.find((s) => inside(r, (s.x1 + s.x2) / 2, (s.z1 + s.z2) / 2) && x > s.x1 - 0.2 && x < s.x2 + 0.2)
@@ -104,7 +126,7 @@ function floors(house: House, rooms: Room[], add: Add) {
   }
 }
 
-function stairs(house: House, s: Stair, add: Add) {
+function stairs(house: House, s: Stair, add: Add, look: Trim) {
   const [w, d] = [s.x2 - s.x1, s.z2 - s.z1]
   const g = new THREE.Group()
   g.position.set((s.x1 + s.x2) / 2, 0, (s.z1 + s.z2) / 2)
@@ -113,11 +135,11 @@ function stairs(house: House, s: Stair, add: Add) {
   const [long, wide] = s.dx ? [w, d] : [d, w]
   const steps = 16
   const [tread, rise] = [long / steps, STORY / steps]
-  const runner = paint(color.wine)
+  const { runner } = look
   for (let i = 0; i < steps; i++) {
     const top = (i + 1) * rise
     const x = -long / 2 + tread * (i + 0.5)
-    g.add(part(box(tread, top - 0.04, wide), paint(color.wood), [x, (top - 0.04) / 2, 0]), part(box(tread + 0.05, 0.05, wide), paint(color.woodLight), [x - 0.025, top - 0.025, 0]))
+    g.add(part(box(tread, top - 0.04, wide), look.step, [x, (top - 0.04) / 2, 0]), part(box(tread + 0.05, 0.05, wide), look.tread, [x - 0.025, top - 0.025, 0]))
     if (s.f >= 0) g.add(part(box(tread + 0.06, 0.015, wide * 0.5), runner, [x - 0.03, top + 0.003, 0]), part(box(0.015, rise, wide * 0.5), runner, [x - tread / 2 - 0.05, top - rise / 2, 0]))
   }
   add(s.f, g)
@@ -139,15 +161,15 @@ function stairs(house: House, s: Stair, add: Add) {
 
   // A borda do vão, entre o teto de baixo e o piso de cima.
   const [cx, cz, y] = [(s.x1 + s.x2) / 2, (s.z1 + s.z2) / 2, (WALL + STORY) / 2]
-  const edge = paint(color.woodDark)
+  const edge = look.core
   for (const k of [-1, 1]) {
     add(s.f, part(box(w + 0.1, STORY - WALL + 0.02, 0.05), edge, [cx, y, cz + k * (d / 2 + 0.02)]), part(box(0.05, STORY - WALL + 0.02, d), edge, [cx + k * (w / 2 + 0.02), y, cz]))
   }
 }
 
 /** Levanta paredes, pisos, tetos e escadas da planta com o acabamento de cada cômodo. */
-export function raise(house: House, rooms: Room[], add: Add) {
-  walls(house, rooms, add)
+export function raise(house: House, rooms: Room[], add: Add, look = timber()) {
+  walls(house, rooms, add, look)
   floors(house, rooms, add)
-  for (const s of house.stairs) stairs(house, s, add)
+  for (const s of house.stairs) stairs(house, s, add, look)
 }

@@ -20,6 +20,8 @@ class Spring {
 }
 
 const sideways = new THREE.Vector3(1, 0, 0)
+/** Seconds from the head going back to the head being up again. */
+const SNEEZE = 0.9
 const near = (from: number, to: number, rate: number) => from + (to - from) * Math.min(1, rate)
 
 /** Personagem de quem joga: pernas que pisam de verdade e, da cintura para cima, um boneco de pano. */
@@ -43,6 +45,10 @@ export class Guest {
   private big = new Spring()
   private thin = new Spring()
   private soup: Soup = ''
+  private ill = ''
+  private wobble = new Spring()
+  private drowse = 0
+  private nose = 0
   private load = emptyHands
   private hands = new Hands()
   private grip = new THREE.Vector3()
@@ -66,7 +72,8 @@ export class Guest {
   }
 
   /** O que muda no corpo: o que está nas mãos, o efeito da sopa e o sino no pescoço. */
-  dress(load: Load, soup: Soup, bell: boolean) {
+  dress(load: Load, soup: Soup, bell: boolean, ill = '') {
+    this.ill = ill
     this.load = load
     this.bell.visible = bell
     this.soup = soup
@@ -79,6 +86,10 @@ export class Guest {
   /** Quanto o nome precisa subir para não entrar na cabeça inchada nem na coroa. */
   get tall() {
     return this.big.value * 0.75 + (this.crown.visible ? 0.2 : 0)
+  }
+
+  sneeze() {
+    this.nose = SNEEZE
   }
 
   /** O pulo do soluço. */
@@ -134,13 +145,24 @@ export class Guest {
 
     const drop = (0.02 + walk * (0.075 - beat(0.26, 2) * 0.03)) * up
     this.body.position.y = air - drop
+
+    // The diseases of the hospital.
+    const jelly = this.wobble.step(step, this.ill === 'jelly' ? 1 : 0, 60, 6) * up
+    this.drowse = near(this.drowse, this.ill === 'drowsy' ? 1 : 0, dt * 2)
+    this.nose = Math.max(0, this.nose - dt)
+    const after = SNEEZE - this.nose
+    const achoo = this.nose <= 0 ? 0 : after < 0.12 ? -after / 0.12 : Math.max(0, 1 - (after - 0.12) / (SNEEZE - 0.12)) ** 2
+    const nap = Math.max(0, Math.sin(clock * 0.9)) ** 2 * this.drowse // the head falls, and wakes up on the way
+    this.body.position.x = Math.sin(clock * 4.6 + 0.8) * 0.13 * jelly
+    this.body.rotation.z = Math.sin(clock * 4.6) * 0.17 * jelly
+    this.body.scale.y *= 1 + Math.sin(clock * 9.2) * 0.06 * jelly
     this.legs.pose(this.cycle, stride, walk, drop, tip)
     if (tip > 0.5) rig.turn('L_Foot', Math.sin(clock * 16) * 0.5 - tip * 0.6) // caído, o pé de cima ainda treme
 
     const breath = Math.sin(clock * 1.9) * 0.03
-    rig.turn('Waist', (-0.05 - ahead * 0.035) * up - drag * 0.12, twist * 0.35 + beat(0) * 0.1 * walk, sway * 0.4 + Math.sin(clock * 0.8) * 0.03)
+    rig.turn('Waist', (-0.05 - ahead * 0.035) * up - drag * 0.12 - achoo * 0.55 - nap * 0.15, twist * 0.35 + beat(0) * 0.1 * walk, sway * 0.4 + Math.sin(clock * 0.8) * 0.03)
     rig.turn('Spine02', breath - drag * 0.2 + hop * 0.15, twist * 0.5, sway * 0.45)
-    rig.turn('Head', nod * (0.7 + big * 0.5) + breath + tip * 0.6, twist * 0.7 + Math.sin(clock * 0.6) * 0.3 * (1 - walk) * up, -sway * 0.8 + Math.sin(clock * 1.1) * 0.05)
+    rig.turn('Head', nod * (0.7 + big * 0.5) + breath + tip * 0.6 - achoo * 0.6 - nap * 0.75, twist * 0.7 + Math.sin(clock * 0.6) * 0.3 * (1 - walk) * up, -sway * 0.8 + Math.sin(clock * 1.1) * 0.05)
 
     for (const [side, out, lag] of [['L', 1, 0.5], ['R', -1, 0]] as const) {
       const wave = Math.sin(clock * 13 + lag * 7) // na correria, os braços abrem para o alto, por fora da cabeça, e sacodem

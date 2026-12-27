@@ -7,13 +7,14 @@ import { HouseMap, type Hunter } from './map'
 import { discCard, pianoCard, seatsCard, type DiscCard, type PianoCard, type SeatsCard } from './dinner'
 import { letterCard, lieNote, memoList, NotebookPanel, type CaseView } from './notebook'
 import { crownIcon, rankingList } from './ranking'
+import { illnesses } from './outbreak'
 import type { Place } from './scenarios'
 import { tornNames, tornPiece } from './torn'
 import { toyCards, type PanelText, type ToyCard } from './toys'
 import type { End, House, Kind, MeetingState, PlayerState, Puzzle, PuzzleState, Show, Tally, Thing, ThingState, Toy, Wires } from './types'
 
 /** Os lugares em que dá para jogar, pelo id do cenário. O retrato é web/public/img/capa-<id>.webp. */
-const venues: [string, string][] = [['mansao', 'Mansão'], ['hotel', 'Hotel'], ['cruise', 'Cruzeiro']]
+const venues: [string, string][] = [['mansao', 'Mansão'], ['hotel', 'Hotel'], ['cruise', 'Cruzeiro'], ['hospital', 'Hospital']]
 
 /** Quem cria a sala escolhe o lugar; o mistério, o jogo sorteia. */
 function placePicker(tap: () => void) {
@@ -236,6 +237,11 @@ export class Ui {
   private linen = el('button', 'linen')
   /** What is seen from under it: two holes. */
   private veil = el('div', 'veil')
+  /** The eyes that shut by themselves. */
+  private lids = el('div', 'lids', el('i'), el('i'))
+  /** What this person has, and how to get rid of it. */
+  private illness = el('div', 'illness')
+  private illnessKey = ''
   /** The points this person has just made or lost. */
   private gain = el('div', 'gain')
   private meterName = el('span')
@@ -321,10 +327,10 @@ export class Ui {
     })
     for (const b of [this.act, this.pointer, this.toss, this.linen]) b.addEventListener('contextmenu', (e) => e.preventDefault())
 
-    const left = el('div', 'hud-left', el('div', 'top', this.clock, this.caseChip), this.chips, this.goal)
+    const left = el('div', 'hud-left', el('div', 'top', this.clock, this.caseChip), this.chips, this.illness, this.goal)
     const right = el('div', 'hud-right', el('div', 'switches', this.micButton, this.steady, ...this.audioPair('sound')), el('div', 'whereabouts', this.mates, this.map.corner))
     this.setMic('off')
-    this.hud.append(this.veil, this.stench, this.slats, left, right, el('div', 'panic', this.count, this.shelters), this.cross, this.swell, this.prompt, this.meter, this.toss, this.linen, this.caption, this.meeting.box)
+    this.hud.append(this.lids, this.veil, this.stench, this.slats, left, right, el('div', 'panic', this.count, this.shelters), this.cross, this.swell, this.prompt, this.meter, this.toss, this.linen, this.caption, this.meeting.box)
     if (isTouch) this.hud.append(this.stick, this.act, this.pointer)
     this.caption.setAttribute('aria-live', 'polite')
     this.feed.setAttribute('aria-live', 'polite')
@@ -670,13 +676,13 @@ export class Ui {
     this.slats.classList.toggle('on', s.closet)
     this.hud.classList.toggle('hiding', s.hidden)
     this.map.update(s.players.filter((p) => !gone(p)), s.you, s.hunter, s.isOpen, this.panelKind === 'mapa')
-    const key = s.players.map((p) => `${p.id}${p.on}${p.talking}${p.place}${!!p.closet}${p.soup}${p.bell}${p.name}${p.score}${p.crown}${p.sheet}`).join()
+    const key = s.players.map((p) => `${p.id}${p.on}${p.talking}${p.place}${!!p.closet}${p.soup}${p.bell}${p.name}${p.score}${p.crown}${p.sheet}${p.ill}`).join()
     if (key !== this.matesKey) {
       this.matesKey = key
       this.micButton.classList.toggle('talking', !!s.players.find((p) => p.id === s.you)?.talking)
       const [self, others] = [s.players.filter((p) => p.id === s.you), s.players.filter((p) => p.id !== s.you)]
       this.mates.replaceChildren(...[...self, ...others].map((p) => {
-        const note = !p.on && p.sheet ? 'caiu' : gone(p) ? 'sumiu' : [!p.on && 'caiu', p.closet && 'no armário', p.sheet && 'de lençol', p.place, soupText[p.soup], p.bell && 'com o sino'].filter(Boolean).join(', ')
+        const note = !p.on && p.sheet ? 'caiu' : gone(p) ? 'sumiu' : [!p.on && 'caiu', p.closet && 'no armário', p.sheet && 'de lençol', p.place, soupText[p.soup], p.ill && illnesses[p.ill]?.short, p.bell && 'com o sino'].filter(Boolean).join(', ')
         const li = el('li', `${p.talking ? 'talking' : ''} ${p.closet ? 'jailed' : ''}`, icon(speaker), p.id === s.you ? 'Você' : p.name, p.crown && crownIcon(), note && el('small', '', note), p.score !== undefined && el('b', p.score < 0 ? 'minus' : '', `${p.score}`.replace('-', '−')))
         li.style.setProperty('--tint', characterOf(p.character).tint)
         return li
@@ -825,6 +831,22 @@ export class Ui {
   setVeil(on: boolean, sway = 0) {
     this.veil.classList.toggle('on', on)
     if (on) this.veil.style.transform = `translate(${(sway * 0.9).toFixed(2)}%, ${(Math.abs(sway) * 0.8).toFixed(2)}%)`
+  }
+
+  /** `lids` is how much the eyes are shut, from 0 to 1. */
+  setIll(kind = '', lids = 0) {
+    this.lids.style.setProperty('--shut', lids.toFixed(3))
+    this.lids.classList.toggle('on', lids > 0.01)
+    const asleep = lids > 0.6
+    const key = kind && `${kind}${asleep}`
+    if (key === this.illnessKey) return
+    this.illnessKey = key
+    const look = illnesses[kind]
+    this.illness.classList.toggle('on', !!look)
+    this.illness.classList.toggle('now', asleep)
+    if (!look) return
+    this.illness.style.setProperty('--tint', `#${look.tint.toString(16).padStart(6, '0')}`)
+    this.illness.replaceChildren(el('i'), el('b', '', look.name), el('small', '', asleep ? 'Balance a cabeça!' : 'Encoste em alguém para passar'))
   }
 
   /** Points in the middle of the screen, for who made them. */

@@ -77,6 +77,20 @@ export class People {
     else if (mate?.doll instanceof Guest) mate.doll.hop()
   }
 
+  sneeze(id: number) {
+    const mate = this.mates.get(id)
+    if (mate?.state.sheet) this.ghost.hop()
+    else if (mate?.doll instanceof Guest) mate.doll.sneeze()
+  }
+
+  /** Where the head of a patient is, for the germ. Nobody in a hiding place or under the sheet is given away. */
+  head(id: number) {
+    const mate = this.mates.get(id)
+    if (!mate || !mate.lift.visible || mate.state.sheet) return
+    const { x, z } = mate.doll.root.position
+    return { x, y: mate.lift.position.y + mate.top - 0.45, z }
+  }
+
   /** Points that jump over the head of whoever made them. */
   pop(id: number, points: number) {
     const sprite = nameTag(`${points < 0 ? '−' : '+'}${Math.abs(points)}`, points < 0 ? '#ff8d78' : '#ffd25e')
@@ -104,6 +118,11 @@ export class People {
       p.sprite.material.opacity = Math.min(1, (1.7 - p.age) / 0.4)
       return true
     })
+  }
+
+  /** Everybody who is drawn, to cast a shadow. */
+  get bodies() {
+    return [...[...this.mates.values()].map((m) => m.doll.root), this.ghost.root]
   }
 
   point(id: number) {
@@ -140,7 +159,7 @@ export class People {
       mate.eyes.visible = id !== you && !!p.hide && sees(p.f)
       if (mate.eyes.visible) this.peek(mate, plan, look)
       if (mate.doll instanceof Guest) {
-        mate.doll.dress(p, p.soup, p.bell)
+        mate.doll.dress(p, p.soup, p.bell, p.ill)
         mate.tag.position.y = mate.top + mate.doll.tall
       }
       mate.tag.material.depthTest = !p.bell // de quem anda com o sino, o nome atravessa a parede

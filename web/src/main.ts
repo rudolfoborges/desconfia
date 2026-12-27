@@ -8,6 +8,7 @@ import { Sound } from './audio'
 import { colors, contents } from './bags'
 import { emptyHands, menu, OwnHands } from './carried'
 import { FullScreen } from './fullscreen'
+import { Germs, type Host } from './germ'
 import { HouseView } from './house'
 import { Input, isTouch } from './input'
 import linesJson from './lines.json'
@@ -24,11 +25,12 @@ import { Connection, countPlay, createRoom, voiceServers } from './net'
 import type { CaseView } from './notebook'
 import { People } from './people'
 import { GRACE, Offer } from './offer'
+import { Ailment, illnesses } from './outbreak'
 import { Peels } from './pranks'
 import { Plan, STORY } from './plan'
 import { Prowler } from './prowler'
 import { sceneries, type PlotLook, type Scenery } from './scenarios'
-import { camera, makeRoom, renderer, scene, torch, warmUp } from './stage'
+import { camera, darken, makeRoom, renderer, scene, torch, warmUp } from './stage'
 import { toyCards } from './toys'
 import { statement } from './toys-ship'
 import type { GameEvent, Incoming, Notebook, PlayerState, Plot, Progress, Spot, State, Tally, Thing, ThingState, Toy, Welcome } from './types'
@@ -130,6 +132,8 @@ const peels = new Peels()
 const hands = new OwnHands()
 const sound = new Sound()
 const swell = new Swell()
+const ailment = new Ailment()
+const germs = new Germs()
 const voice = new Voice(sound, (to, data) => connection?.send({ t: 'signal', to, data }))
 describe(() => ({
   room,
@@ -271,7 +275,7 @@ function toggleMusic() {
 
 /** The view stops leaning with the ship, for who gets sick. */
 function toggleSteady() {
-  if (!world?.look.sail) return
+  if (!world?.look.sail && !world?.look.catching) return
   swell.toggle()
   ui.setSteady(swell.steady)
 }
@@ -462,17 +466,20 @@ function welcome(m: Welcome) {
     const look = sceneries[m.scenario.id]
     // O servidor repete as peças do enredo na casa, para as páginas de antes dos enredos.
     const house = { ...m.house, objects: m.house.objects.filter((o) => !m.plot.objects.some((p) => p.id === o.id)) }
-    const view = new HouseView(house)
+    const view = new HouseView(house, look)
+    if (look.gloomy) darken()
     look.dress(view)
     view.settle()
     scene.add(view.root)
     const plan = new Plan(house)
+    view.sight = (a, b) => plan.clear(a, b)
     world = { id: m.scenario.id, plan, view, look, hides: new HideMarks(plan), plot: m.plot, cast: look.plots[m.plot.id] }
     ui.setHouse(house, look.places, look.inside)
-    document.body.toggleAttribute('data-sails', !!look.sail)
+    document.body.toggleAttribute('data-sails', !!look.sail || !!look.catching)
     ui.setSteady(swell.steady)
     setPlot(m.plot)
-    warmUp()
+    if (look.catching) germs.prepare()
+    warmUp(look.gloomy)
   } else if (world.plot.id !== m.plot.id) setPlot(m.plot)
   setFinds(m.finds ?? [])
   onProgress(m.progress)
@@ -825,6 +832,38 @@ function onEvent(e: GameEvent) {
       world.view.startle('caldeirao')
       playAt('gole', state?.players.find((p) => p.id === e.who), 1.1)
       if (!self) ui.toast(`${who} provou a sopa do caldeirão.`)
+      break
+    case 'outbreak':
+      sound.play('pa-chime', 0.5)
+      if (!self) ui.toast(`${who} pegou ${illnesses[e.id!].name.toLowerCase()}. Mantenha distância!`)
+      break
+    case 'infected':
+      germs.leap(e.turn ?? 0, e.who ?? 0)
+      playAt('plop', e.who ? state?.players.find((p) => p.id === e.who) : killerAt())
+      if (!e.who) ui.toast(`${nameOf(e.turn)} passou ${illnesses[e.id!].name.toLowerCase()} para o assassino!`)
+      else if (e.turn === you) ui.toast(`Você sarou. Agora é problema de ${who}.`)
+      else if (!self) ui.toast(`${who} pegou ${illnesses[e.id!].name.toLowerCase()}.`)
+      break
+    case 'healed':
+      if (self) ui.toast('Você sarou sozinho. O hospital não teve culpa.')
+      break
+    case 'achoo':
+      playAt('sneeze-rocket', { x: e.x ?? 0, z: e.z ?? 0, f: e.f ?? 0 }, e.who ? 1.1 : 1.4)
+      if (!e.who) prowler.killer.sneeze()
+      else people.sneeze(e.who)
+      if (self) ailment.sneeze(input.yaw)
+      break
+    case 'blown':
+      if (self) {
+        const far = Math.hypot(e.x ?? 0, e.z ?? 0) || 1
+        tumble(0.9, [(e.x ?? 0) / far, (e.z ?? 0) / far])
+        sound.flop()
+      }
+      break
+    case 'doze':
+      prowler.killer.doze()
+      prowler.say('Zzz…')
+      playAt('ronco', { x: e.x ?? 0, z: e.z ?? 0, f: e.f ?? 0 }, 1.2)
       break
     case 'hic':
       playAt('soluco', state?.players.find((p) => p.id === e.who), 1.2)
@@ -1797,6 +1836,8 @@ function walk(dt: number) {
     }
   }
 
+  me = ailment.carry(dt, me, input.yaw, moving && stumble <= 0, BODY, world!.plan)
+
   running = w.run && moving
   const now = performance.now()
   if (now - sentAt >= 66) report(now)
@@ -1860,6 +1901,9 @@ function placeCamera(dt: number) {
     const t = 1 - heave.left / HEAVE
     if (!swell.steady) camera.quaternion.premultiply(leaning.setFromAxisAngle(along, -heave.side * Math.sin(t * Math.PI) * 0.15))
   }
+  const { roll: lean, nod } = ailment.tilt(swell.steady)
+  if (lean) camera.rotateZ(lean)
+  if (nod) camera.rotateX(nod)
   crook(dt)
 }
 
@@ -1925,6 +1969,22 @@ function drawKiller(dt: number) {
   }
   const { volume, pan } = from(killerAt(), 13)
   sound.footsteps(k.fall || k.blind ? 0 : volume, pan)
+}
+
+/** The germ goes around whoever is ill, and in front of the eyes of this person. */
+function drawGerms(dt: number) {
+  const hosts = new Map<number, Host>()
+  if (state!.phase === 'playing') {
+    for (const p of state!.players) {
+      if (!p.ill) continue
+      const own = p.id === you
+      const at = own ? (p.closet || p.hide ? undefined : { x: me.x, y: camera.position.y, z: me.z }) : people.head(p.id)
+      if (at) hosts.set(p.id, { ...at, own, kind: p.ill })
+    }
+    const k = state!.killer
+    if (k?.ill && world!.view.sees(k.f)) hosts.set(0, { x: prowler.at.x, y: prowler.height + 2.05, z: prowler.at.z, own: false, kind: k.ill })
+  }
+  germs.draw(dt, hosts, camera.position)
 }
 
 function floorName(f: number) {
@@ -2031,6 +2091,7 @@ function drawHud(self: PlayerState) {
   ui.setHeld(held(self))
   ui.setLinen(self.closet || self.hide || s.meeting ? 0 : linen, s.dark)
   ui.setVeil(!!self.sheet, Math.sin(bob))
+  ui.setIll(self.ill, ailment.lids)
   const hideouts = shelters(self)
   ui.updateShelters(hideouts.length ? hideouts : toThePhone(self))
   const { sea } = s
@@ -2069,6 +2130,7 @@ function frame(now: number) {
     layItems()
   }
   swell.update(dt, state.sea)
+  ailment.update(dt, state.phase === 'playing' && !self?.closet ? (self?.ill ?? '') : '', input, !!ui.panelKind || !!state.meeting)
   placeCamera(dt)
   const { view, plan, look, hides } = world
   look.sail?.(dt, swell, camera.position)
@@ -2078,6 +2140,10 @@ function frame(now: number) {
   ui.tickToy(dt, state.things ?? [], state.players)
   people.draw(dt, state.phase, you, plan, look, (f) => view.sees(f))
   drawKiller(dt)
+  const { gloom } = view
+  gloom?.follow(prowler.killer, prowler.height, prowler.killer.visible && prowler.hunter?.f === me.f)
+  gloom?.shade(people.bodies)
+  if (look.catching) drawGerms(dt)
   hearTheShow()
   peels.draw(state.phase === 'playing' ? state.peels : [], plan, (f) => view.sees(f))
   hands.draw(dt, state.phase === 'playing' && self && !self.closet && !self.hide ? self : emptyHands)
@@ -2085,7 +2151,7 @@ function frame(now: number) {
   hides.draw(dt, state, me)
   pointers.draw(dt)
   voice.place(state.players, me, input.yaw, state.phase === 'playing')
-  torch.intensity = state.phase === 'playing' ? (state.dark ? 9 + Math.sin(now / 60) : 11) : 5
+  torch.intensity = (state.phase === 'playing' ? (state.dark ? 9 + Math.sin(now / 60) : 11) : 5) * (gloom ? (state.dark ? 0.75 : 0.32) : 1)
   renderer.render(scene, camera)
   meter?.end()
 }

@@ -1,0 +1,254 @@
+import * as THREE from 'three'
+import { Reflector } from 'three/addons/objects/Reflector.js'
+import { isTouch } from './input'
+import type { Killer } from './killer'
+import { STORY } from './plan'
+import { camera, renderer } from './stage'
+import type { House, Rect, Spot } from './types'
+
+// The dark light of the hospital: lamps with shadows, the shadow of the killer on the wall, and a wet floor that reflects.
+// It costs, so it gives up one thing at a time when the device cannot keep up.
+
+/** What each level still has. A level takes everything of the ones below it. */
+const [KILLER, MIRROR, LIVE] = [1, 2, 3]
+/** Slower than this, in seconds a frame, and something goes away. */
+const SLOW = 1 / 45
+const PATIENCE = 90 // frames
+
+const film = {
+  name: 'Wet',
+  uniforms: { color: { value: null }, tDiffuse: { value: null }, textureMatrix: { value: null }, eye: { value: new THREE.Vector3() }, texel: { value: 1 / 200 }, spots: { value: null } },
+  vertexShader: `
+    uniform mat4 textureMatrix; varying vec4 vUv; varying vec3 vPos;
+    void main() {
+      vUv = textureMatrix * vec4(position, 1.0);
+      vec4 w = modelMatrix * vec4(position, 1.0);
+      vPos = w.xyz;
+      gl_Position = projectionMatrix * viewMatrix * w;
+    }`,
+  // Puddles come from the noise, and it reflects more the flatter you look at it.
+  fragmentShader: `
+    uniform sampler2D tDiffuse; uniform sampler2D spots; uniform vec3 eye; uniform float texel; varying vec4 vUv; varying vec3 vPos;
+    void main() {
+      vec2 p = vPos.xz;
+      float pool = smoothstep(0.47, 0.6, texture2D(spots, p * 0.05).r * 0.65 + texture2D(spots, p * 0.15 + 0.3).r * 0.35);
+      vec2 rough = (texture2D(spots, p * 0.6).rg - 0.5) * 0.012 * (1.6 - pool);
+      vec2 uv = vUv.xy / vUv.w + rough;
+      float r = texel * mix(5.0, 1.2, pool);
+      vec3 c = texture2D(tDiffuse, uv).rgb * 0.4;
+      c += (texture2D(tDiffuse, uv + vec2(0.0, r)).rgb + texture2D(tDiffuse, uv - vec2(0.0, r)).rgb + texture2D(tDiffuse, uv + vec2(r, 0.0)).rgb + texture2D(tDiffuse, uv - vec2(r, 0.0)).rgb) * 0.15;
+      vec3 v = eye - vPos;
+      float d = length(v);
+      float flat_ = 0.28 + 0.72 * pow(1.0 - v.y / d, 2.0);
+      gl_FragColor = vec4(c, flat_ * mix(0.42, 1.0, pool) * exp(-d * d * 0.0016));
+      #include <tonemapping_fragment>
+      #include <colorspace_fragment>
+    }`,
+}
+
+/** Soft noise in two channels, that repeats at the edges. */
+function noise(size = 128, cell = 8) {
+  const at = (x: number, y: number, k: number) => {
+    const s = Math.sin(((x + cell) % cell) * 127.1 + ((y + cell) % cell) * 311.7 + k * 74.7) * 43758.5
+    return s - Math.floor(s)
+  }
+  const data = new Uint8Array(size * size * 4)
+  const soft = (t: number) => t * t * (3 - 2 * t)
+  for (let i = 0; i < size * size; i++) {
+    const [u, v] = [((i % size) / size) * cell, (Math.floor(i / size) / size) * cell]
+    const [x, y] = [Math.floor(u), Math.floor(v)]
+    const [fx, fy] = [soft(u - x), soft(v - y)]
+    for (let k = 0; k < 2; k++) {
+      const top = at(x, y, k) * (1 - fx) + at(x + 1, y, k) * fx
+      const low = at(x, y + 1, k) * (1 - fx) + at(x + 1, y + 1, k) * fx
+      data[i * 4 + k] = 255 * (top * (1 - fy) + low * fy)
+    }
+    data[i * 4 + 3] = 255
+  }
+  const t = new THREE.DataTexture(data, size, size)
+  t.wrapS = t.wrapT = THREE.RepeatWrapping
+  t.magFilter = THREE.LinearFilter
+  t.minFilter = THREE.LinearMipmapLinearFilter
+  t.generateMipmaps = true
+  t.needsUpdate = true
+  return t
+}
+
+/** A plane with the size of a floor, open where the stairs come from below. */
+function surfaceOf(house: House, f: number) {
+  const r = house.floors.find((l) => l.f === f)!
+  const loop = (q: Rect) => [[q.x1, q.z1], [q.x2, q.z1], [q.x2, q.z2], [q.x1, q.z2]].map(([x, z]) => new THREE.Vector2(x, -z))
+  const shape = new THREE.Shape(loop(r))
+  for (const s of house.stairs) if (s.f === f - 1) shape.holes.push(new THREE.Path(loop(s)))
+  return new THREE.ShapeGeometry(shape)
+}
+
+/** The walls alone, that nobody sees: they stop the light behind the killer from getting to the next room. */
+function screens(house: House) {
+  const g = new THREE.InstancedMesh(new THREE.BoxGeometry(1, 1, 1), new THREE.MeshBasicMaterial({ colorWrite: false, depthWrite: false }), house.boxes.length)
+  const m = new THREE.Matrix4()
+  let n = 0
+  for (const b of house.boxes) {
+    if (b.kind !== 'parede' && b.kind !== 'lado-escada') continue
+    m.makeScale(b.x2 - b.x1, b.h, b.z2 - b.z1).setPosition((b.x1 + b.x2) / 2, b.f * STORY + b.y + b.h / 2, (b.z1 + b.z2) / 2)
+    g.setMatrixAt(n++, m)
+  }
+  g.count = n
+  g.frustumCulled = false
+  g.castShadow = true
+  return g
+}
+
+/** Only what has a shape. A light would start to draw the whole house around it. */
+function cast(body: THREE.Object3D, on: boolean) {
+  body.traverse((o) => {
+    if (o instanceof THREE.Mesh) o.castShadow = on
+  })
+}
+
+export class Gloom {
+  level = isTouch ? MIRROR : LIVE
+  private lamps: THREE.SpotLight[] = []
+  private back = new THREE.SpotLight(0xd2ecc0, 0, 14, 0.85, 0.45, 1.2)
+  private wet: Reflector
+  private grounds = new Map<number, THREE.BufferGeometry>()
+  private f = NaN
+  private wide = 0
+  /** The shadows of the lamps are drawn once, and again when something moves. */
+  private stale = true
+  private drawing = false
+  private frames = 0
+  private spent = 0
+  private late = 0
+  private turn = 0
+
+  constructor(house: House, private root: THREE.Object3D, private torch: THREE.SpotLight) {
+    renderer.shadowMap.enabled = true
+    renderer.shadowMap.type = THREE.PCFShadowMap
+    for (const l of house.floors) this.grounds.set(l.f, surfaceOf(house, l.f))
+    this.wet = new Reflector(this.grounds.get(0)!, { shader: film, textureWidth: 64, textureHeight: 64, multisample: 0, clipBias: 0.003 })
+    this.wet.rotation.x = -Math.PI / 2
+    this.wet.frustumCulled = false
+    // Every other frame is enough: the picture is soft, and it keeps the point of view it was taken from.
+    const reflect = this.wet.onBeforeRender
+    this.wet.onBeforeRender = (...all) => {
+      if (this.turn++ % 2 === 0) reflect.apply(this.wet, all)
+    }
+    const m = this.wet.material as THREE.ShaderMaterial
+    m.transparent = true
+    m.depthWrite = false
+    m.uniforms.spots.value = noise()
+    this.back.castShadow = true
+    this.back.shadow.mapSize.setScalar(512)
+    this.back.shadow.bias = -0.003
+    this.back.shadow.normalBias = 0.02
+    this.back.shadow.camera.near = 0.4
+    if (this.level === LIVE) {
+      torch.castShadow = true
+      torch.shadow.mapSize.setScalar(1024)
+      torch.shadow.bias = -0.002
+      torch.shadow.normalBias = 0.02
+      torch.shadow.camera.near = 0.3
+    }
+    root.add(this.wet, this.back, this.back.target, screens(house))
+  }
+
+  /** One of the few real lights, that goes from lamp to lamp. */
+  light() {
+    const l = new THREE.SpotLight(0xd6f5e6, 0, 13, 1.25, 0.6, 1.5)
+    l.castShadow = true
+    l.shadow.mapSize.setScalar(isTouch ? 512 : 1024)
+    l.shadow.bias = -0.002
+    l.shadow.normalBias = 0.03
+    l.shadow.camera.near = 0.2
+    l.shadow.autoUpdate = false
+    this.lamps.push(l)
+    this.root.add(l.target)
+    return l
+  }
+
+  place(l: THREE.Light, x: number, y: number, z: number) {
+    l.position.set(x, y + 0.2, z)
+    ;(l as THREE.SpotLight).target.position.set(x, y - 2, z)
+    this.stale = true
+  }
+
+  /** Something that casts a shadow is not where it was. */
+  redraw() {
+    this.stale = true
+  }
+
+  /** The light that comes behind him, close to the floor: his shadow gets to the wall before he does. */
+  follow({ root: him, lamp }: Killer, floor: number, here: boolean) {
+    const [s, c] = [Math.sin(him.rotation.y), Math.cos(him.rotation.y)]
+    const { x, z } = him.position
+    const at = (ahead: number, side: number, up: number, o: THREE.Object3D) => o.position.set(x - s * ahead + c * side, floor + up, z - c * ahead - s * side)
+    at(-1.9, 0.8, 0.4, this.back)
+    at(3.2, -0.9, 1.5, this.back.target)
+    this.back.intensity = here && this.level >= KILLER ? 22 : 0
+    lamp.intensity = Math.min(lamp.intensity, this.level >= KILLER ? 4.5 : 14) // his lantern would wash the shadow away
+    cast(him, !this.drawing || this.level === LIVE)
+  }
+
+  /** Whoever walks around casts a shadow too, where the lamps are drawn at every frame. */
+  shade(bodies: Iterable<THREE.Object3D>) {
+    const on = this.level === LIVE
+    for (const b of bodies) cast(b, on)
+  }
+
+  update(dt: number, me: Spot) {
+    this.pace(dt)
+    const live = this.level === LIVE
+    // Everything casts only while the lamps are being drawn. After that, only he does.
+    if (this.stale || this.drawing || live) {
+      const on = this.stale || live
+      for (const f of this.root.children) {
+        if (!f.userData.floor) continue
+        f.traverse((o) => {
+          if (!(o instanceof THREE.Mesh)) return
+          o.receiveShadow = true
+          o.castShadow = on
+        })
+      }
+      this.drawing = on
+    }
+    for (const l of this.lamps) l.shadow.needsUpdate = this.stale || live
+    this.back.shadow.autoUpdate = this.level >= KILLER && this.back.intensity > 0 && (!this.drawing || live)
+    this.torch.shadow.autoUpdate = live
+    this.torch.shadow.intensity = live ? 1 : 0
+    this.stale = false
+
+    this.wet.visible = this.level >= MIRROR
+    if (!this.wet.visible) return
+    if (me.f !== this.f) {
+      this.f = me.f
+      this.wet.geometry = this.grounds.get(me.f)!
+      this.wet.position.y = me.f * STORY + 0.006
+    }
+    const { width, height } = renderer.domElement
+    const size = live ? 0.45 : 0.33
+    if (this.wide !== width * size) {
+      this.wide = width * size
+      this.wet.getRenderTarget().setSize(Math.round(width * size), Math.round(height * size))
+    }
+    const { eye, texel } = (this.wet.material as THREE.ShaderMaterial).uniforms
+    camera.getWorldPosition(eye.value)
+    texel.value = 1 / this.wide
+  }
+
+  /** Counts how long the frames take, and gives something up when they are slow for a while. It never goes back up. */
+  private pace(dt: number) {
+    if (dt > 0.25 || !this.level) return // the page was hidden
+    this.spent += dt
+    if (++this.frames < PATIENCE) return
+    const slow = this.spent / this.frames > SLOW
+    this.frames = this.spent = 0
+    this.late = slow ? this.late + 1 : 0
+    if (this.late < 2) return
+    this.late = 0
+    this.level--
+    this.stale = true
+    // With no shadow at all, the materials get simpler. They are built again, once.
+    if (!this.level) for (const l of [...this.lamps, this.back, this.torch]) l.castShadow = false
+  }
+}

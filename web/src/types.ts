@@ -185,6 +185,8 @@ export interface PlayerState extends Spot {
   crown?: boolean
   /** Goes around under the ghost sheet. */
   sheet?: boolean
+  /** What this person has, in the hospital: a key of `illnesses` (outbreak.ts). */
+  ill?: string
 }
 
 /** O efeito da sopa do caldeirão; vazio para quem não bebeu. */
@@ -206,6 +208,8 @@ export interface KillerState extends Spot {
   sick?: boolean
   /** Nobody deserved the crown, so he wears it. */
   crown?: boolean
+  /** He catches it too. */
+  ill?: string
 }
 
 export interface State {
@@ -310,6 +314,7 @@ export interface GameEvent {
     | 'boo' | 'cornered' | 'yap' | 'grab' | 'thud' | 'denied' | 'stamp' | 'lit' | 'puff' | 'ghost' | 'offended' | 'misstep' | 'step' | 'letter' | 'cackle'
     | 'complaint' | 'knock' | 'wrong-room' | 'sign' | 'alarm' | 'splash' | 'pair' | 'hiss' | 'whistle' | 'snore' | 'awake' | 'blurry' | 'snap' | 'till'
     | 'horn' | 'wave' | 'seasick' | 'bucket'
+    | 'outbreak' | 'infected' | 'healed' | 'achoo' | 'blown' | 'doze'
     | 'call' | 'lift' | 'ding' | 'overweight' | 'doorstop'
     | 'beam' | 'toss' | 'gripe' | 'rescued' | 'plunk' | 'bonk' | 'squash' | 'thump' | 'burst' | 'plug' | 'jet' | 'skim' | 'wreck'
     | 'mic' | 'scream' | 'glass' | 'shatter' | 'collapse' | 'dazzle' | 'scorch' | 'verse' | 'sour' | 'booed'

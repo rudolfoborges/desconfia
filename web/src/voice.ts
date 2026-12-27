@@ -16,7 +16,7 @@ interface Call {
   pc: RTCPeerConnection
   /** Um recado por vez, na ordem em que chegou. */
   queue: Promise<unknown>
-  ear?: { src: AudioNode; gain: GainNode; muffle: BiquadFilterNode; pan: StereoPannerNode; meter: AnalyserNode; tag: HTMLAudioElement; thin?: Squeak }
+  ear?: { src: AudioNode; gain: GainNode; muffle: BiquadFilterNode; pan: StereoPannerNode; meter: AnalyserNode; tag: HTMLAudioElement; thin?: Squeak; parrot?: Squeak }
   heard: number
 }
 
@@ -265,6 +265,28 @@ export class Voice {
     ear.thin.output.connect(ear.muffle)
   }
 
+  /** Whoever has the echo of the parrot is heard twice: the second time later, and by a parrot. */
+  private echo(c: Call, on: boolean) {
+    const ear = c.ear!
+    if (on === !!ear.parrot) return
+    if (ear.parrot) {
+      ear.src.disconnect(ear.parrot.input)
+      ear.parrot.stop()
+      ear.parrot = undefined
+      return
+    }
+    const ctx = ear.gain.context as AudioContext
+    const [bird, later, nose, level] = [squeak(ctx, 1.6), ctx.createDelay(1), ctx.createBiquadFilter(), ctx.createGain()]
+    later.delayTime.value = 0.42
+    nose.type = 'bandpass'
+    nose.frequency.value = 1700
+    nose.Q.value = 0.8
+    level.gain.value = 1.5
+    bird.output.connect(later).connect(nose).connect(level).connect(ear.muffle)
+    ear.src.connect(bird.input)
+    ear.parrot = { ...bird, stop: () => (bird.stop(), level.disconnect()) }
+  }
+
   /** Põe cada voz no lugar do corpo: longe fica baixa, e parede, piso e armário abafam. Nunca some, porque os enigmas pedem conversa. */
   place(players: PlayerState[], me: Spot, yaw: number, inMatch: boolean) {
     const now = performance.now()
@@ -276,6 +298,7 @@ export class Voice {
       if (!c.ear || !p) continue
       if (this.power(c.ear.meter) > LOUD) c.heard = now
       this.pitch(c, inMatch && p.soup === 'fina')
+      this.echo(c, inMatch && p.ill === 'echo')
       anyone ||= this.talking(id)
       let [gain, pan, cut] = [1, 0, 20000]
       if (inMatch) {

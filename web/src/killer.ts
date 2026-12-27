@@ -8,6 +8,9 @@ const HEIGHT = 2.5
 const STRIDE = 1.7 // metros andados até o mesmo pé pousar de novo
 const PLANTED = 0.62 // parte do ciclo em que o pé fica no chão
 
+/** Seconds. The same as killerSneeze and killerNap, in outbreak.go. */
+const [SNEEZE, NAP] = [1.1, 2.6]
+
 export class Killer {
   root = new THREE.Group()
   lamp = new THREE.PointLight(0xffc765, 0, 9, 1.6)
@@ -28,6 +31,11 @@ export class Killer {
   private spin = new THREE.Quaternion()
   /** Nobody deserved the crown in the last match, so he wears it. */
   crowned = false
+  /** A key of `illnesses`. */
+  ill = ''
+  private wobble = 0
+  private nap = 0
+  private nose = 0
 
   constructor() {
     const iron = paint(0x24262c)
@@ -51,6 +59,15 @@ export class Killer {
     this.hat.y -= 0.05
     this.legs = new Legs(this.rig, { planted: PLANTED, lift: 0.3 })
     this.body.add(this.rig.model)
+  }
+
+  /** Once, with everything he has. */
+  sneeze() {
+    this.nose = SNEEZE
+  }
+
+  doze() {
+    this.nap = NAP
   }
 
   get visible() {
@@ -82,13 +99,23 @@ export class Killer {
     // O quadril desce o bastante para as pernas compridas alcançarem o passo e sobe quando passa por cima do pé.
     const drop = (0.03 + walk * (0.13 - beat(PLANTED / 2, 2) * 0.035)) * up
     this.body.position.y = -drop
+
+    // The diseases of the hospital.
+    this.wobble += ((this.ill === 'jelly' ? 1 : 0) - this.wobble) * Math.min(1, dt * 4)
+    this.body.position.x = Math.sin(clock * 3.6 + 0.8) * 0.16 * this.wobble * up
+    this.body.rotation.z = Math.sin(clock * 3.6) * 0.16 * this.wobble * up
+    this.nose = Math.max(0, this.nose - dt)
+    this.nap = Math.max(0, this.nap - dt)
+    const after = SNEEZE - this.nose
+    const achoo = this.nose <= 0 ? 0 : after < 0.18 ? -after / 0.18 : Math.max(0, 1 - (after - 0.18) / (SNEEZE - 0.18)) ** 2
+    const nod = Math.min(1, this.nap * 4, (NAP - this.nap) * 2.5) * (1 + Math.sin(clock * 3) * 0.12)
     this.legs.pose(this.cycle, STRIDE, walk, drop, tip)
 
     // O tronco gira contra as pernas, e o peso cai para o lado do pé que está no chão.
-    rig.turn('Waist', -0.12 * up - lean * 0.75 - queasy * (0.3 - lean * 0.2), beat(0) * 0.1 * walk, beat(PLANTED / 2) * 0.05 * walk)
+    rig.turn('Waist', -0.12 * up - lean * 0.75 - queasy * (0.3 - lean * 0.2) - achoo * 0.75 - nod * 0.3, beat(0) * 0.1 * walk, beat(PLANTED / 2) * 0.05 * walk)
     rig.turn('Spine02', -0.12 * up - lean * 0.3 + tip * 0.25 + beat(0.1, 2) * 0.03 * walk, beat(0.04) * 0.08 * walk)
     // A cabeça vasculha devagar e o bico chega sempre um pouco depois.
-    rig.turn('Head', 0.16 * up + lean * 0.55 + snort * 0.14 + tip * 1.15 - beat(0.18, 2) * 0.05 * walk, Math.sin(clock * (0.9 + lean * 1.6)) * (0.6 - lean * 0.3) * up - beat(0.04) * 0.14 * walk, Math.sin(clock * 1.7) * 0.07)
+    rig.turn('Head', 0.16 * up - achoo * 0.4 - nod * 0.85 + lean * 0.55 + snort * 0.14 + tip * 1.15 - beat(0.18, 2) * 0.05 * walk, Math.sin(clock * (0.9 + lean * 1.6)) * (0.6 - lean * 0.3) * up - beat(0.04) * 0.14 * walk, Math.sin(clock * 1.7) * 0.07)
 
     // Uma mão tateia o escuro; a outra leva o lampião. Na queda, as duas voam.
     // Seasick, the free hand holds what is left of the shrimp.

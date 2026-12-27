@@ -2,6 +2,7 @@ import type { Group, Vector3 } from 'three'
 import type { MusicName } from './audio'
 import type { Serving } from './carried'
 import { cruise } from './cruise'
+import { hospital } from './hospital'
 import type { Gadget } from './gadgets'
 import { hotel } from './hotel'
 import type { HouseView } from './house'
@@ -70,6 +71,10 @@ export interface Scenery {
   /** O que tem no caldeirão da cozinha. */
   soup: string
   music: MusicName
+  /** Darker, with shadows and a wet floor (gloom.ts). */
+  gloomy?: boolean
+  /** Diseases go from one to another here (outbreak.ts). */
+  catching?: boolean
   dress(view: HouseView): void
   /** Only for a place that sails: moves what is around it, at every frame. */
   sail?(dt: number, swell: Swell, eye: Vector3): void
@@ -89,4 +94,4 @@ export interface Scenery {
 }
 
 /** Os cenários, pelo mesmo id de server/internal/game/scenario.go. */
-export const sceneries: Record<string, Scenery> = { mansao: mansion, hotel, cruise }
+export const sceneries: Record<string, Scenery> = { mansao: mansion, hotel, cruise, hospital }
