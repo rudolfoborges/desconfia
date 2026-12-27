@@ -149,11 +149,46 @@ No fim de cada partida, aparece o ranking de quem jogou, para dar um pouco de co
 | Era o sabotador, e a vítima não foi salva | +150 |
 | Foi parar no armário | -30 |
 | Acordou o cuco com a hora errada | -20 |
+| Derrubou uma bandeja | -10 |
 
 - **Escapar vale, se esconder vale mais.** Está decidido que os dois pontuam nessa ordem.
-- **Só aparece no fim**, junto com quem era o sabotador. Durante a partida, os pontos entregariam quem está atrapalhando e fariam as pessoas competirem em vez de se ajudar.
+- **Hoje só aparece no fim**, junto com quem era o sabotador. RB decidiu em 27/12/2026 mostrar os pontos também durante a partida. Como fazer isso sem entregar ninguém está em [Placar, lençol e coroa](#placar-lençol-e-coroa).
 - **Salvar a vítima vale mais que o ranking.** O grupo ganha ou perde junto, menos o sabotador, e o ranking só diz quem mais ajudou.
 - **Cada pessoa ganha um título engraçado.** Por exemplo: residente do armário, dono da quitanda ou riso solto.
+
+### Placar, lençol e coroa
+
+RB quer um jogo mais competitivo e escolheu estas três ideias em 27/12/2026, entre dez. As três estão decididas e ainda não foram construídas. Os detalhes são proposta.
+
+**Placar.** Os pontos de cada pessoa aparecem ao lado do nome, na lista do grupo, e o "+100" pula em cima da cabeça de quem ganhou. O cuidado é não entregar o sabotador nem quem mentiu sobre o que leu:
+
+| Aparece na hora, porque todos podem ver | Fica guardado para o fim |
+| --- | --- |
+| Mexeu no enigma que acabou de abrir | Só tinha lido uma pista do enigma |
+| Soltou alguém, se escondeu ou escapou | Votou na resposta certa |
+| Derrubou o assassino, foi para o armário, acordou o cuco ou quebrou a louça | Acusou o sabotador, ficou com o sino sendo inocente ou era o sabotador |
+
+- **Mesma ação, mesmo ponto.** Inocente e sabotador veem o mesmo número subir.
+- **O fim pode virar o jogo.** O ranking abre com os pontos que todos já conheciam, e os guardados caem um por um, com quem era o sabotador por último.
+
+**Lençol de fantasma.** É a invisibilidade: um lençol com dois furos, e o assassino acha que é um móvel coberto.
+
+- **Quem ganha:** quem passa um apagão fora do esconderijo, com o assassino a até 10 metros no mesmo andar, e não é pego. Se houver mais de uma pessoa, leva quem chegou mais perto dele.
+- **Limites:** só existe um lençol na casa, e cada pessoa ganha um por partida. Quem não usar em dois apagões perde: ele volta para a lavanderia.
+- **Como usa:** a pessoa veste quando as luzes caem, e ele dura até a luz voltar. Dá para andar, pegar objeto e mexer nos enigmas que funcionam no escuro, enquanto o assassino procura os outros.
+- **O que estraga:** correr na vista dele, encostar nele, rir perto dele ou andar com o sino. Rir segue a regra do esconderijo, e quem segura o riso se salva.
+- **Preço:** a pessoa enxerga por dois furos, e escapar de lençol não dá ponto.
+- **Desconfiança:** ela some do mapa e da lista de cômodos dos amigos. Eles só veem um lençol andando.
+- **Graça:** quando passa por um lençol parado, o assassino para, olha e comenta o móvel novo.
+- **Consequência a observar:** o número de esconderijos não muda. No apagão em que alguém veste o lençol, há lugar para todos.
+
+**Coroa.** Quem vence joga a partida seguinte com uma coroa ridícula, por cima do chapéu do personagem.
+
+- **Vítima salva:** a coroa é de quem fez mais pontos. No empate, há mais de uma coroa.
+- **Vítima perdida com sabotador:** a coroa é do sabotador.
+- **Vítima perdida sem sabotador:** ninguém merece, e o assassino entra na partida seguinte de coroa. Assim, competir nunca vale mais que salvar a vítima.
+- **Não muda a força de ninguém.** O assassino só trata a pessoa de majestade quando a prende.
+- **A sala conta as coroas** de cada um enquanto o grupo joga junto. Fechou a sala, a conta acaba, porque não existe ranking geral.
 
 ### Enredos
 

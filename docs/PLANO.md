@@ -27,6 +27,7 @@ O teste com três pessoas em casas diferentes fica para quando a família puder.
 | 9 | **Enredos da mansão:** 3 ou 4 histórias na mesma casa, cada uma com os seus enigmas e lugares. Quem joga de novo cai na história que o grupo jogou menos | Construídos os quatro: *Crime à meia-noite*, *O jantar do general*, *O testamento da condessa* e *A sessão espírita*. Robôs ganharam partidas inteiras em todos, só com o que uma pessoa vê ou lê. Falta gente de verdade dizer quais fazem rir | 0: os objetos novos são desenhados em código |
 | 10 | **Segundo cenário, o hotel na neve:** primeiro a planta em blocos, com o elevador; depois os enigmas, os móveis, a música e as falas | Construído, com elevador, música e quatro enredos só dele, também ganhos por robôs do começo ao fim. Os quinze móveis só do hotel têm modelo do Tripo. Falta RB jogar | uns 1.540 |
 | 11 | **Terceiro cenário, o cruzeiro:** a planta em blocos com a onda, depois os quatro enredos, e só então os móveis, a música e as falas | Proposta escrita no [PRD](PRD.md#terceiro-cenário-o-cruzeiro-1). RB liberou em 26/12/2026. A planta em blocos e a onda estão no ar desde 27/12/2026, a pedido de RB, com um enredo provisório. RB jogou, gostou da onda e pediu enigmas que não repitam os da mansão: a lista foi refeita no PRD. Os quatro enredos estão no ar, com 16 enigmas que não se repetem, falas e efeitos, e robôs ganharam partidas inteiras em todos. Os 14 móveis só do navio e a música entraram em 27/12/2026. Falta gente de verdade dizer o que faz rir | uns 1.540 |
+| 11a | **Mais competição:** placar durante a partida, lençol de fantasma e coroa para quem venceu | Escolhida por RB em 27/12/2026, para uma build só. As regras estão no [PRD](PRD.md#placar-lençol-e-coroa), e a ordem, [abaixo](#mais-competição). Falta construir | 0: tudo desenhado em código |
 | 12 | **Quarto cenário, o hospital abandonado** | Ideia aceita por RB em 27/12/2026, para depois do navio. O primeiro passo é pensar a proposta com RB; nada começa antes de o navio ficar pronto | a estimar |
 
 **Por que a casa cresce antes dos móveis.** RB achou a casa pequena, com um pavimento só. Fechar a planta em blocos primeiro sai de graça, mostra o tamanho certo e diz quais móveis cada cômodo pede. Só então vale gastar no Tripo.
@@ -38,6 +39,24 @@ O teste com três pessoas em casas diferentes fica para quando a família puder.
 **Enredo aposentado.** O *Ensaio geral*, provisório do navio, saiu do sorteio, mas continua no código (`retired`, em `cruise.go`), para as salas guardadas com ele chegarem ao fim. O banco esquece uma sala depois de um dia parada: na primeira publicação depois de 29/12/2026, dá para apagar `cruise_rehearsal.go`, `cruise-rehearsal.ts` e as falas que só ele usa.
 
 RB liberou a publicação em 26/12/2026. Antes da 7, vale fazer o teste sem código descrito no PRD, porque ele mostra de graça se a desconfiança funciona.
+
+## Mais competição
+
+A etapa 11a sai em uma build só, nesta ordem. Cada passo já funciona sem o seguinte.
+
+1. **Placar.** O servidor separa o que todos podem ver do que fica guardado, e só o primeiro sai durante a partida. No navegador, mudam a lista do grupo, o "+100" e o ranking do fim.
+2. **Coroa.** O servidor guarda quem venceu e a conta da sala, e o navegador desenha a coroa nos seis personagens e no assassino.
+3. **Lençol.** Vem por último porque mexe na visão e no ouvido do assassino. Precisa de tecla, de botão para o dedo e da vista pelos dois furos.
+4. **Falas.** Umas dez, do assassino e do mordomo, para o lençol e a coroa. Devem gastar menos de 500 créditos da ElevenLabs.
+
+Está pronta quando os testes provarem que:
+
+- o placar é igual para inocente e sabotador que fizeram a mesma coisa, e nenhum ponto guardado sai do servidor antes do fim;
+- o assassino passa pelo lençol parado e pega quem corre, encosta ou ri;
+- partida guardada no banco volta com placar, lençol e coroa, e sala aberta antes da troca de versão continua;
+- robôs ganham partidas inteiras em todos os enredos, e tudo funciona no computador e na tela deitada do celular.
+
+Ao construir, a regra do ranking no [AGENTS.md](../AGENTS.md) muda junto.
 
 ## Os seis personagens
 
@@ -58,5 +77,6 @@ O caminho de cada um: imagem de referência, modelo, esqueleto e animação. RB 
 
 - Jogar os enredos novos e o hotel, e dizer o que travou e o que fez rir.
 - Testar a voz entre aparelhos diferentes, em `desconfia.code04.dev`.
+- Jogar uma partida em um celular de verdade e dizer se as falas atrasam, depois da mudança na memória dos sons.
 - Dizer se `desconfia` é um bom nome para o endereço.
 - Decidir se vale contratar um servidor de apoio para a voz (TURN). Sem ele, algumas redes não conseguem falar. Os endereços entram na variável `ICE` da API.
