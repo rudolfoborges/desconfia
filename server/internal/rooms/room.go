@@ -44,11 +44,12 @@ func (r *room) post(ctx context.Context, ask func(*table)) bool {
 // run faz a partida andar até a sala ficar vazia, o servidor sair do ar ou a sala passar para outro servidor.
 func (r *room) run(g *game.Game, store Store) {
 	t := &table{
-		game:   g,
-		phase:  g.Phase(),
-		seats:  map[*Seat]int{},
-		person: map[int]*Seat{},
-		log:    slog.With("sala", r.code),
+		game:    g,
+		phase:   g.Phase(),
+		seats:   map[*Seat]int{},
+		person:  map[int]*Seat{},
+		log:     slog.With("sala", r.code),
+		started: time.Now(), // uma partida que veio do banco conta a partir daqui
 	}
 	t.log.Info("sala aberta")
 	defer func() { t.log.Info("sala encerrada", "partidas", t.game.Round()) }()

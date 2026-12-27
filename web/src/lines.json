@@ -514,6 +514,11 @@
     "text": "Todos ao hall! Acusem alguém. De preferência, quem merece.",
     "voice": "[announcing] Todos ao hall! Acusem alguém. [deadpan] De preferência, quem merece."
   },
+  "dica-reuniao@cruise": {
+    "by": "mordomo",
+    "text": "Todos ao salão! Acusem alguém. O culpado volta a nado.",
+    "voice": "[announcing] Todos ao salão! Acusem alguém. [deadpan] O culpado volta a nado."
+  },
   "dica-sino-dono": {
     "by": "mordomo",
     "text": "O sino tem dono. Agora, cada passo é um aviso.",
