@@ -1,4 +1,4 @@
-import { isTouch } from './input'
+import { hold, isTouch } from './input'
 import { image } from './assets'
 import { characterOf, characters } from './characters'
 import { button, el } from './dom'
@@ -54,7 +54,7 @@ const welcome = 'Podem entrar. Limpem os pés.'
 /** Controles do jeito de cada aparelho. */
 function controls() {
   const rows = isTouch
-    ? [['Polegar esquerdo', 'anda; até o fim, corre'], ['Polegar direito', 'olha em volta'], ['Botão grande', 'faz a ação; segure para a alavanca'], ['Largar', 'aparece quando você tem algo na mão'], ['Caderno', 'mostra as pistas e a votação'], ['Mapa', 'toque nele para ver a casa inteira']]
+    ? [['Polegar esquerdo', 'anda; passe do círculo para correr'], ['Polegar direito', 'olha em volta'], ['Botão grande', 'faz a ação; segure para a alavanca'], ['Largar', 'aparece quando você tem algo na mão'], ['Caderno', 'mostra as pistas e a votação'], ['Mapa', 'toque nele para ver a casa inteira']]
     : [['W A S D', 'anda; Shift corre'], ['Mouse', 'olha em volta'], ['E ou clique', 'faz a ação; segure para a alavanca'], ['Q', 'aponta para o grupo'], ['B', 'larga o que está na mão'], ['C', 'abre o caderno de pistas e a votação'], ['1 a 4', 'mostra o que fazer em cada enigma'], ['M', 'abre o mapa da casa'], ['V', 'liga e desliga a sua voz'], ['N', 'liga e desliga a música']]
   const list = el('dl', 'controls')
   for (const [key, what] of rows) list.append(el('dt', '', key), el('dd', '', what))
@@ -269,8 +269,8 @@ export class Ui {
     if (isTouch) this.toss.classList.add('round')
     this.act.addEventListener('pointerdown', (e) => {
       e.preventDefault()
-      this.act.setPointerCapture(e.pointerId)
       actions.press()
+      hold(this.act, e)
     })
     for (const type of ['pointerup', 'pointercancel'] as const) this.act.addEventListener(type, () => actions.release())
     this.pointer.addEventListener('pointerdown', (e) => {

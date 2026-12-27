@@ -13,6 +13,7 @@ import { HideMarks, Pointers, shelterName } from './marks'
 import { Connection, countPlay, createRoom, voiceServers } from './net'
 import type { CaseView } from './notebook'
 import { People } from './people'
+import { Offer } from './offer'
 import { Peels } from './pranks'
 import { Plan, STORY } from './plan'
 import { Prowler } from './prowler'
@@ -65,6 +66,9 @@ let connection: Connection | undefined
 let room = ''
 let target: Thing | undefined
 let holding = false
+/** The action button is down. */
+let pressing = false
+const offer = new Offer<Thing>()
 let stumble = 0
 /** Quanto dura o tombo de agora e, no escorregão, para onde o corpo desliza. */
 let fallFor = 0
@@ -79,6 +83,7 @@ let saboteur: boolean | undefined
 /** Começou uma partida, e o bilhete com o papel ainda não foi mostrado. */
 let fresh = false
 let stumbleRisk = 0
+let running = false
 let bob = 0
 let sentAt = 0
 let sent = ''
@@ -1009,14 +1014,28 @@ function press() {
   if (!playing() || !self || state!.meeting) return
   if (self.closet) connection?.send({ t: 'bang' })
   else if (self.hide) connection?.send({ t: 'unhide' })
-  else if (target) {
-    connection?.send({ t: 'use', id: target.id })
-    used = target
-    if (target.kind === 'alavanca') holding = true
+  else {
+    pressing = true
+    const goal = target ?? offer.recall(performance.now(), withinReach)
+    if (goal) use(goal)
   }
 }
 
+function use(o: Thing) {
+  report(performance.now()) // the server judges the reach by the last step it knows
+  connection?.send({ t: 'use', id: o.id })
+  used = o
+  if (o.kind === 'alavanca') holding = true
+}
+
+/** An object just passed is still good as long as the server would accept it. */
+function withinReach(o: Thing) {
+  const at = placeOf(o)
+  return at.f === me.f && offered(o) && Math.hypot(at.x - me.x, at.z - me.z) < REACH + 0.15 && world!.plan.clear(me, at)
+}
+
 function release() {
+  pressing = false
   if (holding) connection?.send({ t: 'release' })
   holding = false
 }
@@ -1211,9 +1230,14 @@ function walk(dt: number) {
     }
   } else stumbleRisk = Math.max(0, stumbleRisk - dt)
 
+  running = w.run && moving
   const now = performance.now()
-  if (now - sentAt < 66) return
-  const msg = { t: 'move', x: +me.x.toFixed(3), z: +me.z.toFixed(3), yaw: +input.yaw.toFixed(3), run: w.run && moving, fall: stumble > 0 }
+  if (now - sentAt >= 66) report(now)
+}
+
+/** Tells the server where this person is, if anything changed. */
+function report(now: number) {
+  const msg = { t: 'move', x: +me.x.toFixed(3), z: +me.z.toFixed(3), yaw: +input.yaw.toFixed(3), run: running, fall: stumble > 0 }
   const key = JSON.stringify(msg)
   if (key === sent && now - sentAt < 1000) return
   sent = key
@@ -1343,6 +1367,8 @@ function listen(dt: number, self: PlayerState) {
 function drawHud(self: PlayerState) {
   const s = state!
   target = self.closet || self.hide || s.meeting ? undefined : findTarget()
+  // The lever only counts with the finger still on it.
+  if (offer.show(target, performance.now()) && (target!.kind !== 'alavanca' || pressing)) use(target!)
   ui.updateMeeting(s.meeting, s.players, you)
   let action = target ? verbFor(target) : ''
   if (self.closet) action = 'Bater na porta'

@@ -25,13 +25,19 @@ const walkKeys: Record<string, [number, number]> = {
   KeyA: [-1, 0], ArrowLeft: [-1, 0], KeyD: [1, 0], ArrowRight: [1, 0],
 }
 
+/** How far the thumb goes, in px, until the full walking pace. */
+const REACH = 56
+/** Running makes people trip, so the thumb has to leave the circle on purpose: how many times REACH to start, and to keep going. */
+const RUN_FROM = 1.6
+const RUN_UNTIL = 1.35
+
 export class Input {
   yaw = 0
   pitch = 0
   /** Falso quando há um painel aberto ou a partida não está rolando. */
   enabled = false
   private keys = new Set<string>()
-  private stick = { x: 0, y: 0 }
+  private stick = { x: 0, y: 0, run: false }
   private pointers = new Map<number, { role: 'move' | 'look'; x: number; y: number; ox: number; oy: number }>()
   private knob?: HTMLElement
   private base?: HTMLElement
@@ -95,8 +101,7 @@ export class Input {
   /** x para a direita e y para a frente, de -1 a 1. */
   walk(): { x: number; y: number; run: boolean } {
     if (!this.enabled) return { x: 0, y: 0, run: false }
-    let { x, y } = this.stick
-    let run = Math.hypot(x, y) > 0.92
+    let { x, y, run } = this.stick
     for (const code of this.keys) {
       const dir = walkKeys[code]
       if (dir) {
@@ -151,11 +156,11 @@ export class Input {
     if (!this.enabled) return
     if (e.pointerType === 'mouse') this.grab()
     e.preventDefault()
-    this.canvas.setPointerCapture(e.pointerId)
     const moving = [...this.pointers.values()].some((p) => p.role === 'move')
     const role = e.pointerType !== 'mouse' && e.clientX < innerWidth * 0.42 && !moving ? 'move' : 'look'
     this.pointers.set(e.pointerId, { role, x: e.clientX, y: e.clientY, ox: e.clientX, oy: e.clientY })
     if (role === 'move') this.moveStick({ x: e.clientX, y: e.clientY, dx: 0, dy: 0 })
+    hold(this.canvas, e)
   }
 
   private moved(e: PointerEvent) {
@@ -164,16 +169,17 @@ export class Input {
     if (p.role === 'look') {
       this.look(e.clientX - p.x, e.clientY - p.y, e.pointerType === 'mouse' ? 0.004 : 0.0062)
     } else {
-      const reach = 56
-      let dx = (e.clientX - p.ox) / reach
-      let dy = (e.clientY - p.oy) / reach
+      let dx = (e.clientX - p.ox) / REACH
+      let dy = (e.clientY - p.oy) / REACH
       const size = Math.hypot(dx, dy)
       if (size > 1) {
         dx /= size
         dy /= size
       }
-      this.stick = size < 0.12 ? { x: 0, y: 0 } : { x: dx, y: -dy }
-      this.moveStick({ x: p.ox, y: p.oy, dx: dx * reach, dy: dy * reach })
+      const run = size > (this.stick.run ? RUN_UNTIL : RUN_FROM)
+      this.stick = size < 0.12 ? { x: 0, y: 0, run: false } : { x: dx, y: -dy, run }
+      const shown = REACH * (run ? RUN_UNTIL : 1)
+      this.moveStick({ x: p.ox, y: p.oy, dx: dx * shown, dy: dy * shown })
     }
     p.x = e.clientX
     p.y = e.clientY
@@ -186,11 +192,21 @@ export class Input {
   }
 
   private moveStick(at: { x: number; y: number; dx: number; dy: number } | null) {
-    if (!at) this.stick = { x: 0, y: 0 }
+    if (!at) this.stick = { x: 0, y: 0, run: false }
     if (!this.base || !this.knob) return
     this.base.classList.toggle('on', !!at)
+    this.base.classList.toggle('run', this.stick.run)
     if (!at) return
     this.base.style.transform = `translate(${at.x}px, ${at.y}px)`
     this.knob.style.transform = `translate(${at.dx}px, ${at.dy}px)`
+  }
+}
+
+/** Keeps the finger on the element it came down on. A finger already gone makes the browser refuse, and the press must count anyway. */
+export function hold(on: Element, e: PointerEvent) {
+  try {
+    on.setPointerCapture(e.pointerId)
+  } catch {
+    // Too quick to hold.
   }
 }
