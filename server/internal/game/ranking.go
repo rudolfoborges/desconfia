@@ -29,6 +29,7 @@ type stats struct {
 	giggles, sips                               int // vezes em que o assassino a ouviu, e goles de sopa
 	broken, burps                               int // bandejas que derrubou, e ingredientes que o caldeirão cuspiu
 	mess                                        int // trapalhadas nos outros enigmas
+	spread                                      int // diseases passed on
 	walked                                      float64
 	right                                       bool // votou na resposta certa
 	sharp                                       bool // acusou o sabotador na reunião
@@ -98,6 +99,7 @@ var titles = []struct {
 	{"Residente do armário", func(p *player) float64 { return float64(p.caught) }},
 	{"Confidente do cuco", func(p *player) float64 { return float64(p.cuckoo) }},
 	{"Chave-mestra", func(p *player) float64 { return float64(p.freed) }},
+	{"Posto de contágio", func(p *player) float64 { return float64(p.spread) }},
 	{"Dono da quitanda", func(p *player) float64 { return float64(p.tricks) }},
 	{"Riso solto", func(p *player) float64 { return float64(p.giggles) }},
 	{"Para-raios da casa", func(p *player) float64 { return float64(p.shocks) }},

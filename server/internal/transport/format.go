@@ -398,6 +398,7 @@ type person struct {
 	Score     int     `json:"score"`
 	Crown     bool    `json:"crown,omitempty"`
 	Sheet     bool    `json:"sheet,omitempty"`
+	Ill       string  `json:"ill,omitempty"`
 }
 
 type meeting struct {
@@ -423,6 +424,7 @@ type killer struct {
 	Sniff bool    `json:"sniff"`
 	Sick  bool    `json:"sick,omitempty"`
 	Crown bool    `json:"crown,omitempty"`
+	Ill   string  `json:"ill,omitempty"`
 }
 
 // sea is the wave: side is 1 or -1, and tilting is false while the ship is only whistling.

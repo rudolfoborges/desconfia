@@ -2433,5 +2433,170 @@
     "by": "mordomo",
     "text": "Móvel não se esconde dentro de móvel.",
     "voice": "[dry] Móvel não se esconde dentro de móvel."
+  },
+  "dica-comeco-hospital": {
+    "by": "mordomo",
+    "text": "Bem-vindos ao Hospital Santa Paciência. Alguém morre à meia-noite, e o convênio já recusou.",
+    "voice": "[grandly] Bem-vindos ao Hospital Santa Paciência. [deadpan] Alguém morre à meia-noite, e o convênio já recusou."
+  },
+  "dica-reuniao@hospital": {
+    "by": "mordomo",
+    "text": "Todos à recepção! Acusem alguém. Quem errar pega uma senha.",
+    "voice": "[announcing] Todos à recepção! Acusem alguém. [deadpan] Quem errar... pega uma senha."
+  },
+  "dica-entrou-ambulance-bay": {
+    "by": "mordomo",
+    "text": "Ele chegou de ambulância. E veio dirigindo.",
+    "voice": "[whispers] Ele chegou de ambulância. [alarmed] E veio dirigindo."
+  },
+  "dica-entrou-front-door": {
+    "by": "mordomo",
+    "text": "Ele entrou pela porta da frente. E furou a fila.",
+    "voice": "[whispers] Ele entrou pela porta da frente. [annoyed] E furou a fila."
+  },
+  "dica-entrou-chute": {
+    "by": "mordomo",
+    "text": "Ele saiu do duto de roupa suja. Combina com ele.",
+    "voice": "[whispers] Ele saiu do duto de roupa suja. [deadpan] Combina com ele."
+  },
+  "dica-entrou-lift": {
+    "by": "mordomo",
+    "text": "O elevador quebrado abriu no primeiro andar. Ele esperou desde 1994.",
+    "voice": "[whispers] O elevador quebrado abriu no primeiro andar. [deadpan] Ele esperou desde mil novecentos e noventa e quatro."
+  },
+  "dica-entrou-lift-up": {
+    "by": "mordomo",
+    "text": "O elevador abriu na ala fechada. Ele apertou o botão errado.",
+    "voice": "[whispers] O elevador abriu na ala fechada. [annoyed] Ele apertou o botão errado."
+  },
+  "dica-entrou-drawer": {
+    "by": "mordomo",
+    "text": "Ele saiu de uma gaveta da câmara fria. Descansado.",
+    "voice": "[whispers] Ele saiu de uma gaveta da câmara fria. [deadpan] Descansado."
+  },
+  "dica-door-basement-despertar": {
+    "by": "mordomo",
+    "text": "O subsolo está trancado. A chave está com um paciente que dorme desde 1994.",
+    "voice": "[sighs] O subsolo está trancado. A chave está com um paciente... que dorme desde mil novecentos e noventa e quatro."
+  },
+  "dica-door-upper-velas": {
+    "by": "mordomo",
+    "text": "A ala fechada está fechada. Com esta luz, nem eu leio a placa. Acendam as velas.",
+    "voice": "[sighs] A ala fechada... está fechada. Com esta luz, nem eu leio a placa. Acendam as velas."
+  },
+  "dica-outbreak": {
+    "by": "mordomo",
+    "text": "Atenção: surto no hospital. Pega encostando, e só sara quem passa adiante. Que gentileza.",
+    "voice": "[announcing] Atenção: surto no hospital. Pega encostando, e só sara quem passa adiante. [deadpan] Que gentileza."
+  },
+  "dica-ill-sneeze": {
+    "by": "mordomo",
+    "text": "Você pegou espirro-foguete. Encoste em alguém para passar.",
+    "voice": "[deadpan] Você pegou espirro-foguete. Encoste em alguém... para passar."
+  },
+  "dica-ill-jelly": {
+    "by": "mordomo",
+    "text": "Você pegou perna de gelatina. Encoste em alguém para passar.",
+    "voice": "[deadpan] Você pegou perna de gelatina. Encoste em alguém... para passar."
+  },
+  "dica-ill-echo": {
+    "by": "mordomo",
+    "text": "Você pegou eco de papagaio. Ninguém aguenta. Encoste em alguém.",
+    "voice": "[deadpan] Você pegou eco de papagaio. [annoyed] Ninguém aguenta. Encoste em alguém."
+  },
+  "dica-ill-drowsy": {
+    "by": "mordomo",
+    "text": "Você pegou sonolência. Quando o olho fechar, balance a cabeça.",
+    "voice": "[yawns] Você pegou sonolência. Quando o olho fechar, balance a cabeça."
+  },
+  "lugar-waiting-room": {
+    "by": "mordomo",
+    "text": "Na sala de espera!",
+    "voice": "[shouts] Na sala de espera!"
+  },
+  "lugar-triage": {
+    "by": "mordomo",
+    "text": "Na triagem!",
+    "voice": "[shouts] Na triagem!"
+  },
+  "lugar-pharmacy": {
+    "by": "mordomo",
+    "text": "Na farmácia!",
+    "voice": "[shouts] Na farmácia!"
+  },
+  "lugar-xray": {
+    "by": "mordomo",
+    "text": "No raio X!",
+    "voice": "[shouts] No raio xis!"
+  },
+  "lugar-canteen": {
+    "by": "mordomo",
+    "text": "No refeitório!",
+    "voice": "[shouts] No refeitório!"
+  },
+  "lugar-ambulance": {
+    "by": "mordomo",
+    "text": "Na ambulância!",
+    "voice": "[shouts] Na ambulância!"
+  },
+  "lugar-patient-1": {
+    "by": "mordomo",
+    "text": "No quarto 1!",
+    "voice": "[shouts] No quarto um!"
+  },
+  "lugar-patient-3": {
+    "by": "mordomo",
+    "text": "No quarto 3!",
+    "voice": "[shouts] No quarto três!"
+  },
+  "lugar-patient-4": {
+    "by": "mordomo",
+    "text": "No quarto 4!",
+    "voice": "[shouts] No quarto quatro!"
+  },
+  "lugar-physio": {
+    "by": "mordomo",
+    "text": "Na fisioterapia!",
+    "voice": "[shouts] Na fisioterapia!"
+  },
+  "lugar-lift-hall": {
+    "by": "mordomo",
+    "text": "No elevador!",
+    "voice": "[shouts] No elevador!"
+  },
+  "lugar-director": {
+    "by": "mordomo",
+    "text": "Na diretoria!",
+    "voice": "[shouts] Na diretoria!"
+  },
+  "lugar-surgery": {
+    "by": "mordomo",
+    "text": "No centro cirúrgico!",
+    "voice": "[shouts] No centro cirúrgico!"
+  },
+  "lugar-scrub": {
+    "by": "mordomo",
+    "text": "Na esterilização!",
+    "voice": "[shouts] Na esterilização!"
+  },
+  "lugar-gallery": {
+    "by": "mordomo",
+    "text": "Na galeria!",
+    "voice": "[shouts] Na galeria!"
+  },
+  "lugar-archive": {
+    "by": "mordomo",
+    "text": "No arquivo morto!",
+    "voice": "[shouts] No arquivo morto!"
+  },
+  "lugar-generator": {
+    "by": "mordomo",
+    "text": "No gerador!",
+    "voice": "[shouts] No gerador!"
+  },
+  "lugar-cold-chamber": {
+    "by": "mordomo",
+    "text": "Na câmara fria!",
+    "voice": "[shouts] Na câmara fria!"
   }
 }

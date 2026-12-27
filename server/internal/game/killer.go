@@ -47,10 +47,12 @@ type killer struct {
 	fall  float64
 	gloat float64
 	sea   Queasy
+	ail   Illness
+	nap   float64 // seconds with his eyes shut, for a sneeze or for real
 	detour
 }
 
-func (k killer) blind() bool { return k.fall > 0 || k.gloat > 0 || k.sea.busy() }
+func (k killer) blind() bool { return k.fall > 0 || k.gloat > 0 || k.nap > 0 || k.sea.busy() }
 
 func (g *Game) say(kind string, count int) {
 	g.all(Event{Kind: "say", ID: fmt.Sprintf("%s-%d", kind, g.rng.IntN(count))})
@@ -126,6 +128,9 @@ func (g *Game) moveKiller(dt float64) {
 			}
 			return
 		}
+		if g.ache(dt) {
+			return
+		}
 		switch {
 		case k.listen > 0:
 			k.listen -= dt
@@ -143,7 +148,7 @@ func (g *Game) moveKiller(dt float64) {
 func (g *Game) enterKiller() {
 	k := &g.killer
 	path := k.route.Path
-	k.state, k.pos, k.next, k.fall, k.gloat, k.sea, k.detour = walking, path[0], 1, 0, 0, Queasy{}, detour{}
+	k.state, k.pos, k.next, k.fall, k.gloat, k.sea, k.ail, k.nap, k.detour = walking, path[0], 1, 0, 0, Queasy{}, Illness{}, 0, detour{}
 	k.yaw = heading(path[0], path[1])
 	k.trip = 2 + g.rng.IntN(len(path)-4)
 	k.timer = 3
@@ -165,7 +170,7 @@ func (g *Game) stepKiller(dt float64) {
 		k.timer = 6 + 3*g.rng.Float64()
 		g.mutter()
 	}
-	step := killerSpeed * dt
+	step := k.speed() * dt
 	for step > 0 {
 		if step = g.walkKiller(path[k.next], step, dt); step == 0 {
 			return
@@ -236,7 +241,7 @@ func (g *Game) look(dt float64) {
 
 func (g *Game) endPass() {
 	k := &g.killer
-	k.state, k.timer, k.fall, k.gloat, k.sea, k.detour = resting, g.cfg.PassEvery, 0, 0, Queasy{}, detour{}
+	k.state, k.timer, k.fall, k.gloat, k.sea, k.ail, k.nap, k.detour = resting, g.cfg.PassEvery, 0, 0, Queasy{}, Illness{}, 0, detour{}
 	brave := g.bravest()
 	for _, p := range g.players {
 		switch {

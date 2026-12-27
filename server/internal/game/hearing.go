@@ -127,7 +127,7 @@ func (g *Game) stepDetour(dt float64) {
 	if k.prey == 0 && k.detour.after() {
 		k.chased += dt
 	}
-	step := killerSpeed * dt
+	step := k.speed() * dt
 	for step > 0 {
 		if step = g.walkKiller(k.path[k.detour.next], step, dt); step == 0 {
 			return

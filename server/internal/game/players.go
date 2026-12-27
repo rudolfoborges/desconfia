@@ -38,6 +38,7 @@ type player struct {
 	item       string          // o que está levando de um lugar para outro, como um ingrediente
 	load       bool            // segura uma das alças do caixão
 	plays      map[string]int  // quantas vezes o aparelho dela já jogou cada enredo; nil em página antiga
+	ail        Illness         // what this person has caught, where something is going around
 	tray
 	soup
 	stats

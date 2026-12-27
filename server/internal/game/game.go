@@ -56,21 +56,22 @@ type Game struct {
 	creator string // the token of whoever created the room
 	host    int    // who can start a match, 0 with nobody here
 
-	mystery Mystery
-	file    caseFile
-	done    progress
-	lever   int // id de quem segura, 0 se ninguém
-	hands   int
-	wires   wires
-	band    band
-	stew    stew
-	toys    Toys
-	hides   []string // os esconderijos que valem neste apagão
-	peels   []Peel   // cascas de banana no chão
-	killer  killer
-	wave    Wave
-	result  End     // da última partida
-	telling float64 // seconds until the last secret of the ranking is told
+	mystery  Mystery
+	file     caseFile
+	done     progress
+	lever    int // id de quem segura, 0 se ninguém
+	hands    int
+	wires    wires
+	band     band
+	stew     stew
+	toys     Toys
+	hides    []string // os esconderijos que valem neste apagão
+	peels    []Peel   // cascas de banana no chão
+	killer   killer
+	wave     Wave
+	outbreak Outbreak
+	result   End     // da última partida
+	telling  float64 // seconds until the last secret of the ranking is told
 
 	saboteur int // 0 se não há
 	meeting  meeting
@@ -114,6 +115,7 @@ func (g *Game) start() {
 	g.killer = killer{state: resting, timer: g.cfg.FirstPass}
 	g.sheet = Sheet{}
 	g.sail()
+	g.seedOutbreak()
 	for i, p := range g.players {
 		if p.plays != nil {
 			p.plays[g.plot.ID] = min(p.plays[g.plot.ID]+1, manyPlays)
@@ -198,6 +200,7 @@ func (g *Game) Tick(dt float64) {
 	g.digest(dt)
 	g.steady(dt)
 	g.roll(dt)
+	g.spread(dt)
 	g.tickToys(dt)
 	g.moveKiller(dt)
 	g.watchPanels(dt) // depois do assassino, para quem foi preso soltar o painel na hora

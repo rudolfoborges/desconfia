@@ -155,6 +155,7 @@ func (g *Game) lock(p *player) {
 	}
 	p.pos = g.scenario.closetFronts[best]
 	g.all(Event{Kind: "caught", Who: p.id, ID: best})
+	g.shake(p)
 }
 
 func (g *Game) unlock(p *player) {

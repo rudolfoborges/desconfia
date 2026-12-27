@@ -17,6 +17,7 @@ type Scenario struct {
 	circle       Circle         // onde todos ficam na reunião do sino
 	lift         *Shaft         // nil onde não há elevador
 	sails        bool           // the floor tilts with the waves, as in wave.go
+	catches      bool           // a silly disease goes from one to another, as in outbreak.go
 	retired      []Plot         // out of the draw, but a room saved with one of them still gets to the end
 }
 
@@ -39,7 +40,7 @@ func (c Circle) seat(i, of int) Vec {
 }
 
 // Scenarios são os cenários que dá para jogar. O primeiro é o padrão.
-var Scenarios = []Scenario{mansion, hotel, cruise}
+var Scenarios = []Scenario{mansion, hotel, cruise, hospital}
 
 // FindScenario devolve o cenário pedido, ou o padrão quando ninguém escolheu.
 func FindScenario(id string) (Scenario, bool) {

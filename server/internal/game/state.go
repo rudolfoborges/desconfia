@@ -42,10 +42,11 @@ type PlayerState struct {
 	Item      string // o ingrediente que leva, ou vazio
 	Tray      bool   // leva a bandeja
 	Sway      float64
-	Load      bool // segura o caixão
-	Score     int  // only what everybody can see; the rest waits for the end
-	Crown     bool // won the last match
-	Sheet     bool // goes around under the ghost sheet
+	Load      bool   // segura o caixão
+	Score     int    // only what everybody can see; the rest waits for the end
+	Crown     bool   // won the last match
+	Sheet     bool   // goes around under the ghost sheet
+	Ill       string // the disease this person has, or empty
 }
 
 // MeetingState diz quanto falta da reunião e quem já votou, sem dizer em quem.
@@ -69,6 +70,7 @@ type KillerState struct {
 	Sniff bool // farejando um esconderijo
 	Sick  bool // running to a bucket, or bent over it
 	Crown bool // nobody deserved it in the last match
+	Ill   string
 }
 
 func (g *Game) State() State {
@@ -79,7 +81,7 @@ func (g *Game) State() State {
 	}
 	for _, p := range g.players {
 		s.Players = append(s.Players, PlayerState{p.id, p.name, p.character, p.chose, p.connected, p.pos.F, round2(p.pos.X), round2(p.pos.Z),
-			round2(p.yaw), p.run, p.fall, p.hide, p.closet, p.peel, p.taste, p.bell, p.item, p.holding, round2(p.sway), p.load, p.open(), g.crowned(p), g.covered(p)})
+			round2(p.yaw), p.run, p.fall, p.hide, p.closet, p.peel, p.taste, p.bell, p.item, p.holding, round2(p.sway), p.load, p.open(), g.crowned(p), g.covered(p), p.ail.Kind})
 	}
 	for _, c := range g.peels {
 		s.Peels = append(s.Peels, PeelState{c.Owner, c.At.F, round2(c.At.X), round2(c.At.Z)})
@@ -98,7 +100,7 @@ func (g *Game) State() State {
 	}
 	if g.phase == Playing && g.killer.state == walking {
 		k := g.killer
-		s.Killer = &KillerState{k.pos.F, round2(k.pos.X), round2(k.pos.Z), round2(k.yaw), k.fall > 0, k.blind(), k.sniff > 0 || k.sea.Left > 0 || g.sheet.Lean && k.gloat > 0, k.sea.sick(), g.crowns.Killer}
+		s.Killer = &KillerState{k.pos.F, round2(k.pos.X), round2(k.pos.Z), round2(k.yaw), k.fall > 0, k.blind(), k.sniff > 0 || k.sea.Left > 0 || g.sheet.Lean && k.gloat > 0, k.sea.sick(), g.crowns.Killer, k.ail.Kind}
 	}
 	if g.phase == Playing && g.meeting.active() {
 		m := MeetingState{Left: round2(g.meeting.left), Voted: []int{}}
