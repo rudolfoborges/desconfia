@@ -15,7 +15,10 @@ export class Sound {
   private ducked = false
   private steps?: { gain: GainNode; pan: StereoPannerNode }
   private glasses?: GainNode
+  /** Tudo desligado, até as pessoas. */
   muted = localStorage.getItem('desconfia:mudo') === '1'
+  /** Só a música desligada: as pessoas, as falas e os efeitos continuam. */
+  noMusic = localStorage.getItem('desconfia:sem-musica') === '1'
 
   /** Precisa nascer de um toque ou clique, senão o navegador bloqueia. */
   start() {
@@ -35,7 +38,7 @@ export class Sound {
     this.master.gain.value = this.muted ? 0 : 1
     this.master.connect(this.ctx.destination)
     this.music = this.ctx.createGain()
-    this.music.gain.value = 0.32
+    this.music.gain.value = this.noMusic ? 0 : 0.32
     this.music.connect(this.master)
     document.addEventListener('visibilitychange', () => {
       // Com a aba escondida, o jogo se cala; a conversa, não.
@@ -74,7 +77,7 @@ export class Sound {
 
   private level(seconds: number) {
     if (!this.ctx) return
-    const volume = document.hidden ? 0 : this.speaking || this.ducked ? 0.14 : 0.32
+    const volume = document.hidden || this.noMusic ? 0 : this.speaking || this.ducked ? 0.14 : 0.32
     this.music.gain.setTargetAtTime(volume, this.ctx.currentTime, seconds)
   }
 
@@ -82,6 +85,12 @@ export class Sound {
     this.muted = !this.muted
     localStorage.setItem('desconfia:mudo', this.muted ? '1' : '0')
     if (this.ctx) this.master.gain.setTargetAtTime(this.muted ? 0 : 1, this.ctx.currentTime, 0.05)
+  }
+
+  toggleMusic() {
+    this.noMusic = !this.noMusic
+    localStorage.setItem('desconfia:sem-musica', this.noMusic ? '1' : '0')
+    this.level(0.1)
   }
 
   /** Toca um arquivo. pan vai de -1 (esquerda) a 1 (direita). */

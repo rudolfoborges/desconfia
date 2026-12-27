@@ -465,6 +465,7 @@ O jogo roda no navegador e a API é em Go, que combina bem com muitas salas pequ
 **Voz dentro do jogo.** Está decidido que ninguém precisa instalar Discord nem outro app para conversar. Os detalhes abaixo são proposta:
 
 - Ao entrar, o jogo pede o microfone, e um botão deixa mudo a qualquer hora. Quem não liberar continua ouvindo os outros.
+- **Dá para desligar só a música e seguir ouvindo as pessoas.** Foi pedido de quem jogou. As falas do mordomo e os efeitos continuam, porque avisam do perigo. Outro botão desliga tudo. O aparelho lembra a escolha, e a sala de espera também mostra os botões.
 - A voz fica mais baixa com a distância, mas nunca some, porque o grupo precisa se chamar de um lado ao outro da casa. De dentro do armário, ela sai abafada.
 - O navegador só libera o microfone em endereço seguro (https), então a voz depende de o jogo estar no ar. Algumas redes também bloqueiam a ligação direta e pedem um servidor de apoio (TURN).
 

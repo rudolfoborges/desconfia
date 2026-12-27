@@ -93,7 +93,7 @@ const peels = new Peels()
 const hands = new OwnHands()
 const sound = new Sound()
 const voice = new Voice(sound, (to, data) => connection?.send({ t: 'signal', to, data }))
-const input = new Input(renderer.domElement, { press, release, point, drop, close: () => ui.closePanel(), pick: (n) => ui.pickPuzzle(n), mute: toggleMic, notebook: toggleNotebook, map: toggleMap, fill: () => full.enter() })
+const input = new Input(renderer.domElement, { press, release, point, drop, close: () => ui.closePanel(), pick: (n) => ui.pickPuzzle(n), mute: toggleMic, music: toggleMusic, notebook: toggleNotebook, map: toggleMap, fill: () => full.enter() })
 const ui = new Ui(document.querySelector('#ui')!, {
   create: (name, scenario) => void enter(name, '', scenario),
   join: (name, code) => void enter(name, code),
@@ -101,6 +101,7 @@ const ui = new Ui(document.querySelector('#ui')!, {
   character: (id) => connection?.send({ t: 'character', id }),
   again: () => connection?.send({ t: 'again' }),
   sound: () => sound.toggle(),
+  music: toggleMusic,
   mic: toggleMic,
   fill: () => full.enter(),
   press,
@@ -128,7 +129,7 @@ const ui = new Ui(document.querySelector('#ui')!, {
   },
   tap: () => sound.click(),
   toy: (message) => connection?.send(message as { t: string }),
-}, () => sound.muted)
+}, sound)
 input.attachStick(ui.stick, ui.knob)
 const full = new FullScreen(() => voice.status === 'asking', (on) => ui.setFull(on))
 
@@ -196,6 +197,13 @@ async function toggleMic() {
   const problem = await voice.toggle()
   if (problem) ui.toast(problem)
   ui.setMic(voice.status)
+}
+
+/** Com tudo desligado, mexer só na música não mudaria nada que se ouça. */
+function toggleMusic() {
+  if (sound.muted) return
+  sound.toggleMusic()
+  ui.paintSound()
 }
 
 // ---------- Mensagens ----------

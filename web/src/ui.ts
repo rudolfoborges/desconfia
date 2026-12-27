@@ -55,7 +55,7 @@ const welcome = 'Podem entrar. Limpem os pés.'
 function controls() {
   const rows = isTouch
     ? [['Polegar esquerdo', 'anda; até o fim, corre'], ['Polegar direito', 'olha em volta'], ['Botão grande', 'faz a ação; segure para a alavanca'], ['Largar', 'aparece quando você tem algo na mão'], ['Caderno', 'mostra as pistas e a votação'], ['Mapa', 'toque nele para ver a casa inteira']]
-    : [['W A S D', 'anda; Shift corre'], ['Mouse', 'olha em volta'], ['E ou clique', 'faz a ação; segure para a alavanca'], ['Q', 'aponta para o grupo'], ['B', 'larga o que está na mão'], ['C', 'abre o caderno de pistas e a votação'], ['1 a 4', 'mostra o que fazer em cada enigma'], ['M', 'abre o mapa da casa'], ['V', 'liga e desliga a sua voz']]
+    : [['W A S D', 'anda; Shift corre'], ['Mouse', 'olha em volta'], ['E ou clique', 'faz a ação; segure para a alavanca'], ['Q', 'aponta para o grupo'], ['B', 'larga o que está na mão'], ['C', 'abre o caderno de pistas e a votação'], ['1 a 4', 'mostra o que fazer em cada enigma'], ['M', 'abre o mapa da casa'], ['V', 'liga e desliga a sua voz'], ['N', 'liga e desliga a música']]
   const list = el('dl', 'controls')
   for (const [key, what] of rows) list.append(el('dt', '', key), el('dd', '', what))
   return list
@@ -84,6 +84,8 @@ const corners = 'M3 9V3h6v3H6v3zm12-6h6v6h-3V6h-3zM6 15v3h3v3H3v-6zm15 0v6h-6v-3
 const padlock = 'M6 10V8a6 6 0 0 1 12 0v2h2v12H4V10zm3 0h6V8a3 3 0 0 0-6 0z'
 const tick = 'M3 13l4-4 4 4L19 4l3 4-11 12z'
 const speaker = 'M2 9v6h4l6 5V4L6 9zM14.5 8a5 5 0 0 1 0 8v-2.4a3 3 0 0 0 0-3.2zM14.5 3.5a9 9 0 0 1 0 17v-2.4a6.7 6.7 0 0 0 0-12.2z'
+const note = 'M8 4l13-3v14.5a3.6 3.6 0 1 1-2.6-3.5V6.7L10.6 8.5V19A3.6 3.6 0 1 1 8 15.5z'
+const slash = 'M2.2 4.4l2-2L22 20l-2 2z'
 const arrow = 'M12 1l9 11h-5.5v11h-7V12H3z'
 
 /** As chaves do quadro de luz: cor e forma, para dar para descrever em voz alta. */
@@ -118,7 +120,10 @@ export interface UiActions {
   start(): void
   character(id: string): void
   again(): void
+  /** Liga ou desliga tudo, até as pessoas. */
   sound(): void
+  /** Liga ou desliga só a música. */
+  music(): void
   mic(): void
   /** Pede a tela cheia. */
   fill(): void
@@ -206,7 +211,8 @@ export class Ui {
   private loader?: { box: HTMLElement; bar: HTMLElement; text: HTMLElement; timer: number }
   /** O que o assassino diz por cima do convite. */
   private bubble = el('p', 'bubble', welcome)
-  private soundButtons: HTMLButtonElement[] = []
+  /** Os da partida e os da sala de espera, que é refeita a cada vez. */
+  private audioButtons: { sound: HTMLButtonElement; music: HTMLButtonElement }[] = []
   private lobbyList?: HTMLElement
   private lobbyStart?: HTMLButtonElement
   private cast?: { buttons: Map<string, HTMLButtonElement>; trait: HTMLElement }
@@ -220,7 +226,7 @@ export class Ui {
   knob = el('div', 'knob')
   panelKind: '' | 'read' | 'cofre' | 'relogio' | 'disjuntor' | 'arca' | 'caderno' | 'carta' | 'fim' | 'papel' | 'sino' | 'contagem' | 'mapa' | 'lugares' | 'gramofone' | 'piano' | Toy = ''
 
-  constructor(root: HTMLElement, private actions: UiActions, private muted: () => boolean) {
+  constructor(root: HTMLElement, private actions: UiActions, private audio: { readonly muted: boolean; readonly noMusic: boolean }) {
     this.book = new NotebookPanel({ ...this.caseActions, close: () => this.closePanel() })
     this.meeting = new MeetingBar((id) => {
       actions.tap()
@@ -251,7 +257,7 @@ export class Ui {
     for (const b of [this.act, this.pointer, this.toss]) b.addEventListener('contextmenu', (e) => e.preventDefault())
 
     const left = el('div', 'hud-left', el('div', 'top', this.clock, this.caseChip), this.chips, this.goal)
-    const right = el('div', 'hud-right', el('div', 'switches', this.micButton, this.soundButton()), el('div', 'whereabouts', this.mates, this.map.corner))
+    const right = el('div', 'hud-right', el('div', 'switches', this.micButton, ...this.audioPair('sound')), el('div', 'whereabouts', this.mates, this.map.corner))
     this.setMic('off')
     this.hud.append(this.slats, left, right, el('div', 'panic', this.count, this.shelters), this.cross, this.prompt, this.meter, this.toss, this.caption, this.meeting.box)
     if (isTouch) this.hud.append(this.stick, this.act, this.pointer)
@@ -282,19 +288,33 @@ export class Ui {
     return (this.screen.firstElementChild as HTMLElement).offsetWidth * 0.86
   }
 
-  private soundButton() {
-    const b = button('', 'sound', () => {
+  /** O botão da música e o de tudo. O `blur` impede que a barra de espaço, que é ação no jogo, mexa neles. */
+  private audioPair(look: string) {
+    const music = button('', `${look} music-switch`, () => {
+      this.actions.music()
+      music.blur()
+    })
+    const sound = button('', `${look} sound-switch`, () => {
       this.actions.sound()
       this.paintSound()
-      b.blur() // senão a barra de espaço, que é ação no jogo, mexe no som
+      sound.blur()
     })
-    this.soundButtons.push(b)
+    this.audioButtons = [...this.audioButtons.slice(0, 1), { sound, music }]
     this.paintSound()
-    return b
+    return [music, sound]
   }
 
-  private paintSound() {
-    for (const b of this.soundButtons) b.textContent = this.muted() ? 'Ligar som' : 'Desligar som'
+  paintSound() {
+    const { muted, noMusic } = this.audio
+    document.body.toggleAttribute('data-muted', muted)
+    for (const { sound, music } of this.audioButtons) {
+      sound.textContent = muted ? 'Ligar som' : 'Desligar som'
+      const text = noMusic ? 'Ligar música' : 'Desligar música'
+      music.replaceChildren(icon(note), el('span', '', text))
+      music.setAttribute('aria-label', text)
+      music.title = text
+      if (noMusic) music.firstElementChild!.append(icon(slash).firstElementChild!)
+    }
   }
 
   setMic(status: MicStatus) {
@@ -486,7 +506,7 @@ export class Ui {
       el('div', 'invite', shown, copy),
       el('div', 'pick', cast, trait),
       this.lobbyList,
-      el('div', 'go', this.lobbyStart, this.lobbyMic),
+      el('div', 'go', this.lobbyStart, this.lobbyMic, ...this.audioPair('quiet')),
       controls(),
       el('p', 'small', `Cabem até ${max} pessoas. Quanto mais gente, mais desconfiança.`)))
   }
@@ -944,7 +964,7 @@ export class Ui {
   }
 
   disc() {
-    this.discPanel = discCard(this.closeButton('Largar a manivela'), this.actions.beast, this.muted())
+    this.discPanel = discCard(this.closeButton('Largar a manivela'), this.actions.beast, this.audio.muted)
     this.openPanel('gramofone', this.discPanel.card)
   }
 

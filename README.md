@@ -50,6 +50,7 @@ Assim o jogo abre sem voz, porque o navegador só libera o microfone em `localho
 | Abrir o caderno de pistas e votar | C | Botão "Caderno" |
 | Ver o mapa da casa inteira | M | Tocar no mapa do canto |
 | Ligar e desligar o microfone | V | Botão no alto da tela |
+| Ligar e desligar só a música | N | Botão da nota, no alto da tela |
 | Fechar um painel ou soltar o mouse | Esc | Botão do painel |
 | Voltar à tela cheia | F | Botão no canto da tela |
 

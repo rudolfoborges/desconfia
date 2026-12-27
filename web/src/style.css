@@ -183,6 +183,13 @@ input::placeholder { color: #6b5a62; }
 .hud-right { position: absolute; top: max(10px, env(safe-area-inset-top)); right: var(--edge); display: grid; justify-items: end; gap: 6px; }
 .sound { font-size: 14px; padding: 6px 14px; background: rgb(29 20 38 / 0.7); }
 .switches { display: flex; gap: 6px; }
+.music-switch { display: flex; align-items: center; justify-content: center; gap: 8px; }
+.music-switch svg { width: 18px; height: 18px; flex: none; fill: currentColor; }
+.music-switch path + path { stroke: var(--night); stroke-width: 2.5; paint-order: stroke; }
+.go .music-switch { min-width: 46px; padding-inline: 10px; }
+.go .music-switch span { display: none; }
+/* Com tudo desligado, sobra só o botão que traz o som de volta. Na sala de espera, ele só aparece nessa hora. */
+[data-muted] .music-switch, body:not([data-muted]) .go .sound-switch { display: none; }
 .fill { position: absolute; top: max(10px, env(safe-area-inset-top)); right: var(--edge); display: none; align-items: center; justify-content: center; gap: 8px; width: var(--fill); padding: 6px; background: rgb(29 20 38 / 0.7); }
 .fill svg { width: 20px; height: 20px; fill: currentColor; }
 [data-windowed] .fill { display: flex; }
@@ -212,7 +219,7 @@ input::placeholder { color: #6b5a62; }
 .legend .hidden::before { opacity: 0.5; clip-path: polygon(50% 0, 100% 40%, 78% 100%, 18% 92%, 0 34%); }
 .legend .shut::before { height: 5px; background: var(--mustard); }
 .legend .killer::before { background: #ff5a3c; opacity: 0.75; clip-path: polygon(50% 100%, 0 20%, 25% 4%, 50% 0, 75% 4%, 100% 20%); }
-.go { display: flex; flex-wrap: wrap; gap: 8px; }
+.go { display: flex; flex-wrap: wrap; gap: 8px; margin-right: -50px; }
 .go .quiet { min-height: 52px; }
 .mates li { justify-content: flex-end; font-size: 15px; text-shadow: 0 1px 3px var(--night), 0 0 8px var(--night); }
 .mates small { color: var(--mustard); }
@@ -537,6 +544,11 @@ kbd { font: 700 15px/1 var(--body); padding: 7px 10px; background: var(--mustard
   .bubble { left: calc(38% + var(--peek) * 0.42); bottom: calc(100% + 14px); max-width: calc(58% - var(--peek) * 0.36); padding: 9px 12px 11px 22px; font-size: clamp(16px, 4.6vw, 24px); }
   .title { font-size: min(15vw, 80px); }
   .lobby { width: 100%; padding-right: 20px; background: rgb(29 20 38 / 0.86); }
+  .go { margin-right: 0; }
+  /* Em pé, os botões ocupam a linha de cima inteira. */
+  .hud-left { top: calc(max(10px, env(safe-area-inset-top)) + 52px); }
+  .switches .music-switch { min-width: 46px; padding-inline: 10px; }
+  .music-switch span { display: none; }
   .safe, .dial, .wires, .chest, .letter, .atlas, .seats, .disc, .piano, .toy { flex-direction: column; }
   .card .toy .crib, .toy.wide .crib { width: 100%; }
   .album { grid-template-columns: repeat(4, minmax(0, 1fr)); }
@@ -555,8 +567,11 @@ kbd { font: 700 15px/1 var(--body); padding: 7px 10px; background: var(--mustard
 }
 @media (orientation: landscape) and (max-height: 430px) {
   .lobby { gap: 8px; width: 400px; padding-right: 40px; }
-  .go { flex-wrap: nowrap; }
+  .go { flex-wrap: nowrap; margin-right: 0; }
+  .music-switch { min-width: 46px; padding-inline: 10px; }
+  .music-switch span { display: none; }
   .go button { min-height: 46px; padding: 8px 14px; font-size: 15px; white-space: nowrap; }
+  [data-muted] .go button { padding-inline: 9px; }
   .chip { padding: 3px 9px; }
   .goal { font-size: 14px; }
   /* Os nomes vão para o lado do mapa, porque embaixo ficam os botões. */
@@ -577,7 +592,7 @@ kbd { font: 700 15px/1 var(--body); padding: 7px 10px; background: var(--mustard
   .shelters b { font-size: 16px; }
   .shelters small { font-size: 13px; }
   /* Na tela pequena, o botão dá lugar ao contador do apagão e aos painéis. */
-  [data-counting] .fill, #ui:has(.overlay.on) .fill { display: none; }
+  [data-counting] .fill, [data-counting] .music-switch, #ui:has(.overlay.on) .fill { display: none; }
   [data-counting] .switches { margin-right: 0; }
   [data-counting] .alert { top: 44%; }
   .hunted ~ .feed, [data-counting] .feed { top: calc(44% + 40px); width: max-content; max-width: 60vw; }
