@@ -70,6 +70,15 @@ export class Killer {
     this.nap = NAP
   }
 
+  /** Something else on top of the hat, in the place of the crown. */
+  disguise(o: THREE.Group) {
+    this.crown.removeFromParent()
+    this.crown = o
+    this.crown.scale.setScalar(1.25)
+    this.crowned = true
+    this.body.add(o)
+  }
+
   get visible() {
     return this.body.visible
   }

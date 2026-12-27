@@ -2,6 +2,7 @@ import * as THREE from 'three'
 import { bake } from './bake'
 import { ball, box, color, paint, part, tube } from './models'
 import { peelModel } from './pranks'
+import { lettering } from './props'
 import { camera } from './stage'
 
 // O que se leva nas mãos: a casca de banana, os ingredientes da sopa e a bandeja de taças do brinde.
@@ -307,9 +308,22 @@ export interface Load {
   sway?: number
   /** Segura uma ponta do que se leva em dupla. */
   load?: boolean
+  /** The number of the suspect, for the photo of the police. */
+  slate?: number
 }
 
 export const emptyHands: Load = { peel: false }
+
+/** The slate that a suspect holds, with the number to the front. */
+function slate(n: number) {
+  const g = new THREE.Group()
+  g.add(part(box(0.4, 0.29, 0.03), paint(color.woodLight, 0.1), [0, 0, 0]))
+  const face = lettering(String(n), 0.34, 0.23, { back: '#241a2c', front: '#f1e6cf' })
+  face.position.z = -0.017
+  face.rotation.y = Math.PI
+  g.add(face)
+  return g
+}
 
 /** As mãos de alguém: guarda os modelos e mostra só o que a pessoa leva. */
 export class Hands {
@@ -318,6 +332,8 @@ export class Hands {
   private tray?: Tray
   private item?: THREE.Group
   private itemId = ''
+  private slate?: THREE.Group
+  private number = 0
 
   constructor() {
     this.root.add(this.peel)
@@ -331,6 +347,13 @@ export class Hands {
       this.item?.removeFromParent()
       this.item = this.itemId ? itemModel(this.itemId) : undefined
       if (this.item) this.root.add(this.item)
+    }
+    if ((load.slate ?? 0) !== this.number) {
+      this.number = load.slate ?? 0
+      this.slate?.removeFromParent()
+      this.slate?.children.forEach((c) => (c as THREE.Mesh).geometry.dispose())
+      this.slate = this.number ? slate(this.number) : undefined
+      if (this.slate) this.root.add(this.slate)
     }
     if (load.tray && this.tray?.serving !== menu.serving) {
       this.tray?.root.removeFromParent()

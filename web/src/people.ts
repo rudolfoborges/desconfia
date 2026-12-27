@@ -120,6 +120,11 @@ export class People {
     })
   }
 
+  /** For each seat of the lobby, if somebody is in it. */
+  get present() {
+    return [...this.mates.values()].map(({ state: p }) => p.on && !p.reading)
+  }
+
   /** Everybody who is drawn, to cast a shadow. */
   get bodies() {
     return [...[...this.mates.values()].map((m) => m.doll.root), this.ghost.root]
@@ -138,15 +143,17 @@ export class People {
   draw(dt: number, phase: State['phase'], you: number, seats: Scenery['lobby']['seats'], sees: (f: number) => boolean, plan?: Plan, look?: Scenery) {
     let i = 0
     let veiled = false
+    const line = seats.slice(0, this.mates.size).map(([x]) => x).sort((a, b) => b - a) // from the left of the screen
     this.float(dt, you, sees)
     for (const [id, mate] of this.mates) {
       const p = mate.state
       if (mate.doll instanceof Guest) mate.doll.crowned(!!p.crown && (this.coronation || phase !== 'over'))
       if (phase !== 'playing') {
         // Fora da partida, todo mundo se reúne no hall; no fim, dança.
-        if (mate.doll instanceof Guest) mate.doll.dress(emptyHands, '', phase === 'over' && p.bell)
         const [x, z] = seats[i++ % seats.length]
-        const moved = towards(mate.doll.root, x, z, -0.35, dt)
+        // In the lobby, everybody is a suspect.
+        if (mate.doll instanceof Guest) mate.doll.dress(phase === 'lobby' ? { peel: false, slate: line.indexOf(x) + 1 } : emptyHands, '', phase === 'over' && p.bell)
+        const moved = towards(mate.doll.root, x, z, phase === 'lobby' ? 0 : -0.35, dt)
         mate.lift.position.y = 0
         mate.lift.visible = p.on && !!p.reading === (phase === 'over') // some are still at the party, and some have left
         mate.tag.scale.set(1.5, 0.28, 1)

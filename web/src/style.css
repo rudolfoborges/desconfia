@@ -917,13 +917,13 @@ kbd { font: 700 15px/1 var(--body); padding: 7px 10px; background: var(--mustard
   .alert { transition: none; }
 }
 
-/* The curtain of the theater. How long it takes to fall is also in curtain.ts. */
-.curtain { position: absolute; inset: 0; z-index: 2; display: grid; place-items: center; padding: 24px; overflow: hidden; visibility: hidden; pointer-events: none; transition: visibility 0s 0.42s; }
-.curtain.on { visibility: visible; pointer-events: auto; transition: none; }
-.curtain i { position: absolute; inset-block: -2%; width: 51%; background: repeating-linear-gradient(90deg, #5d1529 0 14px, #8e2740 30px, #a83350 38px, #74203a 54px, #5d1529 64px); transition: transform 0.42s cubic-bezier(0.5, 0, 0.3, 1); }
-.curtain i:first-child { left: 0; transform: translateX(-101%); }
-.curtain i:nth-child(2) { right: 0; transform: translateX(101%); }
-.curtain.on i { transform: none; }
-.curtain p { position: relative; max-width: 15em; padding: 12px 26px 14px; background: var(--bone); color: var(--ink); clip-path: var(--facet); font: 400 clamp(24px, 6.4vh, 40px)/1.05 var(--display); text-align: center; text-wrap: balance; opacity: 0; transition: opacity 0.12s; }
-.curtain.on p { opacity: 1; transition: opacity 0.2s 0.3s; }
-@media (prefers-reduced-motion: reduce) { .curtain i { transition: none; } }
+/* The folder of the case, that comes up from under the screen. How long it takes is also in casefile.ts. */
+.casefile { position: absolute; inset: 0; z-index: 3; display: grid; place-items: center; padding: 24px; overflow: hidden; visibility: hidden; pointer-events: none; transform: translateY(102%); transition: transform 0.42s cubic-bezier(0.5, 0, 0.3, 1), visibility 0s 0.42s; }
+.casefile.on { visibility: visible; pointer-events: auto; transform: none; transition: transform 0.42s cubic-bezier(0.5, 0, 0.3, 1); }
+.casefile::before { content: ''; position: absolute; inset: 0; background: #a97b3a; }
+.casefile i { position: absolute; inset: 0; background: linear-gradient(#e0b563, #c99746); clip-path: polygon(0 7%, 5% 7%, 7.5% 2%, 31% 2%, 33.5% 7%, 100% 7%, 100% 100%, 0 100%); }
+.casefile .page { position: relative; display: grid; justify-items: center; gap: 14px; max-width: min(34em, 86%); padding: 30px 40px 26px; background: var(--bone); color: var(--ink); clip-path: var(--facet); rotate: -1.6deg; }
+.casefile p { margin: 0; max-width: 15em; font: 400 clamp(24px, 6.4vh, 40px)/1.05 var(--display); text-align: center; text-wrap: balance; }
+.casefile b { padding: 3px 14px 5px; border: 3px solid var(--wine); color: var(--wine); font: 400 clamp(17px, 4.2vh, 25px)/1.1 var(--display); rotate: 5deg; opacity: 0; scale: 1.7; transition: opacity 0.1s, scale 0.1s; }
+.casefile.on b { opacity: 0.85; scale: 1; transition: opacity 0.12s 0.62s, scale 0.16s 0.62s cubic-bezier(0.3, 0, 0.6, 1); }
+@media (prefers-reduced-motion: reduce) { .casefile, .casefile.on, .casefile b, .casefile.on b { transition: none; } }

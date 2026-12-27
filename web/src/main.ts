@@ -7,7 +7,7 @@ import { loadAll } from './assets'
 import { Sound } from './audio'
 import { colors, contents } from './bags'
 import { emptyHands, menu, OwnHands } from './carried'
-import { Curtain } from './curtain'
+import { CaseFile } from './casefile'
 import { Foyer } from './foyer'
 import { FullScreen } from './fullscreen'
 import { Germs, type Host } from './germ'
@@ -193,8 +193,8 @@ const ui = new Ui(document.querySelector('#ui')!, {
   toy: (message) => connection?.send(message as { t: string }),
 }, sound)
 input.attachStick(ui.stick, ui.knob)
-const curtain = new Curtain()
-document.querySelector('#ui')!.append(curtain.box)
+const folder = new CaseFile()
+document.querySelector('#ui')!.append(folder.box)
 const full = new FullScreen(() => voice.status === 'asking', (on) => ui.setFull(on))
 
 document.body.toggleAttribute('data-by-icon', full.byIcon)
@@ -298,19 +298,19 @@ function receive(m: Incoming) {
   else handle(m)
 }
 
-/** Puts up another house behind the curtain, and only then goes on with what the server says. Whoever comes back to a match is in a hurry. */
+/** Puts up another house behind the folder of the case, and only then goes on with what the server says. Whoever comes back to a match is in a hurry. */
 async function raise(id: string, house: House, plot: Plot, hurry: boolean, then: () => void) {
   queue = []
-  await curtain.close()
+  await folder.close()
   try {
     build(id, house, plot)
-    if (!hurry) await curtain.joke()
+    if (!hurry) await folder.joke()
     then()
   } finally {
     const waiting = queue
     queue = undefined
     for (const m of waiting) receive(m)
-    if (!queue) curtain.open()
+    if (!queue) folder.open()
   }
 }
 
@@ -586,7 +586,7 @@ function playLobby() {
   sound.playMusic(sceneries[venues.pick]?.music ?? 'musica-casa')
 }
 
-// The posters answer to a touch too.
+// The photos on the board answer to a touch too.
 renderer.domElement.addEventListener('click', (e) => {
   if (state?.phase !== 'lobby' || !foyer) return
   const { left, top, width, height } = renderer.domElement.getBoundingClientRect()
@@ -2222,7 +2222,7 @@ const meter = import.meta.env.MODE !== 'publicado' && new URLSearchParams(locati
 function drawLobby(dt: number) {
   swell.update(dt)
   ailment.update(dt, '', input, true)
-  foyer!.update(dt, venues.pick)
+  if (foyer!.update(dt, venues.pick, people.present)) sound.play('foto', 0.35)
   placeCamera(dt)
   people.draw(dt, 'lobby', you, foyer!.stand.seats, () => true)
   pointers.draw(dt)

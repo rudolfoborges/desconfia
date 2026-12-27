@@ -171,7 +171,8 @@ export class Guest {
       let x = loose * (1 - panic) + (0.1 + wave * 0.35) * panic
       let z = (0.52 - Math.abs(hop) * 0.5) * (1 - panic) + (2.05 + wave * 0.35) * panic
       let bend = 0.18 + Math.max(0, -drag) * 0.3 + Math.abs(swing) * 0.5 + hop * 0.5 + Math.sin(clock * 13 + lag * 7 - 1.1) * 0.15 * panic
-      if (this.load.tray || this.load.load) [x, z, bend] = [0.75 + hop * 0.1, 0.12, 0.85]
+      if (this.load.slate) [x, z, bend] = [0.32 + hop * 0.1, 0.2, 1.25]
+      else if (this.load.tray || this.load.load) [x, z, bend] = [0.75 + hop * 0.1, 0.12, 0.85]
       else if (side === 'R' && this.pointing > 0) [x, z, bend] = [1.35, 0.45, 0.05]
       else if (side === 'R' && this.load.item && this.load.item !== PEG) [x, z, bend] = [0.8 + hop * 0.2, 0.2, 0.7]
       rig.turn(`${side}_Upperarm`, x * up + tip * 2.7, 0, out * (z * up - tip * 0.25) + sway * 0.5)
@@ -201,7 +202,7 @@ export class Guest {
     const { load, rig } = this
     const { root } = this.hands
     this.hands.show(dt, load)
-    if (!load.peel && !load.item && !load.tray) return
+    if (!load.peel && !load.item && !load.tray && !load.slate) return
     if (load.item === PEG) {
       const size = 1 + this.big.value * 1.25
       rig.bone('Head')?.getWorldPosition(this.grip)
@@ -212,11 +213,17 @@ export class Guest {
       return
     }
     rig.bone('R_Hand')?.getWorldPosition(this.grip)
-    if (load.tray) {
+    if (load.tray || load.slate) {
       rig.bone('L_Hand')?.getWorldPosition(this.other)
       this.grip.add(this.other).multiplyScalar(0.5)
     }
     root.position.copy(this.root.worldToLocal(this.grip))
+    if (load.slate) {
+      root.position.z -= 0.07
+      root.rotation.set(0.12, 0, sway * 0.5)
+      root.scale.setScalar(1)
+      return
+    }
     root.position.y += load.tray ? 0.05 : load.item ? -0.05 : -0.12
     if (load.tray) root.position.z -= 0.12
     root.rotation.set(load.tray ? 0 : sway * 0.6, load.item ? Math.PI : 0, load.tray ? 0 : drag)

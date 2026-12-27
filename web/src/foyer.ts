@@ -5,201 +5,337 @@ import { Killer } from './killer'
 import { ball, box, color, paint, part, tube } from './models'
 import { lettering } from './props'
 import type { Scenery } from './scenarios'
+import { camera } from './stage'
 import { surface, tiledBox } from './surfaces'
 import { venues } from './venues'
 
-// The lobby: a small old theater, with a poster of each place and the killer selling the tickets.
+// The lobby: the police station, where the whole group is a suspect. The places are the photos of the case,
+// and the photographer of the police is very badly disguised.
 // The camera looks to +z, so the left of the screen is on +x.
 
 const WALL = 5.2 // where the back wall is
-const [WIDE, TALL] = [1.16, 1.62] // of a poster
-const STEP = 1.42 // from one poster to the next
-const TOP = 5
+const TOP = 5.5
+const [WIDE, TALL] = [0.96, 1.18] // of a photo
+const STEP = 1.09 // from one photo to the next
+const HANG = 3.62 // how high the pins are
+const SPACE = 0.66 // from one suspect to the next
+const calm = matchMedia('(prefers-reduced-motion: reduce)').matches
 
-interface Poster {
+interface Photo {
+  /** Hangs from the pin, that is at its origin. */
   g: THREE.Group
   paper: THREE.MeshLambertMaterial
-  /** Two sets, that take turns. */
-  bulbs: [THREE.MeshLambertMaterial, THREE.MeshLambertMaterial]
+  x: number
+  tilt: number
   /** How much it stands out, from 0 to 1. */
   glow: number
 }
 
-/** Breaks a sentence in lines that fit. */
-function fold(p: CanvasRenderingContext2D, text: string, width: number) {
-  const lines = ['']
-  for (const word of text.split(' ')) {
-    const longer = `${lines.at(-1)} ${word}`.trim()
-    if (p.measureText(longer).width <= width) lines[lines.length - 1] = longer
-    else lines.push(word)
-  }
-  return lines
-}
-
-function print(id: string) {
-  const { name, pitch } = venues[id]
+function canvas(w: number, h: number, draw: (p: CanvasRenderingContext2D) => void) {
   const c = document.createElement('canvas')
-  c.width = 384
-  c.height = Math.round((384 * TALL) / WIDE)
-  const p = c.getContext('2d')!
-  p.fillStyle = '#f1e6cf'
-  p.fillRect(0, 0, c.width, c.height)
-  p.drawImage(image(`capa-${id}`), 14, 14, 356, 356)
-  p.textAlign = 'center'
-  p.fillStyle = '#8e2740'
-  p.font = '400 78px Rakkas, serif'
-  p.fillText(name, 192, 434, 356)
-  p.fillStyle = '#2a1a2e'
-  p.font = '600 25px "Bricolage Grotesque Variable", sans-serif'
-  fold(p, pitch, 340).forEach((line, i) => p.fillText(line, 192, 472 + i * 29))
+  c.width = w
+  c.height = h
+  draw(c.getContext('2d')!)
   const map = new THREE.CanvasTexture(c)
   map.colorSpace = THREE.SRGBColorSpace
   map.anisotropy = 4
-  return new THREE.MeshLambertMaterial({ map, emissive: 0xffffff, emissiveMap: map, emissiveIntensity: 0.1 })
+  return map
 }
 
-const bulb = () => new THREE.MeshLambertMaterial({ color: 0x8a7040, emissive: 0xffc765, emissiveIntensity: 0.2, flatShading: true })
+const sheet = (map: THREE.Texture, glow: number) => new THREE.MeshLambertMaterial({ map, emissive: 0xffffff, emissiveMap: map, emissiveIntensity: glow })
 
-/** Bulbs all around a rectangle, one of each set at a time. */
-function ring(g: THREE.Group, w: number, h: number, z: number, gap: number, sets: THREE.Material[]) {
-  const [nx, ny] = [Math.round(w / gap), Math.round(h / gap)]
-  let n = 0
-  const put = (x: number, y: number) => g.add(part(ball(0.036, 0), sets[n++ % sets.length], [x, y, z]))
-  for (let i = 0; i < nx; i++) put(-w / 2 + (i * w) / nx, h / 2)
-  for (let i = 0; i < ny; i++) put(w / 2, h / 2 - (i * h) / ny)
-  for (let i = 0; i < nx; i++) put(w / 2 - (i * w) / nx, -h / 2)
-  for (let i = 0; i < ny; i++) put(-w / 2, -h / 2 + (i * h) / ny)
+/** A photo of the place, with the name written under it. */
+const develop = (id: string) => sheet(canvas(320, 393, (p) => {
+  p.fillStyle = '#f4ecda'
+  p.fillRect(0, 0, 320, 393)
+  p.drawImage(image(`capa-${id}`), 15, 15, 290, 290)
+  p.textAlign = 'center'
+  p.fillStyle = '#2a1a2e'
+  p.font = '400 74px Rakkas, serif'
+  p.fillText(venues[id].name, 160, 368, 290)
+}), 0.1)
+
+const cork = () => new THREE.MeshLambertMaterial({ map: canvas(256, 128, (p) => {
+  p.fillStyle = '#a9743c'
+  p.fillRect(0, 0, 256, 128)
+  for (let i = 0; i < 900; i++) {
+    p.fillStyle = ['#8d5c2c', '#c08a4c', '#7a4d26'][i % 3]
+    p.fillRect((i * 97.3) % 256, (i * 41.7 + (i % 7) * 13) % 128, 1 + (i % 3), 1 + (i % 2))
+  }
+}) })
+
+/** Wanted: the one who is standing right in front of it. */
+const wanted = () => sheet(canvas(256, 340, (p) => {
+  const shape = (tint: string, ...at: number[]) => {
+    p.fillStyle = tint
+    p.beginPath()
+    for (let i = 0; i < at.length; i += 2) p.lineTo(at[i], at[i + 1])
+    p.fill()
+  }
+  shape('#e6d3a6', 0, 0, 256, 0, 256, 340, 0, 340)
+  shape('#c9b183', 28, 74, 228, 74, 228, 264, 28, 264)
+  shape('#2c4a35', 60, 264, 92, 214, 164, 214, 196, 264)
+  shape('#f1e6cf', 92, 134, 164, 134, 160, 184, 132, 246, 124, 246, 96, 184)
+  shape('#1b1220', 100, 158, 120, 154, 120, 178, 104, 180)
+  shape('#1b1220', 156, 158, 136, 154, 136, 178, 152, 180)
+  shape('#3f5a37', 42, 146, 214, 146, 178, 128, 164, 88, 126, 80, 94, 92, 80, 128)
+  p.textAlign = 'center'
+  p.fillStyle = '#8e2740'
+  p.font = '400 56px Rakkas, serif'
+  p.fillText('PROCURADO', 128, 56, 226)
+  p.fillStyle = '#2a1a2e'
+  p.font = '400 34px Rakkas, serif'
+  p.fillText('ninguém sabe', 128, 298, 220)
+  p.fillText('quem é', 128, 328, 220)
+}), 0.12)
+
+/** Somebody standing in the light, on the wall. */
+const outline = () => new THREE.MeshBasicMaterial({ transparent: true, depthWrite: false, color: 0x1a0d1c, alphaMap: canvas(64, 160, (p) => {
+  p.fillStyle = '#000'
+  p.fillRect(0, 0, 64, 160)
+  p.filter = 'blur(2px)'
+  p.fillStyle = '#fff'
+  p.beginPath()
+  p.ellipse(32, 32, 19, 24, 0, 0, 7)
+  p.ellipse(32, 92, 23, 38, 0, 0, 7)
+  p.rect(16, 100, 12, 60)
+  p.rect(36, 100, 12, 60)
+  p.fill()
+}) })
+
+/** The cap of the police, that is much smaller than the hat under it. The front looks to -z. */
+function cap() {
+  const g = new THREE.Group()
+  const blue = paint(0x2b3f8f, 0.12)
+  g.add(part(tube(0.12, 0.115, 0.06, 10), paint(0x18214f, 0.1), [0, 0.03, 0]), part(tube(0.175, 0.125, 0.075, 10), blue, [0, 0.095, 0.01]), part(tube(0.13, 0.175, 0.03, 10), blue, [0, 0.147, 0.01]))
+  g.add(part(tube(0.12, 0.12, 0.014, 10), paint(0x120d1c), [0, 0.012, -0.055], [-0.2, 0, 0]), part(tube(0.036, 0.036, 0.02, 5), paint(color.mustard, 0.5), [0, 0.1, -0.145], [Math.PI / 2 - 0.4, 0, 0]))
+  return g
 }
 
 export class Foyer {
   readonly root = new THREE.Group()
-  /** From where it is seen, and where the group waits. */
+  /** From where it is seen, and where the group stands against the wall. */
   readonly stand: Scenery['lobby'] = {
-    camera: [-0.42, 2.6, 0],
-    look: [-0.42, 1.8, WALL],
-    seats: [[0.15, 3.1], [-0.53, 3.3], [0.84, 3.35], [-1.2, 3.1], [1.5, 3.15], [-1.88, 3.4]],
+    camera: [-0.22, 1.96, 0.62],
+    look: [-0.22, 1.96, WALL],
+    seats: [-0.5, 0.5, -1.5, 1.5, -2.5, 2.5].map((n) => [n * SPACE, 4.32]),
   }
-  private posters = new Map<string, Poster>()
-  private sign: [THREE.MeshLambertMaterial, THREE.MeshLambertMaterial] = [bulb(), bulb()]
-  private seller = new Killer()
+  private photos = new Map<string, Photo>()
+  private shades: THREE.Mesh<THREE.PlaneGeometry, THREE.MeshBasicMaterial>[] = []
+  private reading = new THREE.Group()
+  private pool: THREE.Mesh<THREE.PlaneGeometry, THREE.MeshBasicMaterial>
+  private ceiling = new THREE.Group()
+  private cop = new Killer()
+  private bulb = new THREE.MeshLambertMaterial({ color: 0xfff2d0, emissive: 0xfff2d0, emissiveIntensity: 0.4 })
   private time = 0
+  /** Until the next photo of the group, in seconds, and what is left of the flash of the last one, from 1 to 0. */
+  private wait = 5
+  private flash = 0
+  private pick = ''
+  private chosen = false
 
   constructor() {
     const still = new THREE.Group()
     this.room(still)
-    this.booth(still)
-    this.marquee(still)
+    this.board(still)
+    this.tripod(still)
     bake(still)
     this.root.add(still)
-    Object.keys(venues).forEach((id, i, all) => this.hang(id, ((all.length - 1) / 2 - i) * STEP))
+    this.pool = part(new THREE.PlaneGeometry(1.9, 1.9), new THREE.MeshBasicMaterial({ color: 0xffc765, transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, map: canvas(64, 64, (p) => {
+      const light = p.createRadialGradient(32, 32, 4, 32, 32, 32)
+      light.addColorStop(0, '#fff')
+      light.addColorStop(1, '#000')
+      p.fillStyle = light
+      p.fillRect(0, 0, 64, 64)
+    }) }), [0, HANG - TALL / 2, WALL - 0.075], [0, Math.PI, 0]) as typeof this.pool
+    this.root.add(this.pool)
+    Object.keys(venues).forEach((id, i, all) => this.hang(id, ((all.length - 1) / 2 - i) * STEP, [0.045, -0.03, 0.02, -0.05][i % 4]))
+    this.lamps()
+    this.suspects()
     // As many lights as a house has, or everything that is in both would have to be prepared again.
-    for (const [x, z, power] of [[1.6, 2.6, 17], [-2, 3, 15]]) {
-      const light = new THREE.PointLight(0xffdcb0, power, 15, 1.5)
-      light.position.set(x, 3.5, z)
-      this.root.add(light)
-    }
-    this.root.add(new THREE.HemisphereLight(0xb9a6e6, 0x6b4a63, 1.5))
+    const main = new THREE.PointLight(0xffdca6, 24, 15, 1.5)
+    main.position.set(0, -1.1, -1.5)
+    this.ceiling.add(main)
+    const side = new THREE.PointLight(0x9d8cff, 6, 12, 1.5)
+    side.position.set(-3.4, 2.6, 1.6)
+    this.root.add(side, new THREE.HemisphereLight(0xa08fd6, 0x4a3048, 1.15))
   }
 
   private room(g: THREE.Group) {
-    g.add(part(tiledBox(14, 0.1, 12, 2), surface('piso'), [0, -0.05, 1]))
-    g.add(part(tiledBox(5.4, 0.03, 9, 1.6), surface('carpete', { tint: 0xd98a94 }), [0, 0.015, 1.6]))
-    g.add(part(tiledBox(14, TOP, 0.2, 2.2), surface('papel-hall'), [0, TOP / 2, WALL + 0.1]))
-    for (const s of [-1, 1]) g.add(part(tiledBox(0.2, TOP, 12, 2.2), surface('papel-hall'), [s * 6, TOP / 2, 0]))
-    g.add(part(box(14, 0.1, 12), paint(0x2a1c33), [0, TOP + 0.05, 1]))
-    g.add(part(box(14, 0.95, 0.1), paint(color.wood), [0, 0.475, WALL - 0.05]), part(box(14, 0.07, 0.17), paint(color.woodLight), [0, 0.98, WALL - 0.07]))
-    for (let x = -5.6; x <= 5.6; x += 0.8) g.add(part(box(0.62, 0.62, 0.04), paint(color.woodDark), [x, 0.48, WALL - 0.12]))
-    // The rope that keeps the queue in order. There is no queue.
-    const posts = [2.75, 1.9, 1.05]
-    for (const x of posts) {
-      g.add(part(tube(0.025, 0.03, 0.86, 7), paint(color.mustard, 0.12), [x, 0.43, 4.35]), part(tube(0.13, 0.16, 0.05, 9), paint(color.mustard, 0.12), [x, 0.03, 4.35]), part(ball(0.055), paint(color.mustard, 0.12), [x, 0.9, 4.35]))
+    g.add(part(tiledBox(14, 0.1, 9, 2), surface('piso-azulejo', { tint: 0x94809a }), [0, -0.05, 2]))
+    g.add(part(box(14, TOP, 0.2), paint(0x1d3831), [0, TOP / 2, WALL + 0.1]))
+    for (const s of [-1, 1]) g.add(part(box(0.2, TOP, 9), paint(0x1d3a33), [s * 5.6, TOP / 2, 2]))
+    g.add(part(box(14, 0.1, 9), paint(0x1a1222), [0, TOP + 0.05, 2]))
+    // Some of the stones do not have the color of the others.
+    for (let i = 0; i < 16; i++) g.add(part(box(0.5 + (i % 3) * 0.16, 0.24, 0.02), paint(i % 2 ? 0x23443a : 0x182f2a), [5 - ((i * 2.37) % 10), 2.7 + ((i * 0.83) % 2), WALL - 0.005]))
+    g.add(part(box(14, 1.1, 0.06), paint(0x33203f), [0, 0.55, WALL - 0.03]), part(box(14, 0.08, 0.13), paint(0x4c2f4d), [0, 1.13, WALL - 0.05]))
+    for (let x = -5.4; x <= 5.4; x += 0.9) g.add(part(box(0.03, 1.05, 0.02), paint(0x241530), [x, 0.53, WALL - 0.065]))
+    // How tall everybody is. The taller, the guiltier.
+    const [w, h] = [4.7, 2.34]
+    g.add(part(box(w + 0.1, h + 0.05, 0.05), paint(0x6d4d43), [0, h / 2, WALL - 0.085]), part(box(w, h, 0.05), paint(0xdcc79f, 0.05), [0, h / 2, WALL - 0.1]))
+    for (let i = 0; i < 9; i++) g.add(part(box(i % 2 ? w - 1.24 : w - 0.1, i % 2 ? 0.014 : 0.026, 0.01), paint(0x5a4258), [i % 2 ? 0.52 : 0, 0.5 + i * 0.2, WALL - 0.127]))
+    for (const [text, y] of [['inocente', 1.02], ['estranho', 1.42], ['suspeito', 1.82], ['culpado', 2.22]] as const) {
+      const label = lettering(text, 0.64, 0.22, { back: '#dcc79f', front: '#6e1a32' })
+      label.position.set(-w / 2 + 0.36, y, WALL - 0.13)
+      label.rotation.y = Math.PI
+      g.add(label)
     }
-    for (const i of [0, 1]) {
-      const sag = new THREE.CatmullRomCurve3([0, 0.25, 0.5, 0.75, 1].map((t) => new THREE.Vector3(posts[i] + (posts[i + 1] - posts[i]) * t, 0.8 - Math.sin(t * Math.PI) * 0.2, 4.35)))
-      g.add(part(new THREE.TubeGeometry(sag, 8, 0.03, 5), paint(color.wine, 0.1)))
-    }
-    for (const x of [4.35, -5.3]) {
-      g.add(part(tube(0.26, 0.18, 0.42, 8), paint(color.mustard, 0.05), [x, 0.21, 4.6]))
-      for (let i = 0; i < 7; i++) g.add(part(new THREE.ConeGeometry(0.075, 1.15, 4), paint(i % 2 ? color.bottle : 0x3d7a5e), [x + Math.sin(i * 0.9) * 0.2, 0.92, 4.6 + Math.cos(i * 0.9) * 0.2], [Math.cos(i * 0.9) * 0.5, 0, -Math.sin(i * 0.9) * 0.5]))
-    }
+    const poster = part(new THREE.PlaneGeometry(0.72, 0.96), wanted(), [-3.02, 1.9, WALL - 0.02], [0, Math.PI, 0.05])
+    g.add(poster)
   }
 
-  /** The ticket office. Whoever buys here does not ask for the way back. */
-  private booth(g: THREE.Group) {
-    const b = new THREE.Group()
-    b.position.set(-3.75, 0, 4.1)
-    b.rotation.y = Math.PI - 0.52
-    const [w, d] = [1.7, 1.2]
-    b.add(part(box(w, 1.05, 0.1), paint(color.wine), [0, 0.525, d / 2]), part(box(w + 0.16, 0.08, 0.36), paint(color.woodLight), [0, 1.09, d / 2 + 0.04]))
+  /** The board of the case, with the thread that everybody uses and nobody understands. */
+  private board(g: THREE.Group) {
+    const n = Object.keys(venues).length
+    const [w, h, y] = [n * STEP + 0.2, TALL + 0.36, HANG - TALL / 2]
+    const wood = paint(color.woodLight, 0.06)
+    const plate = part(new THREE.PlaneGeometry(w, h), cork(), [0, y, WALL - 0.06], [0, Math.PI, 0])
+    g.add(plate)
     for (const s of [-1, 1]) {
-      b.add(part(box(0.1, 3, 0.1), paint(color.mustard, 0.1), [(s * w) / 2, 1.5, d / 2]), part(box(0.1, 1.05, d), paint(color.wine), [(s * w) / 2, 0.525, 0]))
-      b.add(part(box(0.09, 0.78, 0.03), paint(color.mustard, 0.08), [s * 0.5, 0.52, d / 2 + 0.06]))
+      g.add(part(box(w + 0.2, 0.1, 0.12), wood, [0, y + (s * h) / 2, WALL - 0.06]), part(box(0.1, h, 0.12), wood, [(s * w) / 2 + s * 0.05, y, WALL - 0.06]))
+      for (const t of [-1, 1]) g.add(part(tube(0.032, 0.032, 0.03, 6), paint(color.mustard, 0.15), [(s * w) / 2 + s * 0.05, y + (t * h) / 2, WALL - 0.13], [Math.PI / 2, 0, 0]))
     }
-    b.add(part(box(w + 0.3, 0.62, 0.16), paint(color.woodDark), [0, 3.02, d / 2 + 0.02]), part(tube(0.5, 1.15, 0.4, 4), paint(color.wine), [0, 3.5, 0.2], [0, Math.PI / 4, 0]))
-    const sign = lettering('BILHETERIA\nsó ida', 1.7, 0.5, { back: '#2a1a2e', front: '#eab13c' })
-    sign.position.set(0, 3.02, d / 2 + 0.11)
-    const price = lettering('INTEIRA: a alma\nMEIA: meia alma', 0.62, 0.3, { back: '#f1e6cf', front: '#8e2740' })
-    price.position.set(-0.46, 1.3, d / 2 + 0.12)
-    price.rotation.x = -0.2
-    b.add(sign, price)
-    for (let i = 0; i < 3; i++) b.add(part(box(0.2, 0.012, 0.09), paint(i % 2 ? color.mustard : color.bone, 0.15), [0.42 + i * 0.05, 1.14 + i * 0.013, d / 2 + 0.06], [0, i * 0.5, 0]))
-    g.add(b)
-    const { root } = this.seller
-    this.seller.dress()
-    this.seller.visible = true
-    this.seller.lamp.intensity = 7
-    // He looks to -z, and the counter is on +z.
-    const him = new THREE.Group()
-    him.position.copy(b.position)
-    him.rotation.y = b.rotation.y + Math.PI
-    root.position.set(0, 0, 0.1)
-    him.add(root)
-    this.root.add(him)
+    const pins = Array.from({ length: n }, (_, i) => ((n - 1) / 2 - i) * STEP)
+    const red = paint(0xc23a3f, 0.25)
+    for (let i = 0; i < n - 1; i++) {
+      const [a, b] = [pins[i], pins[i + 1]]
+      const line = new THREE.CatmullRomCurve3([0, 0.25, 0.5, 0.75, 1].map((t) => new THREE.Vector3(a + (b - a) * t, HANG - Math.sin(t * Math.PI) * (0.1 + (i % 2) * 0.05), WALL - 0.17)))
+      g.add(part(new THREE.TubeGeometry(line, 8, 0.011, 4), red))
+    }
   }
 
-  private marquee(g: THREE.Group) {
-    const m = new THREE.Group()
-    m.position.set(0, 4.34, WALL - 0.16)
-    m.rotation.y = Math.PI
-    m.add(part(box(3.3, 0.66, 0.2), paint(color.wine), [0, 0, 0]), part(box(3.44, 0.8, 0.12), paint(color.mustard, 0.1), [0, 0, -0.06]))
-    const sign = lettering('EM CARTAZ', 2.9, 0.46, { back: '#8e2740', front: '#f1e6cf' })
-    sign.position.z = 0.11
-    m.add(sign)
-    ring(m, 3.12, 0.55, 0.12, 0.2, this.sign)
-    g.add(m)
-  }
-
-  private hang(id: string, x: number) {
+  private hang(id: string, x: number, tilt: number) {
     const g = new THREE.Group()
-    g.position.set(x, 3, WALL - 0.07)
+    g.position.set(x, HANG, WALL - 0.1)
     g.rotation.y = Math.PI
-    const [paper, bulbs] = [print(id), [bulb(), bulb()] as Poster['bulbs']]
-    g.add(part(box(WIDE + 0.16, TALL + 0.16, 0.06), paint(color.mustard, 0.08)), part(new THREE.PlaneGeometry(WIDE, TALL), paper, [0, 0, 0.035]))
-    ring(g, WIDE + 0.09, TALL + 0.09, 0.05, 0.19, bulbs)
-    bake(g)
+    const paper = develop(id)
+    g.add(part(new THREE.PlaneGeometry(WIDE, TALL), paper, [0, 0.05 - TALL / 2, 0]), part(ball(0.036), paint(0xd2383f, 0.4), [0, 0, 0.05]))
     g.userData.venue = id
-    this.posters.set(id, { g, paper, bulbs, glow: 0 })
+    this.photos.set(id, { g, paper, x, tilt, glow: 0 })
     this.root.add(g)
   }
 
-  /** The poster under the finger or the mouse. */
-  hit(ray: THREE.Raycaster): string | undefined {
-    return ray.intersectObjects([...this.posters.values()].map((p) => p.g), true)[0]?.object.parent?.userData.venue
+  private lamps() {
+    // The one that goes along the board, to the photo that everybody has to look at.
+    const [iron, brass] = [paint(0x4a3138), paint(color.mustard, 0.1)]
+    const r = this.reading
+    r.position.set(0, HANG + 0.22, WALL - 0.1)
+    r.add(part(box(0.16, 0.12, 0.14), brass, [0, 0, 0]), part(tube(0.018, 0.018, 0.42, 6), brass, [0, 0.18, -0.12], [-0.6, 0, 0]), part(tube(0.018, 0.018, 0.4, 6), brass, [0, 0.33, -0.4], [-1.45, 0, 0]))
+    const head = new THREE.Group()
+    head.position.set(0, 0.3, -0.62)
+    head.rotation.x = -0.75
+    head.add(part(tube(0.07, 0.2, 0.22, 8), iron), part(tube(0.05, 0.07, 0.07, 8), iron, [0, 0.14, 0]), part(tube(0.16, 0.16, 0.02, 8), paint(0xffe2a0, 1), [0, -0.105, 0]))
+    r.add(head)
+    bake(r)
+    // And the one that makes anybody confess.
+    const c = this.ceiling
+    c.position.set(0, TOP, 4.2)
+    c.add(part(tube(0.014, 0.014, 0.75, 5), paint(0x120d1c), [0, -0.37, 0]), part(tube(0.07, 0.4, 0.24, 9), paint(0x2f6a50, 0.1), [0, -0.78, 0]), part(tube(0.4, 0.4, 0.03, 9), paint(0x23503d, 0.1), [0, -0.905, 0]), part(tube(0.26, 0.22, 0.05, 9), paint(0xfff0c4, 1), [0, -0.93, 0]))
+    this.root.add(r, c)
   }
 
-  update(dt: number, pick: string) {
-    this.time += dt
-    const beat = Math.floor(this.time * 3) % 2
-    this.sign.forEach((m, i) => (m.emissiveIntensity = i === beat ? 1.3 : 0.35))
-    for (const [id, p] of this.posters) {
-      p.glow += ((id === pick ? 1 : 0) - p.glow) * Math.min(1, dt * 7)
-      // With nothing picked, all of them ask for attention. After that, only one does.
-      p.paper.emissiveIntensity = pick ? 0.02 + p.glow * 0.3 : 0.14
-      p.paper.color.setScalar(pick ? 0.42 + p.glow * 0.58 : 0.9)
-      p.bulbs.forEach((m, i) => (m.emissiveIntensity = id === pick ? (i === beat ? 1.5 : 0.4) : pick ? 0.05 : 0.45))
-      p.g.scale.setScalar(1 + p.glow * 0.09)
-      p.g.position.z = WALL - 0.07 - p.glow * 0.14
+  private suspects() {
+    const dark = outline()
+    this.stand.seats.forEach(([x], i) => {
+      const s = part(new THREE.PlaneGeometry(0.72, 1.85), dark.clone(), [x + 0.13, 0.95, WALL - 0.135], [0, Math.PI, 0]) as Foyer['shades'][number]
+      s.renderOrder = i
+      s.material.opacity = 0
+      this.shades.push(s)
+      this.root.add(s)
+    })
+  }
+
+  /** The photographer, and the camera that takes the whole group. */
+  private tripod(g: THREE.Group) {
+    const at = new THREE.Vector3(-2.16, 0, 3.95)
+    const turn = Math.atan2(at.x - 0.3, at.z - 4.4) // from the camera to the group
+    const c = new THREE.Group()
+    c.position.copy(at)
+    c.rotation.y = turn
+    const [wood, brass, black] = [paint(color.woodLight), paint(color.mustard, 0.15), paint(0x1f1526)]
+    for (let i = 0; i < 3; i++) {
+      const a = (i / 3) * Math.PI * 2
+      c.add(part(box(0.045, 1.42, 0.045), wood, [Math.sin(a) * 0.2, 0.68, Math.cos(a) * 0.2], [-Math.cos(a) * 0.24, 0, Math.sin(a) * 0.24]))
     }
-    this.seller.update(dt, 0, false)
+    c.add(part(box(0.3, 0.05, 0.3), wood, [0, 1.38, 0]), part(box(0.36, 0.34, 0.2), paint(color.wood), [0, 1.57, 0.1]), part(box(0.38, 0.05, 0.22), brass, [0, 1.76, 0.1]))
+    for (let i = 0; i < 4; i++) c.add(part(box(0.3 - i * 0.03, 0.28 - i * 0.03, 0.035), black, [0, 1.57, -0.02 - i * 0.045]))
+    c.add(part(tube(0.085, 0.085, 0.1, 10), brass, [0, 1.57, -0.23], [Math.PI / 2, 0, 0]), part(tube(0.06, 0.06, 0.02, 10), paint(0x6fa6c4, 0.5), [0, 1.57, -0.285], [Math.PI / 2, 0, 0]))
+    // What he makes the flash with.
+    c.add(part(tube(0.012, 0.012, 0.34, 5), brass, [0.22, 1.86, 0.05]))
+    const dish = part(tube(0.13, 0.06, 0.06, 9), brass, [0.22, 2.03, 0.03], [-Math.PI / 2 + 0.2, 0, 0])
+    const bulb = part(ball(0.055), this.bulb, [0.22, 2.03, -0.02])
+    c.add(dish)
+    g.add(c)
+    const loose = new THREE.Group() // its light changes
+    loose.position.copy(at)
+    loose.rotation.y = turn
+    loose.add(bulb)
+    this.root.add(loose)
+
+    const { root } = this.cop
+    this.cop.dress()
+    this.cop.disguise(cap())
+    this.cop.visible = true
+    root.position.set(at.x + Math.sin(turn) * 0.62, 0, at.z + Math.cos(turn) * 0.62)
+    root.rotation.y = turn
+    this.root.add(root)
+  }
+
+  /** The photo under the finger or the mouse. */
+  hit(ray: THREE.Raycaster): string | undefined {
+    return ray.intersectObjects([...this.photos.values()].map((p) => p.g), true)[0]?.object.parent?.userData.venue
+  }
+
+  /** `there` tells, for each seat, if somebody is standing in it. It says when the photographer takes the photo of a choice. */
+  update(dt: number, pick: string, there: boolean[]) {
+    let shot = false
+
+    this.time += dt
+    if (pick !== this.pick) {
+      this.pick = pick
+      if (pick) this.wait = 0.9
+      this.chosen = !!pick
+    }
+    this.wait -= dt
+    if (this.wait < 0) {
+      this.wait = 11
+      this.flash = calm ? 0 : 1
+      shot = this.chosen
+      this.chosen = false
+    }
+    this.flash = Math.max(0, this.flash - dt * 3.2)
+    this.bulb.emissiveIntensity = 0.35 + this.flash * 3
+
+    // With nothing picked, the lamp goes from photo to photo, asking for help.
+    const all = [...this.photos.values()]
+    const lit = this.photos.get(pick) ?? all[Math.floor(this.time / 1.7) % all.length]
+    this.reading.position.x += (lit.x - this.reading.position.x) * Math.min(1, dt * 5)
+    this.pool.position.x = this.reading.position.x
+    const strength = pick ? 0.75 : 0.4
+    this.pool.material.opacity += (strength - this.pool.material.opacity) * Math.min(1, dt * 4)
+    for (const [id, p] of this.photos) {
+      const near = Math.max(0, 1 - Math.abs(this.reading.position.x - p.x) / (STEP * 0.7))
+      p.glow += ((id === pick ? 1 : 0) - p.glow) * Math.min(1, dt * 7)
+      p.paper.emissiveIntensity = 0.05 + near * (pick ? 0.4 : 0.22)
+      p.paper.color.setScalar(pick ? 0.45 + p.glow * 0.55 : 0.8)
+      p.g.scale.setScalar(1 + p.glow * 0.1)
+      p.g.rotation.z = p.tilt * (1 - p.glow) + (calm ? 0 : Math.sin(this.time * 1.3 + p.x * 3) * 0.008)
+      p.g.position.z = WALL - 0.1 - p.glow * 0.06
+    }
+    if (!calm) this.ceiling.rotation.z = Math.sin(this.time * 0.9) * 0.05
+    this.shades.forEach(({ material: m }, i) => (m.opacity += ((there[i] ? 0.42 : 0) - m.opacity) * Math.min(1, dt * 2)))
+    this.cop.update(dt, 0, false, this.wait < 1.1 || this.wait > 10.4)
+    // The light of his lantern goes to the camera for the flash, and comes back.
+    this.cop.lamp.intensity = 3 + this.flash * 45
+    if (this.flash) this.cop.lamp.position.set(0.1, 2, -0.95)
+
+    // On a phone, the menu takes half of the screen: a long line pushes the photographer out of it.
+    const { view } = camera
+    const covered = view?.enabled ? (-2 * view.offsetX) / view.fullWidth : 0
+    const { camera: eye, look, seats } = this.stand
+    const line = seats.slice(0, there.length).map(([x]) => x)
+    const x = covered > 0.45 && line.length > 4 ? (Math.max(...line) + Math.min(...line)) / 2 : -0.22
+    eye[0] = look[0] += (x - look[0]) * Math.min(1, dt * 3)
+    return shot
   }
 }

@@ -601,7 +601,7 @@ export class Ui {
     const bill = el('div', 'venues', ...cards.values())
     bill.setAttribute('role', 'group')
     bill.setAttribute('aria-label', 'Onde jogar')
-    // Open for whoever has never played on this device, if it does not cover the posters.
+    // Open for whoever has never played on this device, if it does not cover the board.
     const how = el('div', `how ${innerHeight < 560 || Object.keys(plays()).length ? '' : 'on'}`, controls())
     const learn = button('Como se joga', 'quiet', () => learn.setAttribute('aria-expanded', String(how.classList.toggle('on'))))
     learn.setAttribute('aria-expanded', String(how.classList.contains('on')))
@@ -638,7 +638,7 @@ export class Ui {
     }
   }
 
-  /** On the card or on the poster. For the host it is the choice; for the others, a look. */
+  /** On the card or on the photo. For the host it is the choice; for the others, a look. */
   touchVenue(id: string) {
     this.actions.tap()
     this.peeked = id

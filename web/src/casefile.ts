@@ -1,28 +1,29 @@
 import { el } from './dom'
 
 const jokes = [
-  'Trocando o cenário. Não espiem.',
+  'Abrindo o caso. Não espiem.',
   'O assassino está passando o casaco.',
-  'Cadê a parede do fundo? Estava aqui agora.',
+  'Cadê a prova do crime? Estava aqui agora.',
   'Afinando o grito da vítima.',
   'Escondendo os esconderijos.',
-  'Desliguem os celulares. Menos quem joga por ele.',
+  'Tudo o que vocês disserem vai virar piada.',
 ]
 
-/** How long it takes to close, in ms. The same as in style.css. */
+/** How long it takes to cover the screen, in ms. The same as in style.css. */
 const FALL = 420
 /** And how long it stays, in ms, for the joke to be read. */
 const STAY = 1300
 
-/** The theater curtain. The house goes up behind it, and nobody sees the screen freeze. */
-export class Curtain {
-  readonly box = el('div', 'curtain', el('i'), el('i'))
+/** The folder of the case. The house goes up behind it, and nobody sees the screen freeze. */
+export class CaseFile {
+  readonly box = el('div', 'casefile')
   private text = el('p')
   private turn = Math.floor(Math.random() * jokes.length)
   private shut = 0
 
   constructor() {
-    this.box.append(this.text)
+    const page = el('div', 'page', this.text, el('b', '', 'Confidencial'))
+    this.box.append(el('i'), page)
     this.box.setAttribute('role', 'status')
   }
 

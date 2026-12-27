@@ -207,8 +207,8 @@ Os detalhes são proposta:
 - **Quem escolhe também começa, em todas as partidas.** No fim, o botão é "Voltar para o saguão".
 - **Ninguém perde o ranking.** Cada pessoa volta quando terminar de ler o dela, e a lista do saguão diz quem ainda está lendo. Dá para começar sem esperar, para uma pessoa distraída não prender o grupo.
 - **Coroas, personagens e a conta da sala continuam** de um cenário para o outro.
-- **O saguão é a entrada de um teatro antigo**, com um cartaz de cada cenário em volta de lâmpadas. O escolhido acende, e os outros apagam. O assassino vende os ingressos, na bilheteria "só ida". Quem escolhe também pode tocar no cartaz.
-- **A casa é montada só quando a partida começa**, atrás de uma cortina com uma piada. No Mac, a casa fica pronta em menos de 1 segundo, e a cortina espera um pouco mais, para dar tempo de ler. Falta medir no celular.
+- **O saguão é uma delegacia** (decidido em 27/12/2026: RB viu três desenhos e escolheu este, porque a primeira versão, uma bilheteria de teatro, não tinha a ver com o jogo). O grupo fica em fila na parede das alturas, cada um com a plaquinha do seu número, e a régua vai de "inocente" a "culpado". Os cenários são fotos presas no quadro do caso, com linha vermelha: um abajur ilumina a escolhida, e quem escolhe também pode tocar na foto. O fotógrafo é o assassino, de quepe em cima do chapéu, na frente do próprio cartaz de "Procurado".
+- **A casa é montada só quando a partida começa**, atrás da pasta do caso, que sobe com uma piada escrita. No Mac, a casa fica pronta em menos de 1 segundo, e a pasta espera um pouco mais, para dar tempo de ler. Falta medir no celular.
 
 ### Enredos
 
