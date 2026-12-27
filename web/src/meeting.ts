@@ -9,14 +9,14 @@ import type { MeetingState, PlayerState, Tally } from './types'
 /** Todo mundo recebe um bilhete do mesmo tamanho, para ninguém se entregar pelo tempo de leitura. */
 export function roleCard(saboteur: boolean, close: HTMLElement) {
   const [title, ...text] = saboteur
-    ? ['Você é o sabotador', 'Ninguém mais sabe. Você vence se a vítima não for salva a tempo.', 'Atrapalhe sem dar na vista: minta sobre as pistas, solte a alavanca, largue cascas de banana, demore para abrir o armário. O jogo sugere uma mentira para cada pista.', 'A casa esconde um sino. Com ele, o grupo pode acusar você.']
-    : ['Você é inocente', 'Mas alguém nesta casa ajuda o assassino, e vence se a vítima não for salva a tempo.', 'Ele parece ajudar, mas mente sobre as pistas, solta a alavanca, larga cascas de banana e demora para abrir o armário. Quem pega uma pista lê sozinho: desconfie do que contarem.', 'A casa esconde um sino. Com ele, o grupo pode acusar alguém.']
+    ? ['Você é o sabotador', 'Ninguém mais sabe. Você vence se a vítima não for salva a tempo.', 'Atrapalhe sem dar na vista: minta sobre as pistas, solte a alavanca, largue cascas de banana, demore para abrir o armário. O jogo sugere uma mentira para cada pista.', 'Há um sino escondido por aí. Com ele, o grupo pode acusar você.']
+    : ['Você é inocente', 'Mas alguém aqui ajuda o assassino, e vence se a vítima não for salva a tempo.', 'Ele parece ajudar, mas mente sobre as pistas, solta a alavanca, larga cascas de banana e demora para abrir o armário. Quem pega uma pista lê sozinho: desconfie do que contarem.', 'Há um sino escondido por aí. Com ele, o grupo pode acusar alguém.']
   return el('div', 'card paper role', el('h2', '', title), ...text.map((t) => el('p', '', t)), close)
 }
 
 export function bellCard(gather: () => void, close: HTMLElement) {
   return el('div', 'card paper role', el('h2', '', 'O sino do jantar'),
-    el('p', '', 'Se você tocar, todos vão para o hall acusar o sabotador. A pessoa mais votada anda com este sino até o fim, e o assassino vai atrás do barulho.'),
+    el('p', '', 'Se você tocar, todos se reúnem para acusar o sabotador. A pessoa mais votada anda com este sino até o fim, e o assassino vai atrás do barulho.'),
     el('p', '', 'Ele só toca uma vez. Se deixar quieto, outra pessoa pode achar.'),
     el('div', 'choices', button('Tocar o sino', 'primary', gather), close))
 }

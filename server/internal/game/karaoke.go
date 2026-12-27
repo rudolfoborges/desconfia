@@ -16,6 +16,7 @@ const (
 	songCount   = 4.0 // seconds to get ready
 	songBeat    = 6.0 // seconds for the first word
 	songHurry   = 0.2 // less for each line
+	songDeaf    = 0.4 // a second tap, or a late one, is not an answer to the line that has just come
 	songPatient = 2   // mistakes the audience forgives by itself
 	songFans    = 2   // and how many more, one for each person watching
 	songNobody  = 0   // the index of the song while nobody sings
@@ -41,6 +42,9 @@ func (t Karaoke) line() (verse, bool) {
 	return songs[t.Song-1].verses[t.Line], true
 }
 
+// lineTime is how long the singer has for this line.
+func (t Karaoke) lineTime() float64 { return songBeat - songHurry*float64(t.Line) }
+
 func (g *Game) usePrompter(p *player) {
 	switch {
 	case g.solvedNote(p, puzzleKaraoke):
@@ -59,7 +63,7 @@ func (g *Game) useKaraoke(p *player) {
 	case g.solvedNote(p, puzzleKaraoke):
 	case !g.canSolve(puzzleKaraoke):
 		g.note(p, "karaoke-early", "")
-	case g.vacant(p, kindKaraoke) && g.spoiled(p, kindPrompter):
+	case t.Song != songNobody && g.vacant(p, kindKaraoke) && g.spoiled(p, kindPrompter): // before a song, the screen is empty
 	case t.Song == songNobody && g.at(kindPrompter) == nil:
 		g.note(p, "karaoke-alone", "")
 	default:
@@ -85,7 +89,7 @@ func (g *Game) nextSong() {
 
 func (g *Game) sing(p *player, option int) {
 	t := &g.toys.Karaoke
-	if _, on := t.line(); !on || !g.handling(p, kindKaraoke) || option < 0 || option >= len(t.Order) {
+	if _, on := t.line(); !on || t.lineTime()-t.Left < songDeaf || !g.handling(p, kindKaraoke) || option < 0 || option >= len(t.Order) {
 		return
 	}
 	g.touch(p)
@@ -120,7 +124,7 @@ func (g *Game) word(p *player, right bool) {
 
 func (g *Game) nextLine() {
 	t := &g.toys.Karaoke
-	t.Left, t.Order = songBeat-songHurry*float64(t.Line), g.rng.Perm(4)
+	t.Left, t.Order = t.lineTime(), g.rng.Perm(4)
 	g.showLyrics()
 	g.showSong()
 }

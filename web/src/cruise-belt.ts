@@ -12,8 +12,8 @@ import type { Thing, ThingState } from './types'
 /** The same as in server/internal/game/xray.go. */
 const [FROM, TO, SPEED] = [26.35, 22.25, 0.42]
 
-/** The bag this person would take now: main.ts chooses it by where the eyes are. */
-export const aim = { bag: '' }
+/** The bag this person would take now, and when it was last in sight: main.ts chooses it by where the eyes are. */
+export const aim = { bag: '', seen: 0 }
 
 function suitcase(g: THREE.Object3D, cloth: THREE.Material) {
   g.add(part(box(0.5, 0.36, 0.24), cloth, [0, 0.2, 0]), part(box(0.44, 0.3, 0.26), cloth, [0, 0.2, 0]))

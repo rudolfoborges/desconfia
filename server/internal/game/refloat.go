@@ -55,7 +55,15 @@ func (g *Game) showTide() {
 
 func (g *Game) tickRefloat(dt float64) {
 	t := &g.toys.Refloat
-	if t.Need == 0 || g.done.done[puzzleRefloat] || !g.canSolve(puzzleRefloat) || g.killer.state != resting {
+	if t.Need == 0 || g.done.done[puzzleRefloat] || !g.canSolve(puzzleRefloat) {
+		return
+	}
+	if g.killer.state != resting { // the ship waits, and nobody pays for a surge that the blackout cut in half
+		t.Left = surgeSettle
+		if t.Side != 0 {
+			t.Side = 0
+			g.showTide()
+		}
 		return
 	}
 	caller := g.at(kindTide)

@@ -1,5 +1,5 @@
 /** How long, in ms, an offer stays good after it is gone, and a press waits for the next one. */
-const GRACE = 300
+export const GRACE = 300
 
 /**
  * What the action button is worth right now.

@@ -506,7 +506,7 @@ Estes números são proposta e foram escolhidos com partidas de robôs. O que va
 
 - **Estátua.** Metade do grupo, arredondada para cima, precisa trazer um microfone da diva. Antes de se virar, ela segura uma nota comprida, e de vez em quando a nota é só uma nota. Quem se mexe mais de 30 centímetros enquanto ela olha leva o agudo.
 - **Torre de taças.** São 6 a 8 taças, conforme o grupo. A mão balança mais depressa a cada taça, e a onda piora uma torre que já está torta.
-- **Espelhos.** São 2 bandejas para grupos de até 3 pessoas e 3 para os maiores. O facho precisa ficar 1,5 segundo na saída.
+- **Espelhos.** São 2 bandejas para grupos de até 3 pessoas e 3 para os maiores. Se parte do grupo for embora, a conta diminui. O facho precisa ficar 1,5 segundo na saída.
 - **Karaokê.** São 10 versos, e o tempo para escolher a palavra começa em 6 segundos e encolhe um pouco a cada verso. A plateia perdoa 2 erros, e mais um por pessoa assistindo, até 4. Depois da vaia vem outra música.
 
 ### Como ficou o *Queijo clandestino*
@@ -518,7 +518,7 @@ Estes números são proposta e foram escolhidos com partidas de robôs. O que va
 
 ### Como ficou *A ilha que não está no mapa*
 
-- **Mapa rasgado.** São 5 pedaços para 2 pessoas, 6 para 3 ou 4, e 7 para 5 ou 6. Ninguém vê todos: quem já olhou a sua parte precisa chamar outra pessoa. As bordas têm desenhos com nome fácil de falar, e o que cada pessoa viu fica no caderno dela. Quem segura um pedaço por mais de 75 segundos perde para uma gaivota. O mapa errado sai voando e volta a se espalhar.
+- **Mapa rasgado.** São 5 pedaços para 2 pessoas, 6 para 3 ou 4, e 7 para 5 ou 6. Ninguém vê todos: quem já olhou a sua parte precisa chamar outra pessoa. O limite só cede quando ninguém mais poderia pegar aquele pedaço. As bordas têm desenhos com nome fácil de falar, e o que cada pessoa viu fica no caderno dela. Quem segura um pedaço por mais de 75 segundos perde para uma gaivota. O mapa errado sai voando e volta a se espalhar.
 - **Recado na areia.** Quem para por 0,7 segundo marca o lugar, e parar de novo em cima alisa. Com mais de 3 marcas erradas, o avião entende outra coisa e a areia volta a ficar lisa. O caranguejo só aparece com 3 pessoas ou mais, para não travar uma dupla: por 35 segundos, quem está com ele não marca nada. O desenho cresce com o grupo.
 - **Ímã.** São 2 peças para 2 pessoas e 3 para mais. As direções viram a cada 11 segundos, e a bússola mostra a próxima 3 segundos antes. Cano encostado, peça no chão, direção trocada.
 - **Desencalhe.** São 5 balanços seguidos, e o tempo para atravessar o convés cai de 5,4 para 4 segundos. Os lados têm cor, vermelho e verde, pintados no convés e no painel, porque ninguém lembra o que é bombordo. Com sabotador, vale com uma pessoa fora do lugar.

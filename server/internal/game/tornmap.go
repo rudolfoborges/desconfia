@@ -95,10 +95,15 @@ func (g *Game) tornShare() int {
 	return (len(g.toys.Map.Slots)+people-1)/people + 1
 }
 
-// mayPeek says if a piece can go to somebody's hand: one already seen, or a new one within the share.
+// mayPeek says if a piece can go to somebody's hand: one already seen, or a new one within the share. When everybody saw
+// the same pieces, the share gives way, or nobody could pick up the last ones.
 func (g *Game) mayPeek(p *player, id string) bool {
-	seen := g.toys.Map.Seen[p.id]
-	if slices.Contains(seen, id) || len(seen) < g.tornShare() {
+	share := g.tornShare()
+	could := func(q *player) bool {
+		seen := g.toys.Map.Seen[q.id]
+		return slices.Contains(seen, id) || len(seen) < share
+	}
+	if could(p) || !slices.ContainsFunc(g.players, func(q *player) bool { return q.connected && could(q) }) {
 		return true
 	}
 	g.note(p, "map-enough", "")

@@ -21,7 +21,7 @@ import { HideMarks, Pointers, shelterName } from './marks'
 import { Connection, countPlay, createRoom, voiceServers } from './net'
 import type { CaseView } from './notebook'
 import { People } from './people'
-import { Offer } from './offer'
+import { GRACE, Offer } from './offer'
 import { Peels } from './pranks'
 import { Plan, STORY } from './plan'
 import { Prowler } from './prowler'
@@ -282,8 +282,8 @@ function receive(m: Incoming) {
       setPlot(m.plot)
       setFinds(m.finds)
       input.yaw = input.pitch = 0
-      stumble = hop = smell = spun = heave.left = 0
-      spunBefore = false
+      stumble = hop = 0
+      shakeOff()
       sniffed = false
       warned = told = false
       saboteur = undefined
@@ -378,6 +378,7 @@ function receive(m: Incoming) {
     case 'end': {
       const won = m.won
       input.setEnabled(false)
+      ui.setStench(0)
       ui.closePanel(false)
       sound.hush()
       sound.playMusic(null)
@@ -397,6 +398,8 @@ function receive(m: Incoming) {
     case 'moved':
       input.setEnabled(false)
       voice.stop()
+      state = undefined
+      sound.still()
       ui.message('Você abriu o jogo em outro lugar', `Esta aba parou para não ter dois de você ${world?.look.inside ?? 'na casa'}.`)
       break
   }
@@ -416,6 +419,12 @@ function outdated(scenario: string, plot: Plot) {
     location.reload()
   }
   return true
+}
+
+/** What only messages turn on. Whoever comes back may have missed the one that turns it off, and the server tells again what is still on. */
+function shakeOff() {
+  smell = spun = heave.left = 0
+  spunBefore = false
 }
 
 function welcome(m: Welcome) {
@@ -442,6 +451,7 @@ function welcome(m: Welcome) {
   onProgress(m.progress)
   me = { x: m.x, z: m.z, f: m.f }
   state = undefined
+  shakeOff()
   voice.meet(you)
   void voice.autoStart().then(() => ui.setMic(voice.status))
   if (m.end) {
@@ -1101,7 +1111,7 @@ function onToyEvent(e: GameEvent, who: string, self: boolean, place?: Thing) {
       break
     case 'mic':
       playAt('mic-pop', thing('diva'), 1.1)
-      ui.toast(self ? 'Você pegou um microfone! A diva tem outro.' : `${who} pegou um microfone da diva.`)
+      ui.toast(`${self ? 'Você' : who} pegou um microfone da diva!${e.turn === progress.puzzles.find((p) => p.id === 'statue')?.total ? '' : ' Ela tem outro.'}`)
       break
     case 'scream':
       playAt('diva-scream', thing('diva'), 1.2)
@@ -1165,7 +1175,7 @@ function onCheeseEvent(e: GameEvent, who: string, self: boolean, at: Spot, place
   const by = state?.players.find((p) => p.id === e.who)
   // An inspector and an owner speak near who called them, and everybody else hears it from afar.
   const speak = (line: string, wait: number) => setTimeout(() => {
-    if (!playing() && !self) return
+    if (state?.phase !== 'playing') return
     playAt(line, at, 1.4)
     if (at.f === me.f && from(at).volume > 0.3) ui.say(lines[line].text)
   }, wait)
@@ -1244,7 +1254,7 @@ function onCheeseEvent(e: GameEvent, who: string, self: boolean, at: Spot, place
     case 'hangup':
       hangUp()
       playAt('hang-up', at, 1)
-      if (!e.text) ui.toast(self ? 'O fiscal desligou. Ele vai tentar com outra pessoa.' : `A ligação de ${who} caiu.`)
+      if (!e.text) ui.toast(self ? 'A ligação caiu. O fiscal vai tentar com outra pessoa.' : `A ligação de ${who} caiu.`)
       break
     case 'unanswered':
       ui.toast(self ? 'Você não atendeu. O fiscal suspirou e ligou para outra pessoa.' : `${who} não atendeu. O fiscal vai ligar para outra pessoa.`)
@@ -1296,11 +1306,8 @@ function onIslandEvent(e: GameEvent, who: string, self: boolean, at: Spot) {
       playAt('map-lay', table, 1)
       ui.toast(`${self ? 'Você' : who} pôs um pedaço na mesa.`)
       break
-    case 'take':
-      playAt('map-lay', table, 0.8)
-      ui.toast(`${self ? 'Você' : who} pegou um pedaço de volta.`)
-      break
     case 'wrong-map':
+      if (ui.panelKind === 'map-table') ui.closePanel() // there is nothing left on it, and the joke is outside
       playAt('map-fly', at, 1.3)
       hint(`wrong-island-${e.turn ?? 0}`, { loud: true, wait: 600 })
       break
@@ -1344,7 +1351,7 @@ function onIslandEvent(e: GameEvent, who: string, self: boolean, at: Spot) {
     case 'aground':
       sound.play('hull-settle', 0.9)
       Object.assign(heave, { side: Math.sign(e.x ?? 0), left: HEAVE / 3 })
-      ui.toast(e.who ? `${self ? 'Você ficou' : `${who} ficou`} do lado errado, e o navio assentou. De novo!` : 'Ninguém gritou, ninguém correu. O navio assentou de novo.')
+      ui.toast(e.who ? `${self ? 'Você ficou' : `${who} ficou`} do lado errado, e o navio assentou. De novo!` : 'Pouca gente correu, e o navio assentou de novo.')
       break
   }
 }
@@ -1386,7 +1393,7 @@ function onSolved(id: string) {
   }
   if (id === 'refloat') Object.assign(heave, { side: 1, left: HEAVE })
   // The butler waits for the pilot to finish.
-  if (id === 'sand') setTimeout(() => playing() && hint(`resolvido-${id}`, { loud: true }), 7000)
+  if (id === 'sand') setTimeout(() => state?.phase === 'playing' && hint(`resolvido-${id}`, { loud: playing() }), 7000)
   else hint(`resolvido-${id}`, { loud: true, wait: 1100 })
   if (told || !world!.plot.clues.some((c) => c.puzzle === id)) return
   told = true
@@ -1656,7 +1663,9 @@ function bagInSight() {
 function findTarget() {
   if (onLight() && !state!.dark) return thing('searchlight') // with both hands on it, wherever the eyes are
   const bag = bagInSight()
-  aim.bag = bag?.id ?? ''
+  const now = performance.now()
+  if (bag) Object.assign(aim, { bag: bag.id, seen: now })
+  else if (now - aim.seen > GRACE || !pieces.has(aim.bag)) aim.bag = '' // the belt runs, and a thumb takes a moment to land
   let best: Thing | undefined
   let bestScore = 0.5
   const [fx, fz] = [-Math.sin(input.yaw), -Math.cos(input.yaw)]
@@ -1813,7 +1822,7 @@ function ringing() {
 /** What the diva is up to: the group plays by ear, and whoever has no sound reads the screen. */
 let mood = 0
 function hearTheShow() {
-  const on = state!.phase === 'playing' && !state!.dark
+  const on = state!.phase === 'playing' && !state!.dark && !state!.meeting // at the meeting, only people talk
   const loud = (id: string, range: number) => {
     const at = thing(id)
     if (!on || !at || at.f !== me.f) return { volume: 0, pan: 0 }
@@ -1894,7 +1903,7 @@ function shelters(self: PlayerState): Shelter[] {
 /** The way to the phone, for who the inspector is calling. */
 function toThePhone(self: PlayerState): Shelter[] {
   const phone = ringing()
-  if (!phone || state!.dark || self.closet || self.hide || calls(phone.id) !== you) return []
+  if (!phone || state!.dark || state!.meeting || self.closet || self.hide || calls(phone.id) !== you) return []
   const to = world!.plan.toward(me, phone)
   return [{
     id: phone.id,
@@ -1921,11 +1930,11 @@ function listen(dt: number, self: PlayerState) {
   const level = self.hide ? voice.noise(dt) : undefined
   const now = performance.now()
   const water = me.f === HOLD && pieces.get('pump')
-  ui.setStench(smell > 0 && !state!.dark ? [0, 0.12, 0.32, 0.62, 1][smell] : 0)
+  ui.setStench(smell > 0 && !state!.dark && !state!.meeting ? [0, 0.12, 0.32, 0.62, 1][smell] : 0)
   if (level !== undefined) ui.setMeter('Seu barulho', level)
   else if (holding && used?.kind === 'launcher') ui.setGauge('Força', strength())
   else if (water) ui.setGauge('Água', water.n / 100)
-  else if (smell && !state!.dark && !self.hide && !self.closet) ui.setGauge(['Nariz tampado', '', 'Um cheirinho', 'Cheiro forte', 'Fedor', 'Socorro!'][smell + 1], Math.max(0, smell / 4))
+  else if (smell && !state!.dark && !state!.meeting && !self.hide && !self.closet) ui.setGauge(['Nariz tampado', '', 'Um cheirinho', 'Cheiro forte', 'Fedor', 'Socorro!'][smell + 1], Math.max(0, smell / 4))
   else {
     // A barra cheia é a hora de cair.
     const { carry } = world!.cast

@@ -12,19 +12,27 @@ import (
 // layTheMap shares the pieces, puts the order together from what each one saw and lays them face down.
 func layTheMap(t *testing.T, g *Game) {
 	n := len(g.toys.Map.Slots)
-	left, right := map[string]int{}, map[string]int{}
-	who := func(i int) int { return g.players[i%len(g.players)].id }
+	left, right, holder := map[string]int{}, map[string]int{}, map[string]int{}
+	who := func(i int) int { return holder[tornID(i)] }
 	for i := range n {
 		g.Drain()
 		id := tornID(i)
-		use(g, who(i), id)
+		for k := range g.players { // whoever has already seen enough asks somebody else
+			holder[id] = g.players[(i+k)%len(g.players)].id
+			if use(g, holder[id], id); g.player(holder[id]).item == id {
+				break
+			}
+		}
 		for _, o := range g.Drain() {
 			if torn, ok := o.Msg.(Torn); ok {
-				if o.To != who(i) {
-					t.Fatalf("o pedaço de %d apareceu para %d", who(i), o.To)
+				if o.To != holder[id] {
+					t.Fatalf("o pedaço de %d apareceu para %d", holder[id], o.To)
 				}
 				left[id], right[id] = torn.Left, torn.Right
 			}
+		}
+		if _, seen := left[id]; !seen {
+			t.Fatalf("ninguém consegue pegar %s", id)
 		}
 	}
 	order := []string{}
@@ -413,6 +421,24 @@ func TestDirectionsTurnOnlyByTheEngine(t *testing.T) {
 	}
 }
 
+// A page that opens again walks straight until somebody says otherwise.
+func TestDirectionsAreToldAgainAfterAReload(t *testing.T) {
+	g := aboard(t, "island", 3, 3)
+	g.killer.timer = 1000
+	after(g, puzzleMagnet)
+	p := g.player(2)
+	p.pos = Vec{15, 4, -1}
+	ticks(g, 0.2)
+	g.Drain()
+	if _, ok := g.Join(p.name, p.token); !ok { // the new page got here before the old one was missed
+		t.Fatal("a pessoa não conseguiu voltar")
+	}
+	ticks(g, 0.2)
+	if got := spins(g); got[2] != g.toys.Magnet.Turn || got[2] == 0 {
+		t.Fatalf("quem recarregou a página precisa saber que está trocado: %v", got)
+	}
+}
+
 func TestPipesKnockThePartOut(t *testing.T) {
 	g := aboard(t, "island", 2, 3)
 	g.killer.timer = 1000
@@ -545,5 +571,51 @@ func TestIslandKeepsItsSecrets(t *testing.T) {
 		if o.ID == kindSand && o.N != 0 {
 			t.Errorf("a areia já veio desenhada: %b", o.N)
 		}
+	}
+}
+
+// Two people who show each other every piece see the same ones, and the last pieces still have to be picked up.
+func TestSwappingPiecesLeavesNoneBehind(t *testing.T) {
+	for people := 2; people <= 6; people++ {
+		g := aboard(t, "island", people, 3)
+		for i := range g.toys.Map.Slots {
+			for _, p := range g.players {
+				if use(g, p.id, tornID(i)); p.item == tornID(i) {
+					g.dropItem(p)
+				}
+			}
+			if !slices.ContainsFunc(g.players, func(p *player) bool { return slices.Contains(g.toys.Map.Seen[p.id], tornID(i)) }) {
+				t.Fatalf("com %d pessoas, ninguém conseguiu pegar %s", people, tornID(i))
+			}
+		}
+		if g.toys.Map.Seen[1] = nil; !g.mayPeek(g.player(1), tornID(0)) {
+			t.Fatal("quem não viu nada pode pegar")
+		}
+		solvers[puzzleMap](t, g)
+		if !g.done.done[puzzleMap] {
+			t.Fatalf("com %d pessoas, o mapa ficou sem saída", people)
+		}
+	}
+}
+
+func TestBlackoutDoesNotCostTheSurges(t *testing.T) {
+	g := aboard(t, "island", 3, 3)
+	after(g, puzzleRefloat)
+	use(g, 1, kindTide)
+	r := &g.toys.Refloat
+	r.Count, r.Side, r.Last, r.Left = 4, 1, 1, 2
+	g.player(2).pos, g.player(3).pos = Vec{9, 6, 2}, Vec{9, 6, 2}
+	g.killer.timer = dt / 2
+	for g.Tick(dt); g.killer.state != resting; g.Tick(dt) {
+		for _, p := range g.players {
+			p.grace = 9
+		}
+	}
+	g.killer.timer = 1e6
+	if ticks(g, surgeSettle-0.2); r.Count != 4 || r.Side != 0 {
+		t.Fatalf("a luz voltou com %d seguidos e o lado %d", r.Count, r.Side)
+	}
+	if ticks(g, 0.5); r.Side == 0 && g.at(kindTide) != nil {
+		t.Fatal("depois do descanso, a maré volta")
 	}
 }

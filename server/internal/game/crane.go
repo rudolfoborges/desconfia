@@ -130,13 +130,7 @@ func (g *Game) deliverWheel(p *player) {
 func (g *Game) dropWheel(p *player) {
 	t := &g.toys.Crane
 	from := t.hook()
-	var free []Vec
-	for _, s := range wheelSpots {
-		if flat(s, from) >= wheelRoll && !t.taken(s) {
-			free = append(free, s)
-		}
-	}
-	to := pick(g.rng, free)
+	to := pick(g.rng, t.restingPlaces(from))
 	t.Wheels[t.Carry], t.Carry = to, -1
 	who := 0
 	if p != nil {
@@ -149,6 +143,27 @@ func (g *Game) dropWheel(p *player) {
 			g.all(Event{Kind: "squash", Who: q.id, F: q.pos.F, X: q.pos.X, Z: q.pos.Z})
 		}
 	}
+}
+
+// restingPlaces are the empty corners a cheese rolls to. When all of them are close, the farthest one will do.
+func (t *Crane) restingPlaces(from Vec) []Vec {
+	var far []Vec
+	last := Vec{}
+	for _, s := range wheelSpots {
+		if t.taken(s) {
+			continue
+		}
+		if flat(s, from) >= wheelRoll {
+			far = append(far, s)
+		}
+		if last == (Vec{}) || flat(s, from) > flat(last, from) {
+			last = s
+		}
+	}
+	if len(far) == 0 {
+		return []Vec{last}
+	}
+	return far
 }
 
 func (t *Crane) taken(s Vec) bool {

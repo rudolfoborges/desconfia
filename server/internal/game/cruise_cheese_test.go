@@ -432,3 +432,37 @@ func TestInquiriesHaveNoTwins(t *testing.T) {
 		}
 	}
 }
+
+// With another cheese in one corner, there are places where all the free corners are close.
+func TestTheCheeseAlwaysHasWhereToRoll(t *testing.T) {
+	g := aboard(t, "cheese", 4, 1)
+	c := &g.toys.Crane
+	for _, other := range wheelSpots {
+		for x := craneArea.X1 - 0.5; x <= craneArea.X2+0.5; x += 0.1 {
+			for z := craneArea.Z1 - 0.5; z <= craneArea.Z2+0.5; z += 0.1 {
+				c.Wheels, c.Carry, c.At, c.Off = []Vec{other, {}}, 1, Vec{x, z, -1}, Vec{}
+				g.dropWheel(g.player(1))
+				if c.Carry != -1 || c.Wheels[1] == other || !slices.Contains(wheelSpots, c.Wheels[1]) {
+					t.Fatalf("solto em %.1f, %.1f, com outro em %v, o queijo foi para %v", x, z, other, c.Wheels[1])
+				}
+			}
+		}
+	}
+}
+
+func TestTheNextBagIsNotToBlame(t *testing.T) {
+	g := aboard(t, "cheese", 4, 3)
+	x := &g.toys.XRay
+	use(g, 1, kindScanner)
+	put(g, 2, kindBelt)
+	put(g, 3, kindBelt)
+	at := g.player(2).pos.X
+	bad, good := x.Rules[0], [2]int{x.Rules[0][0], x.Rules[1][1]}
+	x.Bags = []Bag{{N: 90, What: bad[0], Color: bad[1], X: at - 0.4}, {N: 91, What: good[0], Color: good[1], X: at + 0.8}}
+	g.Drain()
+	g.Handle(2, Action{Kind: "bag", Turn: 90})
+	g.Handle(3, Action{Kind: "bag", Turn: 90})
+	if h := events(g); h["seized"] != 1 || h["outrage"] != 0 || len(x.Bags) != 1 {
+		t.Fatalf("duas mãos na mesma mala abriram a de trás: %v", h)
+	}
+}

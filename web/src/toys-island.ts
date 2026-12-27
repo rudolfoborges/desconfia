@@ -26,20 +26,27 @@ export const islandCards = {
   'map-table'(tools) {
     const status = live('status')
     const row = el('ol', 'map-slots')
+    let shown: string[] = []
     return {
       card: el('div', 'card toy', tools.side(['torn'], status), el('div', 'pad map-pad', row, el('p', 'small', 'Lugar vazio: põe o pedaço que está na sua mão. Lugar cheio: pega o pedaço de volta, se a mão estiver vazia.'))),
       show({ names = [] }) {
         const laid = names.filter(Boolean).length
         status.textContent = `${laid} de ${names.length} pedaços na mesa.`
-        row.replaceChildren(...names.map((name, i) => {
+        // Only what changed is drawn again: a finger may be on one of the others.
+        names.forEach((name, i) => {
+          if (shown[i] === name) return
           const b = button('', name ? 'taken' : '', () => {
             tools.tap()
             tools.send({ t: 'lay', turn: i })
           })
           b.append(el('strong', '', String(i + 1)), name ? el('small', '', 'de', el('span', 'who', name)) : el('small', '', 'vazio'))
           b.setAttribute('aria-label', name ? `Lugar ${i + 1}, com um pedaço que ${name} pôs. Pegar.` : `Lugar ${i + 1}, vazio. Pôr o meu pedaço.`)
-          return el('li', '', b)
-        }))
+          const place = el('li', '', b)
+          if (row.children[i]) row.children[i].replaceWith(place)
+          else row.append(place)
+        })
+        while (row.children.length > names.length) row.lastElementChild!.remove()
+        shown = [...names]
       },
     }
   },
@@ -61,7 +68,8 @@ export const islandCards = {
         const want = cells.filter((c) => c & 1).length
         const got = cells.filter((c) => c === 3).length
         count.textContent = `Marcas certas: ${got} de ${want}`
-        status.textContent = wrong ? `Marcas erradas: ${wrong}. Com mais de ${limit}, o avião lê outra coisa. Parar em cima de uma alisa a areia.` : 'Digam por onde andar e onde parar. Quem para no lugar errado também marca.'
+        status.textContent = wrong && got === want ? `Está tudo marcado, mas há ${wrong} ${wrong > 1 ? 'marcas erradas' : 'marca errada'}. Parem em cima para alisar a areia.`
+          : wrong ? `Marcas erradas: ${wrong}. Com mais de ${limit}, o avião lê outra coisa. Parar em cima de uma alisa a areia.` : 'Digam por onde andar e onde parar. Quem para no lugar errado também marca.'
         grid.style.gridTemplateColumns = `repeat(${cols}, 1fr)`
         // The springboard looks to +z: the bow is on the right, and the far side is on top.
         grid.replaceChildren(...Array.from({ length: cols * rows }, (_, i) => cells[cols * rows - 1 - i]).map((c) => el('i', `cell${c & 1 ? ' want' : ''}${c & 2 ? ' down' : ''}`)))

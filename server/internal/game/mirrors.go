@@ -50,6 +50,14 @@ func (d *draw) mirrors(next func() Object) {
 	}
 }
 
+// traysNeeded goes down with the group: a few people can't hold three trays, and one of them may be the saboteur.
+func (g *Game) traysNeeded() int {
+	if g.Connected() < saboteurFrom {
+		return min(g.toys.Mirrors.Need, MinPlayers)
+	}
+	return g.toys.Mirrors.Need
+}
+
 func ahead(at Vec, yaw, far float64) Vec {
 	return Vec{at.X - math.Sin(yaw)*far, at.Z - math.Cos(yaw)*far, at.F}
 }
@@ -136,7 +144,7 @@ func (g *Game) shine(dt float64) (lit, weak bool, seen map[int]bool) {
 			}
 		}
 		if along, ok := on(hatch, beamCatch); ok && along < stop {
-			if lit = len(used) >= t.Need; lit {
+			if lit = len(used) >= g.traysNeeded(); lit {
 				next, stop = nil, along
 			}
 			weak = weak || !lit && by != 0

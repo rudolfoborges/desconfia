@@ -22,7 +22,7 @@ const (
 	beltTo     = 22.25
 	beltSpeed  = 0.42
 	beltEvery  = 4.4 // seconds between one bag and the next
-	bagReach   = 1.5 // how far along the belt an arm goes
+	bagReach   = 1.6 // how far along the belt an arm goes
 	bagOutrage = 4.5 // seconds the belt stops while the owner complains
 	bagTricky  = 0.42
 )
@@ -124,7 +124,7 @@ func (g *Game) pullBag(p *player, n int) {
 			best = i
 		}
 	}
-	if best < 0 || t.Halt > 0 {
+	if best < 0 || t.Halt > 0 || n > 0 && t.Bags[best].N != n { // somebody was faster, and the next bag is not to blame
 		return
 	}
 	b := t.Bags[best]

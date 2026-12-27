@@ -224,6 +224,15 @@ export class Sound {
     h.pan.pan.setTargetAtTime(pan, this.ctx.currentTime, 0.12)
   }
 
+  /** Everything that plays on its own stops: this page is not in the game anymore. */
+  still() {
+    this.hush()
+    this.playMusic(null)
+    this.footsteps(0, 0)
+    this.rattle(0)
+    for (const name of this.hums.keys()) this.hum(name, 0)
+  }
+
   /** As taças da bandeja batendo uma na outra, de 0 a 1. */
   rattle(sway: number) {
     if (!sway && !this.glasses) return

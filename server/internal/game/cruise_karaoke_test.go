@@ -99,7 +99,7 @@ func pileUp(t *testing.T, g *Game) {
 // bounce puts people with trays where the light turns, looking at the next point.
 func bounce(t *testing.T, g *Game) {
 	way := []Vec{{6.5, 12.2, -1}, {5.4, 5, -1}}
-	if g.toys.Mirrors.Need == 3 {
+	if g.traysNeeded() == 3 {
 		way = []Vec{{14.8, 12.2, -1}, {14.8, 2, -1}, {6, 1.2, -1}}
 	}
 	for i, at := range way {
@@ -135,6 +135,7 @@ func singAlong(t *testing.T, g *Game) {
 			}
 		}
 		if options != nil {
+			ticks(g, songDeaf+dt)
 			g.Handle(2, Action{Kind: "sing", Turn: slices.Index(options, word)})
 			continue
 		}
@@ -317,6 +318,7 @@ func TestAudienceBoosAndForgives(t *testing.T) {
 		g.Drain()
 		wrong := 0
 		for k.Song != songNobody && wrong < 10 {
+			ticks(g, songDeaf)
 			g.Handle(2, Action{Kind: "sing", Turn: (slices.Index(k.Order, 0) + 1) % 4})
 			wrong++
 		}
@@ -357,5 +359,57 @@ func TestLyricsStayOnTheBridge(t *testing.T) {
 	g.Handle(2, Action{Kind: "leave"})
 	if use(g, 3, kindKaraoke); g.at(kindKaraoke) != nil {
 		t.Fatal("quem espiou a letra foi cantar")
+	}
+}
+
+// Both looked at the bridge screen before any song. There was nothing to see there, so both can sing.
+func TestEmptyLyricsSpoilNobody(t *testing.T) {
+	g := aboard(t, "karaoke", 2, 1)
+	after(g, puzzleKaraoke)
+	g.done.open["door-bridge"] = true
+	g.rebuild()
+	for _, who := range []int{1, 2} {
+		use(g, who, kindPrompter)
+		use(g, 3-who, kindPrompter)
+		g.Handle(who, Action{Kind: "leave"})
+		g.Handle(3-who, Action{Kind: "leave"})
+	}
+	use(g, 1, kindPrompter)
+	use(g, 2, kindKaraoke)
+	if g.toys.Karaoke.Song == songNobody {
+		t.Fatal("ninguém mais consegue começar a música")
+	}
+}
+
+func TestLateTapIsNotAnAnswer(t *testing.T) {
+	for seed := range uint64(40) {
+		g := aboard(t, "karaoke", 2, seed)
+		after(g, puzzleKaraoke)
+		use(g, 1, kindPrompter)
+		use(g, 2, kindKaraoke)
+		k := &g.toys.Karaoke
+		ticks(g, songCount+songDeaf+0.2)
+		right := Action{Kind: "sing", Turn: slices.Index(k.Order, 0)}
+		g.Handle(2, right)
+		g.Handle(2, right) // a double tap, before the new words show up
+		if k.Line != 1 || k.Wrong != 0 {
+			t.Fatalf("o segundo toque valeu para o verso seguinte: verso %d, erros %d", k.Line, k.Wrong)
+		}
+		ticks(g, songDeaf+0.1)
+		if g.Handle(2, Action{Kind: "sing", Turn: slices.Index(k.Order, 0)}); k.Line != 2 || k.Wrong != 0 {
+			t.Fatal("depois de um instante, a resposta vale")
+		}
+	}
+}
+
+func TestFewPeopleNeedFewTrays(t *testing.T) {
+	g := aboard(t, "karaoke", 5, 1)
+	for here, want := range map[int]int{5: 3, 4: 3, 3: 2, 2: 2} {
+		for i, p := range g.players {
+			p.connected = i < here
+		}
+		if got := g.traysNeeded(); got != want {
+			t.Errorf("com %d pessoas, %d bandejas; esperava %d", here, got, want)
+		}
 	}
 }

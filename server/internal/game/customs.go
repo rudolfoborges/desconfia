@@ -200,7 +200,7 @@ func (g *Game) answerCall(p *player, option int) {
 // fileAnswer files the answer and goes on.
 func (g *Game) fileAnswer(p *player) {
 	t := &g.toys.Customs
-	g.endCall("stamped", p)
+	g.endCall("stamped", p, "")
 	if t.Step++; t.Step == len(customsScript) {
 		t.On = false
 		actors := []*player{p}
@@ -212,10 +212,10 @@ func (g *Game) fileAnswer(p *player) {
 }
 
 // endCall hangs up. Who was listening goes too.
-func (g *Game) endCall(kind string, p *player) {
+func (g *Game) endCall(kind string, p *player, why string) {
 	t := &g.toys.Customs
 	at := g.objects[t.Phone]
-	e := Event{Kind: kind, Who: p.id, ID: t.Phone, F: at.F, X: at.X, Z: at.Z, Turn: t.Step + 1}
+	e := Event{Kind: kind, Who: p.id, ID: t.Phone, F: at.F, X: at.X, Z: at.Z, Turn: t.Step + 1, Text: why}
 	if kind == "stamped" {
 		t.Heard[p.id] = true
 	}
@@ -233,7 +233,7 @@ func (g *Game) contradict(p *player, said string) {
 	p.mess++
 	t.Slips++
 	id, at, by := t.Phone, g.objects[t.Phone], t.By[q]
-	g.endCall("hangup", p)
+	g.endCall("hangup", p, "busted") // the page keeps quiet about this one, because the next says it all
 	g.all(Event{Kind: "busted", Who: p.id, ID: id, F: at.F, X: at.X, Z: at.Z, Turn: by, Text: fmt.Sprintf("%s|%s|%s", first.text, first.options[t.Said[q]], said)})
 	if t.Slips <= g.forgiven() {
 		if t.Step++; t.Step == len(customsScript) { // the very last one: he checks it again, with somebody else
@@ -272,7 +272,7 @@ func (g *Game) tickCustoms(dt float64) {
 			g.contradict(to, "…")
 			return
 		}
-		g.endCall("hangup", to)
+		g.endCall("hangup", to, "")
 	case g.killer.state != resting: // nobody answers the phone with the killer aboard
 		if t.Phone != "" {
 			t.hang()

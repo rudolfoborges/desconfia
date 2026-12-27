@@ -155,7 +155,9 @@ func (g *Game) Drain() []Out {
 }
 
 func (g *Game) welcome(p *player) {
-	delete(g.toys.Scent.Level, p.id) // the page starts from nothing, so it needs to be told again
+	// The page starts from nothing, so it needs to be told again.
+	delete(g.toys.Scent.Level, p.id)
+	delete(g.toys.Magnet.Told, p.id)
 	w := Welcome{You: p.id, Max: MaxPlayers, Scenario: g.scenario, Plot: g.plot, House: g.scenario.house, Finds: g.finds, At: p.pos, Progress: g.progress()}
 	if g.phase == Over {
 		w.End = &g.result

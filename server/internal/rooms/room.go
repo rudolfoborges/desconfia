@@ -4,7 +4,9 @@ import (
 	"context"
 	crand "crypto/rand"
 	"encoding/binary"
+	"fmt"
 	"log/slog"
+	"runtime/debug"
 	"time"
 
 	"desconfia/server/internal/game"
@@ -65,7 +67,7 @@ func (r *room) run(g *game.Game, store Store) {
 	for {
 		select {
 		case ask := <-r.asks:
-			ask(t)
+			t.guard(func() { ask(t) })
 			t.flush()
 			changed = true
 		case now := <-ticker.C:
@@ -116,6 +118,25 @@ type table struct {
 
 	phase   game.Phase
 	started time.Time
+	broken  map[string]bool // failures already in the log
+}
+
+// guard keeps a failure of the rules inside this room. All the rooms live in the same program, and one would take the others down.
+func (t *table) guard(play func()) {
+	defer func() {
+		err := recover()
+		if err == nil {
+			return
+		}
+		if what := fmt.Sprint(err); !t.broken[what] {
+			if t.broken == nil {
+				t.broken = map[string]bool{}
+			}
+			t.broken[what] = true
+			t.log.Error("uma regra falhou", "erro", what, "pilha", string(debug.Stack()))
+		}
+	}()
+	play()
 }
 
 func (t *table) join(s *Seat, v Visitor) error {
@@ -159,7 +180,7 @@ func (t *table) empty() {
 }
 
 func (t *table) tick(dt float64) {
-	t.game.Tick(dt)
+	t.guard(func() { t.game.Tick(dt) })
 	t.flush()
 	state := t.game.State()
 	for s := range t.seats {

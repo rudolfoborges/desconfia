@@ -114,7 +114,7 @@ export class NotebookPanel {
 
   private notes() {
     const { memos } = this.view!.book
-    return el('div', 'book-main notes', memos.length ? memoList(memos) : el('p', '', 'Tudo que você ler pela casa fica anotado aqui: livros, cartas, quadros e rabiscos.'))
+    return el('div', 'book-main notes', memos.length ? memoList(memos) : el('p', '', 'Tudo que você ler por aí fica anotado aqui: livros, cartas, quadros e rabiscos.'))
   }
 
   private advice() {
@@ -204,7 +204,7 @@ export class NotebookPanel {
     const waiting = players.filter((p) => p.on && !book.voted.includes(p.id)).map((p) => (p.id === you ? 'você' : p.name))
     const tied = questions.filter((q) => book.tied.includes(q.id)).map((q) => q.label.toLowerCase())
     const text = tied.length && !book.voted.length
-      ? `Empatou em ${tied.join(' e ')}. Conversem e votem de novo.`
+      ? `Empatou em ${new Intl.ListFormat('pt-BR').format(tied)}. Conversem e votem de novo.`
       : book.voted.length ? `Falta votar: ${waiting.join(', ')}.` : 'Vale a maioria, e só há uma chance.'
     const status = el('p', `status ${tied.length ? '' : 'ok'}`, text)
     status.setAttribute('aria-live', 'polite')
