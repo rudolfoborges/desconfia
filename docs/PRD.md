@@ -420,7 +420,7 @@ Nos três, o primeiro enigma abre o andar de serviço, o segundo abre a sala da 
 
 ## Terceiro cenário: o cruzeiro
 
-O *Inafundável II* faz a sua primeira viagem, e a tripulação muda de assunto quando alguém pergunta do *Inafundável I*. O mar está bravo, o porto está longe, e o assassino embarcou com pacote completo. O navio e os quatro enredos estão decididos, e os detalhes são proposta. A planta em blocos e a onda estão no ar desde 27/12/2026. Os quatro enredos estão construídos, e o provisório saiu do sorteio. Os móveis só do navio continuam em blocos.
+O *Inafundável II* faz a sua primeira viagem, e a tripulação muda de assunto quando alguém pergunta do *Inafundável I*. O mar está bravo, o porto está longe, e o assassino embarcou com pacote completo. O navio e os quatro enredos estão decididos, e os detalhes são proposta. A planta em blocos e a onda estão no ar desde 27/12/2026. Os quatro enredos também estão no ar desde esse dia, e o provisório saiu do sorteio. Os móveis só do navio continuam em blocos.
 
 | Piso | Cômodos |
 | --- | --- |
