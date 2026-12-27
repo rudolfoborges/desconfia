@@ -212,7 +212,7 @@ RB escolheu um navio de cruzeiro que balança (decidido em 26/12/2026). As regra
 
 ### Quarto cenário: o hospital abandonado
 
-RB recebeu a sugestão, gostou e escolheu um hospital abandonado para vir depois do navio (decidido em 27/12/2026). Planta, enredos e enigmas ainda vão ser pensados com RB, com o navio pronto. Valem as regras de todo cenário: 3 ou 4 enredos, enigmas que nenhum outro tem e mais graça do que susto.
+RB escolheu um hospital abandonado para vir depois do navio (decidido em 27/12/2026), mais sombrio e com mais detalhe do que os outros. A proposta está em [Quarto cenário: o hospital abandonado](#quarto-cenário-o-hospital-abandonado-1) e espera o sim do RB.
 
 ## Primeiro cenário: crime à meia-noite
 
@@ -594,6 +594,117 @@ O navio aproveita o que já existe: armário, mesa, cadeira, balcão, bancada, f
 - **Peso:** as 14 peças somam 1,2 MB para baixar. O navio pede até 18% menos chamadas de desenho do que pedia com os blocos.
 - **ElevenLabs:** de 5 a 7 mil créditos, dos cerca de 50 mil que restam.
 - **Ordem:** a planta em blocos e a onda vêm primeiro e não gastam nada. Os modelos só começam depois que RB andar pelo navio e gostar do balanço.
+
+## Quarto cenário: o hospital abandonado
+
+O *Hospital Santa Paciência* fechou em 1994, mas ninguém avisou a sala de espera. Os esqueletos continuam sentados, com a senha na mão, e o painel está no número 7. O assassino usa máscara de médico da peste: aqui, pela primeira vez, acham que ele trabalha no lugar. Ele gostou.
+
+RB escolheu o hospital e pediu um tom mais sombrio, com mais detalhe, sombras e reflexos, sem perder a fluidez (27/12/2026). **O resto desta seção é proposta e espera o sim do RB.**
+
+| Piso | Cômodos |
+| --- | --- |
+| Segundo andar | Centro cirúrgico e diretoria, atrás de uma porta trancada |
+| Primeiro andar | Enfermaria, quartos 1 a 4 e fisioterapia |
+| Térreo | Recepção com a sala de espera, triagem, farmácia, raio X e refeitório |
+| Subsolo | Arquivo morto, lavanderia e gerador, atrás de uma porta trancada |
+
+- **Esconderijos:** maca com cortina, gaveta gelada, tubo do tomógrafo, armário de vassouras, cesto de lençóis e uma cadeira na sala de espera, no meio dos esqueletos.
+- **Por onde o assassino entra:** a porta da ambulância, o tubo de roupa suja, uma gaveta gelada, o elevador que não sobe desde 1994 e o subsolo, quando ele abrir.
+- **Quem ele pega, ele interna.** A regra do armário é a mesma. A pessoa sai de lá com aquele avental aberto atrás, até o próximo apagão.
+- **De que se ri aqui:** da fila, da papelada, da comida, da letra do médico e do assassino. Toda doença é inventada. Ficam de fora sangue, manicômio e piada com quem está doente de verdade.
+
+### A doença que pega
+
+A novidade do hospital é o contágio, como o elevador no hotel e a onda no navio. De tempos em tempos, o alto-falante anuncia um surto, e uma pessoa sorteada pega uma doença ridícula.
+
+| Doença | O que faz |
+| --- | --- |
+| Espirro-foguete | A cada poucos segundos, a pessoa espirra, voa um passo para trás e empurra quem está na frente |
+| Perna de gelatina | Ela anda bambeando e faz curva onde não devia |
+| Papagaíte | A voz dela sai repetida, em eco |
+| Soninho | As pálpebras fecham devagar na tela, até ela se mexer |
+
+- **Encostou, passou.** Quem passa a doença fica curado e não pega a mesma de novo por 20 segundos. O resultado é um pega-pega no meio do enigma, sem nenhum botão novo.
+- **Vale para o assassino.** Quem é pego doente passa a doença para ele. Assassino com espirro-foguete avisa a casa toda de onde está.
+- **Não decide a partida.** Passa sozinha em 1 minuto, não começa na contagem do apagão e não tira ninguém de um painel. No esconderijo, espirro é barulho, como o soluço da sopa.
+- **É a desculpa do sabotador.** "Esbarrei sem querer" serve para inocente e para culpado.
+
+### Os quatro enredos
+
+São 16 enigmas. Cada um pede uma ação que nenhum outro cenário pede. Quem nunca jogou aqui começa pelo *Alta à meia-noite*. Como no navio, os dois primeiros ficam abertos desde o início: o primeiro abre o subsolo, o segundo abre o segundo andar, e o último libera a resposta e a carta.
+
+| Enredo | História | Enigmas, na ordem |
+| --- | --- | --- |
+| *Alta à meia-noite* | Alguém vai receber alta para sempre | Maca, letra de médico, arquivo morto e cirurgia |
+| *O paciente zero* | A doença nova começou com alguém, e o assassino quer "curar" essa pessoa | Cobaia, soluço, mistura e quarentena |
+| *O doutor da vez* | O assassino abriu consultório, e a agenda dele tem um nome só | Algodão no ouvido, correio de tubo, sonâmbulo e múmia |
+| *A fila que não anda* | Depois de trinta e dois anos, vão chamar o próximo, e não é para consulta | Senha, gelatina, coração de borracha e gás do riso |
+
+| Enredo | Enigma | Como é | O que dá errado | O que só ele pede |
+| --- | --- | --- | --- | --- |
+| Alta à meia-noite | Maca | A porta do subsolo emperrou, e a maca é o aríete. Uma pessoa deita, outra empurra, e o resto tira do caminho o que atrapalha | Ela bate antes da hora, e quem estava deitado voa | Pegar embalo |
+| | Letra de médico | A receita está pintada em pedaços pelas paredes e colunas. Só de um ponto do andar os riscos se juntam e dá para ler. Outra pessoa pega o remédio na farmácia | O remédio errado dá uma doença a quem pegou | Achar o ângulo |
+| | Arquivo morto | As estantes correm em trilhos: abrir um corredor fecha outro. Quem está na manivela abre caminho para quem procura a ficha | Quem fica no corredor que fechou sai achatado como papel, por 10 segundos | Abrir para um, fechar para outro |
+| | Cirurgia | O boneco de treino engoliu o que não devia. Uma pessoa opera com a pinça, e as outras seguram os focos de luz, ao lado dela. Qualquer barulho no microfone faz a mão tremer | O nariz do boneco acende, ele grita, e o objeto volta | Prender o riso |
+| O paciente zero | Cobaia | Os frascos perderam o rótulo. Quem prova não percebe o que mudou em si, e só os outros veem. O grupo descobre o que cada um faz | O efeito dura até alguém achar o contrário dele | Servir de cobaia |
+| | Soluço | Uma pessoa está com soluço, e a máquina de exame não aceita gente pulando. O jeito é dar um susto: sumir da vista dela e aparecer de repente, de perto. O mesmo susto não funciona duas vezes | O soluço piora e passa para quem errou o susto | Assustar um amigo |
+| | Mistura | Duas doenças na mesma pessoa viram uma terceira. O grupo passa doença de um para outro até sair a que o exame pede | Sai uma que ninguém pediu, e todos pegam | Adoecer de propósito |
+| | Quarentena | A porta dupla deixa passar poucos por vez, alguém sempre volta para abrir, e há pares que não podem ficar sozinhos | O alarme toca, e todos voltam para o começo | Atravessar na ordem certa |
+| O doutor da vez | Algodão no ouvido | Quem está na mesa do doutor não ouve ninguém: o jogo corta a voz dos amigos só para essa pessoa. Eles mostram com gestos o que ela precisa escolher | O doutor entende outra coisa e receita dieta | Explicar sem falar |
+| | Correio de tubo | As cápsulas correm por canos do subsolo ao segundo andar. Cada pessoa fica em um desvio e vira a chave na hora em que a cápsula passa | A cápsula sai no banheiro, com barulho | Desviar no caminho |
+| | Sonâmbulo | Um paciente anda dormindo, sempre reto, e só vira quando dá de cara com alguma coisa. O grupo abre e fecha portas para ele chegar à cama | Ele sai do prédio, ou acorda e pede café | Preparar o caminho |
+| | Múmia | A atadura do paciente mais antigo deu voltas pelas colunas do andar. O grupo segura as pontas e desenrola, na ordem contrária | Pelo lado errado, ela aperta, e quem segurava a ponta fica preso à coluna | Desfazer um nó andando |
+| A fila que não anda | Senha | Cada pessoa tira uma senha que só ela vê. O grupo vai ao guichê do menor número para o maior, sem dizer nada: vale sentir a hora | A moça do guichê pede silêncio e distribui outras senhas | Combinar calado |
+| | Gelatina | A gelatina de 1994 cresceu e virou cama elástica. Quem cai de um lado joga para o alto quem está do outro, que alcança o que está em cima | Ela gruda, e alguém fica preso até o joelho | Lançar um amigo |
+| | Coração de borracha | O coração do boneco dispara na mão de quem o carrega. O grupo se espalha pelo caminho e passa de mão em mão, sem deixar ninguém com ele tempo demais | Ele escapa e sai quicando pelo andar | Revezar correndo |
+| | Gás do riso | O gerador funciona a riso. Todos ficam em volta e riem alto, juntos, até encher o medidor. Quem está sem microfone ri com um botão | O medidor esvazia quando alguém fica sério | Rir |
+
+- **Os que mais lembram enigma antigo** são o coração de borracha, pela bandeja, e o sonâmbulo, pelo poodle. Se parecerem repetidos no teste, trocam. Na reserva ficam o martelinho de joelho e o esqueleto que imita quem está na frente dele.
+- **Dupla joga tudo.** Onde faltar gente, entra um esqueleto: na quarentena, na senha e no coração de borracha.
+- **O sabotador não trava nada.** Cirurgia e gás do riso valem com uma pessoa atrapalhando, como no leme e na alfândega.
+- **Microfone nunca é obrigatório.** Quem está sem ele não faz barulho na cirurgia e tem o botão no gás do riso. Quem conversa por outro aplicativo escuta tudo no algodão, e o enigma fica mais fácil.
+
+| Enredo | Quem | Onde | Como |
+| --- | --- | --- | --- |
+| Alta à meia-noite | O cirurgião, a enfermeira-chefe, o anestesista, a recepcionista, o estagiário e o paciente do quarto 3 | Recepção, farmácia, refeitório, enfermaria, lavanderia e arquivo morto | Maca sem freio, termômetro gigante, gesso no corpo inteiro, gelatina vencida, chá de espera e letra ilegível |
+| O paciente zero | O virologista, a farmacêutica, o primo que espirrou, a vendedora de máscara, o cientista e o hamster do laboratório | Triagem, farmácia, raio X, quarto 2, refeitório e gerador | Xarope amargo, espirro à queima-roupa, vitamina demais, abraço contagioso, chá da vovó e bula inteira em voz alta |
+| O doutor da vez | A secretária, o dentista, a massagista, o professor de anatomia, o vendedor de convênio e o paciente da hora marcada | Diretoria, fisioterapia, raio X, quarto 4, recepção e lavanderia | Consulta de cinco minutos, martelinho no joelho, massagem profunda, segunda opinião, dieta sem sal e conta do convênio |
+| A fila que não anda | O primeiro da fila, a moça do guichê, o segurança, a acompanhante, o tio que fura fila e a moça do café | Recepção, triagem, refeitório, gerador, quarto 1 e centro cirúrgico | Senha perdida, cadeira de plástico, café da máquina, ventilador solto, música de espera e formulário em três vias |
+
+### Sombra e reflexo
+
+O jogo hoje não desenha sombra nem reflexo: a luz só clareia. Em 27/12/2026, uma amostra feita à parte mostrou que dá para mudar isso só no hospital, com os mesmos móveis:
+
+![Corredor com a luz de hoje e com sombra e piso molhado](hospital-look.jpg)
+
+| O que muda | Como é feito | Celular | Computador |
+| --- | --- | --- | --- |
+| Sombra dos móveis e das paredes | Calculada uma vez, porque eles não se mexem, e guardada em uma imagem por andar | Sim | Sim |
+| Sombra do assassino | De verdade, com uma luz por trás dele | Sim | Sim |
+| Poça e piso encerado | A cena desenhada de novo, de ponta-cabeça e em tamanho menor | Um terço do tamanho | Mais nítido |
+| Sombra da lanterna | De verdade, só dos móveis perto | Não | Sim |
+| Lâmpada que falha, mofo, azulejo quebrado e névoa | Luz e imagem | Sim | Sim |
+
+- **A sombra dele chega antes.** Ela cresce na parede, enorme, antes de ele virar o corredor. Assusta, avisa para onde fugir e faz rir quando aparece o dono, magrelo e de botinha.
+- **O escuro não esconde o jogo.** Achado, porta e esconderijo continuam com brilho próprio, para ninguém perder tempo por causa da tela do celular.
+- **Quanto pesa.** Na amostra, um quadro foi de 0,35 para 0,9 milésimo de segundo no Mac do RB, na resolução de um celular. A sombra do assassino é a parte mais cara, e o reflexo dobra o número de desenhos. O Mac não prova o celular, então o primeiro passo é medir nos aparelhos do grupo.
+- **O jogo se defende.** Se os quadros caírem, ele tira primeiro o reflexo e depois a sombra do assassino, sem perguntar. Os outros cenários ficam como estão.
+
+### Orçamento do hospital
+
+Sombra, reflexo e luz são código: não gastam crédito. O que gasta é o detalhe dos móveis.
+
+| O quê | Quanto | Situação |
+| --- | --- | --- |
+| Tripo, essencial: 14 móveis, a 110 cada | uns 1.540 créditos | Sobram uns 460 |
+| Tripo, mais detalhe: 6 peças pequenas | uns 660 créditos | Ajudam a encher os cômodos |
+| **Tripo, total com as 20 peças** | **uns 2.200 créditos** | **Faltam uns 1.740. Com 2.000 novos, há folga para refazer duas** |
+| ElevenLabs: música, falas e efeitos | de 5 a 8 mil créditos | Cobertos pelos cerca de 40.900 que restam |
+| OpenAI: paredes, pisos, capa e referências dos móveis | umas 30 imagens | Pela chave que já existe |
+
+- **Essencial:** maca, cama com cortina, esqueleto sentado, mesa de cirurgia com o boneco, foco de luz, tomógrafo, estante do arquivo, gavetas geladas, balcão da farmácia, guichê da recepção, estação do correio de tubo, gerador do riso, gelatina gigante e múmia.
+- **Mais detalhe:** suporte de soro, carrinho de remédios, cadeiras de espera, bebedouro, biombo e máquina de café.
+- **Ordem:** primeiro uma sala de amostra, medida nos celulares. Depois a planta em blocos, com a doença e a luz. Até aí não gasta nada. Crédito do Tripo, só quando RB andar pelo hospital e gostar.
 
 ## O sabotador
 
