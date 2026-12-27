@@ -18,7 +18,7 @@ A risada vem antes de tudo: na dúvida entre mais bonito, mais difícil e mais e
 
 Se a risada vem antes de tudo, ela precisa ser construída, não esperada. Estas são as primeiras apostas, todas para testar já no protótipo:
 
-- **Corpo mole.** Os bonecos andam balançando, com os braços soltos, e tropeçam quando correm.
+- **Corpo mole.** Os bonecos andam balançando, com os braços soltos. Todo tombo tem um motivo que a pessoa vê: casca de banana, choque, passo errado ou onda. Ninguém cai só por correr, a pedido de RB, porque no celular o boneco caía o tempo todo.
 - **Assassino atrapalhado.** Ele dá medo no escuro, mas resmunga, enrosca no tapete e perde a pose.
 - **Armário indiscreto.** Quem está preso pode bater na porta, e o armário inteiro sacode.
 - **Errar faz barulho.** Acertar a hora errada solta um cuco escandaloso que a casa toda ouve.
@@ -121,7 +121,7 @@ Os detalhes abaixo são proposta.
 - **Ninguém repete.** Uma sala cheia usa os seis, e quem escolhe primeiro fica com o personagem.
 - **Entrar continua fácil.** A pessoa já chega com um personagem sorteado e troca se quiser, na tela onde o grupo espera. Quem só ganhou no sorteio cede o lugar para quem escolheu.
 - **Dá para reconhecer de longe.** Cada um tem silhueta e cor próprias, porque no escuro a cor sozinha não basta.
-- **Ninguém leva vantagem.** O jeito aparece na pose e nos gestos. Todos andam, correm e tropeçam igual, e todos têm o mesmo corpo mole.
+- **Ninguém leva vantagem.** O jeito aparece na pose e nos gestos. Todos andam, correm e caem igual, e todos têm o mesmo corpo mole.
 
 ### Cenários
 
@@ -429,7 +429,7 @@ O *Inafundável II* faz a sua primeira viagem, e a tripulação muda de assunto 
 A novidade é a onda. O chão inclina, e tudo o que não está preso escorrega para o mesmo lado.
 
 - **Ela avisa antes.** A cada 1 ou 2 minutos, o navio apita e uma seta mostra para onde o chão vai empurrar. Três segundos depois, ele inclina por 4 segundos. A primeira vem com menos de 1 minuto de partida, para ensinar.
-- **Dá para se defender.** Quem anda contra a inclinação fica no lugar, e quem para encostado em uma parede se segura. Quem corre a favor cai. Não há botão novo, então vale igual no celular.
+- **Dá para se defender.** Quem anda contra a inclinação fica no lugar, e quem para encostado em uma parede se segura. Quem corre a favor cai, no máximo uma vez por onda. Não há botão novo, então vale igual no celular.
 - **Vale para o que se carrega.** A bandeja balança mais, e as cascas de banana no chão mudam de lugar.
 - **Vale para o assassino.** Ele também escorrega. Às vezes enjoa, larga a busca e corre para o balde mais próximo. Enquanto está ocupado, não vê ninguém.
 - **Ela não decide a partida.** Não vem onda na contagem do apagão, vem no máximo uma enquanto o assassino está a bordo, e ninguém escorrega para fora do esconderijo nem do painel de um enigma.
@@ -579,7 +579,7 @@ O jogo roda no navegador e a API é em Go, que combina bem com muitas salas pequ
 
 **Versão nova não derruba partida.** Está decidido que dá para atualizar o jogo com gente jogando. O servidor antigo guarda as salas no banco antes de sair, o novo assume, e a tela volta sozinha ao mesmo ponto. Sala sem uso há um dia é apagada.
 
-**Computador, celular e tablet.** Os três entram já no protótipo, na mesma sala. No computador, teclado e mouse. Na tela de toque, um polegar anda, o outro olha em volta, e um botão grande faz a ação do momento (proposta). Empurrar o polegar até a borda do círculo é andar no passo cheio; para correr, ele precisa passar do círculo, que fica amarelo, porque quem corre tropeça e ninguém deve correr sem querer. O botão perdoa a pressa: vale por três décimos de segundo depois que o objeto saiu do alcance. Os enigmas precisam ser legíveis e tocáveis em uma tela pequena.
+**Computador, celular e tablet.** Os três entram já no protótipo, na mesma sala. No computador, teclado e mouse. Na tela de toque, um polegar anda, o outro olha em volta, e um botão grande faz a ação do momento (proposta). Empurrar o polegar até a borda do círculo é andar no passo cheio; para correr, ele precisa passar do círculo, que fica amarelo, porque correr derruba a bandeja e ninguém deve correr sem querer. O botão perdoa a pressa: vale por três décimos de segundo depois que o objeto saiu do alcance. Os enigmas precisam ser legíveis e tocáveis em uma tela pequena.
 
 **Celular deitado.** Está decidido que no celular se joga em modo paisagem, com a tela deitada. Onde o aparelho deixa, o jogo gira a tela sozinho; onde não deixa, ele pede para a pessoa virar (proposta).
 

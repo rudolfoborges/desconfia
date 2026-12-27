@@ -27,7 +27,7 @@ const walkKeys: Record<string, [number, number]> = {
 
 /** How far the thumb goes, in px, until the full walking pace. */
 const REACH = 56
-/** Running makes people trip, so the thumb has to leave the circle on purpose: how many times REACH to start, and to keep going. */
+/** Running spills the tray and falls in a wave, so the thumb has to leave the circle on purpose: how many times REACH to start, and to keep going. */
 const RUN_FROM = 1.6
 const RUN_UNTIL = 1.35
 

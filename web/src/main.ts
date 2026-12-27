@@ -82,7 +82,6 @@ let sniffed = false
 let saboteur: boolean | undefined
 /** Começou uma partida, e o bilhete com o papel ainda não foi mostrado. */
 let fresh = false
-let stumbleRisk = 0
 let running = false
 let bob = 0
 let sentAt = 0
@@ -1220,15 +1219,6 @@ function walk(dt: number) {
       if (mine()?.bell) sound.play('guizo', 0.45)
     }
   }
-  // Correndo, uma hora o pé enrosca.
-  if (moving && w.run) {
-    stumbleRisk += dt
-    if (stumbleRisk > 1.4 && Math.random() < dt * 0.35) {
-      tumble(0.95)
-      stumbleRisk = 0
-      sound.flop()
-    }
-  } else stumbleRisk = Math.max(0, stumbleRisk - dt)
 
   running = w.run && moving
   const now = performance.now()

@@ -20,6 +20,8 @@ export class Swell {
   steady: boolean
   private clock = 0
   private running = 0
+  /** One fall per wave is funny. The second one is a punishment. */
+  private fallen = false
 
   constructor() {
     const saved = localStorage.getItem(KEY)
@@ -48,6 +50,7 @@ export class Swell {
     // The last instant is lost on the way to the server, which would refuse it.
     if (!sea?.tilting || sea.left < 0.15) {
       this.running = 0
+      this.fallen = false
       return { at: me, fell: false }
     }
     const downhill = stride.moving && stride.run && stride.z * sea.side > 0.6 * 4 * dt
@@ -55,8 +58,8 @@ export class Swell {
     if (!stride.moving && plan.holds(me, body + REACH)) return { at: me, fell: false }
     const grip = Math.min(1, (4 - sea.left) / 0.4) // the floor takes a moment to win
     const at = plan.slide({ ...me, z: me.z + sea.side * DRIFT * grip * dt }, body)
-    const fell = this.running > RUNAWAY
-    if (fell) this.running = 0
+    const fell = !this.fallen && this.running > RUNAWAY
+    if (fell) this.fallen = true
     return { at, fell }
   }
 }
