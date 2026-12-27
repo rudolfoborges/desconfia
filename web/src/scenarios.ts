@@ -48,6 +48,8 @@ export interface PlotLook {
   panels?: Partial<Record<Toy, PanelText>>
   /** O que dizer no botão de ação, quando o que a casa já diz não serve. */
   verbs?: Partial<Record<Kind, string>>
+  /** Who wakes up when the bell rings, just before the number. Without it, the best man of the wedding. */
+  sleeper?: string
   /** O que balança na bandeja deste enredo, e o nome do que se leva em dupla. Os dois com o artigo. */
   carry?: { tray?: { name: string; serving: Serving }; load?: string }
   /** Where the floor leans to the side the group is on. The view leans with it. */

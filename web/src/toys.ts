@@ -14,6 +14,8 @@ export interface PanelText {
   text: string
   /** O que está escrito no botão que fecha. */
   leave: string
+  /** What is written over the number of whoever has to wake up. */
+  call?: string
   /** O álbum é de gente que já morreu. */
   dead?: boolean
 }
@@ -465,7 +467,7 @@ export const toyCards: Record<Toy, Builder> = {
     const [room, bar, pips] = [el('strong', 'room'), el('b'), el('div', 'dots')]
     let [left, all] = [0, 1]
     return {
-      card: el('div', 'card toy', tools.side([]), el('div', 'pad ticket', el('span', '', 'Acordem o quarto'), room, el('i', 'fuse', bar), pips)),
+      card: el('div', 'card toy', tools.side([]), el('div', 'pad ticket', el('span', '', tools.words.call ?? 'Acordem o quarto'), room, el('i', 'fuse', bar), pips)),
       show({ nums = [] }) {
         const [number, seconds, count, need] = nums
         if (room.textContent !== String(number)) {
@@ -474,7 +476,7 @@ export const toyCards: Record<Toy, Builder> = {
         }
         left = all = Math.max(1, seconds)
         pips.replaceChildren(...Array.from({ length: need }, (_, i) => el('i', i < count ? 'on' : '')))
-        pips.setAttribute('aria-label', `${count} de ${need} padrinhos acordados`)
+        pips.setAttribute('aria-label', `${count} de ${need} acordados`)
       },
       tick(dt) {
         left = Math.max(0, left - dt)

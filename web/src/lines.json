@@ -2509,6 +2509,71 @@
     "text": "Você pegou sonolência. Quando o olho fechar, balance a cabeça.",
     "voice": "[yawns] Você pegou sonolência. Quando o olho fechar, balance a cabeça."
   },
+  "dica-resolvido-despertar@checkup": {
+    "by": "mordomo",
+    "text": "Todos acordados! O paciente de 1994 devolveu a chave do subsolo e pediu o jantar. De 1994.",
+    "voice": "[surprised] Todos acordados! O paciente de mil novecentos e noventa e quatro devolveu a chave do subsolo... e pediu o jantar. [deadpan] De mil novecentos e noventa e quatro."
+  },
+  "dica-pronto-despertar@checkup": {
+    "by": "mordomo",
+    "text": "Os pacientes já acordaram. Não cobrem a diária.",
+    "voice": "[dry] Os pacientes já acordaram. Não cobrem a diária."
+  },
+  "dica-despertar-sem-quadro@checkup": {
+    "by": "mordomo",
+    "text": "Acordar quem? Só o painel da recepção sabe.",
+    "voice": "[dry] Acordar quem? Só o painel da recepção sabe."
+  },
+  "dica-dormiu@checkup": {
+    "by": "mordomo",
+    "text": "Demoraram, e ele virou para o lado. Perderam um paciente. De sono.",
+    "voice": "[yawns] Demoraram, e ele virou para o lado. Perderam um paciente. [deadpan] De sono."
+  },
+  "dica-ajuda-despertar-achar@checkup": {
+    "by": "mordomo",
+    "text": "Um fica no painel da recepção e grita a cama. Os outros esperam no primeiro andar, e correm para acordar.",
+    "voice": "Um fica no painel da recepção e grita a cama. Os outros esperam no primeiro andar, e correm para acordar."
+  },
+  "dica-ajuda-despertar-usar@checkup": {
+    "by": "mordomo",
+    "text": "Um fica no painel da recepção e grita a cama. Os outros esperam no primeiro andar, e correm para acordar.",
+    "voice": "Um fica no painel da recepção e grita a cama. Os outros esperam no primeiro andar, e correm para acordar."
+  },
+  "dica-resolvido-velas@checkup": {
+    "by": "mordomo",
+    "text": "Todas acesas! Agora dá para ler a placa da ala fechada. Dizia: empurre.",
+    "voice": "[proud] Todas acesas! Agora dá para ler a placa da ala fechada. [deadpan] Dizia: empurre."
+  },
+  "dica-resolvido-caixao@checkup": {
+    "by": "mordomo",
+    "text": "A encomenda chegou ao refeitório! Não perguntem o que tem hoje no almoço.",
+    "voice": "[relieved] A encomenda chegou ao refeitório! [deadpan] Não perguntem o que tem hoje no almoço."
+  },
+  "dica-pronto-caixao@checkup": {
+    "by": "mordomo",
+    "text": "A encomenda já está no refeitório. Não abram.",
+    "voice": "[whispers] A encomenda já está no refeitório. Não abram."
+  },
+  "dica-caixao-cheio@checkup": {
+    "by": "mordomo",
+    "text": "Duas pessoas bastam. Aqui, três já é junta médica.",
+    "voice": "[dry] Duas pessoas bastam. Aqui, três já é junta médica."
+  },
+  "dica-caixao-tombo@checkup": {
+    "by": "mordomo",
+    "text": "Derrubaram a encomenda! Estava escrito frágil. Agora está quebrado.",
+    "voice": "[shocked] Derrubaram a encomenda! Estava escrito frágil. [deadpan] Agora está quebrado."
+  },
+  "dica-ajuda-caixao-usar@checkup": {
+    "by": "mordomo",
+    "text": "A encomenda está no subsolo. Dois levam até o refeitório, juntinhos e sem correr. E longe de quem espirra.",
+    "voice": "A encomenda está no subsolo. Dois levam até o refeitório, juntinhos e sem correr. E longe de quem espirra."
+  },
+  "dica-ajuda-luz-usar@checkup": {
+    "by": "mordomo",
+    "text": "Um quadro de luz fica na diretoria, e o outro no gerador. Cada um mostra a chave do outro, então conversem.",
+    "voice": "Um quadro de luz fica na diretoria, e o outro no gerador. Cada um mostra a chave do outro, então conversem."
+  },
   "lugar-waiting-room": {
     "by": "mordomo",
     "text": "Na sala de espera!",

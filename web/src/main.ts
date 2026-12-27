@@ -1089,7 +1089,7 @@ function onToyEvent(e: GameEvent, who: string, self: boolean, place?: Thing) {
     case 'awake':
       playAt('bocejo', place, 1.2)
       view.startle(e.id!)
-      ui.toast(`O padrinho do ${e.id!.split('-')[1]} acordou.`)
+      ui.toast(`${world!.cast.sleeper ?? 'O padrinho do'} ${e.id!.split('-')[1]} acordou.`)
       break
     case 'snore':
       playAt('ronco', place, 1.2)

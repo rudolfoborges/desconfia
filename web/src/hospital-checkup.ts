@@ -95,8 +95,9 @@ export const checkup: PlotLook = {
   start: 'comeco-hospital',
   letter: { from: 'do fundo da panela', after: 'o gerador voltar' },
   carry: { load: 'a encomenda' },
+  sleeper: 'O paciente da cama',
   verbs: { hospede: 'Acordar o paciente', 'quadro-chaves': 'Olhar o painel de chamada' },
   props: { vela: candle, 'quadro-chaves': callBoard, hospede: patient, caixao: parcel, velorio: landing, disjuntor: (g) => ({ y: 0, gadget: gadgets.disjuntor(1.1, 2.25, 0.12, g) }) },
-  panels: { 'quadro-chaves': { title: 'O painel de chamada', text: 'Só daqui se vê qual paciente chamou. Conte o número da cama para quem está na enfermaria.', leave: 'Sair do painel' } },
+  panels: { 'quadro-chaves': { title: 'O painel de chamada', text: 'Só daqui se vê qual paciente chamou. Grite o número da cama, e quem estiver mais perto corre para acordar.', leave: 'Sair do painel', call: 'Acordem a cama' } },
   clues,
 }

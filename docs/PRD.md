@@ -617,7 +617,7 @@ O navio aproveita o que já existe: armário, mesa, cadeira, balcão, bancada, f
 
 O *Hospital Santa Paciência* fechou em 1994, mas ninguém avisou a sala de espera. Os esqueletos continuam sentados, com a senha na mão, e o painel está no número 7. O assassino usa máscara de médico da peste: aqui, pela primeira vez, acham que ele trabalha no lugar. Ele gostou.
 
-RB escolheu o hospital e pediu um tom mais sombrio, com mais detalhe, sombras e reflexos, sem perder a fluidez (27/12/2026). **O resto desta seção é proposta e espera o sim do RB.**
+RB escolheu o hospital e pediu um tom mais sombrio, com mais detalhe, sombras e reflexos, sem perder a fluidez (27/12/2026). No mesmo dia, liberou a construção em blocos, para testar antes de comprar crédito para os móveis. A planta, os esconderijos, as entradas do assassino, a doença, a luz com sombra e reflexo e um enredo provisório estão construídos, só no computador do RB. **Os quatro enredos e os móveis são proposta.**
 
 | Piso | Cômodos |
 | --- | --- |
@@ -628,7 +628,7 @@ RB escolheu o hospital e pediu um tom mais sombrio, com mais detalhe, sombras e 
 
 - **Esconderijos:** maca com cortina, gaveta gelada, tubo do tomógrafo, armário de vassouras, cesto de lençóis e uma cadeira na sala de espera, no meio dos esqueletos.
 - **Por onde o assassino entra:** a porta da ambulância, o tubo de roupa suja, uma gaveta gelada, o elevador que não sobe desde 1994 e o subsolo, quando ele abrir.
-- **Quem ele pega, ele interna.** A regra do armário é a mesma. A pessoa sai de lá com aquele avental aberto atrás, até o próximo apagão.
+- **Quem ele pega, ele interna.** A regra do armário é a mesma. A pessoa sai de lá com aquele avental aberto atrás, até o próximo apagão. (O avental ainda não foi feito.)
 - **De que se ri aqui:** da fila, da papelada, da comida, da letra do médico e do assassino. Toda doença é inventada. Ficam de fora sangue, manicômio e piada com quem está doente de verdade.
 
 ### A doença que pega
@@ -639,11 +639,14 @@ A novidade do hospital é o contágio, como o elevador no hotel e a onda no navi
 | --- | --- |
 | Espirro-foguete | A cada poucos segundos, a pessoa espirra, voa um passo para trás e empurra quem está na frente |
 | Perna de gelatina | Ela anda bambeando e faz curva onde não devia |
-| Papagaíte | A voz dela sai repetida, em eco |
-| Soninho | As pálpebras fecham devagar na tela, até ela se mexer |
+| Eco de papagaio | Tudo o que ela diz sai de novo, meio segundo depois, na voz de um papagaio. Só os outros escutam o eco |
+| Sonolência | As pálpebras fecham devagar na tela, até ela sacudir a câmera |
 
+- **De quando em quando.** O primeiro surto vem entre 30 e 40 segundos de partida. Depois, há um a cada 45 a 90 segundos, e só uma pessoa fica doente por vez.
+- **Dá para ver quem tem.** Um germe colorido, de olho arregalado, gira em volta da cabeça do doente e pula para a próxima vítima. O nome da doença aparece na tela de quem pegou e na lista de pessoas. Quem está escondido ou embaixo do lençol não é entregue pelo germe.
 - **Encostou, passou.** Quem passa a doença fica curado e não pega a mesma de novo por 20 segundos. O resultado é um pega-pega no meio do enigma, sem nenhum botão novo.
-- **Vale para o assassino.** Quem é pego doente passa a doença para ele. Assassino com espirro-foguete avisa a casa toda de onde está.
+- **Vale para o assassino.** Quem é pego doente passa a doença para ele. Assassino com espirro-foguete avisa a casa toda de onde está e fica um segundo sem enxergar. Com sonolência, cochila em pé; com perna de gelatina, anda mais devagar.
+- **Quem enjoa não sofre.** O botão de tela reta, do navio, também vale aqui: a pessoa continua bambeando, mas a vista não balança.
 - **Não decide a partida.** Passa sozinha em 1 minuto, não começa na contagem do apagão e não tira ninguém de um painel. No esconderijo, espirro é barulho, como o soluço da sopa.
 - **É a desculpa do sabotador.** "Esbarrei sem querer" serve para inocente e para culpado.
 
@@ -697,16 +700,16 @@ O jogo hoje não desenha sombra nem reflexo: a luz só clareia. Em 27/12/2026, u
 
 | O que muda | Como é feito | Celular | Computador |
 | --- | --- | --- | --- |
-| Sombra dos móveis e das paredes | Calculada uma vez, porque eles não se mexem, e guardada em uma imagem por andar | Sim | Sim |
+| Sombra dos móveis e das paredes | Desenhada quando a lâmpada muda ou uma porta abre, e guardada até a próxima mudança | Sim | Sim, e a cada quadro, com a das pessoas |
 | Sombra do assassino | De verdade, com uma luz por trás dele | Sim | Sim |
-| Poça e piso encerado | A cena desenhada de novo, de ponta-cabeça e em tamanho menor | Um terço do tamanho | Mais nítido |
+| Poça e piso encerado | A cena desenhada de novo, de ponta-cabeça, em tamanho menor e um quadro sim, outro não | Um terço do tamanho | Quase metade |
 | Sombra da lanterna | De verdade, só dos móveis perto | Não | Sim |
 | Lâmpada que falha, mofo, azulejo quebrado e névoa | Luz e imagem | Sim | Sim |
 
 - **A sombra dele chega antes.** Ela cresce na parede, enorme, antes de ele virar o corredor. Assusta, avisa para onde fugir e faz rir quando aparece o dono, magrelo e de botinha.
 - **O escuro não esconde o jogo.** Achado, porta e esconderijo continuam com brilho próprio, para ninguém perder tempo por causa da tela do celular.
-- **Quanto pesa.** Na amostra, um quadro foi de 0,35 para 0,9 milésimo de segundo no Mac do RB, na resolução de um celular. A sombra do assassino é a parte mais cara, e o reflexo dobra o número de desenhos. O Mac não prova o celular, então o primeiro passo é medir nos aparelhos do grupo.
-- **O jogo se defende.** Se os quadros caírem, ele tira primeiro o reflexo e depois a sombra do assassino, sem perguntar. Os outros cenários ficam como estão.
+- **Quanto pesa.** Medido no jogo, no Mac do RB, em 27/12/2026: na resolução de um celular, um quadro leva 6 milésimos de segundo, contra 3 da mansão. Em tela cheia no Mac, leva 12, contra 7. O limite para 60 quadros por segundo é 16. Metade do custo é o reflexo. O Mac não prova o celular, então falta medir nos aparelhos do grupo.
+- **O jogo se defende.** Se os quadros caírem abaixo de 45 por segundo durante uns 6 segundos, ele tira um efeito por vez, sem perguntar: a sombra das pessoas, depois o reflexo e, por fim, todas as sombras. No nível mais simples, o hospital custa quase o mesmo que a mansão e continua escuro. O celular já começa sem a sombra das pessoas. Os outros cenários ficam como estão.
 
 ### Orçamento do hospital
 
@@ -717,12 +720,12 @@ Sombra, reflexo e luz são código: não gastam crédito. O que gasta é o detal
 | Tripo, essencial: 14 móveis, a 110 cada | uns 1.540 créditos | Sobram uns 460 |
 | Tripo, mais detalhe: 6 peças pequenas | uns 660 créditos | Ajudam a encher os cômodos |
 | **Tripo, total com as 20 peças** | **uns 2.200 créditos** | **Faltam uns 1.740. Com 2.000 novos, há folga para refazer duas** |
-| ElevenLabs: música, falas e efeitos | de 5 a 8 mil créditos | Cobertos pelos cerca de 40.900 que restam |
+| ElevenLabs: música, falas e efeitos | de 5 a 8 mil créditos | Uns 1.400 já gastos nas falas e nos efeitos dos blocos. Restam cerca de 39.500 |
 | OpenAI: paredes, pisos, capa e referências dos móveis | umas 30 imagens | Pela chave que já existe |
 
 - **Essencial:** maca, cama com cortina, esqueleto sentado, mesa de cirurgia com o boneco, foco de luz, tomógrafo, estante do arquivo, gavetas geladas, balcão da farmácia, guichê da recepção, estação do correio de tubo, gerador do riso, gelatina gigante e múmia.
 - **Mais detalhe:** suporte de soro, carrinho de remédios, cadeiras de espera, bebedouro, biombo e máquina de café.
-- **Ordem:** primeiro o [saguão](#escolher-o-cenário-no-saguão), que não depende do hospital e sobe na mesma versão. Depois uma sala de amostra, medida nos celulares, e a planta em blocos, com a doença e a luz. Até aí não gasta nada. Crédito do Tripo, só quando RB andar pelo hospital e gostar.
+- **Ordem:** a planta em blocos, com a doença e a luz, já pode ser testada no computador do RB. Depois vêm o [saguão](#escolher-o-cenário-no-saguão), que sobe na mesma versão, e os quatro enredos. Crédito do Tripo, só quando RB andar pelo hospital e gostar.
 
 ## O sabotador
 
