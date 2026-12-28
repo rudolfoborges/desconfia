@@ -161,7 +161,7 @@ const low = (yaw: number, room: string) => ({ yaw, y: 0.45, room })
 export const hospital: Scenery = {
   inside: 'no hospital',
   soup: 'a sopa do convênio',
-  music: 'musica-casa',
+  music: 'music-hospital',
   plots: { discharge, 'patient-zero': zero, doctor, queue },
   gloomy: true,
   catching: true,

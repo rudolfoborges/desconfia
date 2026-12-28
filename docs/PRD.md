@@ -723,7 +723,7 @@ Sombra, reflexo e luz são código: não gastam crédito. O que gasta é o detal
 | Tripo, essencial: 14 móveis, a 110 cada | uns 1.540 créditos | Sobram uns 460 |
 | Tripo, mais detalhe: 6 peças pequenas | uns 660 créditos | Ajudam a encher os cômodos |
 | **Tripo, total com as 20 peças** | **uns 2.200 créditos** | **Faltam uns 1.740. Com 2.000 novos, há folga para refazer duas** |
-| ElevenLabs: música, falas e efeitos | de 5 a 9 mil créditos | Uns 7.500 já gastos: 122 falas do mordomo e 69 efeitos dos enredos, além dos blocos. Falta a música, de uns 1.100. Restam cerca de 33.400 |
+| ElevenLabs: música, falas e efeitos | de 5 a 9 mil créditos | Uns 8.600 gastos: 122 falas do mordomo, 69 efeitos dos enredos, os efeitos dos blocos e a música. Restam cerca de 32.300 |
 | OpenAI: paredes, pisos, capa e referências dos móveis | umas 30 imagens | Pela chave que já existe |
 
 ![Os 20 desenhos que vão virar modelo 3D](hospital-furniture.jpg)

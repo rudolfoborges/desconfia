@@ -1,6 +1,6 @@
 // Gera as imagens (OpenAI) e os sons (ElevenLabs) que ainda não existem em web/public.
 // Uso: node --env-file="$HOME/.claude.env" tools/assets.mjs [parte do nome]
-import { existsSync, readFileSync } from 'node:fs'
+import { existsSync, readFileSync, renameSync } from 'node:fs'
 import { mkdir, writeFile } from 'node:fs/promises'
 import { execFileSync, spawnSync } from 'node:child_process'
 
@@ -471,6 +471,8 @@ const effects = {
 const music = {
   // In the game, the horn warns of a wave and the bell calls a meeting: the music of the ship must not have either.
   'music-cruise': [80, 'Dark comic ambient score for exploring a haunted old cruise ship at night on a rough sea. The lounge band that sank with the previous ship is still playing, very slowly: a seasick waltz in a minor key that sways like long waves, led by a wobbly detuned vibraphone, answered by a tired muted trombone with lazy slides, soft plucked double bass, a small wheezy pump organ. Underneath, deep bowed double bass drones like dark water under a heavy hull, and a faint ghostly theremin far away. 70 bpm, mysterious, uneasy, sombre and a little ridiculous, quiet and steady level, no drums, no intro and no ending, seamless loop, instrumental.', { turn: 31 * 3 * 60 / 70, gain: -5.5 }],
+  // In the hospital, a beep, a siren, a chime and a heartbeat all mean something: the music must not have any of them.
+  'music-hospital': [80, 'Dark comic ambient score for exploring an abandoned hospital at night. It is the waiting room music that nobody switched off thirty years ago: a very slow, sickly sweet easy listening lullaby gone wrong in a minor key, played by a wheezing detuned lounge organ that is running out of battery, answered by a lonely grumpy bass clarinet and by an out of tune glass harmonica. Soft plucked double bass with long pauses. Underneath, deep bowed cello and double bass drones like cold empty corridors, with a faint low ghostly choir far away. 72 bpm, four beats to the bar, mysterious, uneasy, sombre and a little ridiculous, quiet and steady level, no drums, no heartbeat, no beeps, no sirens, no bells, no chimes, no intro and no ending, seamless loop, instrumental.', { turn: 20 * 4 * 60 / 72, gain: -4.8 }],
   'musica-perigo': [40, 'Dark suspense underscore for hiding from a killer inside a pitch-black mansion. Low cello and double bass ostinato like slow heavy footsteps, muffled heartbeat drum, scraping bowed metal, dissonant high string tremolo, distant low brass swells. 100 bpm, minor key, menacing and tight, instrumental, steady level, no intro and no ending, loopable.'],
   'musica-hotel': [75, 'Dark comic ambient score for exploring a haunted snowbound mountain hotel at night. Slow detuned accordion and zither playing a sad alpine waltz in a minor key, deep sustained cello and double bass drones, howling wind outside, distant muffled cowbell, sparse music box, faint out of tune yodel far away. Mysterious, uneasy and a little ridiculous, seamless loop, no drums'],
   'musica-casa': [90, 'Dark gothic ambient score for exploring a haunted mansion at night. Slow detuned music box playing a sad waltz, deep sustained cello and double bass drones, distant creaking wood, faint ghostly choir, sparse felt piano notes with long reverb. 60 bpm, minor key, eerie, sombre and quiet, instrumental, no drums, steady level, no intro and no ending, loopable.'],
@@ -607,7 +609,10 @@ function disguise(file, filter) {
 function seal(file, { turn, gain }) {
   const cross = 1.6 // the same as in web/src/audio.ts
   const filter = `[0]asplit[a][b];[a]atrim=0:${turn + 0.3},afade=t=out:st=${turn}:d=0.3[a1];[b]atrim=0:${cross},adelay=${Math.round(turn * 44100)}S:all=1[b1];[a1][b1]amix=inputs=2:normalize=0:duration=longest,volume=${gain}dB[o]`
-  execFileSync('ffmpeg', ['-v', 'error', '-y', '-i', '-', '-filter_complex', filter, '-map', '[o]', '-b:a', '96k', file], { input: readFileSync(file) })
+  // Not through a pipe: ffmpeg stops reading at the turn, and Node takes that for an error.
+  const sealed = `${file}.sealed.mp3`
+  execFileSync('ffmpeg', ['-v', 'error', '-y', '-i', file, '-filter_complex', filter, '-map', '[o]', '-b:a', '96k', sealed])
+  renameSync(sealed, file)
 }
 
 async function makeAudio(name, url, body) {

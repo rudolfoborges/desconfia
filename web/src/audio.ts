@@ -1,7 +1,7 @@
 import { audio, hasAudio, openAudio } from './assets'
 
 /** Sons prontos vêm de /audio; os curtinhos são feitos aqui mesmo, sem arquivo. */
-export type MusicName = 'musica-casa' | 'musica-hotel' | 'music-cruise' | 'musica-perigo'
+export type MusicName = 'musica-casa' | 'musica-hotel' | 'music-cruise' | 'music-hospital' | 'musica-perigo'
 
 /** The highest sound that an open ear lets in, in Hz. */
 const OPEN = 22000
