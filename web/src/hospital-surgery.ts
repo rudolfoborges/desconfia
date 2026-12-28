@@ -1,5 +1,5 @@
 import * as THREE from 'three'
-import { ease, moving } from './gadgets'
+import { alone, ease, moving } from './gadgets'
 import { ball, box, paint, part, tube } from './models'
 import { blob, bone, ink, lettering } from './props'
 import type { Prop } from './scenarios'
@@ -38,10 +38,9 @@ export function dummy(g: THREE.Group): Prop {
     for (const r of [-0.8, 0.8]) dead.add(part(box(0.08, 0.012, 0.016), ink(), [-0.06, 0.2, s * 0.085], [0, r, 0.3]))
     awake.add(part(ball(0.055, 1), bone(), [-0.06, 0.2, s * 0.085]), part(ball(0.022, 1), ink(), [-0.06, 0.255, s * 0.085]))
   }
-  const [off, on] = [paint(0xa8323f, 0.15), paint(0xff2a1c, 2.2)]
-  const nose = part(ball(0.062, 1), off, [0.02, 0.23, 0])
-  const mouth = part(tube(0.06, 0.06, 0.02, 10), ink(), [0.13, 0.165, 0], [0, 0, -0.55])
-  head.add(nose, mouth)
+  const [off, on] = [paint(0xa8323f, 0.15), paint(0xff2a1c, 2.2)].map((m) => alone(head, part(ball(0.062, 1), m, [0.02, 0.23, 0])))
+  const mouth = moving(head, 0.13, 0.165, 0)
+  mouth.add(part(tube(0.06, 0.06, 0.02, 10), ink(), [0, 0, 0], [0, 0, -0.55]))
   // The tweezers, where the surgeon has them now
   const tweezers = moving(g)
   for (const s of [-1, 1]) tweezers.add(part(box(0.014, 0.44, 0.018), paint(0xdfe6ea, 0.35), [0.012 * s, 0.24, 0.04 + 0.02], [0.16, 0, s * 0.05]))
@@ -57,7 +56,8 @@ export function dummy(g: THREE.Group): Prop {
         const { scream, busy } = surgeryState(t?.n)
         shake = Math.max(0, shake - dt * 0.9)
         const wild = scream ? 1 : shake
-        nose.material = scream && Math.sin(time * 40) > -0.4 ? on : off
+        on.visible = scream && Math.sin(time * 40) > -0.4
+        off.visible = !on.visible
         awake.visible = wild > 0.05
         dead.visible = !awake.visible
         mouth.scale.set(1 + wild * 0.9, 1, 1 + wild * 0.5)
@@ -85,14 +85,12 @@ export function surgeryLamp(g: THREE.Group, o: Thing): Prop {
   const far = Math.hypot(tx, tz)
   head.rotation.y = Math.atan2(tx, tz)
   head.rotation.x = Math.atan2(1.76 - TARGET.y, far)
-  const [dead, live] = [paint(0x59625e), paint(0xfff3c4, 1.6)]
-  const glass = part(tube(0.13, 0.13, 0.03, 12), dead, [0, 0, 0.14], [Math.PI / 2, 0, 0])
-  head.add(part(tube(0.17, 0.08, 0.24, 12), paint(0xc3cbbf), [0, 0, 0.02], [Math.PI / 2, 0, 0]), glass)
+  const [dead, live] = [paint(0x59625e), paint(0xfff3c4, 1.6)].map((m) => alone(head, part(tube(0.13, 0.13, 0.03, 12), m, [0, 0, 0.14], [Math.PI / 2, 0, 0])))
+  head.add(part(tube(0.17, 0.08, 0.24, 12), paint(0xc3cbbf), [0, 0, 0.02], [Math.PI / 2, 0, 0]))
   for (const s of [-1, 1]) head.add(part(tube(0.014, 0.014, 0.2, 5), steel, [s * 0.18, 0, -0.06], [Math.PI / 2, 0, 0]))
   const reach = Math.hypot(far, 1.76 - TARGET.y) - 0.1
   const ray = new THREE.MeshBasicMaterial({ color: 0xfff0b8, transparent: true, opacity: 0, depthWrite: false, blending: THREE.AdditiveBlending, side: THREE.DoubleSide })
-  const beam = part(new THREE.CylinderGeometry(0.12, 0.34, reach, 14, 1, true), ray, [0, 0, 0.15 + reach / 2], [-Math.PI / 2, 0, 0])
-  head.add(beam)
+  const beam = alone(head, part(new THREE.CylinderGeometry(0.12, 0.34, reach, 14, 1, true), ray, [0, 0, 0.15 + reach / 2], [-Math.PI / 2, 0, 0]))
   let level = 0
   return {
     turn: 0,
@@ -101,7 +99,8 @@ export function surgeryLamp(g: THREE.Group, o: Thing): Prop {
       update({ dt, time, things }) {
         const lit = !!(surgeryState(things.get('dummy')?.n).lit & (1 << i))
         level = ease(level, lit ? 1 : 0, dt * 9)
-        glass.material = level > 0.4 ? live : dead
+        live.visible = level > 0.4
+        dead.visible = !live.visible
         beam.visible = level > 0.02
         ray.opacity = level * (0.17 + Math.sin(time * 21) * 0.01)
       },

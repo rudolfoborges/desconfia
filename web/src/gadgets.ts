@@ -1,7 +1,7 @@
 import * as THREE from 'three'
 import { piece } from './assets'
 import { ball, box, color, paint, part, tube } from './models'
-import type { ThingState } from './types'
+import type { Spot, ThingState } from './types'
 
 // Peças que se mexem: relógio, alavanca, cofre, quadro de luz, arca, porta e armário.
 // Como os móveis, nascem com a frente para +z. O que gira leva userData.moves, para ficar fora da junção de malhas.
@@ -10,6 +10,8 @@ import type { ThingState } from './types'
 export interface Mood {
   dt: number
   time: number
+  /** Where this person is. */
+  me: Spot
   /** Enigmas já resolvidos. */
   done: Set<string>
   lever: boolean
@@ -45,6 +47,13 @@ export function moving(parent: THREE.Object3D, x = 0, y = 0, z = 0) {
   g.position.set(x, y, z)
   g.userData.moves = true
   parent.add(g)
+  return g
+}
+
+/** Pieces that show up and go away, or change, without the rest: bake.ts joins everything that is not in a group of its own. */
+export function alone(parent: THREE.Object3D, ...pieces: THREE.Object3D[]) {
+  const g = moving(parent)
+  g.add(...pieces)
   return g
 }
 

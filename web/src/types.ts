@@ -13,6 +13,7 @@ export type Kind =
   | 'stash' | 'belt' | 'scanner' | 'crane' | 'chute' | 'radio' | 'hotline'
   | 'torn' | 'map-table' | 'sand' | 'springboard' | 'compass' | 'motor' | 'pipe' | 'tide'
   | 'ram' | 'clutter' | 'bottles' | 'crank' | 'folder' | 'dummy' | 'surgery-lamp'
+  | 'vials' | 'vial-chart' | 'hiccups' | 'scan-desk' | 'dish' | 'microscope' | 'airlock' | 'airlock-lever' | 'quarantine-chair'
 
 /** Um ponto no piso. f é o andar: 0 é o térreo e -1 é o porão. */
 export interface Spot {
@@ -190,6 +191,8 @@ export interface PlayerState extends Spot {
   ill?: string
   /** What a puzzle did to the body, for a while: 'flat' is thin as paper. */
   shape?: string
+  /** What the vials did to the body, until the opposite one: a sign for the head, the height and the girth. */
+  build?: string
   /** After a match: still at the ranking, and not in the lobby. */
   reading?: boolean
 }
@@ -329,6 +332,8 @@ export interface GameEvent {
     | 'ram-on' | 'clutter' | 'clutter-back' | 'ram-over' | 'ram-crash' | 'ram-weak' | 'ram-hit' | 'ram-landed'
     | 'bottle-wrong' | 'bottle-right' | 'footprints' | 'rolling' | 'shaped' | 'file-wrong' | 'file-right'
     | 'grabbed' | 'jolt' | 'extracted' | 'tremor'
+    | 'sipped' | 'vials-checked' | 'hic-on' | 'hic-jump' | 'hic-caught' | 'hic-scared' | 'dish' | 'blended' | 'blend-wrong' | 'blend-right'
+    | 'airlock-run' | 'airlock-turn' | 'airlock-alarm' | 'chair'
   who?: number
   id?: string
   text?: string
@@ -345,6 +350,7 @@ export type Toy =
   | 'karaoke' | 'prompter' | 'scanner' | 'hotline'
   | 'map-table' | 'springboard' | 'compass' | 'tide'
   | 'bottles' | 'crank' | 'dummy'
+  | 'vials' | 'vial-chart' | 'microscope'
 
 /** Quem mexe no painel aberto e quem assiste. by é 0 quando ele fechou; idle diz que dá para pegar a vez. */
 export interface Audience {

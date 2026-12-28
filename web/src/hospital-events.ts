@@ -1,5 +1,8 @@
+import { bracelets } from './hospital-airlock'
+import { vialTastes } from './hospital-guinea'
 import { hospitalPuzzles } from './hospital-puzzles'
 import type { HouseView } from './house'
+import { illnesses } from './outbreak'
 import type { GameEvent, Spot, Thing } from './types'
 
 // What everybody sees and hears when something happens in a puzzle of the hospital.
@@ -23,6 +26,10 @@ export interface Happening {
   toast(text: string): void
   alert(text: string): void
   tumble(seconds: number, along?: [number, number]): void
+  /** This body jumps, on the screens of the others. */
+  hop(id?: number): void
+  /** Closes the panel, which the server has already closed. */
+  leave(): void
   /** Shakes the open panel, or pushes what the hand holds in it. */
   shake(): void
   jolt(kind: string, dx?: number, dy?: number): void
@@ -126,6 +133,80 @@ const tellers: Partial<Record<GameEvent['k'], Teller>> = {
     toast(e.turn === e.who ? `${self ? 'Você riu, e a sua' : `${who} riu, e a própria`} mão tremeu.` : `${loud} fez barulho, e ${self ? 'a sua mão' : `a mão de ${who === 'Você' ? 'você' : who}`} tremeu.`)
   },
 }
+
+const zero: typeof tellers = {
+  sipped(e, { self, who, panel, play, toast, leave }) {
+    const n = (e.turn ?? 0) + 1
+    if (self && panel === 'vials') leave()
+    play('vial-gulp', 1)
+    toast(self ? `Gosto de ${vialTastes[n - 1]}. Você não sente nada diferente. Pergunte aos outros!` : `${who} provou o frasco ${n}. Olhem bem: o que mudou?`)
+  },
+  'vials-checked'(e, { self, panel, total, play, toast, shake, leave }) {
+    const [right, need] = [e.turn ?? 0, total('guinea')]
+    if (right === need) return
+    play('vial-splash', 1.1)
+    if (panel === 'vial-chart') self ? leave() : shake()
+    toast(`${right > 1 ? `${right} rótulos certos` : right ? 'Só 1 rótulo certo' : 'Nenhum rótulo certo'}, de ${need}. Um frasco estourou em quem estava perto.`)
+  },
+
+  'hic-on'(_e, { self, who, play, toast, alert }) {
+    play('soluco', 1.2)
+    if (self) alert('Você está com soluço!')
+    toast(self ? 'O raio X não aceita ninguém pulando. Só um susto cura. Continue andando, distraia-se.' : `${who} está com soluço. Suma da vista e apareça de repente, bem na frente.`)
+  },
+  'hic-jump': (e, { self, who, nameOf, toast }) => toast(`O soluço cansou de ${nameOf(e.turn)} e foi para ${self ? 'você' : who}.`),
+  'hic-caught'(e, { self, who, nameOf, play, toast, alert }) {
+    play('hic-caught', 1.1)
+    if (self) alert('Viram você chegando. Agora o soluço é seu!')
+    else toast(e.turn && nameOf(e.turn) === 'Você' ? `Você viu ${who} chegando. O soluço mudou de dono.` : `${nameOf(e.turn)} viu ${who} chegando, e o soluço mudou de dono.`)
+  },
+  'hic-scared'(e, { self, who, nameOf, hop, play, toast, alert, tumble }) {
+    play('hic-scare', 1.3)
+    hop(e.who)
+    if (self) {
+      alert('BU!')
+      tumble(0.8)
+    }
+    const by = nameOf(e.turn)
+    const scared = self ? 'você' : who
+    if (e.id === 'cured') toast(`${by} assustou ${scared}, e o soluço passou! Agora o raio X aceita uma foto.`)
+    else toast(`${by} assustou ${scared}! Melhorou. O próximo susto precisa ser em outro lugar.`)
+  },
+
+  dish(e, { self, who, play, toast }) {
+    play('dish-touch', 1)
+    if (!self) toast(`${who} pôs o dedo no pratinho e pegou ${illnesses[e.id!].name.toLowerCase()}.`)
+  },
+  blended(e, { self, who, nameOf, play, toast }) {
+    play('germ-mix', 1.1)
+    toast(`${self ? 'Você' : who} e ${nameOf(e.turn).replace('Você', 'você')} se esbarraram: nasceu ${illnesses[e.id!].name.toLowerCase()}, em ${self ? 'você' : who}.`)
+  },
+  'blend-wrong'(e, { play, toast, alert }) {
+    play('germ-burst', 1.3)
+    alert('Ninguém pediu essa cor!')
+    toast(`${illnesses[e.id!].name} se espalhou. Passa em alguns segundos.`)
+  },
+  'blend-right'(e, { self, who, total, play, toast }) {
+    play('exam-ok', 1.1)
+    if ((e.turn ?? 0) < total('blend')) toast(`O exame ficou com o germe de ${self ? 'você' : who}. Agora ele quer outra cor.`)
+  },
+
+  'airlock-run'(e, { play, toast }) {
+    play('airlock-start', 1.1)
+    toast(`Travessia começando! São ${e.id} para passar, e cabem ${e.turn} por vez. Pulseiras iguais não podem ficar a sós.`)
+  },
+  'airlock-turn': (_e, { play }) => play('airlock-hiss', 1.1),
+  'airlock-alarm'(e, { play, toast, alert }) {
+    play('airlock-alarm', 1.2)
+    if (e.id === 'pair') alert(`Duas pulseiras ${bracelets[e.turn ?? 1].name}s ficaram a sós!`)
+    toast(e.id === 'pair' ? 'O alarme tocou, e o vapor jogou todo mundo de volta. De novo!' : e.id === 'time' ? 'O tempo acabou, e o vapor jogou todo mundo de volta. De novo!' : 'Faltou gente na contagem, e a travessia parou. Comecem de novo.')
+  },
+  chair(_e, { self, who, thing, play, toast }) {
+    play('junk-shove', 0.7)
+    if (!self && thing) toast(`${who} está empurrando ${thing.label}.`)
+  },
+}
+Object.assign(tellers, zero)
 
 /** Says what happened, if it is something of the hospital. */
 export function tellHospital(e: GameEvent, h: Happening) {

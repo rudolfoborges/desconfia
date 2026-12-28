@@ -1,6 +1,7 @@
 import type { Sound } from './audio'
 import { report } from './report'
 import { squeak, type Squeak } from './squeak'
+import { carries } from './outbreak'
 import type { PlayerState, Spot } from './types'
 
 // A conversa dentro do jogo: cada par de pessoas fala direto, e o servidor só leva os recados que ligam uma à outra.
@@ -300,7 +301,7 @@ export class Voice {
       if (!c.ear || !p) continue
       if (this.power(c.ear.meter) > LOUD) c.heard = now
       this.pitch(c, inMatch && p.soup === 'fina')
-      this.echo(c, inMatch && p.ill === 'echo')
+      this.echo(c, inMatch && carries(p.ill, 'echo'))
       anyone ||= this.talking(id)
       let [gain, pan, cut] = [1, 0, 20000]
       if (inMatch) {

@@ -45,7 +45,8 @@ func (s *screen) receive(me *player, msg any) {
 		washer := s.kind == kindWasher && (m.Kind == "splash" || m.Kind == "pair" && (m.Who == me.id || m.Text == me.name))
 		crash := m.Kind == "wreck" && s.kind == kindHelm
 		hung := s.kind == kindHotline && (m.Kind == "stamped" || m.Kind == "hangup") || s.kind == kindKaraoke && m.Kind == "booed"
-		if hung || crash || m.Kind == "caught" && m.Who == me.id || m.Kind == "meet" || m.Kind == "solved" && panels[s.kind].puzzle == m.ID || m.Kind == "tray" && s.kind == kindCounter || washer {
+		drunk := m.Who == me.id && (m.Kind == "sipped" && s.kind == kindVials || m.Kind == "vials-checked" && s.kind == kindVialChart)
+		if drunk || hung || crash || m.Kind == "caught" && m.Who == me.id || m.Kind == "meet" || m.Kind == "solved" && panels[s.kind].puzzle == m.ID || m.Kind == "tray" && s.kind == kindCounter || washer {
 			*s = screen{}
 		}
 	}
@@ -218,6 +219,15 @@ func (c *chaos) rightAnswer(kind string) (Action, bool) {
 		return Action{Kind: "bottle", Turn: slices.IndexFunc(c.toys.Scrawl.Bottles, func(b []int) bool { return slices.Equal(b, c.toys.Scrawl.Face) })}, true
 	case kindCrank:
 		return Action{Kind: "crank", Turn: 1 - 2*c.rng.IntN(2)}, true
+	case kindVials:
+		return Action{Kind: "sip", Turn: c.rng.IntN(len(brews))}, true
+	case kindVialChart:
+		for i, what := range c.toys.Guinea.Vials {
+			if c.toys.Guinea.Labels[i] != what {
+				return Action{Kind: "label", Turn: i*10 + what}, true
+			}
+		}
+		return Action{Kind: "check"}, true
 	case kindDummy:
 		return Action{Kind: "tweezers", X: float64(c.rng.IntN(100)), Y: float64(c.rng.IntN(50))}, true
 	}
@@ -297,7 +307,7 @@ func (c *chaos) step(spots []string) {
 			kinds = append(kinds, "sing", "answer", "bag", "lay")
 		}
 		if c.scenario.catches {
-			kinds = append(kinds, "bottle", "crank", "tweezers")
+			kinds = append(kinds, "bottle", "crank", "tweezers", "sip", "label", "check")
 		}
 		send(Action{Kind: kinds[r.IntN(len(kinds))], Code: "0000", Turn: r.IntN(6)})
 	}

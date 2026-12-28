@@ -3,7 +3,10 @@ import { collarBell } from './bell'
 import { emptyHands, Hands, PEG, type Load } from './carried'
 import { characterOf } from './characters'
 import { balance, crown } from './crown'
+import { bracelets } from './hospital-airlock'
 import { Legs } from './legs'
+import { paint, part } from './models'
+import { carries } from './outbreak'
 import { elbow, Rig } from './rig'
 import type { Soup } from './types'
 
@@ -47,6 +50,10 @@ export class Guest {
   private soup: Soup = ''
   private ill = ''
   private shape = ''
+  /** What the vials did: the head, the height and the girth, from -1 to 1. */
+  private build = [0, 0, 0]
+  private grown = [new Spring(), new Spring(), new Spring()]
+  private band?: THREE.Mesh
   private paper = new Spring()
   private wobble = new Spring()
   private drowse = 0
@@ -61,11 +68,13 @@ export class Guest {
   private crown = crown()
   /** From the bone of the head to the top of the hat. */
   private hat: THREE.Vector3
+  private belt: ReturnType<Rig['belt']>
 
   constructor(id: string) {
     this.rig = new Rig(id, characterOf(id).height)
     this.hat = this.rig.top().sub(this.rig.rest('Head'))
     this.hat.y -= 0.035
+    this.belt = this.rig.belt()
     this.legs = new Legs(this.rig, { planted: 0.52, lift: 0.17 })
     this.body.add(this.rig.model)
     this.root.rotation.order = 'YXZ' // cai para onde está olhando
@@ -74,12 +83,26 @@ export class Guest {
   }
 
   /** O que muda no corpo: o que está nas mãos, o efeito da sopa e o sino no pescoço. */
-  dress(load: Load, soup: Soup, bell: boolean, ill = '', shape = '') {
+  dress(load: Load, soup: Soup, bell: boolean, ill = '', shape = '', build = '') {
     this.ill = ill
     this.shape = shape
+    this.build.forEach((_, i) => (this.build[i] = { '+': 1, '-': -1 }[build[i]] ?? 0))
     this.load = load
     this.bell.visible = bell
     this.soup = soup
+  }
+
+  /** The bracelet of the quarantine, big enough to be seen from the other side of the glass. 0 takes it off. */
+  wear(pair: number) {
+    if (pair && !this.band) {
+      const { at, x, z } = this.belt
+      const hoop = new THREE.TorusGeometry(1, 0.13, 7, 24).rotateX(Math.PI / 2).scale(x + 0.035, 0.42, z + 0.035)
+      this.band = part(hoop, paint(bracelets[1].tint, 0.9), [at.x, at.y, at.z])
+      this.body.add(this.band)
+    }
+    if (!this.band) return
+    this.band.visible = pair > 0
+    if (pair) this.band.material = paint(bracelets[pair].tint, 0.9)
   }
 
   crowned(on: boolean) {
@@ -88,7 +111,8 @@ export class Guest {
 
   /** Quanto o nome precisa subir para não entrar na cabeça inchada nem na coroa. */
   get tall() {
-    return this.big.value * 0.75 + (this.crown.visible ? 0.2 : 0)
+    const [head, height] = this.grown.map((s) => s.value)
+    return this.big.value * 0.75 + Math.max(0, head) * 0.55 + height * (height > 0 ? 0.62 : 0.55) + (this.crown.visible ? 0.2 : 0)
   }
 
   sneeze() {
@@ -141,8 +165,13 @@ export class Guest {
     const step = Math.min(dt, 0.03)
     const big = this.big.step(step, this.soup === 'cabeca' ? 1 : 0, 90, 6)
     const thin = this.thin.step(step, this.soup === 'fina' ? 1 : 0, 90, 6)
-    rig.bone('Head')?.scale.setScalar(1 + big * 1.25)
-    this.body.scale.set(1 - thin * 0.52, 1 + thin * 0.1, 1 - thin * 0.45)
+    const [head, height, girth] = this.grown.map((s, i) => s.step(step, this.build[i], 80, 6))
+    // The neck does not follow the rest: a tall body keeps a round head.
+    const stretch = 1 + (height > 0 ? height * 0.38 : height * 0.42)
+    const wide = 1 + (girth > 0 ? girth * 0.75 : girth * 0.48)
+    const skull = (1 + big * 1.25) * (1 + (head > 0 ? head * 1.05 : head * 0.58))
+    rig.bone('Head')?.scale.set(skull / wide ** 0.6, skull / stretch, skull / wide ** 0.6)
+    this.body.scale.set((1 - thin * 0.52) * wide, (1 + thin * 0.1) * stretch, (1 - thin * 0.45) * wide)
     this.jump = Math.max(0, this.jump - dt)
     const air = Math.sin((this.jump / 0.42) * Math.PI) * 0.5
 
@@ -150,7 +179,7 @@ export class Guest {
     this.body.position.y = air - drop
 
     // The diseases of the hospital.
-    const jelly = this.wobble.step(step, this.ill === 'jelly' ? 1 : 0, 60, 6) * up
+    const jelly = this.wobble.step(step, carries(this.ill, 'jelly') ? 1 : 0, 60, 6) * up
     this.drowse = near(this.drowse, this.ill === 'drowsy' ? 1 : 0, dt * 2)
     this.nose = Math.max(0, this.nose - dt)
     const after = SNEEZE - this.nose

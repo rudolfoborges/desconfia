@@ -7,6 +7,7 @@ import { HouseMap, type Hunter } from './map'
 import { discCard, pianoCard, seatsCard, type DiscCard, type PianoCard, type SeatsCard } from './dinner'
 import { letterCard, lieNote, memoList, NotebookPanel, type CaseView } from './notebook'
 import { crownIcon, rankingList } from './ranking'
+import { bracelets, type Crossing } from './hospital-airlock'
 import { illnesses } from './outbreak'
 import type { Place } from './scenarios'
 import { tornNames, tornPiece } from './torn'
@@ -213,6 +214,7 @@ export class Ui {
   private lids = el('div', 'lids', el('i'), el('i'))
   /** What this person has, and how to get rid of it. */
   private illness = el('div', 'illness')
+  private crossing = el('div', 'crossing')
   private illnessKey = ''
   /** The points this person has just made or lost. */
   private gain = el('div', 'gain')
@@ -302,7 +304,7 @@ export class Ui {
     })
     for (const b of [this.act, this.pointer, this.toss, this.linen]) b.addEventListener('contextmenu', (e) => e.preventDefault())
 
-    const left = el('div', 'hud-left', el('div', 'top', this.clock, this.caseChip), this.chips, this.illness, this.goal)
+    const left = el('div', 'hud-left', el('div', 'top', this.clock, this.caseChip), this.chips, this.illness, this.crossing, this.goal)
     const right = el('div', 'hud-right', el('div', 'switches', this.micButton, this.steady, ...this.audioPair('sound')), el('div', 'whereabouts', this.mates, this.map.corner))
     this.setMic('off')
     this.hud.append(this.lids, this.veil, this.stench, this.slats, left, right, el('div', 'panic', this.count, this.shelters), this.cross, this.swell, this.prompt, this.meter, this.toss, this.linen, this.caption, this.meeting.box)
@@ -863,12 +865,37 @@ export class Ui {
     if (on) this.veil.style.transform = `translate(${(sway * 0.9).toFixed(2)}%, ${(Math.abs(sway) * 0.8).toFixed(2)}%)`
   }
 
-  /** `lids` is how much the eyes are shut, from 0 to 1. */
-  setIll(kind = '', lids = 0) {
+  /** Who is on each side of the airlock, and how long is left. It only shows while the crossing is on. */
+  setCrossing(c?: Crossing) {
+    const key = c ? JSON.stringify(c) : ''
+    if (this.crossing.dataset.key === key) return
+    this.crossing.dataset.key = key
+    this.crossing.classList.toggle('on', !!c)
+    if (!c) return
+    const side = (east: boolean) => {
+      const list = el('ul')
+      list.setAttribute('aria-label', east ? 'Do outro lado' : 'Deste lado')
+      for (const p of c.list.filter((p) => p.east === east)) {
+        const { name, tint, shape } = bracelets[p.pair]
+        const li = el('li', p.own ? 'own' : '', el('span', '', p.name))
+        const mark = el('i', '', shape)
+        mark.style.setProperty('--tint', `#${tint.toString(16).padStart(6, '0')}`)
+        if (name) mark.setAttribute('aria-label', `pulseira ${name}`)
+        li.prepend(mark)
+        list.append(li)
+      }
+      return list
+    }
+    const middle = el('div', c.left < 15 ? 'late' : '', el('b', '', `${Math.floor(c.left / 60)}:${String(c.left % 60).padStart(2, '0')}`), el('small', '', `cabem ${c.room}`), el('span', 'door', c.busy ? 'trocando' : c.east ? 'porta direita' : 'porta esquerda'))
+    this.crossing.replaceChildren(side(false), middle, side(true))
+  }
+
+  /** `lids` is how much the eyes are shut, from 0 to 1. `burst` is what a wrong blend left, which nobody can pass on. */
+  setIll(kind = '', lids = 0, burst = false) {
     this.lids.style.setProperty('--shut', lids.toFixed(3))
     this.lids.classList.toggle('on', lids > 0.01)
     const asleep = lids > 0.6
-    const key = kind && `${kind}${asleep}`
+    const key = kind && `${kind}${asleep}${burst}`
     if (key === this.illnessKey) return
     this.illnessKey = key
     const look = illnesses[kind]
@@ -876,7 +903,7 @@ export class Ui {
     this.illness.classList.toggle('now', asleep)
     if (!look) return
     this.illness.style.setProperty('--tint', `#${look.tint.toString(16).padStart(6, '0')}`)
-    this.illness.replaceChildren(el('i'), el('b', '', look.name), el('small', '', asleep ? 'Balance a cabeça!' : 'Encoste em alguém para passar'))
+    this.illness.replaceChildren(el('i'), el('b', '', look.name), el('small', '', asleep ? 'Balance a cabeça!' : burst ? 'Passa sozinha, já, já' : 'Encoste em alguém para passar'))
   }
 
   /** Points in the middle of the screen, for who made them. */

@@ -91,6 +91,9 @@ func (g *Game) moveKiller(dt float64) {
 	k := &g.killer
 	switch k.state {
 	case resting:
+		if g.quarantined() {
+			return // he is not going anywhere near that
+		}
 		if k.timer -= dt; k.timer <= 0 {
 			k.route = g.drawRoute()
 			k.state, k.timer, k.cue = warning, g.cfg.Warning, 0

@@ -2703,5 +2703,180 @@
     "by": "mordomo",
     "text": "No escuro, ninguém deita. Primeiro, se esconda.",
     "voice": "[urgent whisper] No escuro, ninguém deita. Primeiro... se esconda."
+  },
+  "dica-door-basement-guinea": {
+    "by": "mordomo",
+    "text": "O subsolo abriu! Com os frascos no lugar certo, a farmácia parou de proibir a passagem.",
+    "voice": "[surprised] O subsolo abriu! [deadpan] Com os frascos no lugar certo, a farmácia parou de proibir a passagem."
+  },
+  "dica-door-upper-hiccups": {
+    "by": "mordomo",
+    "text": "A radiografia saiu nítida, e o andar de cima abriu. Podem subir, sem pular.",
+    "voice": "[pleased] A radiografia saiu nítida, e o andar de cima abriu. [deadpan] Podem subir... sem pular."
+  },
+  "dica-ajuda-guinea-achar": {
+    "by": "mordomo",
+    "text": "Os frascos da farmácia perderam o rótulo. O laboratório resolvia isso provando. Escolham um voluntário.",
+    "voice": "[sighs] Os frascos da farmácia perderam o rótulo. O laboratório resolvia isso provando. [mischievously] Escolham um voluntário."
+  },
+  "dica-ajuda-guinea-usar": {
+    "by": "mordomo",
+    "text": "Quem prova não percebe nada. Os outros olham, contam o que mudou, e alguém normal escreve na ficha da prateleira.",
+    "voice": "[instructing] Quem prova não percebe nada. Os outros olham, contam o que mudou... e alguém normal escreve na ficha da prateleira."
+  },
+  "dica-resolvido-guinea": {
+    "by": "mordomo",
+    "text": "Todos os rótulos certos! Quem ficou esquisito pode tomar o frasco contrário. Ou assumir.",
+    "voice": "[excited] Todos os rótulos certos! Quem ficou esquisito pode tomar o frasco contrário. [deadpan] Ou assumir."
+  },
+  "dica-pronto-guinea": {
+    "by": "mordomo",
+    "text": "A ficha já está certa. Não mexam, que é a única coisa em ordem neste prédio.",
+    "voice": "[dry] A ficha já está certa. Não mexam... que é a única coisa em ordem neste prédio."
+  },
+  "dica-ajuda-hiccups-achar": {
+    "by": "mordomo",
+    "text": "Alguém está com soluço, e o raio X não aceita ninguém pulando. O remédio é antigo: um bom susto.",
+    "voice": "[sighs] Alguém está com soluço, e o raio X não aceita ninguém pulando. O remédio é antigo... [mischievously] um bom susto."
+  },
+  "dica-ajuda-hiccups-usar": {
+    "by": "mordomo",
+    "text": "Fique alguns segundos fora da vista, apareça bem na frente e aperte na hora. Cada susto, em um lugar diferente.",
+    "voice": "[instructing] Fique alguns segundos fora da vista, apareça bem na frente e aperte na hora. Cada susto... em um lugar diferente."
+  },
+  "dica-resolvido-hiccups": {
+    "by": "mordomo",
+    "text": "A foto saiu! Dá para ver os ossos, o coração e um pato de borracha.",
+    "voice": "[amazed] A foto saiu! Dá para ver os ossos, o coração... [deadpan] e um pato de borracha."
+  },
+  "dica-pronto-hiccups": {
+    "by": "mordomo",
+    "text": "O raio X já fez a parte dele. Uma foto por século está bom.",
+    "voice": "[tired] O raio X já fez a parte dele. [deadpan] Uma foto por século está bom."
+  },
+  "dica-ajuda-blend-achar": {
+    "by": "mordomo",
+    "text": "O microscópio da câmara fria pede um germe que ainda não existe. Vocês vão ter que fabricar.",
+    "voice": "[explaining] O microscópio da câmara fria pede um germe que ainda não existe. [mischievously] Vocês vão ter que fabricar."
+  },
+  "dica-ajuda-blend-usar": {
+    "by": "mordomo",
+    "text": "Cada um pega um germe em um pratinho diferente, e depois vocês se esbarram. As cores se misturam como tinta.",
+    "voice": "[instructing] Cada um pega um germe em um pratinho diferente, e depois vocês se esbarram. As cores se misturam... como tinta."
+  },
+  "dica-resolvido-blend": {
+    "by": "mordomo",
+    "text": "Exame completo! Descobriram três doenças novas. O prêmio é lavar as mãos.",
+    "voice": "[excited] Exame completo! Descobriram três doenças novas. [deadpan] O prêmio é lavar as mãos."
+  },
+  "dica-pronto-blend": {
+    "by": "mordomo",
+    "text": "O exame acabou. Deixem os germes descansarem, eles trabalharam muito.",
+    "voice": "[tired] O exame acabou. Deixem os germes descansarem... eles trabalharam muito."
+  },
+  "dica-ajuda-quarantine-achar": {
+    "by": "mordomo",
+    "text": "No último andar, a ala fechada tem uma câmara de vidro. Apertem o botão com todo mundo junto.",
+    "voice": "[explaining] No último andar, a ala fechada tem uma câmara de vidro. Apertem o botão com todo mundo junto."
+  },
+  "dica-ajuda-quarantine-usar": {
+    "by": "mordomo",
+    "text": "Cabem poucos na câmara, e alguém sempre volta para abrir. Duas pulseiras da mesma cor nunca ficam a sós.",
+    "voice": "[instructing] Cabem poucos na câmara, e alguém sempre volta para abrir. [ominously] Duas pulseiras da mesma cor nunca ficam a sós."
+  },
+  "dica-resolvido-quarantine": {
+    "by": "mordomo",
+    "text": "Todos do outro lado! No fundo da panela há uma carta, que mostra uma pista para todos. Depois, é com vocês.",
+    "voice": "[excited] Todos do outro lado! No fundo da panela há uma carta, que mostra uma pista para todos. [ominously] Depois, é com vocês."
+  },
+  "dica-pronto-quarantine": {
+    "by": "mordomo",
+    "text": "A quarentena acabou. Podem respirar. Perto uns dos outros, eu não recomendo.",
+    "voice": "[dry] A quarentena acabou. Podem respirar. Perto uns dos outros... eu não recomendo."
+  },
+  "dica-vials-dizzy": {
+    "by": "mordomo",
+    "text": "Você não está em condições de escrever. Peça para alguém com o corpo normal.",
+    "voice": "[amused] Você não está em condições de escrever. [deadpan] Peça para alguém com o corpo normal."
+  },
+  "dica-vials-blank": {
+    "by": "mordomo",
+    "text": "Faltam rótulos. A farmácia só confere a ficha inteira.",
+    "voice": "[dry] Faltam rótulos. A farmácia só confere a ficha inteira."
+  },
+  "dica-hiccups-self": {
+    "by": "mordomo",
+    "text": "Ninguém consegue se assustar sozinho. Neste hospital, já tentaram.",
+    "voice": "[deadpan] Ninguém consegue se assustar sozinho. Neste hospital... já tentaram."
+  },
+  "dica-hiccups-tired": {
+    "by": "mordomo",
+    "text": "Você já não assusta mais ninguém. Deixe outra pessoa tentar.",
+    "voice": "[pitying] Você já não assusta mais ninguém. Deixe outra pessoa tentar."
+  },
+  "dica-hiccups-behind": {
+    "by": "mordomo",
+    "text": "{quem} nem viu você. Susto é pela frente.",
+    "voice": "[whispers] O paciente nem viu você. [deadpan] Susto é pela frente."
+  },
+  "dica-hiccups-here": {
+    "by": "mordomo",
+    "text": "Neste lugar o susto já foi. Tentem mais longe.",
+    "voice": "[dry] Neste lugar o susto já foi. Tentem mais longe."
+  },
+  "dica-scan-early": {
+    "by": "mordomo",
+    "text": "O raio X está esquentando. Só mais um pouco.",
+    "voice": "[dry] O raio X está esquentando. Só mais um pouco."
+  },
+  "dica-scan-blur": {
+    "by": "mordomo",
+    "text": "A foto saiu tremida. {quem} não para de pular.",
+    "voice": "[annoyed] A foto saiu tremida. Tem gente aqui que não para de pular."
+  },
+  "dica-blend-early": {
+    "by": "mordomo",
+    "text": "O microscópio está trancado. Primeiro, os rótulos da farmácia.",
+    "voice": "[dry] O microscópio está trancado. Primeiro, os rótulos da farmácia."
+  },
+  "dica-dish-ill": {
+    "by": "mordomo",
+    "text": "Você já está doente. Um germe por vez, isto aqui é um hospital sério.",
+    "voice": "[sternly] Você já está doente. Um germe por vez. [deadpan] Isto aqui é um hospital sério."
+  },
+  "dica-ill-mixed": {
+    "by": "mordomo",
+    "text": "Você está com duas doenças ao mesmo tempo. Leve para o microscópio, se for a cor que ele quer.",
+    "voice": "[impressed] Você está com duas doenças ao mesmo tempo. Leve para o microscópio... se for a cor que ele quer."
+  },
+  "dica-quarantine-early": {
+    "by": "mordomo",
+    "text": "A câmara não abre sem a radiografia e sem os exames.",
+    "voice": "[sternly] A câmara não abre sem a radiografia e sem os exames."
+  },
+  "dica-quarantine-dark": {
+    "by": "mordomo",
+    "text": "No escuro, ninguém atravessa. Primeiro, se esconda.",
+    "voice": "[urgent whisper] No escuro, ninguém atravessa. Primeiro... se esconda."
+  },
+  "dica-quarantine-alone": {
+    "by": "mordomo",
+    "text": "Uma pessoa só não faz quarentena. Chame pelo menos mais uma para o centro cirúrgico.",
+    "voice": "[deadpan] Uma pessoa só não faz quarentena. Chame pelo menos mais uma para o centro cirúrgico."
+  },
+  "dica-quarantine-list": {
+    "by": "mordomo",
+    "text": "Seu nome não está na lista desta travessia. Fique de fora e torça.",
+    "voice": "[dry] Seu nome não está na lista desta travessia. Fique de fora... e torça."
+  },
+  "dica-quarantine-full": {
+    "by": "mordomo",
+    "text": "Tem gente demais na câmara. Cabem {quem}.",
+    "voice": "[annoyed] Tem gente demais na câmara. Alguém precisa sair."
+  },
+  "dica-chair-rest": {
+    "by": "mordomo",
+    "text": "O esqueleto está descansando. Ele só atravessa quando a lista chamar.",
+    "voice": "[whispers] O esqueleto está descansando. Ele só atravessa quando a lista chamar."
   }
 }

@@ -6,6 +6,7 @@ import { checker, concrete, ward } from './hospital-patterns'
 import { box, color, paint, part, tube } from './models'
 import type { Scenery } from './scenarios'
 import { raise, type Room } from './shell'
+import { zero } from './hospital-zero'
 
 // The look of the abandoned hospital. The plan comes from the server, from hospital_house.go: the front door to -x, the ambulances to +z.
 
@@ -159,7 +160,7 @@ export const hospital: Scenery = {
   inside: 'no hospital',
   soup: 'a sopa do convênio',
   music: 'musica-casa',
-  plots: { discharge },
+  plots: { discharge, 'patient-zero': zero },
   gloomy: true,
   catching: true,
   dress(view) {

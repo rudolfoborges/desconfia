@@ -50,6 +50,27 @@ export class Rig {
     return middle.setY(y)
   }
 
+  /** The ellipse a belt needs, in the rest pose: where it is, and half of its width and depth. The arms stay out of it. */
+  belt() {
+    const y = this.rest('Waist').y
+    const at = new THREE.Vector3()
+    const around = new THREE.Box3()
+    this.model.traverse((m) => {
+      if (!(m instanceof THREE.SkinnedMesh)) return
+      const { position, skinIndex, skinWeight } = m.geometry.attributes
+      for (let i = 0; i < position.count; i++) {
+        let most = 0
+        for (let k = 1; k < 4; k++) if (skinWeight.getComponent(i, k) > skinWeight.getComponent(i, most)) most = k
+        if (!/^(Hip|Pelvis|Waist|Spine)/.test(m.skeleton.bones[skinIndex.getComponent(i, most)].name)) continue
+        m.getVertexPosition(i, at).applyMatrix4(m.matrixWorld)
+        if (Math.abs(at.y - y) < 0.09) around.expandByPoint(at)
+      }
+    })
+    if (around.isEmpty()) around.setFromCenterAndSize(at.set(0, y, 0), new THREE.Vector3(0.4, 0, 0.4))
+    const half = around.getSize(new THREE.Vector3()).multiplyScalar(0.5)
+    return { at: around.getCenter(new THREE.Vector3()).setY(y), x: half.x, z: half.z }
+  }
+
   bone(name: string) {
     return this.joints.get(name)?.bone
   }

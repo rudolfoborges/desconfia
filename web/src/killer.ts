@@ -2,6 +2,7 @@ import * as THREE from 'three'
 import { balance, crown } from './crown'
 import { color, paint, part, tube } from './models'
 import { Legs } from './legs'
+import { carries } from './outbreak'
 import { elbow, Rig } from './rig'
 
 const HEIGHT = 2.5
@@ -110,7 +111,7 @@ export class Killer {
     this.body.position.y = -drop
 
     // The diseases of the hospital.
-    this.wobble += ((this.ill === 'jelly' ? 1 : 0) - this.wobble) * Math.min(1, dt * 4)
+    this.wobble += ((carries(this.ill, 'jelly') ? 1 : 0) - this.wobble) * Math.min(1, dt * 4)
     this.body.position.x = Math.sin(clock * 3.6 + 0.8) * 0.16 * this.wobble * up
     this.body.rotation.z = Math.sin(clock * 3.6) * 0.16 * this.wobble * up
     this.nose = Math.max(0, this.nose - dt)

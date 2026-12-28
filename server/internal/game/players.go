@@ -41,6 +41,7 @@ type player struct {
 	ail        Illness         // what this person has caught, where something is going around
 	gathered   bool            // is done with the ranking and waits in the lobby
 	shape      Shape           // what an accident did to this body, for a while
+	build      Build           // what the vials did to it, until the opposite one
 	tray
 	soup
 	stats
@@ -106,6 +107,7 @@ func (g *Game) Leave(id int) {
 			g.getOff()
 		}
 		if g.phase == Playing {
+			g.quitCrossing(p)
 			g.dropItem(p)
 		}
 		g.tellVenues()

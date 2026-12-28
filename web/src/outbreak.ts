@@ -14,11 +14,19 @@ export interface Look {
 }
 
 export const illnesses: Record<string, Look> = {
-  sneeze: { name: 'Espirro-foguete', short: 'espirrando', tint: 0x9be25a },
-  jelly: { name: 'Perna de gelatina', short: 'perna mole', tint: 0xff6fa3 },
-  echo: { name: 'Eco de papagaio', short: 'com eco', tint: 0x4fc3f7 },
-  drowsy: { name: 'Sonolência', short: 'com sono', tint: 0xb79bff },
+  sneeze: { name: 'Espirro-foguete', short: 'espirrando', tint: 0xffd23c },
+  jelly: { name: 'Perna de gelatina', short: 'perna mole', tint: 0xff4a4a },
+  echo: { name: 'Eco de papagaio', short: 'com eco', tint: 0x3f8cff },
+  drowsy: { name: 'Sonolência', short: 'com sono', tint: 0xefe9f7 },
+  // Two at the same time: see blend.go. The colour is what comes out of mixing the two.
+  'jelly+sneeze': { name: 'Gelatina a jato', short: 'a jato', tint: 0xff8a1f },
+  'sneeze+echo': { name: 'Espirro com plateia', short: 'com plateia', tint: 0x3fc24b },
+  'jelly+echo': { name: 'Gelatina falante', short: 'falante', tint: 0xa24dff },
+  'jelly+sneeze+echo': { name: 'Pacote completo', short: 'com tudo', tint: 0x8a5230 },
 }
+
+/** Whether a disease is, or is made of, this simple one. */
+export const carries = (kind: string | undefined, simple: string) => !!kind && kind.split('+').includes(simple)
 
 /** Meters per second to the sides. With the running speed on top, it stays below what the server accepts. */
 const SWAY = 1.5
@@ -76,7 +84,7 @@ export class Ailment {
       const push = FORCE * (this.kick.left / KICK) ** 2 * dt
       dx = this.kick.x * push
       dz = this.kick.z * push
-    } else if (this.kind === 'jelly' && moving) {
+    } else if (carries(this.kind, 'jelly') && moving) {
       const side = Math.sin(this.clock * 2.3) * SWAY * dt
       dx = Math.cos(yaw) * side
       dz = -Math.sin(yaw) * side
@@ -88,6 +96,6 @@ export class Ailment {
   tilt(steady: boolean): { roll: number; nod: number } {
     const jolt = (this.kick.left / KICK) ** 2
     const nod = jolt * (steady ? -0.12 : -0.45) - (steady ? 0 : this.lids * 0.12)
-    return { roll: this.kind === 'jelly' && !steady ? Math.sin(this.clock * 2.3 + 0.5) * LEAN : 0, nod }
+    return { roll: carries(this.kind, 'jelly') && !steady ? Math.sin(this.clock * 2.3 + 0.5) * LEAN : 0, nod }
   }
 }

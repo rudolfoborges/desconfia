@@ -954,3 +954,48 @@ kbd { font: 700 15px/1 var(--body); padding: 7px 10px; background: var(--mustard
 .casefile b { padding: 3px 14px 5px; border: 3px solid var(--wine); color: var(--wine); font: 400 clamp(17px, 4.2vh, 25px)/1.1 var(--display); rotate: 5deg; opacity: 0; scale: 1.7; transition: opacity 0.1s, scale 0.1s; }
 .casefile.on b { opacity: 0.85; scale: 1; transition: opacity 0.12s 0.62s, scale 0.16s 0.62s cubic-bezier(0.3, 0, 0.6, 1); }
 @media (prefers-reduced-motion: reduce) { .casefile, .casefile.on, .casefile b, .casefile.on b { transition: none; } }
+
+/* The hospital: the vials, the blend and the quarantine */
+.pad.vial-pad { width: min(58vw, 600px); justify-items: stretch; gap: 14px; }
+.vials { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 6px; }
+.card .vial { display: grid; grid-template-rows: 1fr auto; justify-items: center; align-items: end; gap: 6px; min-height: clamp(108px, 34vh, 168px); padding: 12px 2px 8px; background: rgb(241 230 207 / 0.1); color: var(--bone); clip-path: none; }
+.card .vial:hover { background: rgb(241 230 207 / 0.2); }
+.vial i { display: grid; place-items: end center; width: clamp(28px, 4.6vw, 42px); height: 100%; padding-bottom: 5px; background: linear-gradient(#c79257 0 13%, #dfe6ea33 13% 34%, var(--tint) 34%); clip-path: polygon(24% 0, 76% 0, 76% 14%, 100% 24%, 100% 92%, 84% 100%, 16% 100%, 0 92%, 0 24%, 24% 14%); color: var(--ink); font: 400 26px/1 var(--display); }
+.vial small { min-height: 2.2em; font-size: 13.5px; line-height: 1.1; font-weight: 700; text-align: center; }
+.vial .blank { color: #a994b0; font-weight: 500; }
+.card .vial[aria-pressed='true'] { background: var(--mustard); color: var(--ink); }
+.vial[aria-pressed='true'] .blank { color: #5b4a2c; }
+.labels { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 6px; }
+.card .label { min-height: 48px; padding: 6px 4px; font-size: 15px; line-height: 1.1; }
+.card .label.spent { opacity: 0.45; }
+.card .label[aria-pressed='true'] { background: var(--mustard); color: var(--ink); }
+.lens { display: grid; justify-items: center; gap: 8px; }
+.lens svg { width: clamp(150px, 52vh, 300px); padding: 6%; border-radius: 50%; background: radial-gradient(#fffbe8, #e9dfb8 62%, #b8a878); box-shadow: 0 0 0 12px #160d1c; box-sizing: border-box; }
+.lens .germ { transform-origin: 50px 50px; animation: wriggle 1.6s infinite alternate ease-in-out; }
+.lens b { margin-top: 10px; font: 400 24px/1.1 var(--display); }
+@keyframes wriggle { from { transform: rotate(-9deg) scale(0.94); } to { transform: rotate(9deg) scale(1.04); } }
+@media (prefers-reduced-motion: reduce) { .lens .germ { animation: none; } }
+.crossing { display: none; grid-template-columns: auto auto auto; justify-content: start; align-items: start; gap: 4px 14px; width: max-content; margin-block: 2px 4px; padding: 9px 18px 10px 14px; background: rgb(29 20 38 / 0.86); clip-path: var(--facet); font-size: 15px; line-height: 1.25; text-shadow: none; }
+.crossing.on { display: grid; }
+.crossing.on ~ .goal, .hud-left:has(.crossing.on) .chips { display: none; }
+.crossing ul { display: grid; gap: 1px; margin: 0; padding: 0; list-style: none; }
+.crossing ul:first-of-type { justify-items: end; }
+.crossing li { display: flex; align-items: center; gap: 6px; font-weight: 600; white-space: nowrap; }
+.crossing ul:first-of-type li { flex-direction: row-reverse; }
+.crossing li i { width: 1em; color: var(--tint); font: 700 17px/1 system-ui, sans-serif; text-align: center; }
+.crossing .own { color: var(--mustard); }
+.crossing > div { display: grid; justify-items: center; }
+.crossing b { font: 400 30px/1 var(--display); font-variant-numeric: tabular-nums; }
+.crossing .late b { color: #ff8d78; }
+.crossing small { font-size: 14px; }
+.crossing .door { font-size: 14px; color: var(--mustard); }
+.gathered .crossing.on { display: none; }
+@media (max-height: 480px) {
+  .card .vial { min-height: 100px; padding-top: 8px; }
+  .vial small { font-size: 12px; }
+  .vial i { font-size: 20px; }
+  .pad.vial-pad { gap: 8px; }
+  .card .label { min-height: 44px; font-size: 13.5px; }
+  .crossing { padding: 6px 12px 7px; font-size: 13.5px; gap: 2px 10px; }
+  .crossing b { font-size: 24px; }
+}

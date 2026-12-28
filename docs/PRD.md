@@ -231,7 +231,7 @@ RB escolheu um navio de cruzeiro que balança (decidido em 26/12/2026). As regra
 
 ### Quarto cenário: o hospital abandonado
 
-RB escolheu um hospital abandonado para vir depois do navio (decidido em 27/12/2026), mais sombrio e com mais detalhe do que os outros. A proposta está em [Quarto cenário: o hospital abandonado](#quarto-cenário-o-hospital-abandonado-1) e espera o sim do RB.
+RB escolheu um hospital abandonado para vir depois do navio (decidido em 27/12/2026), mais sombrio e com mais detalhe do que os outros. Os detalhes estão em [Quarto cenário: o hospital abandonado](#quarto-cenário-o-hospital-abandonado-1).
 
 ## Primeiro cenário: crime à meia-noite
 
@@ -617,7 +617,7 @@ O navio aproveita o que já existe: armário, mesa, cadeira, balcão, bancada, f
 
 O *Hospital Santa Paciência* fechou em 1994, mas ninguém avisou a sala de espera. Os esqueletos continuam sentados, com a senha na mão, e o painel está no número 7. O assassino usa máscara de médico da peste: aqui, pela primeira vez, acham que ele trabalha no lugar. Ele gostou.
 
-RB escolheu o hospital e pediu um tom mais sombrio, com mais detalhe, sombras e reflexos, sem perder a fluidez (27/12/2026). No mesmo dia, liberou a construção em blocos, para testar antes de comprar crédito para os móveis. A planta, os esconderijos, as entradas do assassino, a doença, a luz com sombra e reflexo e um enredo provisório estão construídos, só no computador do RB. **Os quatro enredos e os móveis são proposta.**
+RB escolheu o hospital e pediu um tom mais sombrio, com mais detalhe, sombras e reflexos, sem perder a fluidez (27/12/2026). No mesmo dia, liberou a construção em blocos, para testar antes de comprar crédito para os móveis. A planta, os esconderijos, as entradas do assassino, a doença, a luz com sombra e reflexo e os dois primeiros enredos (*Alta à meia-noite* e *O paciente zero*) estão construídos, só no computador do RB. **Os outros dois enredos e os móveis são proposta.**
 
 | Piso | Cômodos |
 | --- | --- |
@@ -667,10 +667,10 @@ São 16 enigmas. Cada um pede uma ação que nenhum outro cenário pede. Quem nu
 | | Letra de médico | A receita está pintada em pedaços pelas paredes e colunas. Só de um ponto do andar os riscos se juntam e dá para ler. Outra pessoa pega o remédio na farmácia | O remédio errado dá uma doença a quem pegou | Achar o ângulo |
 | | Arquivo morto | As estantes correm em trilhos: abrir um corredor fecha outro. Quem está na manivela abre caminho para quem procura a ficha | Quem fica no corredor que fechou sai achatado como papel, por 10 segundos | Abrir para um, fechar para outro |
 | | Cirurgia | O boneco de treino engoliu o que não devia. Uma pessoa opera com a pinça, e as outras seguram os focos de luz, ao lado dela. Qualquer barulho no microfone faz a mão tremer | O nariz do boneco acende, ele grita, e o objeto volta | Prender o riso |
-| O paciente zero | Cobaia | Os frascos perderam o rótulo. Quem prova não percebe o que mudou em si, e só os outros veem. O grupo descobre o que cada um faz | O efeito dura até alguém achar o contrário dele | Servir de cobaia |
-| | Soluço | Uma pessoa está com soluço, e a máquina de exame não aceita gente pulando. O jeito é dar um susto: sumir da vista dela e aparecer de repente, de perto. O mesmo susto não funciona duas vezes | O soluço piora e passa para quem errou o susto | Assustar um amigo |
-| | Mistura | Duas doenças na mesma pessoa viram uma terceira. O grupo passa doença de um para outro até sair a que o exame pede | Sai uma que ninguém pediu, e todos pegam | Adoecer de propósito |
-| | Quarentena | A porta dupla deixa passar poucos por vez, alguém sempre volta para abrir, e há pares que não podem ficar sozinhos | O alarme toca, e todos voltam para o começo | Atravessar na ordem certa |
+| O paciente zero | Cobaia | Os frascos perderam o rótulo. Quem prova não percebe o que mudou em si, e só os outros veem. O grupo descobre o que cada um faz | O efeito dura até a pessoa beber o contrário dele. Rótulo errado espirra uma surpresa em quem está por perto | Servir de cobaia |
+| | Soluço | Uma pessoa está com soluço, e a máquina de exame não aceita gente pulando. O jeito é dar três sustos: sumir da vista dela e aparecer de repente, de perto. O mesmo lugar não funciona duas vezes | Quem é visto chegando fica com o soluço | Assustar um amigo |
+| | Mistura | Duas doenças na mesma pessoa viram uma terceira. Cada um pega uma nos pratinhos do subsolo, e os dois se esbarram até sair a que o exame pede, dita só pela cor | Sai uma que ninguém pediu, e todos pegam, por 12 segundos | Adoecer de propósito |
+| | Quarentena | A porta dupla deixa passar poucos por vez, alguém sempre volta para abrir, e duas pulseiras da mesma cor não podem ficar a sós, nem de um lado, nem do outro, nem lá dentro | O alarme toca, e todos voltam para o começo | Atravessar na ordem certa |
 | O doutor da vez | Algodão no ouvido | Quem está na mesa do doutor não ouve ninguém: o jogo corta a voz dos amigos só para essa pessoa. Eles mostram com gestos o que ela precisa escolher | O doutor entende outra coisa e receita dieta | Explicar sem falar |
 | | Correio de tubo | As cápsulas correm por canos do subsolo ao segundo andar. Cada pessoa fica em um desvio e vira a chave na hora em que a cápsula passa | A cápsula sai no banheiro, com barulho | Desviar no caminho |
 | | Sonâmbulo | Um paciente anda dormindo, sempre reto, e só vira quando dá de cara com alguma coisa. O grupo abre e fecha portas para ele chegar à cama | Ele sai do prédio, ou acorda e pede café | Preparar o caminho |
@@ -681,7 +681,8 @@ São 16 enigmas. Cada um pede uma ação que nenhum outro cenário pede. Quem nu
 | | Gás do riso | O gerador funciona a riso. Todos ficam em volta e riem alto, juntos, até encher o medidor. Quem está sem microfone ri com um botão | O medidor esvazia quando alguém fica sério | Rir |
 
 - **Os que mais lembram enigma antigo** são o coração de borracha, pela bandeja, e o sonâmbulo, pelo poodle. Se parecerem repetidos no teste, trocam. Na reserva ficam o martelinho de joelho e o esqueleto que imita quem está na frente dele.
-- **Dupla joga tudo.** Onde faltar gente, entra um esqueleto: na quarentena, na senha e no coração de borracha.
+- **Dupla joga tudo.** Onde faltar gente, entra um esqueleto: na quarentena, na senha e no coração de borracha. Na quarentena, ele vai de cadeira de rodas, e alguém empurra. São sempre 4 ou 6 na travessia, com 5 viagens ou mais.
+- **O assassino tem pavor de germe.** Enquanto a quarentena corre, ele não aparece.
 - **O sabotador não trava nada.** Cirurgia e gás do riso valem com uma pessoa atrapalhando, como no leme e na alfândega.
 - **Microfone nunca é obrigatório.** Quem está sem ele não faz barulho na cirurgia e tem o botão no gás do riso. Quem conversa por outro aplicativo escuta tudo no algodão, e o enigma fica mais fácil.
 

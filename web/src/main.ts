@@ -12,6 +12,8 @@ import { Foyer } from './foyer'
 import { FullScreen } from './fullscreen'
 import { Germs, type Host } from './germ'
 import { tellHospital } from './hospital-events'
+import { braceletOf, crossing, pushing } from './hospital-airlock'
+import { patientOf, Sneak } from './hospital-hiccups'
 import { hospitalPuzzles } from './hospital-puzzles'
 import { LYING } from './hospital-ram'
 import { HouseView } from './house'
@@ -146,6 +148,9 @@ const hands = new OwnHands()
 const sound = new Sound()
 const swell = new Swell()
 const ailment = new Ailment()
+/** What a wrong blend left in people. It goes away by itself, and nobody can pass it on. */
+const burst = { kind: '', until: 0 }
+const sneak = new Sneak()
 const germs = new Germs()
 const voice = new Voice(sound, (to, data) => connection?.send({ t: 'signal', to, data }))
 describe(() => ({
@@ -214,7 +219,7 @@ function fillScreen() {
 }
 
 /** Os painéis dos enigmas: fechar um deles passa a vez para quem estava assistindo. */
-const seated = new Set(['cofre', 'relogio', 'arca', 'lugares', 'piano', 'cavalete', 'montagem', 'caixa', 'disjuntor', 'gramofone', 'medalhao', 'bola', 'album', 'grimorio', 'tabuleiro', 'telefone', 'lavadora', 'caldeira', 'quadro-chaves', 'camera', 'helm', 'karaoke', 'prompter', 'scanner', 'hotline', 'map-table', 'springboard', 'compass', 'tide', 'bottles', 'crank', 'dummy'])
+const seated = new Set(['cofre', 'relogio', 'arca', 'lugares', 'piano', 'cavalete', 'montagem', 'caixa', 'disjuntor', 'gramofone', 'medalhao', 'bola', 'album', 'grimorio', 'tabuleiro', 'telefone', 'lavadora', 'caldeira', 'quadro-chaves', 'camera', 'helm', 'karaoke', 'prompter', 'scanner', 'hotline', 'map-table', 'springboard', 'compass', 'tide', 'bottles', 'crank', 'dummy', 'vials', 'vial-chart', 'microscope'])
 /** What only works with the button down. */
 const firm = new Set<Thing['kind']>(['alavanca', 'launcher', 'pump', 'crane', 'surgery-lamp'])
 const isFirm = (o?: Thing) => !!o && firm.has(o.kind) && o.id !== 'crane-grab'
@@ -648,7 +653,7 @@ function layItems() {
   }
 }
 
-const mobile = new Set<Thing['kind']>(['bicho', 'caixao', 'ram', 'clutter'])
+const mobile = new Set<Thing['kind']>(['bicho', 'caixao', 'ram', 'clutter', 'hiccups', 'quarantine-chair'])
 /** Onde um objeto está agora: no lugar dele ou onde o largaram. */
 const placeOf = (o: Thing): Thing => {
   const piece = mobile.has(o.kind) ? pieces.get(o.id) : undefined
@@ -990,6 +995,7 @@ function onEvent(e: GameEvent) {
     case 'hic':
       playAt('soluco', state?.players.find((p) => p.id === e.who), 1.2)
       people.hop(e.who!)
+      world.view.startle('hiccups')
       if (self) hop = 0.35
       break
     case 'heard':
@@ -1579,6 +1585,7 @@ function onIslandEvent(e: GameEvent, who: string, self: boolean, at: Spot) {
 
 /** What happens in the puzzles of the hospital. */
 function onHospitalEvent(e: GameEvent, who: string, self: boolean, at: Spot) {
+  if (e.k === 'blend-wrong') Object.assign(burst, { kind: e.id, until: performance.now() + 12_000 })
   tellHospital(e, {
     view: world!.view, who, self, at, thing: thing(e.id), near: at.f === me.f && Math.hypot(at.x - me.x, at.z - me.z) < 9, panel: ui.panelKind, nameOf, tumble,
     total: (puzzle) => progress.puzzles.find((p) => p.id === puzzle)?.total ?? 0,
@@ -1586,6 +1593,8 @@ function onHospitalEvent(e: GameEvent, who: string, self: boolean, at: Spot) {
     hint: (id, wait) => hint(id, { who, wait }),
     toast: (text) => ui.toast(text),
     alert: (text) => ui.alert(text),
+    hop: (id) => id && people.hop(id),
+    leave: () => ui.closePanel(),
     shake: () => ui.shakeToy(),
     jolt: (kind, dx, dy) => ui.panelKind === 'dummy' && ui.joltToy(kind, dx, dy),
   })
@@ -1613,6 +1622,7 @@ const panelsOf: Record<string, string[]> = {
   despertar: ['quadro-chaves'], foto: ['camera'], conta: ['caixa'], karaoke: ['prompter'], xray: ['scanner'], customs: ['hotline'],
   map: ['map-table'], sand: ['springboard'], magnet: ['compass'], refloat: ['tide'],
   scrawl: ['bottles'], shelves: ['crank'], surgery: ['dummy'],
+  guinea: ['vials', 'vial-chart'], blend: ['microscope'],
 }
 
 function onSolved(id: string) {
@@ -1813,6 +1823,15 @@ const verbs: Record<Thing['kind'], (t: Thing) => string> = {
   folder: (t) => `Pegar ${t.label}`,
   dummy: () => 'Operar o boneco',
   'surgery-lamp': (t) => `Segurar ${t.label}`,
+  vials: () => 'Provar um frasco',
+  'vial-chart': () => 'Preencher a ficha',
+  hiccups: () => `Assustar ${nameOf(patientOf(pieces))}`,
+  'scan-desk': () => 'Tirar a radiografia',
+  dish: (t) => `Pôr o dedo n${t.label}`,
+  microscope: () => 'Usar o microscópio',
+  airlock: () => 'Começar a travessia',
+  'airlock-lever': () => 'Trocar de porta',
+  'quarantine-chair': (t) => `${pushing(t.id, you, pieces) ? 'Largar' : 'Empurrar'} ${t.label}`,
   hotline: (t) => `${calls(t.id) === you ? 'Atender' : calls(t.id) ? 'Escutar' : 'Pegar'} ${t.label}`,
 }
 
@@ -1859,6 +1878,7 @@ const puzzleOf: Partial<Record<Thing['kind'], string>> = {
   'map-table': 'map', springboard: 'sand', compass: 'magnet', motor: 'magnet', tide: 'refloat',
   stash: 'scent', belt: 'xray', scanner: 'xray', crane: 'crane', radio: 'customs', hotline: 'customs',
   ram: 'ram', clutter: 'ram', bottles: 'scrawl', crank: 'shelves', folder: 'shelves', dummy: 'surgery', 'surgery-lamp': 'surgery',
+  'vial-chart': 'guinea', hiccups: 'hiccups', 'scan-desk': 'hiccups', dish: 'blend', microscope: 'blend', airlock: 'quarantine', 'airlock-lever': 'quarantine', 'quarantine-chair': 'quarantine',
 }
 const scenic = new Set<Thing['kind']>(['velorio', 'posicao', 'ladrilho', 'enfeite', 'bucket', 'melon', 'drain', 'hole', 'stage-lamp', 'hatch', 'chute', 'sand', 'pipe'])
 
@@ -1877,7 +1897,7 @@ function offered(o: Thing) {
   if (o.kind === 'pump' && !holding && pieces.get(o.id)?.x) return false
   if (o.kind === 'crane' && !holding && pieces.has(o.id)) return false
   if (o.kind === 'belt' && !aim.bag && (pieces.get(o.id)?.n || [...pieces.keys()].some((id) => id.startsWith('bag-')))) return false // nothing within reach
-  if (hospitalPuzzles.offers(o, me, pieces, you) === false) return false
+  if (hospitalPuzzles.offers(o, me, pieces, you, solved, mine()) === false) return false
   if (puzzle) return !solved.has(puzzle) || letterReady(o)
   if (o.kind === 'hospede') return mine()?.tray ? solved.has('servico') === false : world!.plot.puzzles.some((p) => p.id === 'despertar') && !solved.has('despertar')
   if (o.kind === 'elevador') {
@@ -1928,7 +1948,7 @@ function findTarget() {
     if (d > REACH || !world!.plan.clear(me, o)) continue
     // Muito perto, o ângulo deixa de importar.
     const facing = o.kind === 'belt' && bag ? ((bag.x - me.x) * fx + dz * fz) / Math.hypot(bag.x - me.x, dz) : d < 0.5 ? 0.8 : (dx * fx + dz * fz) / d
-    let score = facing - d * 0.12
+    let score = facing - d * 0.12 + hospitalPuzzles.eager(o, pieces, you, sneak.spotted)
     if (o.kind === 'bicho') score += 0.25 // ele não espera
     if (o.kind === 'esconderijo') score += state!.hides.includes(o.id) ? 0.3 : -0.2 // no apagão, o abrigo aberto vem antes de tudo
     if (state!.dark && (o.kind === 'fruteira' || o.kind === 'caldeirao')) score -= 0.3 // ninguém quer uma banana no meio da correria
@@ -2242,11 +2262,14 @@ function listen(dt: number, self: PlayerState) {
   const level = self.hide || self.sheet || hushed ? voice.noise(dt) : undefined
   const now = performance.now()
   const water = me.f === HOLD && pieces.get('pump')
+  const patient = patientOf(pieces)
+  const sneaking = sneak.update(dt, patient !== you && !state!.dark && !state!.meeting && !self.closet ? state!.players.find((p) => p.id === patient) : undefined, me, world!.plan)
   ui.setStench(smell > 0 && !state!.dark && !state!.meeting ? [0, 0.12, 0.32, 0.62, 1][smell] : 0)
   // Under the sheet the hands are free, and what they do has a bar too. It only gives way while he is sniffing.
   const busyHands = self.sheet && !sniffed && (self.load || self.tray || holding && (used?.kind === 'launcher' || used?.kind === 'pump'))
   if (level !== undefined && !busyHands) ui.setMeter('Seu barulho', level)
   else if (holding && used?.kind === 'launcher') ui.setGauge('Força', strength())
+  else if (sneaking) ui.setGauge(sneaking.name, sneaking.level)
   else if (water) ui.setGauge('Água', water.n / 100)
   else if (smell && !state!.dark && !state!.meeting && !self.hide && !self.closet) ui.setGauge(['Nariz tampado', '', 'Um cheirinho', 'Cheiro forte', 'Fedor', 'Socorro!'][smell + 1], Math.max(0, smell / 4))
   else {
@@ -2278,7 +2301,8 @@ function drawHud(self: PlayerState) {
   ui.setHeld(held(self))
   ui.setLinen(self.closet || self.hide || s.meeting ? 0 : linen, s.dark)
   ui.setVeil(!!self.sheet, Math.sin(bob))
-  ui.setIll(self.ill, ailment.lids)
+  ui.setIll(self.ill, ailment.lids, burst.kind === self.ill && performance.now() < burst.until)
+  ui.setCrossing(me.f === 2 ? crossing(pieces, s.players, you) : undefined)
   const hideouts = shelters(self)
   ui.updateShelters(hideouts.length ? hideouts : toThePhone(self))
   const { sea } = s
@@ -2347,6 +2371,7 @@ function frame(now: number) {
   ui.tickToy(dt, state.things ?? [], state.players)
   const cart = view.cart('ram')
   people.aboard = cart && hospitalPuzzles.rider(pieces) ? { id: hospitalPuzzles.rider(pieces), on: cart, feet: LYING.feet, top: LYING.top } : undefined
+  people.bracelet = (id) => braceletOf(id, pieces)
   world.scrawl.update(dt, pieces.get('footprints'))
   people.draw(dt, state.phase, you, look.lobby.seats, (f) => view.sees(f), plan, look)
   drawKiller(dt)

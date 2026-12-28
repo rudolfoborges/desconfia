@@ -32,6 +32,8 @@ export class People {
   coronation = true
   /** Who is lying on something that rolls, and the thing. Face down, and head first. */
   aboard?: { id: number; on: THREE.Object3D; feet: number; top: number }
+  /** The colour of the bracelet of each one, in the quarantine, or 0. */
+  bracelet: (id: number) => number = () => 0
 
   constructor() {
     scene.add(this.ghost.root)
@@ -156,6 +158,7 @@ export class People {
         const [x, z] = seats[i++ % seats.length]
         // In the lobby, everybody is a suspect.
         if (mate.doll instanceof Guest) mate.doll.dress(phase === 'lobby' ? { peel: false, slate: line.indexOf(x) + 1 } : emptyHands, '', phase === 'over' && p.bell)
+        if (mate.doll instanceof Guest) mate.doll.wear(0)
         const moved = towards(mate.doll.root, x, z, phase === 'lobby' ? 0 : -0.35, dt)
         mate.lift.position.y = 0
         mate.lift.visible = p.on && !!p.reading === (phase === 'over') // some are still at the party, and some have left
@@ -170,7 +173,8 @@ export class People {
       mate.eyes.visible = id !== you && !!p.hide && sees(p.f)
       if (mate.eyes.visible) this.peek(mate, plan!, look!)
       if (mate.doll instanceof Guest) {
-        mate.doll.dress(p, p.soup, p.bell, p.ill, p.shape)
+        mate.doll.dress(p, p.soup, p.bell, p.ill, p.shape, p.build)
+        mate.doll.wear(this.bracelet(id))
         mate.tag.position.y = mate.top + mate.doll.tall
       }
       mate.tag.material.depthTest = !p.bell // de quem anda com o sino, o nome atravessa a parede

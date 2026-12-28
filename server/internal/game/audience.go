@@ -52,6 +52,9 @@ var panels = map[string]panel{
 	kindBottles:     {puzzle: puzzleScrawl, swap: true},
 	kindCrank:       {puzzle: puzzleShelves, swap: true},
 	kindDummy:       {puzzle: puzzleSurgery, swap: true},
+	kindVials:       {puzzle: puzzleGuinea, swap: true},
+	kindVialChart:   {puzzle: puzzleGuinea, swap: true},
+	kindMicro:       {puzzle: puzzleBlend, swap: true},
 	kindBoard:       {puzzle: puzzleBoard, shared: true},
 	kindBoiler:      {puzzle: puzzleBoiler, shared: true},
 }

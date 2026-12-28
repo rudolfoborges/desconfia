@@ -1,5 +1,6 @@
 import * as THREE from 'three'
-import { ease, moving, type Gadget } from './gadgets'
+import { alone, ease, moving, type Gadget } from './gadgets'
+import { airlockGadgets } from './hospital-airlock'
 import { ball, box, paint, part, tube } from './models'
 import { dark, gold, ink, iron, lettering } from './props'
 import type { Prop } from './scenarios'
@@ -96,8 +97,7 @@ export function crank(g: THREE.Group): Prop {
   g.add(part(box(0.78, 0.24, 0.05), dark(), [0, 1.56, 0]))
   const lamps = initials.map((letter, i) => {
     const on = moving(g, -0.3 + i * 0.15, 1.56, 0.03)
-    const [dim, lit] = [lettering(letter, 0.13, 0.17, { back: '#3a2024', front: '#8a7a6a' }), lettering(letter, 0.13, 0.17, { back: '#eab13c', front: '#20141f' })]
-    on.add(dim, lit)
+    const [dim, lit] = [alone(on, lettering(letter, 0.13, 0.17, { back: '#3a2024', front: '#8a7a6a' })), alone(on, lettering(letter, 0.13, 0.17, { back: '#eab13c', front: '#20141f' }))]
     return { dim, lit }
   })
   let turn = 0
@@ -118,4 +118,4 @@ export function crank(g: THREE.Group): Prop {
   }
 }
 
-export const hospitalGadgets: Record<string, (w: number, h: number, d: number, g: THREE.Group) => Gadget> = { 'track-shelf': trackShelf }
+export const hospitalGadgets: Record<string, (w: number, h: number, d: number, g: THREE.Group) => Gadget> = { 'track-shelf': trackShelf, ...airlockGadgets }

@@ -363,7 +363,7 @@ func TestShelvesLeaveOneAisle(t *testing.T) {
 				}
 			}
 		}
-		if n := len(g.progress().Doors); n != trackCount-2 {
+		if n := len(slices.DeleteFunc(g.progress().Doors, func(id string) bool { return !isTrack(id) })); n != trackCount-2 {
 			t.Fatalf("%d estantes fora do lugar", n)
 		}
 	}

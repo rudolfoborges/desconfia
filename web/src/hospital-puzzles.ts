@@ -1,7 +1,9 @@
+import { chairState, crossing, inAirlock } from './hospital-airlock'
+import { patientOf } from './hospital-hiccups'
 import { aroundRam, LANE } from './hospital-ram'
 import { aisleOf, inAisle, openAisle } from './hospital-shelves'
 import { surgeryState } from './hospital-surgery'
-import type { Spot, Thing, ThingState } from './types'
+import type { PlayerState, Spot, Thing, ThingState } from './types'
 
 // What the puzzles of the hospital change in how this person walks, and in what can be done now.
 
@@ -15,7 +17,15 @@ export const hospitalPuzzles = {
   squeezed: false,
 
   /** Undefined for what has nothing to do with these puzzles. */
-  offers(o: Thing, me: Spot, pieces: Pieces, you: number): boolean | undefined {
+  offers(o: Thing, me: Spot, pieces: Pieces, you: number, done: Set<string>, self?: PlayerState): boolean | undefined {
+    if (o.kind === 'vials') return !done.has('guinea') || !!self?.build // after that, only for who still needs the opposite one
+    if (o.kind === 'hiccups') return !!patientOf(pieces) && patientOf(pieces) !== you
+    if (o.kind === 'airlock') return !crossing(pieces, [], you)
+    if (o.kind === 'airlock-lever') return !!crossing(pieces, [], you) && inAirlock(me)
+    if (o.kind === 'quarantine-chair') {
+      const { on, by } = chairState(pieces.get(o.id))
+      return on && (by === you || !by && !this.pushing(pieces, you))
+    }
     // Whoever comes to push finds the gurney taken, and the button only gets in the way.
     if (o.kind === 'ram') return !this.rider(pieces) || this.rider(pieces) === you
     if (o.kind === 'clutter') return Math.abs((pieces.get(o.id)?.z ?? LANE) - LANE) < 0.2
@@ -28,6 +38,17 @@ export const hospitalPuzzles = {
     this.squeezed = inAisle(me, pieces)
     const ram = pieces.get('ram')
     return ram && ram.f === 0 && me.f === 0 && !done.has('ram') ? aroundRam(me, ram, body) : me
+  },
+
+  /** This person has the handles of a wheelchair. */
+  pushing: (pieces: Pieces, you: number) => [...pieces.values()].some((t) => t.id.startsWith('chair-') && chairState(t).by === you),
+
+  /** How much sooner than the rest this one comes to the button. */
+  eager(o: Thing, pieces: Pieces, you: number, spotted: boolean) {
+    if (o.kind === 'hiccups') return spotted ? 0.4 : -0.6 // a scare does not wait, and from behind it is no scare
+    if (o.kind === 'airlock-lever') return 0.5
+    if (o.kind === 'quarantine-chair' && this.pushing(pieces, you)) return -0.3 // it is always ahead of who pushes it
+    return 0
   },
 
   /** Who is lying on the gurney, or 0. */

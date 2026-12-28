@@ -424,6 +424,7 @@ type person struct {
 	Ill       string  `json:"ill,omitempty"`
 	Reading   bool    `json:"reading,omitempty"`
 	Shape     string  `json:"shape,omitempty"`
+	Build     string  `json:"build,omitempty"`
 }
 
 type meeting struct {

@@ -223,7 +223,7 @@ func hospitalHouse() House {
 			item("gallery-bench", 19, 11.4, 25, 12, 0.85),
 			item("dead-lift", 31.3, 9.2, e, 11.2, 2.5),
 			item("aparador", 4.8, 13.35, 6.4, s, 0.9),
-		}), []Object{
+		}, airlockBoxes()), []Object{
 		thing("director-desk", kindHide, "embaixo da mesa do diretor", 8.7, 0.5, 3.55),
 		thing("director-sofa", kindHide, "atrás do sofá da diretoria", 11.6, 0.6, 0.55),
 		thing("operating-table", kindHide, "embaixo da mesa de cirurgia", 20.2, 0.5, 4.45),

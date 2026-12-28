@@ -43,6 +43,10 @@ type Toys struct {
 	Scrawl   Scrawl
 	Shelves  Shelves
 	Surgery  Surgery
+	Guinea   Guinea
+	Hiccups  Hiccups
+	Blend    Blend
+	Airlock  Airlock
 }
 
 func newToys() Toys {
@@ -66,6 +70,10 @@ func newToys() Toys {
 		Ram:     Ram{Crew: map[int]float64{}, Grudge: map[int]float64{}},
 		Scrawl:  Scrawl{Seen: map[int]bool{}},
 		Surgery: Surgery{Hands: map[int]int{}, Calm: map[int]float64{}, Shook: map[int]int{}, Crew: map[int]bool{}},
+		Guinea:  Guinea{Crew: map[int]bool{}},
+		Hiccups: Hiccups{Seen: map[int]float64{}, Gone: map[int]float64{}, Flops: map[int]int{}, Crew: map[int]bool{}},
+		Blend:   Blend{Crew: map[int]bool{}},
+		Airlock: Airlock{Blame: map[int]int{}},
 	}
 }
 
@@ -84,6 +92,8 @@ func (t Toys) filled() Toys {
 	t.Mirrors.Hot, t.Crane.Tired = filled(t.Mirrors.Hot), filled(t.Crane.Tired)
 	t.Ram.Crew, t.Ram.Grudge, t.Scrawl.Seen = filled(t.Ram.Crew), filled(t.Ram.Grudge), filled(t.Scrawl.Seen)
 	t.Surgery.Hands, t.Surgery.Calm, t.Surgery.Shook, t.Surgery.Crew = filled(t.Surgery.Hands), filled(t.Surgery.Calm), filled(t.Surgery.Shook), filled(t.Surgery.Crew)
+	t.Guinea.Crew, t.Blend.Crew, t.Airlock.Blame = filled(t.Guinea.Crew), filled(t.Blend.Crew), filled(t.Airlock.Blame)
+	t.Hiccups.Seen, t.Hiccups.Gone, t.Hiccups.Flops, t.Hiccups.Crew = filled(t.Hiccups.Seen), filled(t.Hiccups.Gone), filled(t.Hiccups.Flops), filled(t.Hiccups.Crew)
 	return t
 }
 
@@ -275,6 +285,24 @@ func (g *Game) useToy(p *player, o Object) {
 		g.useDummy(p)
 	case kindSurgeryLamp:
 		g.useSurgeryLamp(p, o.ID)
+	case kindVials:
+		g.useVials(p)
+	case kindVialChart:
+		g.useVialChart(p)
+	case kindHiccups:
+		g.scare(p)
+	case kindScanDesk:
+		g.useScanDesk(p)
+	case kindDish:
+		g.useDish(p, o.ID)
+	case kindMicro:
+		g.useMicro(p)
+	case kindAirlock:
+		g.useAirlock(p)
+	case kindAirlockLever:
+		g.pullAirlock(p)
+	case kindChair:
+		g.useChair(p, o.ID)
 	}
 }
 
@@ -315,6 +343,12 @@ func (g *Game) handleToy(p *player, a Action) {
 		g.crank(p, a.Turn)
 	case "tweezers":
 		g.tweezers(p, a.X, a.Y)
+	case "sip":
+		g.sip(p, a.Turn)
+	case "label":
+		g.labelVial(p, a.Turn)
+	case "check":
+		g.checkVials(p)
 	}
 }
 
@@ -348,6 +382,9 @@ func (g *Game) tickToys(dt float64) {
 	g.tickScrawl(dt)
 	g.tickShelves(dt)
 	g.tickSurgery(dt)
+	g.tickGuinea(dt)
+	g.tickHiccups(dt)
+	g.tickAirlock(dt)
 }
 
 // buttonUp is somebody letting go of what only works while it is held.
@@ -413,7 +450,8 @@ func (g *Game) things() []ThingState {
 		g.statueThings(), g.glassThings(), g.mirrorThings(), g.karaokeThings(),
 		g.xrayThings(), g.craneThings(), g.customsThings(),
 		g.mapThings(), g.sandThings(), g.magnetThings(),
-		g.ramThings(), g.scrawlThings(), g.shelfThings(), g.surgeryThings())
+		g.ramThings(), g.scrawlThings(), g.shelfThings(), g.surgeryThings(),
+		g.guineaThings(), g.hiccupThings(), g.blendThings(), g.airlockThings())
 }
 
 // layToys acerta o lugar das peças que andam, depois que a casa foi montada de novo.
@@ -426,6 +464,8 @@ func (g *Game) layToys() {
 	}
 	g.layMap()
 	g.layRam()
+	g.layHiccups()
+	g.layChairs()
 	for _, id := range g.toys.Magnet.In {
 		delete(g.objects, id)
 	}

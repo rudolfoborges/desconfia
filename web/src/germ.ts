@@ -16,8 +16,8 @@ export interface Host {
   kind: string
 }
 
-/** One germ, with fur, eyes and no shame. */
-function build(tint: number) {
+/** One germ, with fur, as many eyes as it has parents, and no shame. A meter wide. */
+export function germBody(tint: number, eyes: number) {
   const g = new THREE.Group()
   const skin = paint(tint, 0.55)
   g.add(part(ball(1, 1), skin))
@@ -32,10 +32,18 @@ function build(tint: number) {
     hair.quaternion.setFromUnitVectors(THREE.Object3D.DEFAULT_UP, dir)
     g.add(hair)
   }
-  for (const s of [-1, 1]) {
-    g.add(part(ball(0.36, 1), paint(0xffffff, 0.6), [s * 0.38, 0.22, 0.78]), part(ball(0.17), paint(0x20141f), [s * 0.34, 0.2, 1.08]))
+  for (let i = 0; i < eyes; i++) {
+    const s = i - (eyes - 1) / 2
+    const size = eyes > 2 ? 0.28 : 0.36
+    const y = 0.22 + (eyes > 2 ? 0.16 - Math.abs(s) * 0.14 : 0)
+    g.add(part(ball(size, 1), paint(0xffffff, 0.6), [s * (eyes > 2 ? 0.52 : 0.76), y, 0.82 - Math.abs(s) * 0.12]), part(ball(size * 0.47), paint(0x20141f), [s * (eyes > 2 ? 0.5 : 0.68), y - 0.02, 0.82 - Math.abs(s) * 0.12 + size * 0.83]))
   }
   g.add(part(new THREE.TorusGeometry(0.26, 0.07, 4, 8, Math.PI), paint(0x20141f), [0, -0.12, 0.92], [0, 0, Math.PI]))
+  return g
+}
+
+function build(tint: number, eyes: number) {
+  const g = germBody(tint, eyes)
   g.scale.setScalar(SIZE)
   g.visible = false
   scene.add(g)
@@ -44,7 +52,8 @@ function build(tint: number) {
 
 /** The germs that go around the heads of the patients. 0 is the killer. */
 export class Germs {
-  private bodies = new Map<string, THREE.Group>()
+  /** The first one of each kind is there from the start; the others are copies, for when many people have the same thing. */
+  private bodies = new Map<string, THREE.Group[]>()
   private from?: { at: THREE.Vector3; left: number; who: number }
   private seats = new Map<number, THREE.Vector3>()
   private clock = 0
@@ -52,7 +61,7 @@ export class Germs {
 
   /** Before the first outbreak, so that nothing is built in the middle of the match. */
   prepare() {
-    for (const [kind, { tint }] of Object.entries(illnesses)) if (!this.bodies.has(kind)) this.bodies.set(kind, build(tint))
+    for (const [kind, { tint }] of Object.entries(illnesses)) if (!this.bodies.has(kind)) this.bodies.set(kind, [build(tint, Math.max(2, kind.split('+').length + 1))])
   }
 
   /** It jumps from one to the other. */
@@ -66,11 +75,19 @@ export class Germs {
     this.clock += dt
     if (this.from) this.from.left -= dt
     if (this.from && this.from.left <= 0) this.from = undefined
-    for (const g of this.bodies.values()) g.visible = false
+    const used = new Map<string, number>()
+    for (const g of [...this.bodies.values()].flat()) g.visible = false
     this.seats.clear()
     for (const [who, h] of hosts) {
-      const g = this.bodies.get(h.kind)
-      if (!g) continue
+      const pool = this.bodies.get(h.kind)
+      if (!pool) continue
+      const n = used.get(h.kind) ?? 0
+      used.set(h.kind, n + 1)
+      if (!pool[n]) {
+        pool[n] = pool[0].clone()
+        scene.add(pool[n])
+      }
+      const g = pool[n]
       const turn = this.clock * (h.own ? 1.15 : 2.6)
       const wide = h.own ? 0.6 : 0.42
       this.goal.set(h.x + Math.sin(turn) * wide, h.y + Math.sin(this.clock * 5) * 0.06 + (h.own ? 0.02 : 0.12), h.z + Math.cos(turn) * wide)

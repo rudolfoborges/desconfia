@@ -3,6 +3,7 @@ package game
 import (
 	"math"
 	"math/rand/v2"
+	"strings"
 )
 
 // The outbreak: every now and then somebody catches a silly disease, and whoever touches this person takes it away. It makes
@@ -51,6 +52,7 @@ type Illness struct {
 	Held float64 // seconds with it
 	Next float64 // until the next sneeze, or the next nap of the killer
 	Safe float64 // immune for this long
+	Bad  bool    // a blend that nobody asked for: see blend.go
 }
 
 func (i Illness) ill() bool { return i.Kind != "" }
@@ -82,11 +84,15 @@ func (g *Game) spread(dt float64) {
 		}
 		p.ail.Held += dt
 		if p.ail.Left -= dt; p.ail.Left <= 0 {
+			if p.ail.Bad {
+				p.ail = Illness{}
+				continue
+			}
 			g.heal(p)
 			continue
 		}
 		sick = true
-		if p.ail.Kind == illSneeze && p.connected {
+		if carries(p.ail.Kind, illSneeze) && p.connected {
 			pace := dt
 			if p.hide != "" {
 				pace /= sneezeHeld
@@ -102,6 +108,7 @@ func (g *Game) spread(dt float64) {
 			g.infect(q, p)
 		}
 	}
+	g.blend()
 	if sick || g.killer.ail.ill() {
 		return
 	}
@@ -149,7 +156,7 @@ func (g *Game) heal(p *player) {
 
 // touched is who has just bumped into a patient.
 func (g *Game) touched(p *player) *player {
-	if !p.ail.ill() || p.ail.Held < incubation || p.ail.Left < illnessEnd || !p.free() {
+	if !p.ail.ill() || p.ail.Bad || p.ail.Held < incubation || p.ail.Left < illnessEnd || !p.free() {
 		return nil
 	}
 	for _, q := range g.players {
@@ -170,7 +177,11 @@ func (g *Game) infect(q, from *player) {
 }
 
 func (g *Game) explain(p *player) {
-	g.note(p, "ill-"+p.ail.Kind, "")
+	if strings.Contains(p.ail.Kind, blendJoin) {
+		g.note(p, "ill-mixed", "")
+	} else {
+		g.note(p, "ill-"+p.ail.Kind, "")
+	}
 	if g.outbreak.Told {
 		return
 	}
@@ -222,7 +233,7 @@ func (g *Game) shake(p *player) {
 		g.sicken(p, k.ail.Kind, illnessLasts/2)
 		k.ail = Illness{}
 		g.all(Event{Kind: "infected", Who: p.id, ID: p.ail.Kind})
-		g.note(p, "ill-"+p.ail.Kind, "")
+		g.explain(p)
 	}
 }
 
@@ -233,7 +244,7 @@ func (g *Game) ache(dt float64) bool {
 		k.nap -= dt
 		return true
 	}
-	if k.ail.Kind != illSneeze && k.ail.Kind != illDrowsy {
+	if !carries(k.ail.Kind, illSneeze) && k.ail.Kind != illDrowsy {
 		return false
 	}
 	if k.ail.Next -= dt; k.ail.Next > 0 {
@@ -249,7 +260,7 @@ func (g *Game) ache(dt float64) bool {
 }
 
 func (k killer) speed() float64 {
-	if k.ail.Kind == illJelly {
+	if carries(k.ail.Kind, illJelly) {
 		return killerSpeed * killerWobble
 	}
 	return killerSpeed

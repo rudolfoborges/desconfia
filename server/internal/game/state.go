@@ -49,6 +49,7 @@ type PlayerState struct {
 	Ill       string // the disease this person has, or empty
 	Reading   bool   // still at the ranking, while the others may be in the lobby
 	Shape     string // what an accident did to this body, or empty
+	Build     string // a sign for the head, the height and the girth, or empty: what the vials did
 }
 
 // MeetingState diz quanto falta da reunião e quem já votou, sem dizer em quem.
@@ -83,7 +84,7 @@ func (g *Game) State() State {
 	}
 	for _, p := range g.players {
 		s.Players = append(s.Players, PlayerState{p.id, p.name, p.character, p.chose, p.connected, p.pos.F, round2(p.pos.X), round2(p.pos.Z),
-			round2(p.yaw), p.run, p.fall, p.hide, p.closet, p.peel, p.taste, p.bell, p.item, p.holding, round2(p.sway), p.load, p.open(), g.crowned(p), g.covered(p), p.ail.Kind, g.phase == Over && !p.gathered, p.shape.Kind})
+			round2(p.yaw), p.run, p.fall, p.hide, p.closet, p.peel, p.taste, p.bell, p.item, p.holding, round2(p.sway), p.load, p.open(), g.crowned(p), g.covered(p), p.ail.Kind, g.phase == Over && !p.gathered, p.shape.Kind, p.build.text()})
 	}
 	for _, c := range g.peels {
 		s.Peels = append(s.Peels, PeelState{c.Owner, c.At.F, round2(c.At.X), round2(c.At.Z)})

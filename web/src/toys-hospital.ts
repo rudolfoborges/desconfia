@@ -1,4 +1,6 @@
 import { button, el } from './dom'
+import { vialLabels, vialTints } from './hospital-guinea'
+import { illnesses } from './outbreak'
 import { live } from './toys-ship'
 import type { ToyCard, ToyTools } from './toys'
 import type { Toy } from './types'
@@ -33,7 +35,107 @@ const swallowed: Record<string, [d: string, fill: string][]> = {
   whistle: [['M-1.6-2.4h6.6v2.2h-3a3.4 3.4 0 1 1-3.6-2.2z', '#a8b4bc'], ['M-1.8 1.4a1 1 0 1 1 .1 0z', '#20141f']],
 }
 
+const hex = (tint: number) => `#${tint.toString(16).padStart(6, '0')}`
+
+/** A vial with its number, and what is written on it. */
+function vial(i: number, label: number, pick: () => void) {
+  const b = button('', 'vial', pick)
+  b.style.setProperty('--tint', hex(vialTints[i]))
+  const name = vialLabels[label]
+  b.setAttribute('aria-label', `Frasco ${i + 1}: ${name ?? 'sem rótulo'}`)
+  b.append(el('i', '', String(i + 1)), el('small', name ? '' : 'blank', name ?? 'Sem rótulo'))
+  return b
+}
+
+/** The three simple germs, by their bits in blend.go, and what paint makes of them. */
+const germKinds = ['jelly', 'sneeze', 'echo']
+const colours: Record<number, string> = { 3: 'laranja', 5: 'roxo', 6: 'verde', 7: 'marrom, com todas as cores' }
+
 export const hospitalCards = {
+  vials(tools) {
+    const status = live('status')
+    const rack = el('div', 'vials')
+    return {
+      card: el('div', 'card toy', tools.side([], status), el('div', 'pad vial-pad', rack)),
+      show({ nums = [] }) {
+        status.textContent = nums.some((n) => n >= 0) ? 'O que está escrito é palpite, até a ficha inteira bater.' : 'Avise os outros antes: alguém precisa estar olhando.'
+        rack.replaceChildren(...nums.map((label, i) => vial(i, label, () => {
+          tools.tap()
+          tools.send({ t: 'sip', turn: i })
+        })))
+      },
+    }
+  },
+
+  'vial-chart'(tools) {
+    const [status, rack, names] = [live('status'), el('div', 'vials'), el('div', 'labels')]
+    const check = button('Conferir', 'primary', () => tools.send({ t: 'check' }))
+    let [picked, labels] = [0, [] as number[]]
+    const paint = () => {
+      rack.replaceChildren(...labels.map((label, i) => {
+        const b = vial(i, label, () => {
+          tools.tap()
+          choose(i)
+          tools.draft(String(i))
+        })
+        b.setAttribute('aria-pressed', String(i === picked))
+        return b
+      }))
+      ;[...names.children].forEach((n, i) => {
+        n.setAttribute('aria-pressed', String(labels[picked] === i))
+        n.classList.toggle('spent', labels.includes(i) && labels[picked] !== i)
+      })
+      const left = labels.filter((l) => l < 0).length
+      status.textContent = left ? `Frasco ${picked + 1}: escolha o rótulo. Faltam ${left}.` : 'Tudo preenchido. Se errar, respinga em quem está perto.'
+      check.disabled = left > 0
+    }
+    const choose = (i: number) => {
+      picked = i
+      paint()
+    }
+    names.append(...vialLabels.map((name, i) => button(name, 'label', () => {
+      tools.tap()
+      const next = labels.findIndex((l, k) => l < 0 && k !== picked)
+      tools.send({ t: 'label', turn: picked * 10 + i })
+      if (labels[picked] !== i && next >= 0) {
+        picked = next
+        tools.draft(String(next))
+      }
+    })))
+    return {
+      card: el('div', 'card toy', tools.side([], status, check), el('div', 'pad vial-pad', rack, names)),
+      show({ nums = [] }) {
+        labels = nums
+        paint()
+      },
+      mirror: (code) => choose(Number(code) || 0),
+    }
+  },
+
+  microscope(tools) {
+    const [status, steps] = [live('status'), el('ol', 'stretches')]
+    const lens = el('div', 'lens')
+    return {
+      card: el('div', 'card toy', tools.side([], steps, status), el('div', 'pad', lens)),
+      show({ nums = [] }) {
+        const [at, need, want] = nums
+        progress(steps, at, need, 'exames')
+        const kinds = germKinds.filter((_, i) => want & (1 << i))
+        const tint = hex(illnesses[kinds.join('+')].tint)
+        const spikes = Array.from({ length: 16 }, (_, i) => `rotate(${i * 22.5} 50 50)`)
+        const eyes = Array.from({ length: kinds.length + 1 }, (_, i) => 50 + (i - kinds.length / 2) * 15)
+        lens.replaceChildren(
+          shape('svg', { viewBox: '0 0 100 100', role: 'img', 'aria-label': `Um germe ${colours[want]}` },
+            shape('g', { class: 'germ', fill: tint }, ...spikes.map((transform) => shape('path', { d: 'M46 24L50 8L54 24z', transform })), shape('circle', { cx: 50, cy: 50, r: 29 }),
+              ...eyes.map((cx) => shape('circle', { cx, cy: 44, r: 6.5, fill: '#fff' })), ...eyes.map((cx) => shape('circle', { cx: cx + 1, cy: 45, r: 3, fill: '#20141f' })),
+              shape('path', { d: 'M42 58q8 8 16 0', fill: 'none', stroke: '#20141f', 'stroke-width': 3, 'stroke-linecap': 'round' }))),
+          el('b', '', `Germe ${colours[want]}`),
+        )
+        status.textContent = `Falta${need - at > 1 ? 'm' : ''} ${need - at}. As cores se misturam como tinta. Quem ficar com esta cor volta aqui e usa o microscópio.`
+      },
+    }
+  },
+
   bottles(tools) {
     const [status, steps] = [live('status'), el('ol', 'stretches')]
     const shelf = el('div', 'bottles')
