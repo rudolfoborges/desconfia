@@ -56,13 +56,14 @@ function turned(o: THREE.Object3D) {
   return o
 }
 
-/** As many copies side by side as fit in `w`, stretched to fill it unless `fill` is off. */
-export function row(g: G, name: string, w: number, each: number, fill = true) {
+/** As many copies side by side as fit in `w`, stretched to fill it unless `fill` is off. With `lap`, each one goes a little into the next, for pieces with crooked sides. */
+export function row(g: G, name: string, w: number, each: number, fill = true, lap = 0) {
   const count = Math.max(1, Math.round(w / each))
+  const wide = (w + lap * (count - 1)) / count
   return Array.from({ length: count }, (_, i) => {
     const o = piece(name)
-    o.position.x = -w / 2 + (w / count) * (i + 0.5)
-    if (fill) o.scale.x = w / count / each
+    o.position.x = -w / 2 + wide / 2 + (wide - lap) * i
+    if (fill) o.scale.x = wide / each
     g.add(o)
     return o
   })
@@ -70,7 +71,7 @@ export function row(g: G, name: string, w: number, each: number, fill = true) {
 
 /** The shelves of the dead archive, along x and open on both sides. Only one of them has the mouse: in the others, a box took its place. */
 export function archive(g: G, w: number, mouse = 0) {
-  const shelves = row(g, 'archive-shelf', w, 1.5)
+  const shelves = row(g, 'archive-shelf', w, 1.5, true, 0.09)
   shelves.forEach((o, i) => {
     if (i % 2) turned(o)
     if (i === mouse) return

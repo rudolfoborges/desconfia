@@ -617,7 +617,7 @@ O navio aproveita o que já existe: armário, mesa, cadeira, balcão, bancada, f
 
 O *Hospital Santa Paciência* fechou em 1994, mas ninguém avisou a sala de espera. Os esqueletos continuam sentados, com a senha na mão, e o painel está no número 7. O assassino usa máscara de médico da peste: aqui, pela primeira vez, acham que ele trabalha no lugar. Ele gostou.
 
-RB escolheu o hospital e pediu um tom mais sombrio, com mais detalhe, sombras e reflexos, sem perder a fluidez (27/12/2026). No mesmo dia, liberou a construção em blocos, para testar antes de comprar crédito para os móveis. A planta, os esconderijos, as entradas do assassino, a doença, a luz com sombra e reflexo e os quatro enredos, com falas e efeitos, estão construídos, só no computador do RB. **Os móveis e a música são proposta.**
+RB escolheu o hospital e pediu um tom mais sombrio, com mais detalhe, sombras e reflexos, sem perder a fluidez (27/12/2026). No mesmo dia, liberou a construção em blocos, para testar antes de comprar crédito para os móveis. A planta, os esconderijos, as entradas do assassino, a doença, a luz com sombra e reflexo, os quatro enredos, com falas e efeitos, os 20 móveis e a música estão construídos, só no computador do RB. **Falta RB jogar.**
 
 | Piso | Cômodos |
 | --- | --- |
@@ -711,7 +711,7 @@ O jogo hoje não desenha sombra nem reflexo: a luz só clareia. Em 27/12/2026, u
 
 - **A sombra dele chega antes.** Ela cresce na parede, enorme, antes de ele virar o corredor. Assusta, avisa para onde fugir e faz rir quando aparece o dono, magrelo e de botinha.
 - **O escuro não esconde o jogo.** Achado, porta e esconderijo continuam com brilho próprio, para ninguém perder tempo por causa da tela do celular.
-- **Quanto pesa.** Medido no jogo, no Mac do RB, em 27/12/2026: na resolução de um celular, um quadro leva 6 milésimos de segundo, contra 3 da mansão. Em tela cheia no Mac, leva 12, contra 7. O limite para 60 quadros por segundo é 16. Metade do custo é o reflexo. O Mac não prova o celular, então falta medir nos aparelhos do grupo.
+- **Quanto pesa.** Medido no jogo, no Mac do RB, em 28/12/2026, já com os 20 móveis: na resolução de um celular, um quadro leva 6 milésimos de segundo, contra 3 da mansão. Em tela cheia no Mac, leva de 12 a 15, contra 4 a 8. O limite para 60 quadros por segundo é 16. Os móveis quase não mudaram a conta: metade do custo é o reflexo. O Mac não prova o celular, então falta medir nos aparelhos do grupo.
 - **O jogo se defende.** Se os quadros caírem abaixo de 45 por segundo durante uns 6 segundos, ele tira um efeito por vez, sem perguntar: a sombra das pessoas, depois o reflexo e, por fim, todas as sombras. No nível mais simples, o hospital custa quase o mesmo que a mansão e continua escuro. O celular já começa sem a sombra das pessoas. Os outros cenários ficam como estão.
 
 ### Orçamento do hospital
@@ -720,9 +720,9 @@ Sombra, reflexo e luz são código: não gastam crédito. O que gasta é o detal
 
 | O quê | Quanto | Situação |
 | --- | --- | --- |
-| Tripo, essencial: 14 móveis, a 110 cada | uns 1.540 créditos | Sobram uns 460 |
-| Tripo, mais detalhe: 6 peças pequenas | uns 660 créditos | Ajudam a encher os cômodos |
-| **Tripo, total com as 20 peças** | **uns 2.200 créditos** | **Faltam uns 1.740. Com 2.000 novos, há folga para refazer duas** |
+| Tripo, essencial: 14 móveis, a 110 cada | uns 1.540 créditos | Prontos, na primeira tentativa |
+| Tripo, mais detalhe: 6 peças pequenas | uns 660 créditos | Prontas, na primeira tentativa |
+| **Tripo, total com as 20 peças** | **uns 2.200 créditos** | **Gastos em 28/12/2026, sem refazer nenhuma. O saldo só aparece no site do Tripo** |
 | ElevenLabs: música, falas e efeitos | de 5 a 9 mil créditos | Uns 8.600 gastos: 122 falas do mordomo, 69 efeitos dos enredos, os efeitos dos blocos e a música. Restam cerca de 32.300 |
 | OpenAI: paredes, pisos, capa e referências dos móveis | umas 30 imagens | Pela chave que já existe |
 
@@ -731,8 +731,10 @@ Sombra, reflexo e luz são código: não gastam crédito. O que gasta é o detal
 - **Essencial:** ambulância, balcão da recepção, cadeiras de espera, esqueleto sentado, maca, cama, mesa de cirurgia, boneco de treino, foco de luz, tomógrafo, balcão da farmácia, estante do arquivo, gavetas geladas e gerador do riso.
 - **Mais detalhe:** múmia, cadeira de rodas, bebedouro, suporte de soro com peixe, carrinho de remédios e máquina de café.
 - **O que segue montado em código:** a gelatina, que afunda com quem pula, e o correio de tubo, que troca de cor. O biombo e a cama da triagem também.
-- **Desenhos prontos.** Os 20 foram feitos em 27/12/2026, em `modelos/<nome>/reference.png`, e esperam a aprovação do RB. As vistas de lado vêm depois dela.
-- **Ordem:** a planta em blocos, com a doença e a luz, já pode ser testada no computador do RB. O [saguão](#escolher-o-cenário-no-saguão), que sobe na mesma versão, e os quatro enredos também. Crédito do Tripo, só quando RB andar pelo hospital e gostar.
+- **Aprovados e prontos.** RB aprovou os 20 desenhos em 28/12/2026, e os 20 modelos entraram no jogo no mesmo dia. Cada um tem as suas notas em `modelos/<nome>/`.
+- **O que se mexe:** a cabeça e os braços da múmia, a cabeça do boneco, o foco de luz e o gerador, que treme conforme o grupo ri.
+- **Sem sangue:** a bolsa do suporte de soro é azul. Na cor de vinho do desenho, ela parecia outra coisa.
+- **Ordem:** o [saguão](#escolher-o-cenário-no-saguão) sobe na mesma versão. A lista do que falta antes de publicar está no [plano](PLANO.md).
 
 ## O sabotador
 

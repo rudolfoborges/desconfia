@@ -395,9 +395,9 @@ export class HouseView {
     this.carts = []
     this.stand = plot.objects.find((o) => o.kind === 'velorio')
     this.byId.clear()
-    for (const { g } of this.clues.values()) discard(g)
+    strike(...[...this.clues.values()].map((c) => c.g))
     this.clues.clear()
-    for (const layer of this.props.values()) for (const g of [...layer.children]) discard(g)
+    for (const layer of this.props.values()) strike(...layer.children)
     // Da casa, só interessa o que o enredo quer desenhar, como os hóspedes nas camas.
     for (const o of [...this.house.objects, ...plot.objects]) {
       if (o.kind === 'pista') {
@@ -618,12 +618,6 @@ function glowing(o: THREE.Object3D, light: number, tint: THREE.ColorRepresentati
     mesh.frustumCulled = true
   })
   return o
-}
-
-/** Tira uma peça da cena e devolve a memória das malhas dela. Os materiais são de todos. */
-function discard(g: THREE.Object3D) {
-  g.removeFromParent()
-  g.traverse((o) => o instanceof THREE.Mesh && o.geometry.dispose())
 }
 
 function gap(r: { x1: number; x2: number; z1: number; z2: number }, p: Spot) {
