@@ -7,7 +7,7 @@ Escape room 3D no navegador para 2 a 6 pessoas. O [PRD](docs/PRD.md) é a fonte 
 - **Em português do Brasil:** tudo o que a pessoa lê ou ouve no jogo, os documentos e as mensagens de commit.
 - **Em inglês, todo o resto:** código, comentários, testes, ids, mensagens de log, nomes de arquivos e assets (imagens, sons, modelos) e os nomes que damos em ferramentas de fora, como os projetos do Sentry.
 - **Comentário só quando explica um porquê** que o código não mostra. O que repete o código sai.
-- **O servidor ainda tem nomes antigos em português**, e eles ficam até a rodada dele: os ids vão nas salas guardadas no banco, e trocar um deles estraga partida em andamento. O navegador nunca os vê. `web/src/wire.ts` troca cada id na chegada e na saída, pela lista de `wire-words.json`. Id novo nasce em inglês nos dois lados e fica fora da lista. Campo novo de mensagem que leva id entra em `fields`, no `wire.ts`.
+- **O servidor ainda tem nomes antigos em português**, e eles ficam até a rodada dele: os ids vão nas salas guardadas no banco, e trocar um deles estraga partida em andamento. O navegador nunca os vê. `web/src/wire.ts` troca cada id na chegada e na saída, pela lista de `wire-words.json`. Id novo nasce em inglês nos dois lados e fica fora da lista. Campo novo de mensagem que leva id entra em `fields`, no `wire.ts`. Cor ou desenho nunca sai das letras de um id, porque muda quando o nome muda.
 
 ## Como escolher
 

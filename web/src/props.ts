@@ -97,10 +97,14 @@ export function easel(g: THREE.Group, o: Thing): Prop {
   }
 }
 
+const stampInks: Record<string, number> = {
+  'stamp-general': 0xe0533d, 'stamp-countess': 0xe0533d, 'stamp-plumber': 0x58b7a4, 'stamp-cook': 0xc77dbb, 'stamp-bat': 0x8c9dff, 'stamp-rat': 0xc77dbb,
+  'stamp-kitchen': 0x8c9dff, 'stamp-laundry': 0x58b7a4, 'stamp-maid': 0x58b7a4, 'stamp-ski': 0xeab13c, 'stamp-spa': 0xc77dbb, 'stamp-boiler': 0xeab13c,
+}
+
 /** A stamp as big as a fist, with its owner on the sign. */
 export function rubberStamp(g: THREE.Group, o: Thing): Prop {
-  const tints = [0xe0533d, 0x58b7a4, 0x8c9dff, 0xeab13c, 0xc77dbb, 0x8fbf5a]
-  const tint = tints[[...o.id].reduce((n, c) => n + c.charCodeAt(0), 0) % tints.length]
+  const tint = stampInks[o.id] ?? 0x8fbf5a
   const owner = o.label.replace(/^o carimbo d[aeo]s? ?/, '')
   g.add(part(box(0.26, 0.025, 0.2), dark(), [-0.02, 0.012, 0.02]), part(box(0.21, 0.02, 0.15), paint(tint, 0.35), [-0.02, 0.026, 0.02]))
   const plate = lettering(owner[0].toUpperCase() + owner.slice(1), 0.34, 0.1)
