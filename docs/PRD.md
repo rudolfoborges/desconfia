@@ -747,6 +747,17 @@ O sabotador é cúmplice do assassino: joga junto, parece ajudar e vence se a v�
 - **Vigia pela fresta.** Quem está no armário continua falando com o grupo e é o único que vê o assassino se aproximar. Um inocente avisa a tempo; o sabotador pode mentir.
 - **Nunca trava a partida.** Com sabotador em jogo, ninguém pega as duas pistas da mesma pergunta, então pelo menos uma delas está sempre com um inocente. Na resposta final, ele vota como todo mundo. Uma chave encontrada vale para o grupo todo, então ele não consegue sumir com ela. O que o grupo inteiro precisa usar, como um lugar no painel, uma alavanca ou uma peça, tem limite de tempo na mão de uma pessoa só. E, se ele for o único solto, os armários abrem quando o assassino passar de novo.
 
+**Se o sabotador cair, acabou o sabotador.** Pedido de RB em 27/12/2026, ainda não construído:
+
+- **Todos ouvem um aviso** de que o cúmplice foi embora, em qualquer momento da partida.
+- **Ninguém herda o papel.** Se a mesma pessoa voltar, ou se outra entrar no lugar dela, joga como inocente. O resto da partida é cooperativo puro.
+- **O aviso espera uns segundos.** RB concordou com a espera; os 30 segundos são proposta. No celular, atender uma ligação ou apagar a tela já derruba a pessoa, e ela volta em instantes. Sem essa espera, um tropeço da internet entregaria o sabotador. Quem volta antes disso continua com o papel, e ninguém fica sabendo.
+- **As pistas que ele leu abrem para todos** junto com o aviso (proposta), porque alguma pode ter sido contada errada.
+- **O aviso faz rir.** São três falas, todas gravadas, e o jogo sorteia uma na hora (decidido por RB):
+  - "Atenção, o impostor desistiu. Alegou problema de internet, e a gente finge que acredita."
+  - "Plantão urgente: o impostor saiu correndo e esqueceu até o chinelo. Agora todo mundo aqui é inocente... eu acho."
+  - "O impostor pediu demissão. Disse que o clima aqui tava muito pesado."
+
 **Com 3 pessoas, o sabotador fica de fora.** Seriam só dois inocentes, e bastaria um desconfiar do outro para o segredo acabar. O jogo é cooperativo puro com 2 ou 3 pessoas, e o sabotador entra a partir de 4.
 
 ### O sino
@@ -787,7 +798,7 @@ O jogo roda no navegador e a API é em Go, que combina bem com muitas salas pequ
 
 **O servidor manda em tudo.** O navegador só pede ações e mostra o resultado. Respostas dos enigmas, a identidade do sabotador e as pistas de cada um nunca vão para a tela dos outros, senão bastaria abrir as ferramentas do navegador para descobrir. O movimento é a exceção: o boneco anda na hora na tela de quem joga, e o servidor só corrige o que for impossível.
 
-**Quem cai volta.** Abrir o mesmo link devolve a pessoa ao mesmo lugar, com o mesmo papel e as mesmas pistas. Se sobrar só uma pessoa conectada, o relógio para. Se alguém não voltar em 2 minutos, as pistas dela abrem para todos (proposta).
+**Quem cai volta.** Abrir o mesmo link devolve a pessoa ao mesmo lugar, com o mesmo papel e as mesmas pistas. A exceção pedida por RB é o [sabotador que demora a voltar](#o-sabotador). Se sobrar só uma pessoa conectada, o relógio para. Se alguém não voltar em 2 minutos, as pistas dela abrem para todos (proposta).
 
 **Versão nova não derruba partida.** Está decidido que dá para atualizar o jogo com gente jogando. O servidor antigo guarda as salas no banco antes de sair, o novo assume, e a tela volta sozinha ao mesmo ponto. Sala sem uso há um dia é apagada.
 
