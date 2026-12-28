@@ -34,6 +34,16 @@ O teste com três pessoas em casas diferentes fica para quando a família puder.
 
 **Publicar o saguão.** O servidor vai primeiro, e a página, logo depois. A página antiga joga normalmente com o servidor novo, em salas criadas por ela. Se cair em uma sala que muda de cenário, recarrega sozinha.
 
+**Antes de publicar o hospital.** RB pediu bastante teste. O hospital só vai ao ar com tudo isto feito, já com os modelos no lugar:
+
+- [ ] A suíte inteira do servidor passa, e robôs ganham e perdem os quatro enredos do começo ao fim, com 2, 4 e 6 pessoas.
+- [ ] Cada esconderijo foi visto por dentro, e nenhum modelo tampa a vista nem o caminho.
+- [ ] Cada enigma foi jogado na tela, com teclado e mouse e com toque, em tela de celular deitada.
+- [ ] As quatro doenças foram pegas e curadas, e ninguém fica preso nelas.
+- [ ] Em dez trocas de cenário, a memória volta ao mesmo número, e os quadros por segundo não caem em relação à mansão.
+- [ ] Mansão, hotel e navio continuam iguais, também em salas guardadas pela versão que está no ar.
+- [ ] RB jogou no computador e em um celular de verdade.
+
 **Por que a casa cresce antes dos móveis.** RB achou a casa pequena, com um pavimento só. Fechar a planta em blocos primeiro sai de graça, mostra o tamanho certo e diz quais móveis cada cômodo pede. Só então vale gastar no Tripo.
 
 **Quanto dá para gastar.** Os créditos são estimativa pela tabela do Tripo, no Smart Mesh P2: cerca de 130 por personagem com esqueleto e 110 por móvel. Dos 3.950, os seis personagens levam uns 780. Os quatro primeiros móveis levaram uns 440, os cinco objetos seguintes, uns 550, e os dez móveis dos cômodos, uns 1.100. RB comprou mais, e o saldo foi a 2.080. Os quinze móveis do hotel levaram uns 1.540. Os últimos 540 foram para cinco peças que as duas casas usam (caldeira, cristaleira, mesa, bancada e barris), e delas saíram, sem gastar, a mesa de jantar, o aparador e a despensa. RB colocou mais 2.000 para o navio, e os 14 móveis dele levaram uns 1.540: **sobram uns 460.** Continuam em formas simples, sobretudo na mansão: estantes, adega, baú, manequins, caixas, biombo, pia e vaso.

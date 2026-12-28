@@ -182,7 +182,7 @@ export class HouseView {
       const [x1, x2, z1, z2] = [b.x1 - 0.3, b.x2 + 0.3, 0.15, b.z1]
       this.cabin = liftCabin(x2 - x1, z2 - z1)
       this.cabin.position.set((x1 + x2) / 2, 0, (z1 + z2) / 2)
-      bake(this.cabin)
+      bake(this.cabin, !!this.gloom)
       this.root.add(this.cabin)
       return
     }
@@ -243,7 +243,7 @@ export class HouseView {
 
   /** Junta as malhas. Chame depois de enfeitar tudo. */
   settle() {
-    for (const g of this.floors.values()) bake(g)
+    for (const g of this.floors.values()) bake(g, !!this.gloom)
   }
 
   setFinds(list: Thing[]) {
@@ -283,7 +283,7 @@ export class HouseView {
     g.position.y = y
     if (turn === undefined) this.faceRoom(g, o)
     else g.rotation.y = turn
-    bake(g)
+    bake(g, !!this.gloom)
     if (!gadget) return
     this.findGadgets.push(gadget)
     this.byId.set(o.id, gadget)
@@ -412,7 +412,7 @@ export class HouseView {
       g.position.set(o.x, y, o.z)
       if (turn === undefined) this.faceRoom(g, o)
       else g.rotation.y = turn
-      bake(g)
+      bake(g, !!this.gloom)
       this.props.get(o.f)!.add(g)
       if (!gadget) continue
       this.propGadgets.push(gadget)
@@ -434,7 +434,7 @@ export class HouseView {
     g.position.set(o.x, o.y, o.z)
     if (o.y > 1) this.faceRoom(g, o)
     draw(g)
-    bake(g)
+    bake(g, !!this.gloom)
     // Uma estrela por cima, para achar de longe.
     const star = part(new THREE.OctahedronGeometry(0.09), paint(color.mustard, 0.9))
     g.add(star)

@@ -213,12 +213,15 @@ export class Gloom {
     // Everything casts only while the lamps are being drawn. After that, only he does.
     if (this.stale || this.drawing || live) {
       const on = this.stale || live
+      // The floor under a lamp stops its light, so the other floors have nothing to cast.
+      const lit = new Set([me.f, ...this.lamps.map((l) => Math.floor(l.position.y / STORY))])
       for (const f of this.root.children) {
         if (!f.userData.floor) continue
+        const casts = on && lit.has(Math.round(f.position.y / STORY))
         f.traverse((o) => {
           if (!(o instanceof THREE.Mesh)) return
           o.receiveShadow = true
-          o.castShadow = on
+          o.castShadow = casts
         })
       }
       this.drawing = on

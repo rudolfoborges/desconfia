@@ -13,6 +13,8 @@ export const color = {
 }
 
 const cache = new Map<string, THREE.MeshLambertMaterial>()
+/** How much each plain colour glows. A copy, that somebody may change, is not here. */
+export const glows = new WeakMap<THREE.Material, number>()
 
 /** Material facetado; o mesmo pedido devolve o mesmo material. */
 export function paint(c: THREE.ColorRepresentation, glow = 0): THREE.MeshLambertMaterial {
@@ -24,10 +26,24 @@ export function paint(c: THREE.ColorRepresentation, glow = 0): THREE.MeshLambert
       m.emissive.set(c)
       m.emissiveIntensity = glow
     }
+    glows.set(m, glow)
     cache.set(key, m)
   }
   return m
 }
+
+/** Every plain colour in one material: the vertices bring the colour, and in the alpha, how much it glows. See bake.ts. */
+class Coat extends THREE.MeshLambertMaterial {
+  constructor() {
+    super({ vertexColors: true, flatShading: true, emissive: 0xffffff })
+  }
+
+  // In the class, and not in the only one there is, because a clone has to come with it.
+  onBeforeCompile = (shader: { fragmentShader: string }) => {
+    shader.fragmentShader = shader.fragmentShader.replace('#include <emissivemap_fragment>', 'totalEmissiveRadiance *= vColor.rgb * vColor.a;')
+  }
+}
+export const coat = new Coat()
 
 type Spot = [number, number, number]
 
