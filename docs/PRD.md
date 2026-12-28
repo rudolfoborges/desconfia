@@ -726,8 +726,12 @@ Sombra, reflexo e luz são código: não gastam crédito. O que gasta é o detal
 | ElevenLabs: música, falas e efeitos | de 5 a 9 mil créditos | Uns 7.500 já gastos: 122 falas do mordomo e 69 efeitos dos enredos, além dos blocos. Falta a música, de uns 1.100. Restam cerca de 33.400 |
 | OpenAI: paredes, pisos, capa e referências dos móveis | umas 30 imagens | Pela chave que já existe |
 
-- **Essencial:** maca, cama com cortina, esqueleto sentado, mesa de cirurgia com o boneco, foco de luz, tomógrafo, estante do arquivo, gavetas geladas, balcão da farmácia, guichê da recepção, estação do correio de tubo, gerador do riso, gelatina gigante e múmia.
-- **Mais detalhe:** suporte de soro, carrinho de remédios, cadeiras de espera, bebedouro, biombo e máquina de café.
+![Os 20 desenhos que vão virar modelo 3D](hospital-furniture.jpg)
+
+- **Essencial:** ambulância, balcão da recepção, cadeiras de espera, esqueleto sentado, maca, cama, mesa de cirurgia, boneco de treino, foco de luz, tomógrafo, balcão da farmácia, estante do arquivo, gavetas geladas e gerador do riso.
+- **Mais detalhe:** múmia, cadeira de rodas, bebedouro, suporte de soro com peixe, carrinho de remédios e máquina de café.
+- **O que segue montado em código:** a gelatina, que afunda com quem pula, e o correio de tubo, que troca de cor. O biombo e a cama da triagem também.
+- **Desenhos prontos.** Os 20 foram feitos em 27/12/2026, em `modelos/<nome>/reference.png`, e esperam a aprovação do RB. As vistas de lado vêm depois dela.
 - **Ordem:** a planta em blocos, com a doença e a luz, já pode ser testada no computador do RB. O [saguão](#escolher-o-cenário-no-saguão), que sobe na mesma versão, e os quatro enredos também. Crédito do Tripo, só quando RB andar pelo hospital e gostar.
 
 ## O sabotador
@@ -847,5 +851,6 @@ RB decidiu pôr o sabotador nesta versão, sem o teste sem código que estava pr
 - Ver o assassino no mapa deixa a fuga mais divertida, ou fácil demais? Se ninguém mais for pego, tirar do mapa o chão que ele vê e deixar só a cabeça. Observar jogando.
 - O mapa ajuda a achar os amigos sem tirar o medo? Ele também mostra quem anda sozinho, o que pode dificultar demais a vida do sabotador. Observar jogando.
 - O sabotador ganha vezes demais, ou de menos? Contar nas primeiras partidas com 4 pessoas ou mais.
+- Como o grupo desmascara o sabotador, sem tirar dele a chance de ganhar? Em 27/12/2026, em uma partida, ele passou pistas erradas, e o grupo não soube como discutir qual estava certa. RB preferiu manter tudo como está, com a carta do último enigma, e conversar com o grupo antes de criar uma regra. Quem jogou nem sabia que a carta existia.
 - O balanço do navio enjoa alguém? RB jogou em 27/12/2026 e gostou da onda. Falta ouvir o resto do grupo, em computador e em celular.
 - O nome está livre como marca? Falta buscar no INPI, caso o jogo vá a público. Já existe um jogo de mesa de blefe com nome parecido, [Desconfio: Mentime que me gusta!](https://rpggeek.com/wiki/page/thing:477402).
