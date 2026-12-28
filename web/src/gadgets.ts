@@ -72,8 +72,8 @@ export const ease = (from: number, to: number, rate: number) => from + (to - fro
 type Maker = (w: number, h: number, d: number, g: THREE.Group) => Gadget
 
 export const gadgets: Record<string, Maker> = {
-  relogio(_w, _h, _d, g) {
-    g.add(piece('relogio'))
+  clock(_w, _h, _d, g) {
+    g.add(piece('clock'))
     const face = new THREE.Group()
     face.position.set(-0.011, 2.026, 0.172) // the center of the face in the model
     face.scale.setScalar(0.7)
@@ -105,7 +105,7 @@ export const gadgets: Record<string, Maker> = {
         shown = (shown + diff * Math.min(1, dt * 12) + 720) % 720
         hour.rotation.z = -(shown / 720) * Math.PI * 2
         minute.rotation.z = -((shown % 60) / 60) * Math.PI * 2
-        swing = ease(swing, done.has('relogio') ? 0.12 : 0, dt * 0.8) // still until the clock is right; more than this and it hits the wood
+        swing = ease(swing, done.has('clock') ? 0.12 : 0, dt * 0.8) // still until the clock is right; more than this and it hits the wood
         pendulum.rotation.z = Math.sin(time * 2.6) * swing
         call = Math.max(0, call - dt)
         bird.visible = call > 0
@@ -116,7 +116,7 @@ export const gadgets: Record<string, Maker> = {
     }
   },
 
-  alavanca(w, _h, d, g) {
+  lever(w, _h, d, g) {
     g.add(part(box(w + 0.2, 0.74, d), iron(), [0, 1.15, 0]), part(box(0.14, 0.6, 0.02), hole(), [0, 1.15, d / 2 + 0.005]))
     for (const x of [-1, 1]) for (const y of [0.86, 1.44]) g.add(part(ball(0.04, 0), gold(), [x * (w / 2 + 0.02), y, d / 2 + 0.01]))
     const arm = moving(g, 0, 1.1, d / 2 - 0.02)
@@ -125,15 +125,15 @@ export const gadgets: Record<string, Maker> = {
     return { update: ({ dt, lever }) => void (arm.rotation.x = ease(arm.rotation.x, lever ? 2.1 : 0.4, dt * 14)) }
   },
 
-  cofre(_w, _h, _d, g) {
-    const door = hinged(g, 'cofre', 'porta')
-    g.add(piece('cofre', 'corpo'))
-    return { update: ({ dt, done }) => void (door.rotation.y = ease(door.rotation.y, done.has('cofre') ? -1.9 : 0, dt * 5)) }
+  safe(_w, _h, _d, g) {
+    const door = hinged(g, 'safe', 'door')
+    g.add(piece('safe', 'body'))
+    return { update: ({ dt, done }) => void (door.rotation.y = ease(door.rotation.y, done.has('safe') ? -1.9 : 0, dt * 5)) }
   },
 
-  disjuntor(_w, h, d, g) {
+  'fuse-box'(_w, h, d, g) {
     const [base, z] = [h - 1.3, 0.125 - d / 2] // the back to the wall
-    const panel = piece('disjuntor')
+    const panel = piece('fuse-box')
     panel.position.set(0, base, z)
     g.add(panel)
     for (const [x, y] of [[-0.3, h - 0.13], [0, h - 0.03], [0.3, h - 0.13]]) g.add(part(tube(0.035, 0.035, 3.2 - y, 5), iron(), [x, y + (3.2 - y) / 2, z]))
@@ -155,29 +155,29 @@ export const gadgets: Record<string, Maker> = {
     }
   },
 
-  arca(_w, _h, _d, g) {
-    g.add(piece('arca', 'corpo'))
-    const letter = piece('carta') // only shows when the lid opens
+  chest(_w, _h, _d, g) {
+    g.add(piece('chest', 'body'))
+    const letter = piece('letter') // only shows when the lid opens
     letter.position.set(0.1, 0.24, 0.05)
     letter.rotation.set(-Math.PI / 2, 0, 0.3)
     letter.scale.setScalar(1.7)
     g.add(letter)
     for (let i = 0; i < 6; i++) g.add(part(tube(0.085, 0.085, 0.06, 8), i % 2 ? iron() : gold(), [-0.5 + i * 0.2, 0.32, 0.45], [Math.PI / 2, 0, 0]))
-    const lid = hinged(g, 'arca', 'tampa')
+    const lid = hinged(g, 'chest', 'lid')
     let sneeze = 0
     return {
       startle: () => (sneeze = 1.4),
       update({ dt, time, done }) {
         sneeze = Math.max(0, sneeze - dt)
         const puff = sneeze > 0.8 ? (1.4 - sneeze) * 0.5 : sneeze * (0.9 + Math.sin(time * 40) * 0.25)
-        lid.rotation.x = ease(lid.rotation.x, done.has('arca') ? -1.7 : -puff, dt * (sneeze ? 25 : 4))
+        lid.rotation.x = ease(lid.rotation.x, done.has('chest') ? -1.7 : -puff, dt * (sneeze ? 25 : 4))
       },
     }
   },
 
-  armario(_w, _h, _d, g) {
+  wardrobe(_w, _h, _d, g) {
     const c = moving(g)
-    c.add(piece('armario'))
+    c.add(piece('wardrobe'))
     let shake = 0
     return {
       startle: () => (shake = 0.7),
@@ -189,9 +189,9 @@ export const gadgets: Record<string, Maker> = {
     }
   },
 
-  fogao(w, h, d, g) {
-    g.add(piece('fogao'), part(tube(0.12, 0.12, 3.2 - h, 7), iron(), [w / 2 - 0.25, h + (3.2 - h) / 2, -d / 2 + 0.16]))
-    const stew = piece('fogao', 'caldeirao')
+  stove(w, h, d, g) {
+    g.add(piece('stove'), part(tube(0.12, 0.12, 3.2 - h, 7), iron(), [w / 2 - 0.25, h + (3.2 - h) / 2, -d / 2 + 0.16]))
+    const stew = piece('stove', 'cauldron')
     const rest = stew.position.y
     let boil = 0
     const pot = moving(g, ...stew.position.toArray())
@@ -208,7 +208,7 @@ export const gadgets: Record<string, Maker> = {
     }
   },
 
-  bau(w, h, d, g) {
+  trunk(w, h, d, g) {
     g.add(part(box(w, h * 0.65, d), wood(), [0, h * 0.325, 0]), part(new THREE.CylinderGeometry(d / 2, d / 2, w, 8, 1, false, 0, Math.PI), light(), [0, h * 0.62, 0], [0, 0, Math.PI / 2]))
     for (const x of [-0.4, 0.4]) g.add(part(box(0.08, h * 0.68, d + 0.03), gold(), [x, h * 0.34, 0]))
     return { update() {} }

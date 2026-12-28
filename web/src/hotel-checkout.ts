@@ -20,7 +20,7 @@ function telephone(g: THREE.Group): Prop {
     turn: Math.PI, // the dial is for whoever is behind the counter
     gadget: {
       update({ time, done }) {
-        const ring = !done.has('servico') && time % 3 < 1.2 ? 1 : 0
+        const ring = !done.has('service') && time % 3 < 1.2 ? 1 : 0
         horn.position.y = 0.2 + Math.abs(Math.sin(time * 40)) * 0.03 * ring
         horn.rotation.z = Math.sin(time * 52) * 0.14 * ring
         body.rotation.y = Math.sin(time * 47) * 0.05 * ring
@@ -33,7 +33,7 @@ function telephone(g: THREE.Group): Prop {
 function counterTray(g: THREE.Group): Prop {
   const tray = new Tray()
   g.add(tray.root, part(box(0.62, 0.008, 0.42), bone(), [0, 0.004, 0]))
-  return { gadget: { update: ({ done, tray: out }) => void (tray.root.visible = !out && !done.has('servico')) } }
+  return { gadget: { update: ({ done, tray: out }) => void (tray.root.visible = !out && !done.has('service')) } }
 }
 
 /** The hook next to each door, and the sign that somebody hung. */
@@ -55,7 +55,7 @@ function hook(g: THREE.Group, o: Thing): Prop {
       update({ dt, time, things, done }) {
         swing = Math.max(0, swing - dt * 0.7)
         tag.visible = things.has(o.id)
-        star.visible = !tag.visible && !done.has('quartos')
+        star.visible = !tag.visible && !done.has('bedrooms')
         star.rotation.y = time * 2
         tag.rotation.z = Math.sin(time * 9) * 0.5 * swing
       },
@@ -69,7 +69,7 @@ function buzzer(g: THREE.Group): Prop {
   g.add(part(box(0.44, 0.21, 0.02), dark(), [0, 0.22, 0.005]), plate, part(box(0.2, 0.2, 0.05), gold(), [0, 0, 0.02]))
   const knob = moving(g, 0, 0, 0.05)
   knob.add(part(tube(0.055, 0.055, 0.04, 10), paint(0xe0533d, 0.6), [0, 0, 0.01], [Math.PI / 2, 0, 0]))
-  return { turn: -Math.PI / 2, gadget: { update: ({ time, done }) => void knob.scale.setScalar(done.has('quartos') ? 1 : 1 + Math.sin(time * 3) * 0.08) } }
+  return { turn: -Math.PI / 2, gadget: { update: ({ time, done }) => void knob.scale.setScalar(done.has('bedrooms') ? 1 : 1 + Math.sin(time * 3) * 0.08) } }
 }
 
 const linens: ((g: THREE.Group) => void)[] = [
@@ -128,21 +128,21 @@ const vases: ((g: THREE.Group) => void)[] = [
   },
 ]
 
-const paintings = ['quadro-montanha', 'quadro-yeti', 'quadro-cozinheira', 'quadro-gerente']
+const paintings = ['picture-mountain', 'picture-yeti', 'picture-cook', 'picture-manager']
 
 /** A decoration of the twin rooms: `<decoration>-<floor>-<room>-<variation>`. */
 function decor(g: THREE.Group, o: Thing): Prop {
   const [what, , , look] = o.id.split('-')
   const n = Number(look)
-  if (what === 'quadro') {
+  if (what === 'picture') {
     g.add(pictureFrame(paintings[n], 0.85))
     return { turn: Math.PI, y: o.y }
   }
-  if (what === 'colcha') {
+  if (what === 'quilt') {
     linens[n](g)
     return { turn: Math.PI, y: 0.63 }
   }
-  if (what === 'abajur') {
+  if (what === 'lampshade') {
     g.add(part(tube(0.07, 0.09, 0.03, 9), gold(), [0, 0.015, 0]), part(tube(0.018, 0.018, 0.24, 6), gold(), [0, 0.14, 0]))
     lamps[n](g)
     return { turn: Math.PI }
@@ -172,7 +172,7 @@ function washer(g: THREE.Group, o: Thing): Prop {
         swing = ease(swing, open ? 1 : 0, dt * 7)
         door.rotation.y = -swing * 1.9
         door.position.x = -0.24 + Math.sin(time * 50) * 0.012 * spin
-        dial.visible = !open && !done.has('meias')
+        dial.visible = !open && !done.has('socks')
         dial.rotation.y = time * 2
       },
     },
@@ -202,8 +202,8 @@ function gauge(g: THREE.Group): Prop {
       startle: () => (blow = 2.4),
       update({ dt, time, things, done }) {
         blow = Math.max(0, blow - dt)
-        const open = [...things.keys()].filter((k) => k.startsWith('aquecedor')).length
-        const aim = blow ? 1.9 : done.has('caldeira') ? 0.2 : -1.9 + open * 0.42
+        const open = [...things.keys()].filter((k) => k.startsWith('heater')).length
+        const aim = blow ? 1.9 : done.has('boiler') ? 0.2 : -1.9 + open * 0.42
         needle.rotation.z = -ease(-needle.rotation.z, aim, dt * 5) + Math.sin(time * 34) * 0.012
         steam.forEach((p, i) => {
           p.visible = blow > 0
@@ -246,25 +246,25 @@ function radiator(g: THREE.Group, o: Thing): Prop {
 }
 
 const clues: PlotLook['clues'] = {
-  comanda(g) {
+  docket(g) {
     g.rotation.y = 0.3
     g.add(part(box(0.24, 0.014, 0.34), pale(), [0, 0.0, 0]), part(box(0.2, 0.01, 0.29), bone(), [0, 0.012, 0.01]), part(box(0.1, 0.03, 0.04), gold(), [0, 0.02, -0.14]))
     for (let i = 0; i < 4; i++) g.add(part(box(0.15 - (i % 2) * 0.04, 0.006, 0.012), ink(), [-0.01, 0.02, -0.07 + i * 0.045]))
-    blob(g, 0xb9402f, 0.06, 0.018, 0.12, 0.035, 0.005, 0.03) // molho, provavelmente
+    blob(g, 0xb9402f, 0.06, 0.018, 0.12, 0.035, 0.005, 0.03) // sauce, probably
   },
-  'aviso-porta'(g) {
+  'door-notice'(g) {
     const tag = lettering('Não perturbe\nAINDA', 0.24, 0.3, { back: '#3f7fb0', front: '#ffffff' })
     tag.position.set(0, -0.06, 0.014)
     g.rotation.z = 0.1
     g.add(part(box(0.26, 0.42, 0.02), paint(0x2f5f86, 0.2)), tag, part(tube(0.07, 0.07, 0.024, 12), ink(), [0, 0.15, 0], [Math.PI / 2, 0, 0]), part(tube(0.02, 0.02, 0.06, 6), gold(), [0, 0.19, 0.01], [Math.PI / 2, 0, 0]))
   },
-  'quadro-torto'(g) {
-    const frame = pictureFrame('quadro-montanha', 0.62)
+  'crooked-picture'(g) {
+    const frame = pictureFrame('picture-mountain', 0.62)
     frame.rotation.z = -0.32
     frame.position.set(-0.05, 0.05, 0.03)
     g.add(frame, note(0.24, 0.3, 4, [0.26, -0.26, 0.02], 0.15))
   },
-  'chave-extra'(g) {
+  'spare-key'(g) {
     g.rotation.y = -0.5
     g.add(part(new THREE.TorusGeometry(0.055, 0.015, 5, 9), gold(), [-0.12, 0, 0], [Math.PI / 2, 0, 0]), part(tube(0.013, 0.013, 0.2, 6), gold(), [0.03, 0, 0], [0, 0, Math.PI / 2]))
     for (const x of [0.08, 0.12]) g.add(part(box(0.018, 0.012, 0.05), gold(), [x, 0, 0.03]))
@@ -273,13 +273,13 @@ const clues: PlotLook['clues'] = {
     tag.rotation.set(-Math.PI / 2, 0, 0.2)
     g.add(part(box(0.28, 0.02, 0.19), dark(), [-0.33, -0.015, 0.02], [0, 0.2, 0]), tag)
   },
-  bolso(g) {
+  pocket(g) {
     const cloth = paint(0x3f5a78, 0.12)
     g.add(part(box(0.34, 0.16, 0.06), cloth, [0, 0.16, 0]), part(box(0.36, 0.04, 0.07), dark(), [0, 0.24, 0]))
     for (const s of [-1, 1]) g.add(part(box(0.155, 0.66, 0.06), cloth, [s * 0.09, -0.24, 0], [0, 0, s * 0.03]), part(box(0.02, 0.12, 0.02), pale(), [s * 0.12, 0.29, 0.02]))
     g.add(part(box(0.11, 0.1, 0.03), paint(0x2c4158, 0.12), [0.09, 0.08, 0.035]), part(box(0.09, 0.14, 0.012), bone(), [0.09, 0.15, 0.03], [0, 0, 0.15]))
   },
-  'etiqueta-roupa'(g) {
+  'clothes-tag'(g) {
     g.rotation.y = 0 // on the clothesline, it turns to whoever comes in
     g.add(part(box(0.32, 0.4, 0.02), paint(0xe79ab0, 0.15), [0, 0, 0]), part(box(0.17, 0.22, 0.012), bone(), [0.03, -0.05, 0.02], [0, 0, -0.08]))
     for (const s of [-1, 1]) g.add(part(box(0.13, 0.16, 0.02), paint(0xe79ab0, 0.15), [s * 0.2, 0.12, 0], [0, 0, s * 0.5]), part(box(0.03, 0.08, 0.04), pale(), [s * 0.12, 0.21, 0]))
@@ -289,16 +289,16 @@ const clues: PlotLook['clues'] = {
 }
 
 export const checkout: PlotLook = {
-  start: 'comeco-checkout',
+  start: 'intro-checkout',
   letter: { from: 'do vapor da caldeira', after: 'a água esquentar' },
-  carry: { tray: { name: 'a bandeja', serving: 'jantar' } },
-  verbs: { hospede: 'Entregar o jantar' },
-  props: { telefone: telephone, montagem: counterTray, hospede: sleeper, plaquinha: hook, campainha: buzzer, enfeite: decor, lavadora: washer, caldeira: gauge, aquecedor: radiator },
+  carry: { tray: { name: 'a bandeja', serving: 'dinner' } },
+  verbs: { lodger: 'Entregar o jantar' },
+  props: { telephone: telephone, plating: counterTray, lodger: sleeper, sign: hook, buzzer: buzzer, ornament: decor, washer: washer, boiler: gauge, heater: radiator },
   panels: {
-    telefone: { title: 'O pedido', text: 'Só daqui se ouve o hóspede. Conte o quarto e cada item para quem está na bancada da cozinha.', leave: 'Desligar' },
-    montagem: { title: 'A bancada', text: 'Monte a bandeja com o que a pessoa do telefone disser. Ela não vê os desenhos.', leave: 'Largar tudo' },
-    lavadora: { title: 'A máquina', text: 'Só daqui se vê esta meia. Grite como ela é, até achar quem está com a outra igual.', leave: 'Fechar a máquina' },
-    caldeira: { title: 'O ponteiro da caldeira', text: 'Só daqui se vê a pressão. Mande abrir e fechar os aquecedores até ela parar no verde. No vermelho, apita.', leave: 'Sair da frente' },
+    telephone: { title: 'O pedido', text: 'Só daqui se ouve o hóspede. Conte o quarto e cada item para quem está na bancada da cozinha.', leave: 'Desligar' },
+    plating: { title: 'A bancada', text: 'Monte a bandeja com o que a pessoa do telefone disser. Ela não vê os desenhos.', leave: 'Largar tudo' },
+    washer: { title: 'A máquina', text: 'Só daqui se vê esta meia. Grite como ela é, até achar quem está com a outra igual.', leave: 'Fechar a máquina' },
+    boiler: { title: 'O ponteiro da caldeira', text: 'Só daqui se vê a pressão. Mande abrir e fechar os aquecedores até ela parar no verde. No vermelho, apita.', leave: 'Sair da frente' },
   },
   clues,
 }

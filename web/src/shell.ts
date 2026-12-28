@@ -48,7 +48,7 @@ function upright(geo: THREE.BufferGeometry, y: number) {
 
 /** The shaft of the lift goes through all the floors, except for the ground of the lowest one and the ceiling of the highest. */
 function shaftOf(house: House, f: number): Rect[] {
-  const gate = house.boxes.find((b) => b.kind === 'porta-elevador')
+  const gate = house.boxes.find((b) => b.kind === 'elevator-door')
   return gate && house.floors.some((l) => l.f === f) ? [{ x1: gate.x1 - 0.3, x2: gate.x2 + 0.3, z1: 0.16, z2: gate.z1 }] : []
 }
 
@@ -77,7 +77,7 @@ function pieces(b: Box, rooms: Room[]): Box[] {
 }
 
 function walls(house: House, rooms: Room[], add: Add, { core: wood, trim }: Trim) {
-  for (const whole of house.boxes.filter((b) => b.kind === 'parede')) {
+  for (const whole of house.boxes.filter((b) => b.kind === 'wall')) {
     const near = rooms.filter((r) => r.f === whole.f)
     for (const b of pieces(whole, near)) {
       const [w, d, x, z] = [b.x2 - b.x1, b.z2 - b.z1, (b.x1 + b.x2) / 2, (b.z1 + b.z2) / 2]
@@ -145,7 +145,7 @@ function stairs(house: House, s: Stair, add: Add, look: Trim) {
   add(s.f, g)
 
   // The handrail on the open side, along the steps.
-  const open = house.boxes.find((b) => b.kind === 'lado-escada' && b.f === s.f && (b.x2 - b.x1 > 1) === (s.dx !== 0) && Math.abs(b.x1 - s.x1) < 0.6)
+  const open = house.boxes.find((b) => b.kind === 'stair-side' && b.f === s.f && (b.x2 - b.x1 > 1) === (s.dx !== 0) && Math.abs(b.x1 - s.x1) < 0.6)
   if (open) {
     const angle = Math.atan2(STORY, w)
     const dir = s.dx

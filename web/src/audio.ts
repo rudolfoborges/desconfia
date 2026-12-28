@@ -1,7 +1,7 @@
 import { audio, hasAudio, openAudio } from './assets'
 
 /** Ready sounds come from /audio. The very short ones are made right here, without a file. */
-export type MusicName = 'musica-casa' | 'musica-hotel' | 'music-cruise' | 'music-hospital' | 'musica-perigo'
+export type MusicName = 'music-house' | 'music-hotel' | 'music-cruise' | 'music-hospital' | 'music-danger'
 
 /** The highest sound that an open ear lets in, in Hz. */
 const OPEN = 22000
@@ -26,9 +26,9 @@ export class Sound {
   private steps?: { gain: GainNode; pan: StereoPannerNode }
   private glasses?: GainNode
   /** Everything off, even the people. */
-  muted = localStorage.getItem('desconfia:mudo') === '1'
+  muted = localStorage.getItem('desconfia:muted') === '1'
   /** Only the music off: the people, the lines and the effects go on. */
-  noMusic = localStorage.getItem('desconfia:sem-musica') === '1'
+  noMusic = localStorage.getItem('desconfia:no-music') === '1'
 
   /** It has to come from a touch or a click, or the browser blocks it. */
   start() {
@@ -107,13 +107,13 @@ export class Sound {
 
   toggle() {
     this.muted = !this.muted
-    localStorage.setItem('desconfia:mudo', this.muted ? '1' : '0')
+    localStorage.setItem('desconfia:muted', this.muted ? '1' : '0')
     if (this.ctx) this.master.gain.setTargetAtTime(this.muted ? 0 : 1, this.ctx.currentTime, 0.05)
   }
 
   toggleMusic() {
     this.noMusic = !this.noMusic
-    localStorage.setItem('desconfia:sem-musica', this.noMusic ? '1' : '0')
+    localStorage.setItem('desconfia:no-music', this.noMusic ? '1' : '0')
     this.level(0.1)
   }
 
@@ -253,7 +253,7 @@ export class Sound {
   }
 
   footsteps(volume: number, pan: number) {
-    this.steps ??= this.loop('passos')
+    this.steps ??= this.loop('steps')
     if (!this.ctx || !this.steps) return
     this.steps.gain.gain.setTargetAtTime(volume, this.ctx.currentTime, 0.12)
     this.steps.pan.pan.setTargetAtTime(pan, this.ctx.currentTime, 0.12)
@@ -284,7 +284,7 @@ export class Sound {
 
   rattle(sway: number) {
     if (!sway && !this.glasses) return
-    this.glasses ??= this.loop('balanco')?.gain
+    this.glasses ??= this.loop('sway')?.gain
     if (this.ctx) this.glasses?.gain.setTargetAtTime(sway < 0.08 ? 0 : 0.15 + sway * 0.85, this.ctx.currentTime, 0.1)
   }
 

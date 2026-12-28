@@ -1,4 +1,5 @@
 import type { Incoming } from './types'
+import { fromServer, toServer } from './wire'
 
 /** Where the server is. Empty means the same address as the page, as at home. */
 const api: string = import.meta.env.VITE_API ?? ''
@@ -23,7 +24,7 @@ export async function voiceServers(): Promise<RTCIceServer[]> {
 /** The token tells who the person is in the room, to fall and come back to the same place. */
 function tokenFor(code: string): string {
   // ?me=2 lets many tabs of the same browser play together.
-  const key = `desconfia:${code}:${new URLSearchParams(location.search).get('eu') ?? ''}`
+  const key = `desconfia:${code}:${new URLSearchParams(location.search).get('me') ?? ''}`
   let token = localStorage.getItem(key)
   if (!token) {
     token = Array.from(crypto.getRandomValues(new Uint8Array(16)), (b) => b.toString(16).padStart(2, '0')).join('')
@@ -32,7 +33,7 @@ function tokenFor(code: string): string {
   return token
 }
 
-const PLAYED = 'desconfia:enredos'
+const PLAYED = 'desconfia:plays'
 
 /** How many times this device has played each plot. The server picks the one the group has played the least. */
 export function plays(): Record<string, number> {
@@ -76,11 +77,11 @@ export class Connection {
     const ws = new WebSocket(`${socket}/ws?sala=${this.code}`)
     this.ws = ws
     ws.onopen = () => {
-      ws.send(JSON.stringify({ t: 'hello', name: this.name, token: tokenFor(this.code), plays: known }))
+      ws.send(toServer({ t: 'hello', name: this.name, token: tokenFor(this.code), plays: known }))
     }
     ws.onmessage = (e) => {
       if (this.ws !== ws) return
-      const m = JSON.parse(e.data) as Incoming
+      const m = fromServer(e.data)
       if (m.t === 'welcome') {
         this.wait = 400
         this.onStatus(true)
@@ -103,6 +104,6 @@ export class Connection {
   }
 
   send(message: Record<string, unknown>) {
-    if (this.ws?.readyState === WebSocket.OPEN) this.ws.send(JSON.stringify(message))
+    if (this.ws?.readyState === WebSocket.OPEN) this.ws.send(toServer(message))
   }
 }

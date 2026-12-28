@@ -6,10 +6,10 @@ import type { PlayerState, Spot } from './types'
 
 // The conversation inside the game: each pair talks directly, and the server only carries the messages that connect them. The smaller number always calls; whoever arrives later says "hi".
 
-type Recado =
-  | { k: 'oi' }
-  | { k: 'chama' | 'atende'; call: string; sdp: string }
-  | { k: 'rota'; call: string; ice: RTCIceCandidateInit }
+type Signal =
+  | { k: 'hi' }
+  | { k: 'offer' | 'answer'; call: string; sdp: string }
+  | { k: 'route'; call: string; ice: RTCIceCandidateInit }
 
 interface Call {
   id: string
@@ -25,7 +25,7 @@ function failed(what: string, error: unknown) {
   report('voice', error)
 }
 
-const WANTED = 'desconfia:microfone'
+const WANTED = 'desconfia:microphone'
 const LOUD = 0.012
 /** From here on, the killer hears it. A quiet conversation is well below, and a laugh goes well over it. */
 const SHOUT = 0.06
@@ -63,11 +63,11 @@ export class Voice {
       if (this.greeted.has(id)) continue
       this.greeted.add(id)
       if (this.you < id) void this.call(id)
-      else this.tell(id, { k: 'oi' })
+      else this.tell(id, { k: 'hi' })
     }
   }
 
-  private tell(to: number, m: Recado) {
+  private tell(to: number, m: Signal) {
     this.send(to, JSON.stringify(m))
   }
 
@@ -76,7 +76,7 @@ export class Voice {
     const pc = new RTCPeerConnection({ iceServers: this.ice })
     const c: Call = { id: call, pc, queue: Promise.resolve(), heard: 0 }
     this.calls.set(id, c)
-    pc.onicecandidate = (e) => e.candidate && this.tell(id, { k: 'rota', call, ice: e.candidate.toJSON() })
+    pc.onicecandidate = (e) => e.candidate && this.tell(id, { k: 'route', call, ice: e.candidate.toJSON() })
     pc.ontrack = (e) => this.listen(c, e.track)
     pc.onconnectionstatechange = () => {
       // It dropped halfway: whoever calls tries again.
@@ -98,35 +98,35 @@ export class Voice {
       if (over()) return
       throw e
     }
-    if (!over()) this.tell(id, { k: 'chama', call: c.id, sdp: c.pc.localDescription!.sdp })
+    if (!over()) this.tell(id, { k: 'offer', call: c.id, sdp: c.pc.localDescription!.sdp })
   }
 
   async receive(from: number, data: string) {
-    const m = JSON.parse(data) as Recado
-    if (m.k === 'oi') {
+    const m = JSON.parse(data) as Signal
+    if (m.k === 'hi') {
       this.greeted.add(from)
       if (this.you < from) void this.call(from)
-      else this.tell(from, { k: 'oi' }) // it is the other side that has to call
+      else this.tell(from, { k: 'hi' }) // it is the other side that has to call
       return
     }
-    if (m.k === 'chama') this.open(from, m.call)
+    if (m.k === 'offer') this.open(from, m.call)
     const c = this.calls.get(from)
     if (!c || c.id !== m.call) return
     c.queue = c.queue.then(() => this.handle(from, c, m)).catch((e) => {
-      if (c.pc.signalingState !== 'closed') failed('voz', e) // the other side reloaded the page, and there is already another call
+      if (c.pc.signalingState !== 'closed') failed('voice', e) // the other side reloaded the page, and there is already another call
     })
     await c.queue
   }
 
-  private async handle(from: number, c: Call, m: Exclude<Recado, { k: 'oi' }>) {
-    if (m.k === 'rota') return c.pc.addIceCandidate(m.ice)
-    if (m.k === 'atende') return c.pc.setRemoteDescription({ type: 'answer', sdp: m.sdp })
+  private async handle(from: number, c: Call, m: Exclude<Signal, { k: 'hi' }>) {
+    if (m.k === 'route') return c.pc.addIceCandidate(m.ice)
+    if (m.k === 'answer') return c.pc.setRemoteDescription({ type: 'answer', sdp: m.sdp })
     await c.pc.setRemoteDescription({ type: 'offer', sdp: m.sdp })
     const [line] = c.pc.getTransceivers()
     line.direction = 'sendrecv'
     if (this.mic) await line.sender.replaceTrack(this.mic)
     await c.pc.setLocalDescription()
-    this.tell(from, { k: 'atende', call: c.id, sdp: c.pc.localDescription!.sdp })
+    this.tell(from, { k: 'answer', call: c.id, sdp: c.pc.localDescription!.sdp })
   }
 
   private listen(c: Call, track: MediaStreamTrack) {
@@ -151,7 +151,7 @@ export class Voice {
 
   /** Puts the microphone in a connection that already exists. Nobody waits for the answer: if the connection is made again halfway, the browser never answers, and the button of the microphone would be stuck. */
   private lend(c: Call) {
-    c.pc.getTransceivers()[0]?.sender.replaceTrack(this.mic!).catch((e) => failed('voz', e))
+    c.pc.getTransceivers()[0]?.sender.replaceTrack(this.mic!).catch((e) => failed('voice', e))
   }
 
   private drop(id: number) {
@@ -204,7 +204,7 @@ export class Voice {
       localStorage.setItem(WANTED, '1')
       return
     } catch (e) {
-      failed('microfone', e)
+      failed('microphone', e)
       this.mic?.stop()
       this.mic = undefined
       this.sound.talkMode(false)
@@ -298,7 +298,7 @@ export class Voice {
       const p = players.find((p) => p.id === id)
       if (!c.ear || !p) continue
       if (this.power(c.ear.meter) > LOUD) c.heard = now
-      this.pitch(c, !inMatch ? 1 : p.soup === 'fina' ? 1.75 : this.gas(p))
+      this.pitch(c, !inMatch ? 1 : p.soup === 'thin' ? 1.75 : this.gas(p))
       this.echo(c, inMatch && carries(p.ill, 'echo'))
       anyone ||= this.talking(id)
       let [gain, pan, cut] = [1, 0, 20000]

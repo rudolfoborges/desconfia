@@ -3,8 +3,8 @@
   "name": "desconfia",
   "compatibility_date": "2026-12-01",
   "assets": {
-    "directory": "./dist-publicado",
-    // O convite é /s/CODIGO, e quem abre recebe a página do jogo.
+    "directory": "./dist-published",
+    // The invitation is /s/CODE, and whoever opens it gets the page of the game.
     "not_found_handling": "single-page-application"
   },
   "routes": [{ "pattern": "desconfia.code04.dev", "custom_domain": true }]

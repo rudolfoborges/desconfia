@@ -5,7 +5,7 @@ import { guestFace } from './mansion-dinner'
 // The panels of the plot `dinner`: the seating plan, the gramophone and the piano.
 
 /** How each animal is written, for whoever plays without sound. The ids are the ones of beasts, in band.go. */
-const noises: Record<string, string> = { vaca: 'Muuu!', galo: 'Cocoricó!', porco: 'Oinc!', pato: 'Quac!', gato: 'Miau!', burro: 'Ió, ió!' }
+const noises: Record<string, string> = { cow: 'Muuu!', rooster: 'Cocoricó!', pig: 'Oinc!', duck: 'Quac!', cat: 'Miau!', donkey: 'Ió, ió!' }
 
 export interface SeatsCard {
   card: HTMLElement
@@ -22,7 +22,7 @@ export function seatsCard(names: string[], order: number[], actions: { side(head
   const paint = () => {
     row.replaceChildren(...order.map((guest, chair) => {
       const face = el('img')
-      face.src = image(`convidado-${guestFace[names[guest]]}`).src
+      face.src = image(`guest-${guestFace[names[guest]]}`).src
       face.alt = ''
       face.draggable = false
       const b = button('', 'chair', () => {

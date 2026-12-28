@@ -7,7 +7,7 @@ import type { PlotLook } from './scenarios'
 // The plot `discharge`: the gurney, the prescription, the dead archive and the surgery. The rules are in hospital_discharge.go.
 
 export const discharge: PlotLook = {
-  start: 'comeco-hospital',
+  start: 'intro-hospital',
   letter: { from: 'do fundo da panela', after: 'o boneco sair da cirurgia' },
   props: { ram: gurney, clutter, bottles, crank, folder, dummy, 'surgery-lamp': surgeryLamp },
   panels: {

@@ -8,7 +8,7 @@
   --soft: #cbb9c9;
   --body: 'Bricolage Grotesque Variable', system-ui, sans-serif;
   --display: 'Rakkas', 'Bricolage Grotesque Variable', serif;
-  /* Tudo é cortado em facetas, como os objetos da casa. */
+  /* Everything is cut in facets, like the objects of the house. */
   --facet: polygon(0 10px, 14px 0, calc(100% - 9px) 3px, 100% 16px, calc(100% - 4px) calc(100% - 12px), calc(100% - 18px) 100%, 11px calc(100% - 3px), 3px calc(100% - 15px));
   --edge: max(16px, env(safe-area-inset-left), env(safe-area-inset-right));
 }
@@ -60,11 +60,11 @@ button:active { transform: translateY(1px); }
 .primary:disabled { background: #6a5a55; color: var(--bone); cursor: default; }
 .quiet:hover { background: #452c54; }
 
-/* Entrada */
+/* Entrance */
 .screen { position: absolute; inset: 0; }
 [data-screen='game'] .screen { display: none; }
-[data-screen='home'] .screen { background: var(--night) url('/img/entrada.webp') 50% 45% / cover; }
-/* O convite. --peek é a largura do assassino, e o papel começa a 72,5% da altura dele. */
+[data-screen='home'] .screen { background: var(--night) url('/img/entrance.webp') 50% 45% / cover; }
+/* The invitation. --peek is the width of the killer, and the paper starts at 72.5% of his height. */
 .home { --peek: clamp(150px, 46vh, 350px); position: absolute; inset: 0; overflow: auto; pointer-events: auto; display: grid; place-items: safe center; padding: 14px var(--edge); }
 .sheet { position: relative; width: min(450px, 100%); margin-top: calc(var(--peek) * 0.46); transform: rotate(-1deg); filter: drop-shadow(0 14px 22px rgb(10 5 14 / 0.7)); }
 .invitation { position: relative; display: grid; gap: clamp(8px, 2vh, 16px); padding: calc(var(--peek) * 0.16 + 6px) 38px 26px; background: var(--bone); color: var(--ink); clip-path: polygon(0 9px, 34% 0, 71% 6px, 100% 1px, calc(100% - 5px) 48%, 100% calc(100% - 12px), 62% 100%, 27% calc(100% - 7px), 4px 100%, 3px 40%); }
@@ -94,7 +94,7 @@ input {
 }
 input:focus-visible { outline-color: var(--wine); }
 input::placeholder { color: #6b5a62; }
-/* O apelido é a assinatura de quem aceita o convite. */
+/* The nickname is the signature of whoever accepts the invitation. */
 .field input { padding: 0 4px; font: 400 32px/1.2 var(--display); color: var(--wine); background: none; clip-path: none; border-bottom: 3px solid var(--ink); }
 .field input:focus-visible { outline: 0; border-color: var(--wine); background: rgb(178 51 80 / 0.1); }
 .field input::placeholder { color: rgb(42 26 46 / 0.55); }
@@ -112,7 +112,7 @@ input::placeholder { color: #6b5a62; }
 .error { color: #a01f3c; font-weight: 600; font-size: 15px; }
 .error:empty { display: none; }
 
-/* Carregamento: fica no lugar do recado do rodapé, para o papel não mudar de tamanho. */
+/* The loading takes the place of the note at the foot, so that the paper keeps its size. */
 .foot { display: grid; align-items: center; min-height: 42px; }
 .foot > * { grid-area: 1 / 1; }
 .foot:has(.loading) .small { visibility: hidden; }
@@ -121,7 +121,7 @@ input::placeholder { color: #6b5a62; }
 .loading-bar i { display: block; height: 100%; background: var(--wine); transform: scaleX(0); transform-origin: left; transition: transform 0.2s; }
 .loading-text { font-size: 15px; font-weight: 600; font-variant-numeric: tabular-nums; }
 
-/* Sala de espera */
+/* Lobby */
 .lobby {
   position: absolute;
   inset: 0 auto 0 0;
@@ -171,7 +171,7 @@ input::placeholder { color: #6b5a62; }
 .controls { display: grid; grid-template-columns: auto 1fr; gap: 3px 14px; font-size: 15px; }
 .controls dt { font-weight: 650; color: var(--mustard); }
 
-/* Partida */
+/* Match */
 .hud { position: absolute; inset: 0; display: none; }
 [data-screen='game'] .hud { display: block; }
 .hud-left { position: absolute; top: max(10px, env(safe-area-inset-top)); left: var(--edge); max-width: min(300px, 40vw); text-shadow: 0 1px 3px var(--night), 0 0 10px var(--night); }
@@ -220,7 +220,7 @@ input::placeholder { color: #6b5a62; }
 .music-switch path + path { stroke: var(--night); stroke-width: 2.5; paint-order: stroke; }
 .go .music-switch { min-width: 46px; padding-inline: 10px; }
 .go .music-switch span { display: none; }
-/* Com tudo desligado, sobra só o botão que traz o som de volta. Na sala de espera, ele só aparece nessa hora. */
+/* With everything off, only the button that brings the sound back is left. In the lobby, it only shows up then. */
 [data-muted] .music-switch, body:not([data-muted]) .go .sound-switch { display: none; }
 .fill { position: absolute; top: max(10px, env(safe-area-inset-top)); right: var(--edge); display: none; align-items: center; justify-content: center; gap: 8px; width: var(--fill); padding: 6px; background: rgb(29 20 38 / 0.7); }
 .fill svg { width: 20px; height: 20px; fill: currentColor; }
@@ -248,7 +248,7 @@ body:not([data-sails]) :is(.steady-switch, .at-sea) { display: none; }
 .sound.talking { background: var(--mustard); color: var(--ink); }
 .mates .talking { color: var(--mustard); }
 .mates .talking::before { animation: speak 0.35s infinite alternate; }
-/* O lugar do som fica guardado, para os nomes não pularem quando alguém fala. */
+/* The speaker keeps its place, so that the names do not jump when somebody talks. */
 .mates svg { width: 17px; height: 17px; flex: none; order: -1; visibility: hidden; fill: var(--mustard); filter: drop-shadow(0 1px 2px var(--night)); }
 .mates .talking svg { visibility: visible; animation: beat 0.5s infinite; }
 .mates .jailed small { color: #ff8d78; }
@@ -285,7 +285,7 @@ kbd { font: 700 15px/1 var(--body); padding: 7px 10px; background: var(--mustard
 .slats.on { opacity: 1; }
 .hiding::after { content: ''; position: absolute; inset: 0; z-index: -1; background: radial-gradient(ellipse at 50% 45%, transparent 38%, rgb(15 8 20 / 0.92) 82%); }
 
-/* Contagem até o assassino e as setas dos esconderijos */
+/* The countdown to the killer and the arrows to the hideouts */
 .panic { position: absolute; left: 50%; top: max(8px, env(safe-area-inset-top)); transform: translateX(-50%); display: grid; justify-items: center; gap: 6px; }
 .swell { position: absolute; left: 50%; bottom: 28%; display: none; align-items: center; gap: 12px; padding: 8px 22px 9px 14px; transform: translateX(-50%); background: #2f7f97; color: #fff; font-size: 20px; line-height: 1.15; clip-path: var(--facet); white-space: nowrap; }
 .swell.on { display: flex; }
@@ -300,13 +300,13 @@ kbd { font: 700 15px/1 var(--body); padding: 7px 10px; background: var(--mustard
 .shelters .taken svg { display: none; }
 .shelters .taken b { text-decoration: line-through; }
 .hunted .chips, .hunted .goal:not(.urgent) { visibility: hidden; }
-.count { min-height: calc(20px + clamp(54px, 16vh, 108px) * 1.14); /* guarda o lugar quando o número some */ display: grid; justify-items: center; text-shadow: 0 2px 0 var(--night), 0 0 16px var(--night); }
+.count { min-height: calc(20px + clamp(54px, 16vh, 108px) * 1.14); /* keeps the place when the number goes away */ display: grid; justify-items: center; text-shadow: 0 2px 0 var(--night), 0 0 16px var(--night); }
 .count span { font-weight: 650; font-size: 16px; }
 .count b { font: 400 clamp(54px, 16vh, 108px)/1.14 var(--display); font-variant-numeric: tabular-nums; animation: strike 0.35s ease-out; }
 .count.last b { color: #ff8d78; }
 .hunted ~ .feed, [data-counting] .feed { top: 42%; }
 
-/* A reunião do sino: a barra fica embaixo, e a roda aparece por cima dela. */
+/* The meeting of the bell: the bar stays at the bottom, and the circle of people shows above it. */
 .meeting { position: absolute; left: 50%; bottom: max(12px, env(safe-area-inset-bottom)); transform: translateX(-50%); display: none; gap: 8px; width: max-content; max-width: calc(100% - var(--edge) * 2); padding: 12px 18px 14px; background: rgb(29 20 38 / 0.9); clip-path: polygon(0 10px, 14px 0, calc(100% - 9px) 4px, 100% 16px, calc(100% - 5px) calc(100% - 10px), calc(100% - 20px) 100%, 10px calc(100% - 4px), 3px calc(100% - 16px)); }
 .meeting.on { display: grid; }
 .meeting-top { display: flex; flex-wrap: wrap; align-items: baseline; gap: 2px 16px; }
@@ -341,7 +341,7 @@ kbd { font: 700 15px/1 var(--body); padding: 7px 10px; background: var(--mustard
 .crown { width: 19px; height: 19px; flex: none; fill: var(--mustard); }
 .crowned i { animation: strike 0.5s ease-out; }
 
-/* Toque */
+/* Touch */
 .act, .pointer { position: absolute; clip-path: polygon(28% 2%, 74% 0, 100% 30%, 97% 72%, 70% 100%, 26% 97%, 0 68%, 3% 27%); touch-action: none; padding: 0; }
 .act { right: calc(var(--edge) + 22px); bottom: max(22px, env(safe-area-inset-bottom)); width: 104px; height: 104px; font-size: 17px; background: rgb(51 32 63 / 0.75); color: rgb(241 230 207 / 0.7); }
 .act.ready { color: var(--ink); --face: var(--mustard); }
@@ -377,7 +377,7 @@ kbd { font: 700 15px/1 var(--body); padding: 7px 10px; background: var(--mustard
 .noise.on { display: flex; }
 .noise i { position: relative; display: block; width: 190px; height: 16px; background: rgb(29 20 38 / 0.85); clip-path: polygon(0 3px, 6px 0, 100% 2px, calc(100% - 4px) 100%, 3px calc(100% - 2px)); }
 .noise b { position: absolute; inset: 0; background: #6ee0a4; transform: scaleX(var(--level, 0)); transform-origin: left; }
-/* O risco marca o ponto em que ele ouve. */
+/* The line marks the point where he hears it. */
 .noise i::after { content: ''; position: absolute; inset: 0 auto 0 70%; width: 3px; background: var(--bone); }
 .noise.loud { color: #ff8d78; }
 .noise.loud b { background: #ff6b52; }
@@ -388,7 +388,7 @@ kbd { font: 700 15px/1 var(--body); padding: 7px 10px; background: var(--mustard
 .stick.on { opacity: 1; }
 .stick.run { border-color: var(--mustard); }
 .knob { position: absolute; left: 30px; top: 30px; width: 54px; height: 54px; border-radius: 50%; background: rgb(241 230 207 / 0.65); }
-/* Monitor baixo: o convite encolhe para caber inteiro. */
+/* Short monitor: the invitation shrinks to fit. */
 @media (min-width: 900px) and (max-height: 860px) and (min-height: 431px) {
   .home { --peek: clamp(150px, 34vh, 300px); }
   .invitation { gap: 9px; padding-bottom: 18px; }
@@ -399,15 +399,15 @@ kbd { font: 700 15px/1 var(--body); padding: 7px 10px; background: var(--mustard
 @media (pointer: coarse) {
   .prompt { bottom: 30%; }
   .swell { bottom: 27%; font-size: 17px; }
-  .swell.on ~ .prompt { visibility: hidden; } /* o botão grande já diz a ação */
-  .noise { bottom: 39%; } /* por cima do aviso da mira, e não em cima dele */
-  .caption { left: 42%; width: 40vw; } /* deixa livre o botão de apontar */
-  .hiding .prompt { visibility: hidden; } /* o botão grande já diz como sair, e a barra de barulho fica aqui */
+  .swell.on ~ .prompt { visibility: hidden; } /* the big button already says it */
+  .noise { bottom: 39%; } /* above the prompt, and not over it */
+  .caption { left: 42%; width: 40vw; } /* leaves the pointing button free */
+  .hiding .prompt { visibility: hidden; } /* the big button already says how to leave, and the noise bar goes here */
   .gathered .pointer { right: var(--edge); }
   .meeting { left: var(--edge); right: calc(var(--edge) + 86px); width: auto; max-width: none; transform: none; }
 }
 
-/* Avisos */
+/* Notices */
 .feed { position: absolute; left: 50%; top: calc(62px + env(safe-area-inset-top)); transform: translateX(-50%); display: grid; gap: 4px; justify-items: center; width: min(420px, 38vw); text-align: center; }
 .feed p { padding: 5px 14px; font-size: 15px; font-weight: 550; background: rgb(29 20 38 / 0.82); clip-path: var(--facet); }
 .alert { position: absolute; left: 50%; top: 27%; transform: translate(-50%, 0) scale(0.9); opacity: 0; width: max-content; max-width: min(680px, 62vw); text-align: center; font: 400 clamp(26px, 8.4vh, 46px)/1.05 var(--display); text-wrap: balance; text-shadow: 0 2px 0 var(--night), 0 0 18px var(--night); transition: opacity 0.18s, transform 0.18s; }
@@ -417,14 +417,14 @@ kbd { font: 700 15px/1 var(--body); padding: 7px 10px; background: var(--mustard
 .offline { position: absolute; inset: auto 0 0; padding: 12px; text-align: center; font-weight: 600; background: var(--wine); display: none; }
 .offline.on { display: block; }
 
-/* Painéis */
+/* Panels */
 .overlay { position: absolute; inset: 0; display: none; place-items: center; padding: 10px var(--edge); background: rgb(20 13 26 / 0.62); pointer-events: auto; }
 .overlay.on { display: grid; grid-template: minmax(0, 1fr) / minmax(0, 1fr); }
 #ui:has(.overlay.on) :is(.alert, .prompt, .cross) { visibility: hidden; }
-/* Com um painel aberto, o aviso vai para baixo dele. */
+/* With a panel open, the notice goes under it. */
 #ui:has(.overlay.on) .feed { top: auto; bottom: max(8px, env(safe-area-inset-bottom)); width: max-content; max-width: 80vw; }
 #ui:has(.overlay.on) .feed p:not(:last-child) { display: none; }
-/* A plateia: quem mexe no painel e quem assiste. */
+/* The audience: who handles the panel and who watches. */
 .overlay.on:has(.strip-tag:not([hidden])) { grid-template-rows: auto minmax(0, auto); align-content: center; gap: 8px; }
 .overlay.on:has(.finder) { align-content: end; }
 .strip-tag { order: -1; display: flex; align-items: center; gap: 10px; min-height: 38px; padding: 6px 18px 7px; background: var(--bone); color: var(--ink); font-weight: 600; font-size: 16px; line-height: 1.2; transform: rotate(-0.6deg); clip-path: polygon(0 4px, 38% 0, 100% 3px, calc(100% - 5px) 100%, 55% calc(100% - 3px), 4px 100%); }
@@ -443,7 +443,7 @@ kbd { font: 700 15px/1 var(--body); padding: 7px 10px; background: var(--mustard
 .paper button { justify-self: start; color: var(--bone); }
 .noted { display: flex; align-items: center; gap: 14px; }
 .noted small { font-size: 15px; font-weight: 600; color: inherit; opacity: 0.75; }
-/* Anotações: papéis que rolam sem levar o painel junto */
+/* Memos: papers that scroll without taking the panel along */
 .memos { display: grid; gap: 5px; align-content: start; overflow-y: auto; overscroll-behavior: contain; max-height: 46vh; scrollbar-width: thin; scrollbar-color: var(--mustard) transparent; }
 .memos li { padding: 8px 14px 10px; background: var(--bone); color: var(--ink); font-size: 15px; line-height: 1.32; }
 .memos b { font-weight: 750; }
@@ -490,7 +490,7 @@ kbd { font: 700 15px/1 var(--body); padding: 7px 10px; background: var(--mustard
 .chest .crib { width: 340px; }
 .pictures { flex-wrap: wrap; gap: 5px; }
 .pictures span { width: 44px; height: 44px; font-size: 22px; color: #7c6680; }
-/* O jantar do general: plano da mesa, gramofone e piano */
+/* The general's dinner: seating plan, gramophone and piano */
 .seats, .disc, .piano { display: flex; gap: 28px; align-items: center; }
 .seats .crib { flex: none; width: 280px; }
 .seating { flex: 0 1 auto; min-width: 0; }
@@ -515,7 +515,7 @@ kbd { font: 700 15px/1 var(--body); padding: 7px 10px; background: var(--mustard
 .card .ivory:hover { background: #fff6e0; }
 .card .ivory:active { background: var(--mustard); translate: 0 4px; }
 .ivory small { color: inherit; opacity: 0.6; }
-/* Painéis de toys.ts: à esquerda o que fazer, à direita a peça do enigma */
+/* The panels of toys.ts: what to do on the left, the piece of the puzzle on the right */
 .toy { display: flex; gap: 28px; align-items: center; }
 .toy .crib { width: 280px; flex: none; }
 .toy .crib .primary { min-height: 54px; }
@@ -615,7 +615,7 @@ kbd { font: 700 15px/1 var(--body); padding: 7px 10px; background: var(--mustard
 .scan-ends { display: flex; justify-content: space-between; font-size: 14px; opacity: 0.75; }
 .checking .verse { background: rgb(178 51 80 / 0.55); }
 
-/* A ilha que não está no mapa */
+/* The island that is not on the map */
 .small { font-size: 14px; line-height: 1.35; opacity: 0.8; }
 .torn { display: block; width: min(100%, 400px, 62vh); margin-inline: auto; filter: drop-shadow(0 6px 0 rgb(32 20 31 / 0.18)); }
 .torn-names { display: flex; justify-content: space-between; gap: 24px; width: min(100%, 400px, 62vh); margin-inline: auto; }
@@ -674,7 +674,7 @@ kbd { font: 700 15px/1 var(--body); padding: 7px 10px; background: var(--mustard
 .floors { width: 250px; justify-items: stretch; gap: 6px; }
 .card .floor { min-height: clamp(46px, 14vh, 60px); display: flex; align-items: center; gap: 14px; background: #160d1c; }
 .floor b { width: 34px; height: 34px; display: grid; place-items: center; border-radius: 50%; background: var(--mustard); color: var(--ink); font: 400 21px/1 var(--display); }
-/* Caderno: à esquerda o conteúdo, à direita as abas e o voto */
+/* Notebook: the content on the left, the tabs and the vote on the right */
 .notes .memos { display: block; columns: 2; column-gap: 8px; max-height: min(74vh, 560px); }
 .notes li { break-inside: avoid; margin-bottom: 8px; }
 .notebook { display: grid; grid-template-columns: 1fr 168px; gap: 20px; width: 900px; }
@@ -726,7 +726,7 @@ kbd { font: 700 15px/1 var(--body); padding: 7px 10px; background: var(--mustard
 
 @media (orientation: portrait) {
   [data-screen='game'] .turn { display: grid; }
-  [data-screen='home'] .screen { background-image: url('/img/entrada-em-pe.webp'); background-position: 50% 100%; }
+  [data-screen='home'] .screen { background-image: url('/img/entrance-upright.webp'); background-position: 50% 100%; }
   [data-screen='home'] .fill { right: auto; left: var(--edge); }
   .home { --peek: min(52vw, 26vh, 340px); place-items: start center; padding-top: max(3vh, env(safe-area-inset-top)); }
   .sheet { width: min(440px, 94%); margin-top: calc(var(--peek) * 0.5); }
@@ -736,7 +736,7 @@ kbd { font: 700 15px/1 var(--body); padding: 7px 10px; background: var(--mustard
   .title { font-size: min(15vw, 80px); }
   .lobby { width: 100%; padding-right: 20px; background: rgb(29 20 38 / 0.86); }
   .go { margin-right: 0; }
-  /* Em pé, os botões ocupam a linha de cima inteira. */
+  /* Upright, the buttons take the whole top line. */
   .hud-left { top: calc(max(10px, env(safe-area-inset-top)) + 52px); }
   .switches .music-switch { min-width: 46px; padding-inline: 10px; }
   .music-switch span { display: none; }
@@ -788,10 +788,10 @@ kbd { font: 700 15px/1 var(--body); padding: 7px 10px; background: var(--mustard
   .illness { padding: 4px 14px 5px 10px; column-gap: 8px; }
   .illness b { font-size: 14px; }
   .illness small { font-size: 12px; }
-  /* Os nomes vão para o lado do mapa, porque embaixo ficam os botões. */
+  /* The names go beside the map, because the buttons are under it. */
   .whereabouts { flex-direction: row; align-items: flex-start; }
   .mates li { font-size: 14px; line-height: 1.35; gap: 6px; }
-  /* No apagão, as setas ficam à esquerda do mapa, e embaixo dele só o nome de quem fala. */
+  /* In the blackout, the arrows stay on the left of the map, and under it only the name of who talks. */
   .panic { left: var(--edge); right: calc(var(--edge) + 136px); transform: none; grid-template-columns: minmax(0, 1fr); }
   .shelters { width: auto; max-width: none; }
   .hunted .whereabouts { flex-direction: column-reverse; align-items: flex-end; }
@@ -807,14 +807,14 @@ kbd { font: 700 15px/1 var(--body); padding: 7px 10px; background: var(--mustard
   .shelters svg { width: 32px; height: 32px; }
   .shelters b { font-size: 16px; }
   .shelters small { font-size: 13px; }
-  /* Na tela pequena, o botão dá lugar ao contador do apagão e aos painéis. */
+  /* On a small screen, the button makes room for the countdown of the blackout and for the panels. */
   [data-counting] .fill, [data-counting] .music-switch, #ui:has(.overlay.on) .fill { display: none; }
   [data-counting] .switches { margin-right: 0; }
   [data-counting] .alert { top: 44%; }
   .hunted ~ .feed, [data-counting] .feed { top: calc(44% + 40px); width: max-content; max-width: 60vw; }
   .hunted ~ .feed p:not(:last-child), [data-counting] .feed p:not(:last-child) { display: none; }
   .lobby .small { display: none; }
-  /* O convite deita junto: o que ele diz de um lado, o que se preenche do outro. */
+  /* The invitation lies down too: what it says on one side, what is filled in on the other. */
   .home { --peek: min(44vh, 170px); padding-block: 6px; }
   .sheet { width: min(620px, 100%); }
   .invitation { grid-template: 1fr auto / 1fr 1fr; gap: 8px 26px; padding: 26px 34px 20px; }
@@ -837,12 +837,12 @@ kbd { font: 700 15px/1 var(--body); padding: 7px 10px; background: var(--mustard
   .suspect { min-height: 52px; grid-template-columns: 34px minmax(0, 1fr); column-gap: 5px; padding: 4px 3px; }
   .suspect img { width: 34px; height: 34px; }
   .suspect small { font-size: 12px; }
-  /* O aviso desce uma linha, para não cobrir o microfone. */
+  /* The notice goes one line down, to leave the microphone free. */
   .feed { top: 46px; width: max-content; max-width: 46vw; }
   .feed p:not(:last-child) { display: none; }
   .suspect b { font-size: 14px; }
   .role { width: 540px; gap: 8px; font-size: 16px; }
-  /* Três colunas em 667 de largura: o painel, e do lado o que a pessoa leu. */
+  /* Three columns in a width of 667: the panel, and beside it what the person has read. */
   .crib { gap: 8px; }
   .crib:has(.memos) > p { display: none; }
   .crib .memos, .notes .memos { max-height: 62vh; }
@@ -889,7 +889,7 @@ kbd { font: 700 15px/1 var(--body); padding: 7px 10px; background: var(--mustard
   .dial-side { width: min(220px, 28vw); gap: 8px; }
   .dial-side button { padding-inline: 8px; font-size: 15px; }
   #ui:has(.overlay.on) .feed { top: 4px; bottom: auto; }
-  /* Em cima ficam os avisos. */
+  /* The notices are at the top. */
   .overlay.on:has(.strip-tag:not([hidden])) { grid-template-rows: minmax(0, auto) auto; gap: 5px; }
   .strip-tag { order: 1; min-height: 30px; padding: 4px 14px 5px; font-size: 14px; }
   .end { column-gap: 20px; }

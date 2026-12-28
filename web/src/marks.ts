@@ -58,7 +58,7 @@ export class HideMarks {
 
   constructor(plan: Plan) {
     for (const o of plan.house.objects) {
-      if (o.kind !== 'esconderijo') continue
+      if (o.kind !== 'hideout') continue
       const g = new THREE.Group()
       const stone = gem(0xeab13c, 0.2)
       g.add(stone, label(shelterName(o), '#eab13c', 0.46))

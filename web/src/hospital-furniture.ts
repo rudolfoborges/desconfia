@@ -440,7 +440,7 @@ export const hospitalFurniture: Record<string, Maker> = {
   },
 
   washers(w, _h, _d, g) {
-    row(g, 'lavadora', w, 0.88, false)
+    row(g, 'washer', w, 0.88, false)
     const count = Math.round(w / 0.88)
     for (let i = 0; i < count; i++) g.add(part(ball(0.024), i === 2 ? glow(0xff5a3c, 0.9) : steel(), [-w / 2 + (w / count) * (i + 0.5) + 0.28, 0.79, 0.323]))
   },

@@ -21,14 +21,14 @@ function keyBoard(g: THREE.Group): Prop {
     turn: 0,
     gadget: {
       update({ time, done }) {
-        keys.forEach((k, i) => (k.rotation.z = done.has('despertar') ? 0 : Math.sin(time * 14 + i * 2) * 0.22 * Math.max(0, Math.sin(time * 0.8 + i * 1.9) - 0.6)))
+        keys.forEach((k, i) => (k.rotation.z = done.has('wake-up') ? 0 : Math.sin(time * 14 + i * 2) * 0.22 * Math.max(0, Math.sin(time * 0.8 + i * 1.9) - 0.6)))
       },
     },
   }
 }
 
 /** The trolley where the cake waits, in the cold of the storage room. */
-const cakeCart = waitingTray('brinde', 0.52, (g) => {
+const cakeCart = waitingTray('toast', 0.52, (g) => {
   for (const y of [0.16, 0.5]) g.add(part(box(0.7, 0.03, 0.5), paint(0xb9b3c9, 0.15), [0, y, 0]))
   for (const x of [-1, 1]) for (const z of [-1, 1]) g.add(part(tube(0.016, 0.016, 0.44, 5), iron(), [x * 0.32, 0.3, z * 0.22]), part(tube(0.05, 0.05, 0.03, 9), ink(), [x * 0.32, 0.05, z * 0.22], [Math.PI / 2, 0, 0]))
   g.add(part(tube(0.016, 0.016, 0.5, 5), iron(), [-0.4, 0.62, 0], [Math.PI / 2, 0, 0]))
@@ -53,18 +53,18 @@ function waltzBook(g: THREE.Group): Prop {
 }
 
 const clues: PlotLook['clues'] = {
-  'gravata-frouxa'(g) {
+  'loose-necktie'(g) {
     g.rotation.y = 0.5
     const silk = () => paint(0x3f7fb0, 0.2)
     g.add(part(new THREE.TorusGeometry(0.11, 0.018, 4, 10), silk(), [0, 0, -0.1], [Math.PI / 2, 0, 0]), part(box(0.05, 0.03, 0.05), silk(), [0, 0, 0.02]), part(box(0.07, 0.014, 0.26), silk(), [0.01, 0, 0.16], [0, 0.1, 0]), part(new THREE.ConeGeometry(0.05, 0.06, 4), silk(), [0.036, 0, 0.32], [Math.PI / 2, 0, 0]))
     for (let i = 0; i < 3; i++) g.add(part(box(0.075, 0.016, 0.02), gold(), [0.01, 0.001, 0.08 + i * 0.07], [0, 0.5, 0]))
   },
-  'cinta-liga'(g) {
+  garter(g) {
     g.add(note(0.42, 0.58, 7, [0, 0, 0], 0.05))
     g.add(part(new THREE.TorusGeometry(0.11, 0.032, 5, 12), paint(0xf4d3dc, 0.3), [0.1, 0.3, 0.03]), part(ball(0.04), paint(0x3f7fb0, 0.4), [0.1, 0.19, 0.06]))
     for (let i = 0; i < 8; i++) g.add(part(ball(0.022), bone(), [0.1 + Math.cos(i * 0.785) * 0.145, 0.3 + Math.sin(i * 0.785) * 0.145, 0.03]))
   },
-  convite(g) {
+  invitation(g) {
     for (const s of [-1, 1]) {
       const half = note(0.24, 0.34, 4, [s * 0.15, s * 0.03, 0], s * 0.12)
       for (let i = 0; i < 4; i++) half.add(part(new THREE.ConeGeometry(0.03, 0.05, 3), bone(), [-s * 0.125, -0.12 + i * 0.08, 0], [0, 0, (s * Math.PI) / 2]))
@@ -73,7 +73,7 @@ const clues: PlotLook['clues'] = {
     }
     g.add(part(ball(0.02), gold(), [-0.15, 0.13, 0.02]), part(ball(0.02), gold(), [0.15, 0.18, 0.02]))
   },
-  veu(g) {
+  veil(g) {
     const lace = new THREE.MeshLambertMaterial({ color: 0xffffff, emissive: 0xb9c4e0, emissiveIntensity: 0.4, transparent: true, opacity: 0.75, side: THREE.DoubleSide })
     g.add(part(tube(0.02, 0.02, 0.24, 6), gold(), [0, 0.18, -0.08], [Math.PI / 2, 0, 0]))
     const cloth = new THREE.Mesh(new THREE.CylinderGeometry(0.09, 0.34, 1.05, 9, 1, true), lace)
@@ -83,12 +83,12 @@ const clues: PlotLook['clues'] = {
     for (let i = 0; i < 6; i++) g.add(part(ball(0.03), paint([0xf1e6cf, 0xe79ab0][i % 2], 0.35), [Math.cos(i * 1.05) * 0.1, 0.19, 0.02 + Math.sin(i * 1.05) * 0.1]))
     g.add(note(0.12, 0.16, 3, [0.12, -0.5, 0.15], 0.2))
   },
-  'topo-bolo'(g) {
+  'cake-topper'(g) {
     g.add(part(tube(0.13, 0.15, 0.04, 12), paint(0xf6e7ee, 0.3), [0, -0.02, 0]))
     g.add(part(new THREE.ConeGeometry(0.07, 0.17, 9), paint(0xffffff, 0.3), [-0.055, 0.085, 0]), part(ball(0.032), paint(0xe9b98f, 0.2), [-0.055, 0.19, 0]), part(ball(0.028), paint(0x4a2417), [-0.055, 0.21, -0.012]))
     g.add(part(tube(0.035, 0.03, 0.16, 7), ink(), [0.055, 0.08, 0]), part(ball(0.032), paint(0xe9b98f, 0.2), [0.1, 0.03, 0.09]), part(tube(0.022, 0.024, 0.035, 8), ink(), [0.125, 0.045, 0.11], [0.9, 0, -0.9]))
   },
-  guardanapo(g) {
+  serviette(g) {
     g.rotation.z = -0.1
     g.add(part(box(0.4, 0.4, 0.015), paint(0xf4d3dc, 0.3), [0, 0, 0], [0, 0, 0.78]), part(ball(0.02), gold(), [0, 0.24, 0.02]))
     for (let i = 0; i < 4; i++) g.add(part(box(0.26 - Math.abs(i - 1.5) * 0.06, 0.018, 0.01), ink(), [0, 0.09 - i * 0.055, 0.012]))
@@ -101,19 +101,19 @@ const clues: PlotLook['clues'] = {
 }
 
 export const wedding: PlotLook = {
-  start: 'comeco-casamento',
+  start: 'intro-wedding',
   letter: { from: 'do recheio do bolo', after: 'a valsa terminar' },
-  carry: { tray: { name: 'o bolo', serving: 'bolo' } },
-  verbs: { hospede: 'Acordar o padrinho' },
+  carry: { tray: { name: 'o bolo', serving: 'cake' } },
+  verbs: { lodger: 'Acordar o padrinho' },
   props: {
-    'quadro-chaves': keyBoard, hospede: groomsman, medalhao: locket(0xb23350), cavalete: easel, bandeja: cakeCart,
-    'mesa-posta': tableSpot('brinde', 0.82, 0.56, 0), grimorio: waltzBook, ladrilho: danceTile,
+    'key-rack': keyBoard, lodger: groomsman, locket: locket(0xb23350), easel: easel, tray: cakeCart,
+    'set-table': tableSpot('toast', 0.82, 0.56, 0), grimoire: waltzBook, tile: danceTile,
   },
   panels: {
-    'quadro-chaves': { title: 'O quadro de chaves', text: 'Só daqui se vê qual padrinho acordar. Grite o quarto, e quem estiver mais perto corre para bater.', leave: 'Sair do quadro' },
-    medalhao: { title: 'O medalhão da noiva', text: 'Só daqui se vê a noiva. Descreva cada parte do rosto para quem está no cavalete, no restaurante.', leave: 'Fechar o medalhão' },
-    cavalete: { title: 'O retrato da noiva', text: 'Monte o rosto que a outra pessoa descrever. Se errar, os convidados vaiam e dizem quantas partes estão certas.', leave: 'Largar o pincel' },
-    grimorio: { title: 'O livro de valsas', text: 'Os passos só aparecem aqui. Alguém no tapete do restaurante precisa parar em cima de cada desenho, nesta ordem.', leave: 'Fechar o livro' },
+    'key-rack': { title: 'O quadro de chaves', text: 'Só daqui se vê qual padrinho acordar. Grite o quarto, e quem estiver mais perto corre para bater.', leave: 'Sair do quadro' },
+    locket: { title: 'O medalhão da noiva', text: 'Só daqui se vê a noiva. Descreva cada parte do rosto para quem está no cavalete, no restaurante.', leave: 'Fechar o medalhão' },
+    easel: { title: 'O retrato da noiva', text: 'Monte o rosto que a outra pessoa descrever. Se errar, os convidados vaiam e dizem quantas partes estão certas.', leave: 'Largar o pincel' },
+    grimoire: { title: 'O livro de valsas', text: 'Os passos só aparecem aqui. Alguém no tapete do restaurante precisa parar em cima de cada desenho, nesta ordem.', leave: 'Fechar o livro' },
   },
   clues,
 }

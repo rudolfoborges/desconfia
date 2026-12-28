@@ -47,7 +47,7 @@ const sheet = (map: THREE.Texture, glow: number) => new THREE.MeshLambertMateria
 const develop = (id: string) => sheet(canvas(320, 393, (p) => {
   p.fillStyle = '#f4ecda'
   p.fillRect(0, 0, 320, 393)
-  p.drawImage(image(`capa-${id}`), 15, 15, 290, 290)
+  p.drawImage(image(`cover-${id}`), 15, 15, 290, 290)
   p.textAlign = 'center'
   p.fillStyle = '#2a1a2e'
   p.font = '400 74px Rakkas, serif'
@@ -159,7 +159,7 @@ export class Foyer {
   }
 
   private room(g: THREE.Group) {
-    g.add(part(tiledBox(14, 0.1, 9, 2), surface('piso-azulejo', { tint: 0x94809a }), [0, -0.05, 2]))
+    g.add(part(tiledBox(14, 0.1, 9, 2), surface('floor-tiles', { tint: 0x94809a }), [0, -0.05, 2]))
     g.add(part(box(14, TOP, 0.2), paint(0x1d3831), [0, TOP / 2, WALL + 0.1]))
     for (const s of [-1, 1]) g.add(part(box(0.2, TOP, 9), paint(0x1d3a33), [s * 5.6, TOP / 2, 2]))
     g.add(part(box(14, 0.1, 9), paint(0x1a1222), [0, TOP + 0.05, 2]))

@@ -28,7 +28,7 @@ function till(g: THREE.Group): Prop {
       startle: () => (mad = 1.2),
       update({ dt, time, done }) {
         mad = Math.max(0, mad - dt)
-        out = ease(out, done.has('conta') ? 0.16 : mad > 0.4 ? 0.2 : 0, dt * 12)
+        out = ease(out, done.has('bill') ? 0.16 : mad > 0.4 ? 0.2 : 0, dt * 12)
         drawer.position.z = 0.1 + out
         crank.rotation.x = mad ? Math.sin(time * 18) * 0.8 : 0
         body.rotation.z = Math.sin(time * 44) * 0.05 * mad
@@ -108,24 +108,24 @@ function roofSign(g: THREE.Group): Prop {
       update(m) {
         gadget?.update(m)
         // Until it is fixed, it only blinks now and then.
-        bulbs.emissiveIntensity = m.done.has('tabuleiro') ? 1.2 + Math.sin(m.time * 8) * 0.5 : Math.sin(m.time * 2.3) * Math.sin(m.time * 7.1) > 0.7 ? 0.9 : 0.05
+        bulbs.emissiveIntensity = m.done.has('board') ? 1.2 + Math.sin(m.time * 8) * 0.5 : Math.sin(m.time * 2.3) * Math.sin(m.time * 7.1) > 0.7 ? 0.9 : 0.05
       },
     },
   }
 }
 
 /** The stamps are where their owner left them. The one of the stoker is on a barrel. */
-const stampSpot = (g: THREE.Group, o: Thing) => (o.id === 'carimbo-caldeira' ? onBarrel(rubberStamp) : rubberStamp)(g, o)
+const stampSpot = (g: THREE.Group, o: Thing) => (o.id === 'stamp-boiler' ? onBarrel(rubberStamp) : rubberStamp)(g, o)
 
 const clues: PlotLook['clues'] = {
-  'nota-fiscal'(g) {
+  receipt(g) {
     g.rotation.y = -0.3
     // As long as the bill: it goes down the front of the counter.
     g.add(part(box(0.16, 0.012, 0.42), bone(), [0, -0.035, 0]), part(tube(0.03, 0.03, 0.16, 8), bone(), [0, -0.01, -0.22], [0, 0, Math.PI / 2]))
     for (let i = 0; i < 7; i++) g.add(part(box(0.1 - (i % 3) * 0.02, 0.006, 0.01), ink(), [-0.01, -0.026, -0.15 + i * 0.05]))
     g.add(part(tube(0.032, 0.032, 0.02, 9), gold(), [0.05, -0.02, 0.14]))
   },
-  cofrinho(g) {
+  'piggy-bank'(g) {
     g.rotation.z = 0.08
     g.add(part(box(0.44, 0.3, 0.03), paint(0xe8c98f, 0.35)))
     for (const s of [-1, 1]) g.add(part(box(0.25, 0.014, 0.012), dark(), [s * 0.105, 0.07, 0.018], [0, 0, s * 0.62]), part(box(0.1, 0.05, 0.012), paint(0xf1e6cf, 0.3), [s * 0.2, 0.15, 0.018], [0, 0, -s * 0.7]))
@@ -133,7 +133,7 @@ const clues: PlotLook['clues'] = {
     for (const s of [-1, 1]) g.add(part(ball(0.008), ink(), [s * 0.022, -0.005, 0.04]), part(ball(0.005), ink(), [s * 0.008, -0.025, 0.043]))
     for (let i = 0; i < 3; i++) g.add(part(box(0.11, 0.07, 0.008), paint(0x5f8f5a, 0.3), [-0.1 + i * 0.09, 0.19, 0.0], [0, 0, 0.2 - i * 0.2]))
   },
-  pena(g) {
+  quill(g) {
     g.rotation.y = 0.7
     const vane = part(box(0.09, 0.012, 0.4), paint(0xd1304b, 0.3), [0, 0, 0.02])
     g.add(vane, part(new THREE.ConeGeometry(0.046, 0.1, 4), paint(0x3f7fb0, 0.3), [0, 0, -0.22], [-Math.PI / 2, 0, 0]), part(tube(0.006, 0.01, 0.62, 5), bone(), [0, 0.006, 0.06], [Math.PI / 2, 0, 0]))
@@ -143,21 +143,21 @@ const clues: PlotLook['clues'] = {
     tag.rotation.set(-Math.PI / 2, 0, 0.4)
     g.add(tag)
   },
-  cracha(g) {
+  badge(g) {
     const face = lettering('Inspetor?\nEu não', 0.27, 0.16, { back: '#f1e6cf', front: '#8e2740' })
     face.position.set(0, -0.12, 0.022)
     g.rotation.z = 0.12
     g.add(part(box(0.32, 0.42, 0.025), paint(0x3f7fb0, 0.25)), part(box(0.29, 0.38, 0.03), bone(), [0, 0, 0]), face, part(ball(0.06), paint(0xe9b98f, 0.25), [0, 0.09, 0.012]), part(box(0.15, 0.06, 0.012), ink(), [0, 0.0, 0.02]), part(tube(0.07, 0.075, 0.03, 9), ink(), [0, 0.145, 0.02]))
     for (const s of [-1, 1]) g.add(part(box(0.02, 0.36, 0.01), paint(0xb23350, 0.3), [s * 0.06, 0.38, 0], [0, 0, s * 0.3]))
   },
-  protocolo(g) {
+  protocol(g) {
     g.rotation.y = 0.2
     g.add(part(box(0.18, 0.05, 0.26), paint(0xeab13c, 0.25), [0, -0.03, 0]), part(box(0.15, 0.012, 0.22), bone(), [0, 0, 0]), part(tube(0.05, 0.05, 0.02, 10), paint(0xb23350, 0.4), [0.03, 0.006, 0.05]))
     for (let i = 0; i < 3; i++) g.add(part(box(0.1, 0.006, 0.012), ink(), [-0.01, 0.008, -0.08 + i * 0.035]))
     g.add(part(ball(0.018), ink(), [-0.06, 0.02, 0.09]))
     for (let i = 0; i < 6; i++) g.add(part(box(0.05, 0.005, 0.005), ink(), [-0.06, 0.018, 0.09], [0, i * 0.55, 0.15]))
   },
-  'formulario-azul'(g) {
+  'blue-form'(g) {
     g.add(note(0.42, 0.56, 7, [0, 0, 0], -0.06, 0x8fb8e0), note(0.42, 0.56, 0, [0.03, -0.02, -0.012], -0.12, 0x6f9cc8))
     for (let i = 0; i < 3; i++) g.add(part(box(0.045, 0.045, 0.012), bone(), [-0.14, -0.08 - i * 0.07, 0.014], [0, 0, -0.06]))
     g.add(part(tube(0.075, 0.075, 0.012, 11), paint(0xd1304b, 0.5), [0.1, -0.18, 0.016], [Math.PI / 2, 0, 0]), part(ball(0.02), gold(), [0, 0.25, 0.02]))
@@ -165,16 +165,16 @@ const clues: PlotLook['clues'] = {
 }
 
 export const inspector: PlotLook = {
-  start: 'comeco-inspetor',
+  start: 'intro-inspector',
   letter: { from: 'de trás do letreiro', after: 'o letreiro acender' },
-  oracle: 'papagaio',
-  verbs: { tabuleiro: 'Mexer no letreiro', tabeliao: 'Registrar a reclamação' },
-  props: { caixa: till, bola: parrot, album: register, carimbo: stampSpot, tabeliao: registry('Reclamações\nSenha 9.034'), tabuleiro: roofSign },
+  oracle: 'parrot',
+  verbs: { board: 'Mexer no letreiro', notary: 'Registrar a reclamação' },
+  props: { till: till, ball: parrot, album: register, stamp: stampSpot, notary: registry('Reclamações\nSenha 9.034'), board: roofSign },
   panels: {
-    caixa: { title: 'O caixa', text: 'Achem as notas da estadia e as tabelas de preço, e digitem o total. O caixa não perdoa centavo.', leave: 'Sair do caixa' },
-    bola: { title: 'O papagaio', text: 'Pergunte como é o inspetor. O papagaio mente quando quer, e só quem está com o livro de hóspedes percebe.', leave: 'Deixar o papagaio em paz' },
+    till: { title: 'O caixa', text: 'Achem as notas da estadia e as tabelas de preço, e digitem o total. O caixa não perdoa centavo.', leave: 'Sair do caixa' },
+    ball: { title: 'O papagaio', text: 'Pergunte como é o inspetor. O papagaio mente quando quer, e só quem está com o livro de hóspedes percebe.', leave: 'Deixar o papagaio em paz' },
     album: { title: 'O livro de hóspedes', text: 'Os rostos só aparecem aqui, e o aviso de quando o papagaio mente. Conte tudo! Toque em um retrato para riscar.', leave: 'Fechar o livro' },
-    tabuleiro: { title: 'O letreiro', text: 'Escrevam a palavra dos avisos. O ponteiro só anda com duas mãos ou mais, e marca a letra em que parar.', leave: 'Tirar a mão' },
+    board: { title: 'O letreiro', text: 'Escrevam a palavra dos avisos. O ponteiro só anda com duas mãos ou mais, e marca a letra em que parar.', leave: 'Tirar a mão' },
   },
   clues,
 }

@@ -3,11 +3,12 @@ package game
 import (
 	"encoding/json"
 	"fmt"
-
+	"maps"
 	"math/rand/v2"
 	"os"
 	"path/filepath"
 	"regexp"
+	"slices"
 	"strings"
 	"testing"
 )
@@ -533,6 +534,23 @@ func TestSpokenTime(t *testing.T) {
 	}
 }
 
+// gameIDs does what web/src/wire.ts does with each id: inside the game, all of them are in English.
+func gameIDs(t *testing.T) func(string) string {
+	raw, err := os.ReadFile("../../../web/src/wire-words.json")
+	if err != nil {
+		t.Fatal(err)
+	}
+	var words map[string]string
+	if err := json.Unmarshal(raw, &words); err != nil {
+		t.Fatal(err)
+	}
+	known := slices.SortedFunc(maps.Keys(words), func(a, b string) int { return len(b) - len(a) })
+	each := regexp.MustCompile(`\b(` + strings.Join(known, "|") + `)\b`)
+	return func(id string) string {
+		return each.ReplaceAllStringFunc(id, func(word string) string { return words[word] })
+	}
+}
+
 func TestEveryLineHasText(t *testing.T) {
 	raw, err := os.ReadFile("../../../web/src/lines.json")
 	if err != nil {
@@ -542,18 +560,19 @@ func TestEveryLineHasText(t *testing.T) {
 	if err := json.Unmarshal(raw, &lines); err != nil {
 		t.Fatal(err)
 	}
+	inEnglish := gameIDs(t)
 	for kind, count := range map[string]int{"resmungo": mutterLines, "tombo": tripLines, "achei": caughtLines,
 		"casca": peelLines, "ouvi": heardLines, "desiste": giveUpLines, "riu": laughLines, "guizo": bellLines, "seasick": seasickLines, "sheet": sheetLines, "majesty": majestyLines, "king": kingLines,
 		"dica-wrong-island": wrongIslands, "pilot": planeReads} {
 		for i := range count + 1 {
-			_, ok := lines[fmt.Sprintf("%s-%d", kind, i)]
+			_, ok := lines[inEnglish(fmt.Sprintf("%s-%d", kind, i))]
 			if ok != (i < count) {
 				t.Errorf("%s: o servidor conta %d falas, lines.json discorda na %d", kind, count, i)
 			}
 		}
 	}
 	need := func(where, id string) {
-		if l := lines["dica-"+id]; l.Text == "" || l.Voice == "" {
+		if l := lines[inEnglish("dica-"+id)]; l.Text == "" || l.Voice == "" {
 			t.Errorf("%s: a dica %q não está em lines.json", where, id)
 		}
 	}

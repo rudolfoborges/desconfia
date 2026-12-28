@@ -3,6 +3,6 @@ web/dist/
 server/desconfia
 .DS_Store
 .env*
-web/dist-publicado/
+web/dist-published/
 web/.wrangler/
-!web/.env.publicado
+!web/.env.published

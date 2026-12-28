@@ -55,7 +55,7 @@ export class Killer {
 
   /** Puts the model on. Only after the loading. */
   dress() {
-    this.rig = new Rig('assassino', HEIGHT)
+    this.rig = new Rig('killer', HEIGHT)
     this.hat = this.rig.top().sub(this.rig.rest('Head'))
     this.hat.y -= 0.05
     this.legs = new Legs(this.rig, { planted: PLANTED, lift: 0.3 })

@@ -11,7 +11,7 @@ const REACH = 0.3
 /** How long someone can run downhill before falling. */
 const RUNAWAY = 0.45
 const LEAN = 0.085 // radians
-const KEY = 'desconfia:tela-reta'
+const KEY = 'desconfia:steady-view'
 
 export class Swell {
   /** How much the ship leans, from -1 to 1. Positive goes down to +z. */

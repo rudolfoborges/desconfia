@@ -8,7 +8,7 @@ import type { PlotLook } from './scenarios'
 // The plot `patient-zero`: the vials, the hiccups, the blend and the quarantine. The rules are in hospital_zero.go.
 
 export const zero: PlotLook = {
-  start: 'comeco-hospital',
+  start: 'intro-hospital',
   letter: { from: 'do fundo da panela', after: 'todos atravessarem a quarentena' },
   props: { vials, 'vial-chart': vialChart, hiccups: hiccupMark, 'scan-desk': scanDesk, dish, microscope, airlock: airlockButton, 'airlock-lever': airlockLever, 'quarantine-chair': quarantineChair },
   panels: {

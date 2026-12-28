@@ -8,7 +8,7 @@ import type { PlotLook } from './scenarios'
 // The plot `doctor`: cotton in the ears, the tube mail, the sleepwalker and the mummy. The rules are in hospital_doctor.go.
 
 export const doctor: PlotLook = {
-  start: 'comeco-hospital',
+  start: 'intro-hospital',
   letter: { from: 'do fundo da panela', after: 'vocês desenrolarem a múmia' },
   props: { 'consult-desk': consultDesk, 'consult-file': consultFile, 'tube-station': tubeStation, 'tube-switch': tubeSwitch, 'tube-bend': tubeBend, sleeper: sleepwalker, mummy, bandage: bandageEnd },
   panels: {

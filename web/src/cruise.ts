@@ -24,15 +24,15 @@ const FROM = 4.5 // where the cabins start
 const cabinStart = (n: number) => FROM + ((n - 1) % 4) * WIDE
 
 function rooms(): Room[] {
-  const wood = surface('piso', { tint: 0xe0bd94 })
-  const steel = { paper: surface('parede-servico', { tint: 0x9fb0b8 }), floor: surface('piso-pedra', { tint: 0x9aa6b0 }), tile: 3 }
+  const wood = surface('floor', { tint: 0xe0bd94 })
+  const steel = { paper: surface('wall-service', { tint: 0x9fb0b8 }), floor: surface('floor-stone', { tint: 0x9aa6b0 }), tile: 3 }
   const salon = { paper: stripes('#2b4a86', '#355a9c', '#d9b45a'), floor: wood, tile: 2.6, panel: true }
   const cabin = { paper: fishes('#4f8f9b', '#8cc9c9'), floor: diamonds('#2b4580', '#3d5fa3'), tile: 1.1, panel: true }
-  const wet = { paper: plates('#b9c6cc', '#8fa0aa'), floor: surface('piso-azulejo', { tint: 0xb4b8c4 }), tile: 2.4 }
+  const wet = { paper: plates('#b9c6cc', '#8fa0aa'), floor: surface('floor-tiles', { tint: 0xb4b8c4 }), tile: 2.4 }
   const open = { paper: plates('#e6e1ec', '#b9b3c9'), floor: planks('#d6a468', '#8f6437', '#e2b47a'), tile: 2.2, open: true }
   return [
     { f: 0, x1: 0, z1: 0, x2: 6, z2: 7.3, ...salon, paper: stripes('#a34a6e', '#b75c80', '#f1c9a0') },
-    { f: 0, x1: 6, z1: 0, x2: 10.4, z2: 7.3, ...salon, floor: surface('piso', { tint: 0xa8785a }), tile: 1.4 },
+    { f: 0, x1: 6, z1: 0, x2: 10.4, z2: 7.3, ...salon, floor: surface('floor', { tint: 0xa8785a }), tile: 1.4 },
     { f: 0, x1: 10.4, z1: 0, x2: 20.5, z2: 7.3, ...salon },
     { f: 0, x1: 20.5, z1: 0, x2: 30, z2: 7.3, ...salon },
     { f: 0, x1: 0, z1: 7.3, x2: 9, z2: 13, ...wet },
@@ -217,8 +217,8 @@ export const cruise: Scenery = {
     'closet-dressing': { yaw: E }, 'closet-reception': { yaw: E }, 'closet-kitchen': { yaw: E }, 'closet-infirmary': { yaw: W },
     'closet-1': { yaw: E }, 'closet-4': { yaw: E }, 'closet-6': { yaw: E }, 'closet-7': { yaw: E },
     curtain: { yaw: E, y: 1.45, ahead: 0.32, room: 'stage' }, costumes: { yaw: S, y: 1.4, ahead: 0.05, room: 'dressing-room' },
-    counter: { yaw: 0, y: 1.24, room: 'recepcao' }, 'salon-table': { yaw: S, y: 0.5, room: 'salon' }, 'buffet-table': { yaw: 0, y: 0.5, room: 'buffet' },
-    pantry: { yaw: 0, y: 1.45, ahead: 0.1, room: 'cozinha' }, stretcher: { yaw: S, y: 0.4, ahead: 0.05, room: 'infirmary' },
+    counter: { yaw: 0, y: 1.24, room: 'reception' }, 'salon-table': { yaw: S, y: 0.5, room: 'salon' }, 'buffet-table': { yaw: 0, y: 0.5, room: 'buffet' },
+    pantry: { yaw: 0, y: 1.45, ahead: 0.1, room: 'kitchen' }, stretcher: { yaw: S, y: 0.4, ahead: 0.05, room: 'infirmary' },
     'bunk-2': underBunk(2), 'bunk-3': underBunk(3), 'bunk-5': underBunk(5), 'bunk-8': underBunk(8),
     'captain-bed': { yaw: 0, y: 0.2, ahead: 0.05, room: 'captain' }, 'hall-sofa': { yaw: S, y: 0.98, room: 'aft' },
     'lifeboat-1': boat(S), 'lifeboat-2': boat(0), 'vest-chest': { yaw: S, y: 0.75, ahead: 0.05, room: 'deck' }, 'deck-bar': { yaw: S, y: 1.28, room: 'deck' },
@@ -226,7 +226,7 @@ export const cruise: Scenery = {
     'cold-room': { yaw: S, y: 1.02, ahead: 0.05, room: 'cold-room' }, 'engine-barrel': { yaw: 0, y: 1.08, room: 'engine-room' },
   },
   rooms: {
-    stage: 'Palco', 'dressing-room': 'Camarim', recepcao: 'Recepção', salon: 'Salão', buffet: 'Buffet', cozinha: 'Cozinha', infirmary: 'Enfermaria',
+    stage: 'Palco', 'dressing-room': 'Camarim', reception: 'Recepção', salon: 'Salão', buffet: 'Buffet', kitchen: 'Cozinha', infirmary: 'Enfermaria',
     'cabin-2': 'Cabine 2', 'cabin-3': 'Cabine 3', 'cabin-5': 'Cabine 5', 'cabin-8': 'Cabine 8', captain: 'Cabine do capitão', aft: 'Corredor das cabines',
     deck: 'Convés', hold: 'Porão de carga', 'cold-room': 'Frigorífico', 'engine-room': 'Casa de máquinas',
   },

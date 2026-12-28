@@ -59,7 +59,7 @@ const tellers: Partial<Record<GameEvent['k'], Teller>> = {
     if (near && thing) toast(`${thing.label[0].toUpperCase()}${thing.label.slice(1)} voltou para o meio do caminho.`)
   },
   'ram-over'(_e, { self, who, play, toast, tumble }) {
-    play('baque', 1.2)
+    play('thud', 1.2)
     if (self) tumble(1.4, [-1, 0])
     toast(self ? 'A maca passou por cima de você. Ela tem preferência.' : `A maca passou por cima de ${who}.`)
   },
@@ -115,7 +115,7 @@ const tellers: Partial<Record<GameEvent['k'], Teller>> = {
     toast(`${self ? 'Você' : who} abriu a ficha de ${e.text}. Ninguém pediu essa, e saiu 32 anos de poeira.`)
   },
   'file-right'(e, { self, who, play, toast }) {
-    play('livro-puxa', 1.1)
+    play('book-pull', 1.1)
     toast(`${self ? 'Você' : who} achou a ficha de ${e.text}!`)
   },
 
@@ -158,7 +158,7 @@ const zero: typeof tellers = {
   },
 
   'hic-on'(_e, { self, who, play, toast, alert }) {
-    play('soluco', 1.2)
+    play('hiccup', 1.2)
     if (self) alert('Você está com soluço!')
     toast(self ? 'O raio X não aceita ninguém pulando. Só um susto cura. Continue andando, distraia-se.' : `${who} está com soluço. Suma da vista e apareça de repente, bem na frente.`)
   },

@@ -21,7 +21,7 @@ const decoder = new OfflineAudioContext(1, 1, 44100) // decodes before the first
 
 function need<T>(map: Map<string, T>, name: string) {
   const found = map.get(name)
-  if (!found) throw new Error(`falta o arquivo ${name}`)
+  if (!found) throw new Error(`missing file ${name}`)
   return found
 }
 
@@ -33,7 +33,7 @@ export function piece(file: string, name = file) {
   // The loader renames a piece that has the name of the file, and leaves the original name in userData.
   let found: THREE.Object3D | undefined
   model(file).traverse((o) => { if (o.userData.name === name) found ??= o })
-  if (!found) throw new Error(`${file}.glb não tem a peça ${name}`)
+  if (!found) throw new Error(`${file}.glb has no piece ${name}`)
   return found.clone()
 }
 /** A piece of furniture that is only the model. */
@@ -93,7 +93,7 @@ async function download(url: string, onBytes: (n: number) => void) {
 const done = new Set<string>()
 
 /** The long lines of the butler, the ghost and the parrot come later, in the background. Without them, the captions already tell everything. The ones that open the match and the ones of the blackout do not wait. */
-const late = (url: string) => /^\/audio\/(dica-(?!apagao|falta-lugar|comeco|sabotador)|fantasma-|papagaio-|gripe-|owner-|inspector-|pilot-)/.test(url)
+const late = (url: string) => /^\/audio\/(hint-(?!blackout|no-place|intro|saboteur)|ghost-|parrot-|gripe-|owner-|inspector-|pilot-)/.test(url)
 
 async function loadLate() {
   const queue = Object.keys(__ASSETS__).filter((url) => late(url) && !done.has(url))

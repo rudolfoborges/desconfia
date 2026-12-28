@@ -94,7 +94,7 @@ export class Rig {
   /** Where the bone is in the rest pose, in meters from the feet. */
   rest(name: string) {
     const j = this.joints.get(name)
-    if (!j) throw new Error(`o modelo não tem o osso ${name}`)
+    if (!j) throw new Error(`the model has no bone ${name}`)
     return j.rest
   }
 

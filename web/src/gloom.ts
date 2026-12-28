@@ -89,7 +89,7 @@ function screens(house: House) {
   const m = new THREE.Matrix4()
   let n = 0
   for (const b of house.boxes) {
-    if (b.kind !== 'parede' && b.kind !== 'lado-escada') continue
+    if (b.kind !== 'wall' && b.kind !== 'stair-side') continue
     m.makeScale(b.x2 - b.x1, b.h, b.z2 - b.z1).setPosition((b.x1 + b.x2) / 2, b.f * STORY + b.y + b.h / 2, (b.z1 + b.z2) / 2)
     g.setMatrixAt(n++, m)
   }

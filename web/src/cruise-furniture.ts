@@ -70,7 +70,7 @@ export const cruiseFurniture: Record<string, Maker> = {
   },
 
   pool(w, h, d, g) {
-    const rim = surface('piso-azulejo', { tint: 0xbfd8e0 })
+    const rim = surface('floor-tiles', { tint: 0xbfd8e0 })
     for (const s of [-1, 1]) g.add(part(tiledBox(w, h, 0.34, 1.6), rim, [0, h / 2, s * (d / 2 - 0.17)]), part(tiledBox(0.34, h, d - 0.68, 1.6), rim, [s * (w / 2 - 0.17), h / 2, 0]))
     g.add(part(box(w - 0.6, 0.02, d - 0.6), new THREE.MeshLambertMaterial({ color: 0x37b3c4, emissive: 0x1f8fa3, emissiveIntensity: 0.7 }), [0, h - 0.1, 0]))
     for (const [x, z, s] of [[-1.4, 0.6, 0.8], [0.6, -0.7, 1.1], [1.7, 0.5, 0.7]]) g.add(part(box(s, 0.012, 0.05), paint(0x9fe6ee, 0.6), [x, h - 0.085, z], [0, 0.3 * s, 0]))

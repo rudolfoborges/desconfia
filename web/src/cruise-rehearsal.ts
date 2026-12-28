@@ -22,7 +22,7 @@ function crewBoard(g: THREE.Group): Prop {
   g.add(part(box(0.98, 0.16, 0.03), dark(), [0, 0.45, 0]), sign)
   return {
     turn: Math.PI / 2,
-    gadget: { update: ({ time, done }) => bells.forEach((b, i) => (b.rotation.z = done.has('despertar') ? 0 : Math.sin(time * 14 + i * 2) * 0.24 * Math.max(0, Math.sin(time * 0.8 + i * 1.9) - 0.6))) },
+    gadget: { update: ({ time, done }) => bells.forEach((b, i) => (b.rotation.z = done.has('wake-up') ? 0 : Math.sin(time * 14 + i * 2) * 0.24 * Math.max(0, Math.sin(time * 0.8 + i * 1.9) - 0.6))) },
   }
 }
 
@@ -81,19 +81,19 @@ function landing(g: THREE.Group): Prop {
   sign.position.set(0, 0.04, 0)
   sign.rotation.x = -Math.PI / 2
   tag.add(sign)
-  return { turn: 0, y: 0, gadget: { update: ({ done }) => void (tag.visible = !done.has('caixao')) } }
+  return { turn: 0, y: 0, gadget: { update: ({ done }) => void (tag.visible = !done.has('coffin')) } }
 }
 
 function switchboard(g: THREE.Group): Prop {
-  return { y: 0, gadget: gadgets.disjuntor(1.1, 2.25, 0.12, g) }
+  return { y: 0, gadget: gadgets['fuse-box'](1.1, 2.25, 0.12, g) }
 }
 
 export const rehearsal: PlotLook = {
-  start: 'comeco-cruise',
+  start: 'intro-cruise',
   letter: { from: 'do fundo da panela', after: 'o farol acender' },
   carry: { load: 'a carga' },
-  verbs: { hospede: 'Bater na cabine', 'quadro-chaves': 'Olhar o quadro da tripulação' },
-  props: { vela: candle, 'quadro-chaves': crewBoard, hospede: sailor, caixao: cargo, velorio: landing, disjuntor: switchboard },
-  panels: { 'quadro-chaves': { title: 'O quadro da tripulação', text: 'Só daqui se vê quem dormiu no serviço. Conte o número da cabine para quem está lá em cima.', leave: 'Sair do quadro' } },
+  verbs: { lodger: 'Bater na cabine', 'key-rack': 'Olhar o quadro da tripulação' },
+  props: { candle: candle, 'key-rack': crewBoard, lodger: sailor, coffin: cargo, bier: landing, 'fuse-box': switchboard },
+  panels: { 'key-rack': { title: 'O quadro da tripulação', text: 'Só daqui se vê quem dormiu no serviço. Conte o número da cabine para quem está lá em cima.', leave: 'Sair do quadro' } },
   clues,
 }

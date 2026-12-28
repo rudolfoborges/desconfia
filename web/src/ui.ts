@@ -38,7 +38,7 @@ function controls() {
   return list
 }
 
-const soupText = { '': '', fina: 'voz fina', cabeca: 'cabeção', soluco: 'com soluço' }
+const soupText = { '': '', thin: 'voz fina', head: 'cabeção', hiccup: 'com soluço' }
 
 type MicStatus = 'off' | 'on' | 'asking' | 'blocked'
 
@@ -80,7 +80,7 @@ const holes = `<svg viewBox="0 0 200 100" preserveAspectRatio="none" aria-hidden
 </svg>`
 
 /** The panels that show the answer: whoever watches one of them may not carry it out. */
-const answers = new Set(['medalhao', 'grimorio', 'telefone', 'gramofone', 'prompter'])
+const answers = new Set(['locket', 'grimoire', 'telephone', 'gramophone', 'prompter'])
 const arrow = 'M12 1l9 11h-5.5v11h-7V12H3z'
 
 /** The keys of the fuse box: color and shape, to be described out loud. */
@@ -261,7 +261,7 @@ export class Ui {
   private meeting: MeetingBar
   stick = el('div', 'stick')
   knob = el('div', 'knob')
-  panelKind: '' | 'read' | 'cofre' | 'relogio' | 'disjuntor' | 'arca' | 'caderno' | 'carta' | 'fim' | 'papel' | 'sino' | 'contagem' | 'mapa' | 'lugares' | 'gramofone' | 'piano' | Toy = ''
+  panelKind: '' | 'read' | 'safe' | 'clock' | 'fuse-box' | 'chest' | 'notebook' | 'letter' | 'end' | 'paper' | 'bell' | 'countdown' | 'map' | 'seating' | 'gramophone' | 'piano' | Toy = ''
 
   constructor(root: HTMLElement, private actions: UiActions, private audio: { readonly muted: boolean; readonly noMusic: boolean }) {
     this.book = new NotebookPanel({ ...this.caseActions, close: () => this.closePanel() })
@@ -437,7 +437,7 @@ export class Ui {
 
   home(code: string) {
     document.body.dataset.screen = 'home'
-    const saved = localStorage.getItem('desconfia:nome') ?? ''
+    const saved = localStorage.getItem('desconfia:name') ?? ''
     const name = el('input')
     name.maxLength = 14
     name.value = saved
@@ -453,7 +453,7 @@ export class Ui {
         name.focus()
         return ''
       }
-      localStorage.setItem('desconfia:nome', value)
+      localStorage.setItem('desconfia:name', value)
       return value
     }
     const form = el('form', 'start', field)
@@ -506,7 +506,7 @@ export class Ui {
   /** The paper invitation in the middle of the hall, with the killer peeking over it. */
   private invitation(...content: HTMLElement[]) {
     const peeker = el('img', 'peeker')
-    peeker.src = '/img/espia.webp'
+    peeker.src = '/img/peek.webp'
     peeker.alt = ''
     peeker.draggable = false
     this.screen.replaceChildren(el('div', 'home', el('div', 'sheet', el('div', 'invitation', ...content), peeker, this.bubble)))
@@ -592,7 +592,7 @@ export class Ui {
     trait.setAttribute('aria-live', 'polite')
     const buttons = new Map(characters.map((c) => {
       const face = el('img')
-      face.src = image(`rosto-${c.id}`).src
+      face.src = image(`face-${c.id}`).src
       face.alt = c.label
       face.draggable = false
       const b = button('', 'face', () => {
@@ -609,7 +609,7 @@ export class Ui {
     cast.setAttribute('aria-label', 'Escolha o seu personagem')
     const cards = new Map(Object.entries(venues).map(([id, { name }]) => {
       const img = el('img')
-      img.src = image(`capa-${id}`).src
+      img.src = image(`cover-${id}`).src
       img.alt = ''
       img.draggable = false
       const b = button('', 'venue', () => this.touchVenue(id))
@@ -728,7 +728,7 @@ export class Ui {
     }
     this.slats.classList.toggle('on', s.closet)
     this.hud.classList.toggle('hiding', s.hidden)
-    this.map.update(s.players.filter((p) => !gone(p)), s.you, s.hunter, s.isOpen, this.panelKind === 'mapa')
+    this.map.update(s.players.filter((p) => !gone(p)), s.you, s.hunter, s.isOpen, this.panelKind === 'map')
     const key = s.players.map((p) => `${p.id}${p.on}${p.talking}${p.place}${!!p.closet}${p.soup}${p.bell}${p.name}${p.score}${p.crown}${p.sheet}${p.ill}${p.gown}`).join()
     if (key !== this.matesKey) {
       this.matesKey = key
@@ -762,16 +762,16 @@ export class Ui {
     this.caseChip.className = `chip crime ${voting ? 'call' : loose ? 'loose' : ''}`
     this.caseChip.setAttribute('aria-label', voting ? 'Responder no caderno' : 'Abrir o caderno de pistas')
     this.caseChip.replaceChildren(voting ? 'Responder' : 'Caderno', el('small', '', `${clues.filter((c) => c.owner).length}/${clues.length}`), isTouch ? '' : el('kbd', '', 'C'))
-    if (this.panelKind === 'caderno') this.book.update(view)
+    if (this.panelKind === 'notebook') this.book.update(view)
     this.paintGoal()
   }
 
   notebook() {
-    if (this.case) this.openPanel('caderno', this.book.open(this.case))
+    if (this.case) this.openPanel('notebook', this.book.open(this.case))
   }
 
   letter() {
-    if (this.case) this.openPanel('carta', letterCard(this.case, { ...this.caseActions, close: () => this.closePanel() }))
+    if (this.case) this.openPanel('letter', letterCard(this.case, { ...this.caseActions, close: () => this.closePanel() }))
   }
 
   setHouse(house: House, places: Place[]) {
@@ -779,7 +779,7 @@ export class Ui {
   }
 
   atlas() {
-    this.openPanel('mapa', this.map.card(this.closeButton('Fechar')))
+    this.openPanel('map', this.map.card(this.closeButton('Fechar')))
   }
 
   /** How many puzzles there are, which ones are done and what is missing in each one. */
@@ -1124,11 +1124,11 @@ export class Ui {
 
   /** The secret role of this person. */
   role(saboteur: boolean) {
-    this.openPanel('papel', roleCard(saboteur, this.closeButton('Entendi')))
+    this.openPanel('paper', roleCard(saboteur, this.closeButton('Entendi')))
   }
 
   bell() {
-    this.openPanel('sino', bellCard(() => {
+    this.openPanel('bell', bellCard(() => {
       this.closePanel()
       this.actions.gather()
     }, this.closeButton('Deixar quieto')))
@@ -1142,7 +1142,7 @@ export class Ui {
 
   tally(t: Tally, name: (id: number) => string, you: number) {
     const card = tallyCard(t, name, you, this.closeButton('Voltar ao jogo'))
-    this.openPanel('contagem', card)
+    this.openPanel('countdown', card)
     setTimeout(() => card.isConnected && this.closePanel(), 12000) // the killer does not wait for anybody to read
   }
 
@@ -1179,12 +1179,12 @@ export class Ui {
     const keys = el('div', 'keys', ...'1234567890'.split('').map((d) => button(d, '', () => type(d))))
     const erase = button('Apagar', 'wide', () => type('<'))
     keys.append(erase)
-    const card = el('div', 'card safe', this.crib('Cofre da biblioteca', 'Quatro números, na ordem do poema do quadro.', ['quadro', 'livro'], this.closeButton('Sair do cofre')), el('div', 'pad', slots, keys))
+    const card = el('div', 'card safe', this.crib('Cofre da biblioteca', 'Quatro números, na ordem do poema do quadro.', ['picture', 'book'], this.closeButton('Sair do cofre')), el('div', 'pad', slots, keys))
     card.addEventListener('keydown', (e) => {
       if (/^\d$/.test(e.key)) type(e.key)
       if (e.key === 'Backspace') type('<')
     })
-    this.openPanel('cofre', card, (code) => {
+    this.openPanel('safe', card, (code) => {
       typed = code.slice(0, 4)
       paint()
     })
@@ -1206,7 +1206,7 @@ export class Ui {
       return b
     }))
     this.wiresCard = { dots, status, ask, keys }
-    this.openPanel('disjuntor', el('div', 'card wires', el('div', 'wires-text', el('h2', '', 'Quadro de luz'), dots, status, this.closeButton('Largar o quadro')), el('div', 'wires-side', ask, keys)))
+    this.openPanel('fuse-box', el('div', 'card wires', el('div', 'wires-text', el('h2', '', 'Quadro de luz'), dots, status, this.closeButton('Largar o quadro')), el('div', 'wires-side', ask, keys)))
     if (this.lastWires) this.updateWires(this.lastWires)
   }
 
@@ -1237,7 +1237,7 @@ export class Ui {
     slots.setAttribute('aria-live', 'polite')
     const drawing = (i: number) => {
       const img = el('img')
-      img.src = image(`simbolo-${i}`).src
+      img.src = image(`symbol-${i}`).src
       img.alt = symbolNames[i]
       img.draggable = false
       return img
@@ -1264,10 +1264,10 @@ export class Ui {
       return b
     }))
     const card = el('div', 'card chest',
-      this.crib('A arca do sótão', `${size} desenhos, na ordem dos rabiscos das paredes.`, ['marca'],
+      this.crib('A arca do sótão', `${size} desenhos, na ordem dos rabiscos das paredes.`, ['mark'],
         el('div', 'turns', button('Apagar', '', clear), this.closeButton('Sair da arca'))), el('div', 'pad', slots, keys))
     this.chestSlots = { clear, card }
-    this.openPanel('arca', card, (code) => {
+    this.openPanel('chest', card, (code) => {
       typed = code.slice(0, size)
       paint()
     })
@@ -1283,12 +1283,12 @@ export class Ui {
   seats(names: string[]) {
     if (this.seating.length !== names.length) this.seating = names.map((_, i) => i)
     this.seatsPanel = seatsCard(names, this.seating, {
-      side: (heading, text) => this.crib(heading, text, ['carta'], this.closeButton('Sair da mesa')),
+      side: (heading, text) => this.crib(heading, text, ['letter'], this.closeButton('Sair da mesa')),
       tap: this.actions.tap,
       serve: this.actions.seats,
       draft: this.draft,
     })
-    this.openPanel('lugares', this.seatsPanel.card, this.seatsPanel.mirror)
+    this.openPanel('seating', this.seatsPanel.card, this.seatsPanel.mirror)
     this.draft(`${this.seating.join('')},-1`) // the table opens as the person left it
   }
 
@@ -1299,7 +1299,7 @@ export class Ui {
 
   disc() {
     this.discPanel = discCard(this.closeButton('Largar a manivela'), this.actions.beast, this.audio.muted)
-    this.openPanel('gramofone', this.discPanel.card)
+    this.openPanel('gramophone', this.discPanel.card)
   }
 
   /** The song that only this person hears. */
@@ -1357,7 +1357,7 @@ export class Ui {
     status.setAttribute('aria-live', 'polite')
     this.clockFace = { hour, minute, status }
     const turn = (label: string, minutes: number) => button(label, '', () => this.actions.turn(minutes))
-    this.openPanel('relogio', el('div', 'card dial', this.crib('O relógio parado', 'Ponham a hora em que ele parou.', ['carta'], this.closeButton('Sair do relógio')), svg, el('div', 'dial-side',
+    this.openPanel('clock', el('div', 'card dial', this.crib('O relógio parado', 'Ponham a hora em que ele parou.', ['letter'], this.closeButton('Sair do relógio')), svg, el('div', 'dial-side',
       status,
       el('div', 'turns', turn('− 1 hora', -60), turn('+ 1 hora', 60), turn('− 5 min', -5), turn('+ 5 min', 5)),
       button('É esta hora', 'primary', () => this.actions.ring()))))
@@ -1398,7 +1398,7 @@ export class Ui {
         done()
       },
     })
-    this.openPanel('fim', el('div', `card end ${e.won ? 'won' : 'lost'}`,
+    this.openPanel('end', el('div', `card end ${e.won ? 'won' : 'lost'}`,
       el('div', 'end-text',
         el('h2', '', title),
         el('p', 'small', plot),

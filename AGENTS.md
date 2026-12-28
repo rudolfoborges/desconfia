@@ -5,8 +5,9 @@ Escape room 3D no navegador para 2 a 6 pessoas. O [PRD](docs/PRD.md) é a fonte 
 ## Idioma
 
 - **Em português do Brasil:** tudo o que a pessoa lê ou ouve no jogo, os documentos e as mensagens de commit.
-- **Em inglês, tudo o que for novo no projeto:** código, comentários, testes, ids, mensagens de log, nomes de arquivos e assets (imagens, sons, modelos) e os nomes que damos em ferramentas de fora, como os projetos do Sentry.
-- **O que já está em português fica como está.** Os ids antigos vão nas salas guardadas no banco, e trocar um deles estraga partida em andamento. Prefixo de que o código depende, como `dica-` e `lugar-`, continua, e só o resto do nome vem em inglês: `dica-cabin-locked`.
+- **Em inglês, todo o resto:** código, comentários, testes, ids, mensagens de log, nomes de arquivos e assets (imagens, sons, modelos) e os nomes que damos em ferramentas de fora, como os projetos do Sentry.
+- **Comentário só quando explica um porquê** que o código não mostra. O que repete o código sai.
+- **O servidor ainda tem nomes antigos em português**, e eles ficam até a rodada dele: os ids vão nas salas guardadas no banco, e trocar um deles estraga partida em andamento. O navegador nunca os vê. `web/src/wire.ts` troca cada id na chegada e na saída, pela lista de `wire-words.json`. Id novo nasce em inglês nos dois lados e fica fora da lista. Campo novo de mensagem que leva id entra em `fields`, no `wire.ts`.
 
 ## Como escolher
 
@@ -16,14 +17,14 @@ Entre mais bonito, mais difícil e mais engraçado, vence o mais engraçado.
 
 - **O servidor guarda os segredos.** Código do cofre, hora certa, texto dos livros, pistas, papéis e tokens só saem do servidor para quem tem direito de ver. `TestSecretsStayOnTheServer` cobre isso; amplie o teste a cada segredo novo.
 - **A planta da casa vem do servidor.** O navegador desenha o que recebe. Depois de mover parede ou móvel, rode os testes: em cada cenário, eles conferem se tudo é alcançável, se a ronda do assassino está livre e se há esconderijo para todos.
-- **O que é de um cenário fica nos arquivos dele.** No servidor (`server/internal/game`), `mansion_house.go` tem planta, escadas, portas, esconderijos e rotas, e `mansion.go` junta a casa aos enredos dela. No navegador, `web/src/mansion.ts` tem papel de parede, enfeites, luzes, a vista de dentro de cada esconderijo e o aviso de cada rota. Um cenário novo entra em `Scenarios` (`scenario.go`), em `sceneries` (`scenarios.ts`) e em `venues` (`venues.ts`), com o mesmo id, e precisa da foto `capa-<id>.webp`.
+- **O que é de um cenário fica nos arquivos dele.** No servidor (`server/internal/game`), `mansion_house.go` tem planta, escadas, portas, esconderijos e rotas, e `mansion.go` junta a casa aos enredos dela. No navegador, `web/src/mansion.ts` tem papel de parede, enfeites, luzes, a vista de dentro de cada esconderijo e o aviso de cada rota. Um cenário novo entra em `Scenarios` (`scenario.go`), em `sceneries` (`scenarios.ts`) e em `venues` (`venues.ts`), com o mesmo id, e precisa da foto `cover-<id>.webp`.
 - **A sala nasce sem cenário** (`venue.go`). Quem criou a sala escolhe no saguão, e a planta só chega na mensagem `start`. Antes disso, `g.house` está vazia: regra que roda fora da partida não pode contar com ela.
 - **Cada pessoa sai do ranking na sua hora.** Para o servidor, a partida segue em `Over` até todos voltarem; para quem já voltou, é saguão (`phaseOf`, e o começo de `onState`, no `main.ts`).
 - **Só uma casa na memória.** Ao trocar de lugar, `clearStage()`, no `main.ts`, desmonta a antiga. O que um cenário põe direto em `scene`, ou guarda em variável do módulo, precisa sair ali: em `HouseView.strike()` ou no `strike` do cenário. Para conferir, troque de cenário dez vezes e veja se `renderer.info.memory` volta ao mesmo número no saguão.
 - **O que é de um enredo fica nos arquivos dele.** Enredo é a história que se joga em uma casa: os enigmas, os objetos deles, o crime e as falas. No servidor são dois arquivos, como `mansion_dinner.go` (enigmas, objetos e crime) e `mansion_dinner_mystery.go` (sorteio e textos); no navegador, um, como `mansion-dinner.ts` (`props` são os objetos, `clues` são as pistas). Um enredo novo entra em `Plots` do cenário e em `plots` da mansão com o mesmo id. A regra de cada tipo de enigma fica à parte (`seats.go`, `band.go`), para outro enredo poder usar. Enredo que sai do ar passa de `Plots` para `retired`, no servidor, e continua em `plots`, no navegador: há salas guardadas com ele. O servidor escolhe o que o grupo jogou menos, pela conta que cada aparelho manda em `plays`.
 - **Enredo que precisa do lugar de um móvel** lista a caixa dele em `cleared` (`plot.go`), como a ilha faz com a piscina. A caixa ganha um id na planta e conta como porta aberta: o servidor, o navegador e o mapa deixam de ver o móvel só nesse enredo.
 - **A onda só existe em cenário com `sails`** (`wave.go`; no navegador, `wave.ts` empurra e inclina a vista). Fora dele, nada pode mudar, nem o sorteio: um número a mais tirado de `g.rng` já muda a partida dos outros cenários.
-- **A doença só existe em cenário com `catches`** (`outbreak.go`; no navegador, `catching`, com `outbreak.ts` para quem está doente e `germ.ts` para o germe). Vale a mesma regra da onda: fora dele, nem o sorteio muda. Doença nova precisa do efeito em quem joga, no boneco (`guest.ts`), no assassino e da fala `dica-ill-<id>`.
+- **A doença só existe em cenário com `catches`** (`outbreak.go`; no navegador, `catching`, com `outbreak.ts` para quem está doente e `germ.ts` para o germe). Vale a mesma regra da onda: fora dele, nem o sorteio muda. Doença nova precisa do efeito em quem joga, no boneco (`guest.ts`), no assassino e da fala `hint-ill-<id>`.
 - **Toda posição leva o andar** (`f`: −1 porão, 0 térreo, 1 andar de cima, 2 sótão). A escada é uma rampa, e na metade dela a pessoa troca de andar. As regras de parede, escada e visão existem dos dois lados, em `house.go` e `web/src/plan.ts`: mexeu em uma, mexa na outra.
 - **Computador, celular e tablet são iguais.** Toda ação nova precisa funcionar com teclado e mouse e com toque, na tela deitada de um celular.
 - **O dedo erra o alvo e chega atrasado.** O botão de ação responde em uma área maior do que o desenho (`.act::after`), e `Offer` (`offer.ts`) guarda por 300 ms o objeto que acabou de sair do alcance. Botão novo que se aperta andando precisa dos dois cuidados. Ação de segurar entra em `firm`, no `main.ts`, e em `buttonUp()`, no servidor; se o servidor puder encerrá-la antes, `loosen()` precisa saber.
@@ -61,7 +62,7 @@ O servidor segue Clean Architecture, a pedido do RB: cada camada só conhece a d
 - **Livro e carta vêm até a mão** de quem lê (`take()`, em `house.ts`). O que fica preso na parede leva `userData.fixed`.
 - **Erro que o código segura** (`catch`) e que alguém precisa consertar passa por `report()`, em `report.ts`, que leva ao Sentry. O que vai junto está em `describe()`, no `main.ts`: nunca nome, papel ou segredo da partida.
 - **Um nome de arquivo, um conteúdo só.** O navegador guarda por um ano tudo o que está em `/assets`. Quem mexer no arquivo depois do build precisa mudar o nome também, como o `-s1` que o `tools/source-maps.mjs` pede.
-- **Ferramenta de quem programa**, como o contador de FPS (`meter.ts`), fica atrás de `import.meta.env.MODE !== 'publicado'`, com o estilo dentro do próprio arquivo. Assim, a página publicada é montada sem ela.
+- **Ferramenta de quem programa**, como o contador de FPS (`meter.ts`), fica atrás de `import.meta.env.MODE !== 'published'`, com o estilo dentro do próprio arquivo. Assim, a página publicada é montada sem ela.
 - **Luz custa caro no celular.** Só 3 luzes de verdade existem, e elas andam para os lustres mais próximos. Lustre novo entra com `lamp()`.
 - **Sombra e reflexo só existem em cenário com `gloomy`** (`gloom.ts`). Os efeitos têm níveis, e o jogo desce um quando os quadros caem: efeito novo de luz precisa do seu nível. Só malha gera sombra: ligar `castShadow` em um `PointLight` desenha a casa mais seis vezes. Nesses cenários cada malha é desenhada várias vezes por quadro, por isso `bake()` junta também todas as cores lisas de `paint()` em uma malha só (`coat`, em `models.ts`): peça que muda de cor precisa de um material próprio, criado com `new`.
 - **iPhone pelo ícone:** `manifest.json` abre o jogo sem a barra. Quando a pessoa abre em pé e vira, o iPhone desconta da altura uma barra que não existe mais, e só `lvh` vem certo. Por isso, a tela toda usa `100lvh` nesse modo, e a cena 3D se mede pelo tamanho do `canvas`, não por `innerHeight`.
@@ -84,29 +85,29 @@ As chaves (`OPENAI_APIKEY`, `ELEVENLABS_APIKEY` e a `SENTRY_AUTH_TOKEN`, dos map
 node --env-file="$HOME/.claude.env" tools/assets.mjs
 ```
 
-O script gera só o que falta em `web/public` e `modelos`. Para refazer um asset, apague o arquivo dele. Cada geração gasta crédito do RB: ajuste o texto do pedido antes de repetir.
+O script gera só o que falta em `web/public` e `models`. Para refazer um asset, apague o arquivo dele. Cada geração gasta crédito do RB: ajuste o texto do pedido antes de repetir.
 
-A imagem que aparece quando alguém manda o link (`web/public/img/convite.jpg`) é uma foto de `arte/convite.html`, e as marcações ficam em `web/index.html`. O WhatsApp guarda a imagem pelo endereço: ao trocar a arte, troque também o nome do arquivo. O favicon sai de `arte/favicon.svg`, e o ícone do iPhone, de `arte/grupo.svg`.
+A imagem que aparece quando alguém manda o link (`web/public/img/invitation.jpg`) é uma foto de `art/invitation.html`, e as marcações ficam em `web/index.html`. O WhatsApp guarda a imagem pelo endereço: ao trocar a arte, troque também o nome do arquivo. O favicon sai de `art/favicon.svg`, e o ícone do iPhone, de `art/group.svg`.
 
 ### Modelos 3D
 
 - **Versão:** todo modelo sai no Smart Mesh P2. Outra versão, só se o RB pedir.
 - **Personagem leva esqueleto** de bípede, para ser animado depois.
 - **Referência primeiro:** `tools/assets.mjs` cria a imagem a partir da capa. Para o esqueleto sair certo, o personagem fica de frente, de corpo inteiro, com os braços abertos em A, as mãos vazias e um vão entre as pernas.
-- **Pasta:** `modelos/<nome>/` guarda a referência, o GLB original e `notas.md`, com ossos, créditos gastos e IDs das tarefas.
+- **Pasta:** `models/<nome>/` guarda a referência, o GLB original e `notes.md`, com ossos, créditos gastos e IDs das tarefas.
 - **No jogo:** copie o GLB para `web/public/models` e carregue com `Rig` (`web/src/rig.ts`). As rotações usam os eixos do personagem, então a mesma animação serve para qualquer modelo do Tripo.
-- **Confira os braços antes de animar:** no P2 do assassino, o Tripo pôs ombros e cotovelos fora das mangas e trocou os ossos da mão esquerda. A correção foi feita no GLB, e está em `modelos/assassino/notas.md`.
+- **Confira os braços antes de animar:** no P2 do assassino, o Tripo pôs ombros e cotovelos fora das mangas e trocou os ossos da mão esquerda. A correção foi feita no GLB, e está em `models/killer/notes.md`.
 - **Ajuste no Blender:** corrija malha, ossos e pesos por lá antes de gastar crédito refazendo. Para o RB acompanhar, use o MCP do Blender na janela aberta, numa coleção separada da cena dele. Sem abrir janela: `/Applications/Blender.app/Contents/MacOS/Blender --background --factory-startup --python script.py -- entrada.glb saida.glb`.
 - **Personagem de quem joga:** o id fica em `server/internal/game/characters.go` e em `web/src/characters.ts`, o modelo em `web/public/models/<id>.glb` e o rosto da sala de espera em `faces`, no `tools/assets.mjs`. O corpo mole é o `Guest` (`web/src/guest.ts`), igual para todos. Sem o modelo, entra o boneco de blocos.
 - **Custo:** um personagem gasta cerca de 130 créditos do Tripo. Confira o modelo antes de pagar pelo esqueleto e pergunte ao RB antes de refazer.
 
 ### Falas
 
-Falas de personagem ficam em `web/src/lines.json`, que alimenta a legenda e a voz. O campo `by` diz quem fala; sem ele, é o assassino. Voz nova entra em `voices`, no `tools/assets.mjs`, e quem não é gente passa por um filtro em `filters`. As dicas do mordomo começam com `dica-`: no navegador, use `hint()`; no servidor, `g.note()`.
+Falas de personagem ficam em `web/src/lines.json`, que alimenta a legenda e a voz. O campo `by` diz quem fala; sem ele, é o assassino. Voz nova entra em `voices`, no `tools/assets.mjs`, e quem não é gente passa por um filtro em `filters`. As dicas do mordomo começam com `hint-`: no navegador, use `hint()`; no servidor, `g.note()`. `TestEveryLineHasText` confere se toda dica que o servidor manda tem fala.
 
-As falas `lugar-*` dizem o cômodo de cada esconderijo e tocam em sequência no apagão (`narrateAll`, em `audio.ts`). O nome vem de `rooms`, em `mansion.ts`: cômodo novo com esconderijo precisa dos dois. `tools/assets.mjs` corta o silêncio delas (`trim`), para a lista caber nos 10 segundos.
+As falas `place-*` dizem o cômodo de cada esconderijo e tocam em sequência no apagão (`narrateAll`, em `audio.ts`). O nome vem de `rooms`, em `mansion.ts`: cômodo novo com esconderijo precisa dos dois. `tools/assets.mjs` corta o silêncio delas (`trim`), para a lista caber nos 10 segundos.
 
-A tela de carregamento não espera as falas `dica-*`, `fantasma-*`, `papagaio-*` e `pilot-*` (`late`, em `assets.ts`): elas são a maior parte dos sons e chegam por trás. Fala do mordomo que precisa tocar na hora, como a do apagão, entra na exceção de `late`.
+A tela de carregamento não espera as falas `hint-*`, `ghost-*`, `parrot-*` e `pilot-*` (`late`, em `assets.ts`): elas são a maior parte dos sons e chegam por trás. Fala do mordomo que precisa tocar na hora, como a do apagão, entra na exceção de `late`.
 
 ## Git
 

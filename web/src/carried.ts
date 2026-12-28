@@ -15,7 +15,7 @@ const cone = (r: number, h: number, sides = 6) => new THREE.ConeGeometry(r, h, s
 
 /** The ingredients, some 40 cm big and with the base at zero, by their id. */
 const drawings: Record<string, (g: THREE.Group) => void> = {
-  dentadura(g) {
+  dentures(g) {
     const gum = () => paint(0xd9576b, 0.25)
     for (const [y, tilt] of [[0.05, 0], [0.19, -0.5]]) {
       const jaw = new THREE.Group()
@@ -29,7 +29,7 @@ const drawings: Record<string, (g: THREE.Group) => void> = {
       g.add(jaw)
     }
   },
-  abacaxi(g) {
+  pineapple(g) {
     const body = part(ball(0.15), paint(0xd98a1f, 0.25), [0, 0.17, 0])
     body.scale.y = 1.2
     g.add(body)
@@ -40,7 +40,7 @@ const drawings: Record<string, (g: THREE.Group) => void> = {
     }
     for (let i = 0; i < 7; i++) g.add(part(cone(0.035, 0.2, 4), paint(0x4f8f3a, 0.2), [Math.cos(i * 0.9) * 0.05, 0.4 + (i % 2) * 0.03, Math.sin(i * 0.9) * 0.05], [Math.sin(i * 0.9) * 0.5, 0, -Math.cos(i * 0.9) * 0.5]))
   },
-  pato(g) {
+  duck(g) {
     const yellow = () => paint(0xf2c230, 0.25)
     const body = part(ball(0.16), yellow(), [0, 0.13, 0])
     body.scale.set(0.9, 0.8, 1.2)
@@ -48,14 +48,14 @@ const drawings: Record<string, (g: THREE.Group) => void> = {
     g.add(part(box(0.1, 0.025, 0.1), paint(0xe0702c, 0.25), [0, 0.29, 0.22]))
     for (const s of [-1, 1]) g.add(part(ball(0.022), dark(), [s * 0.055, 0.35, 0.17]), part(box(0.03, 0.09, 0.16), paint(0xdca51f, 0.2), [s * 0.15, 0.15, -0.02], [0.2, 0, s * 0.2]))
   },
-  meia(g) {
+  sock(g) {
     const red = () => paint(0xb23350, 0.25)
     g.add(part(tube(0.075, 0.07, 0.24, 7), red(), [0, 0.24, -0.06]), part(ball(0.08), red(), [0, 0.09, -0.04]), part(tube(0.07, 0.06, 0.2, 7), red(), [0, 0.075, 0.07], [Math.PI / 2, 0, 0]), part(ball(0.065), bone(), [0, 0.07, 0.17]))
     for (const y of [0.2, 0.29]) g.add(part(tube(0.078, 0.076, 0.03, 7), bone(), [0, y, -0.06]))
     g.add(part(tube(0.085, 0.085, 0.04, 7), bone(), [0, 0.36, -0.06]))
     g.add(part(ball(0.034), paint(0xe0a88a, 0.25), [0.02, 0.09, 0.235]), part(box(0.05, 0.05, 0.02), paint(0x2c5a49, 0.2), [0.05, 0.13, 0.02], [0.5, 0.4, 0.3]))
   },
-  bigode(g) {
+  mustache(g) {
     const hair = () => paint(0xe9e0cc, 0.3)
     for (const s of [-1, 1]) {
       let [x, y] = [s * 0.03, 0.13]
@@ -67,7 +67,7 @@ const drawings: Record<string, (g: THREE.Group) => void> = {
     }
     g.add(part(box(0.2, 0.05, 0.1), paint(color.wood), [0, 0.025, 0]), part(tube(0.012, 0.012, 0.09, 5), paint(color.wood), [0, 0.07, -0.02]))
   },
-  coroa(g) {
+  crown(g) {
     g.add(part(new THREE.CylinderGeometry(0.17, 0.15, 0.12, 10, 1, true), both(color.mustard), [0, 0.08, 0]), part(tube(0.165, 0.165, 0.035, 10), gold(), [0, 0.02, 0]), part(ball(0.13), paint(0x7a2038, 0.15), [0, 0.11, 0]))
     for (let i = 0; i < 5; i++) {
       const a = (i / 5) * Math.PI * 2
@@ -75,7 +75,7 @@ const drawings: Record<string, (g: THREE.Group) => void> = {
       g.add(part(cone(0.055, 0.14, 4), gold(), [x, 0.2, z]), part(ball(0.026, 0), paint([0x58b7a4, 0xb23350][i % 2], 0.5), [x, 0.285, z]))
     }
   },
-  caveira(g) {
+  skull(g) {
     const head = part(ball(0.15), bone(), [0, 0.22, 0])
     head.scale.set(1, 0.95, 1.1)
     g.add(head, part(box(0.16, 0.09, 0.14), bone(), [0, 0.07, 0.05]))
@@ -84,7 +84,7 @@ const drawings: Record<string, (g: THREE.Group) => void> = {
     for (const x of [-0.05, -0.017, 0.017, 0.05]) g.add(part(box(0.006, 0.05, 0.01), dark(), [x, 0.07, 0.123]))
     g.add(part(tube(0.163, 0.163, 0.03, 10), paint(0x58b7a4, 0.25), [0, 0.29, 0], [0.15, 0, 0.1]))
   },
-  'guarda-chuva'(g) {
+  umbrella(g) {
     const top = new THREE.Group()
     top.add(part(new THREE.ConeGeometry(0.27, 0.15, 8, 1, true), both(0x2c7a68), [0, 0.36, 0]), part(tube(0.012, 0.012, 0.46, 5), paint(color.wood), [0, 0.22, 0]), part(new THREE.TorusGeometry(0.04, 0.013, 5, 7, Math.PI), paint(color.wood), [0.04, 0, 0], [0, 0, Math.PI]), part(cone(0.012, 0.06, 5), gold(), [0, 0.46, 0]))
     for (let i = 0; i < 8; i += 2) top.add(part(box(0.09, 0.008, 0.05), bone(), [Math.cos(i * 0.785 + 0.39) * 0.17, 0.352, Math.sin(i * 0.785 + 0.39) * 0.17], [0, -i * 0.785 - 0.39, -0.5]))
@@ -100,12 +100,12 @@ const soft = (g: THREE.Group, x: number, y: number, z: number, sx: number, sy: n
   g.add(m)
 }
 Object.assign(drawings, {
-  papelada(g) {
+  paperwork(g) {
     g.add(part(box(0.3, 0.4, 0.014), bone(), [0, 0.24, 0], [-0.2, 0, 0.04]), part(box(0.3, 0.4, 0.012), paint(0xd8cbb0, 0.2), [0.02, 0.23, -0.02], [-0.2, 0, -0.06]))
     for (let i = 0; i < 5; i++) g.add(part(box(0.2 - (i % 2) * 0.05, 0.014, 0.01), dark(), [-0.02, 0.36 - i * 0.045, 0.028 + i * 0.009], [-0.2, 0, 0.04]))
     g.add(part(tube(0.045, 0.045, 0.012, 8), paint(0xb23350, 0.4), [0.07, 0.12, 0.05], [Math.PI / 2 - 0.2, 0, 0]))
   },
-  queijo(g) {
+  'cheese-wedge'(g) {
     const wheel = part(new THREE.CylinderGeometry(0.21, 0.21, 0.16, 12, 1, false, 0, 4.9), paint(0xf0c43c, 0.25), [0, 0.09, 0])
     g.add(wheel, part(box(0.2, 0.155, 0.012), paint(0xffdf73, 0.25), [0.1, 0.09, 0.005]), part(box(0.012, 0.155, 0.2), paint(0xffdf73, 0.25), [-0.02, 0.09, 0.1], [0, 0.2, 0]))
     for (const [x, y, z] of [[0.08, 0.17, -0.09], [-0.1, 0.17, 0.02], [-0.05, 0.17, -0.12], [0.1, 0.1, 0.012]]) g.add(part(ball(0.03), paint(0xc4921c, 0.15), [x, y, z]))
@@ -115,30 +115,30 @@ Object.assign(drawings, {
     for (let i = 0; i < 6; i++) g.add(part(box(0.065, 0.045, 0.02), paint(0x5f3120, 0.3), [-0.085 + (i % 3) * 0.075, 0.24 + Math.floor(i / 3) * 0.06, 0.015], [-0.15, 0, 0.08]))
     g.add(part(ball(0.04), dark(), [0.12, 0.37, 0]))
   },
-  luva(g) {
+  glove(g) {
     const wool = () => paint(0x3f7fb0, 0.25)
     soft(g, 0, 0.2, 0, 0.12, 0.15, 0.06, 0x3f7fb0)
     g.add(part(tube(0.045, 0.045, 0.13, 6), wool(), [0.13, 0.18, 0], [0, 0, -0.8]), part(ball(0.046), wool(), [0.18, 0.225, 0]), part(tube(0.1, 0.1, 0.09, 8), bone(), [0, 0.05, 0]))
     for (const s of [-1, 1]) g.add(part(box(0.09, 0.018, 0.02), bone(), [0, 0.22, 0.058], [0, 0, s * 0.8]))
   },
-  cenoura(g) {
+  carrot(g) {
     g.add(part(cone(0.075, 0.36, 8), paint(0xe8792c, 0.25), [0, 0.2, 0], [Math.PI, 0, 0.15]))
     for (let i = 0; i < 5; i++) g.add(part(cone(0.022, 0.16, 4), paint(0x4f8f3a, 0.2), [Math.cos(i * 1.26) * 0.03 - 0.03, 0.44, Math.sin(i * 1.26) * 0.03], [Math.sin(i * 1.26) * 0.4, 0, -Math.cos(i * 1.26) * 0.4]))
     soft(g, 0.02, 0.05, 0, 0.13, 0.07, 0.12, 0xf4f7ff)
   },
-  peixe(g) {
+  fish(g) {
     soft(g, 0, 0.16, 0, 0.2, 0.09, 0.05, 0x7fa6c4)
     g.add(part(cone(0.09, 0.12, 4), paint(0x5f86a6, 0.2), [-0.23, 0.16, 0], [0, 0, -Math.PI / 2]), part(box(0.1, 0.05, 0.012), paint(0x5f86a6, 0.2), [0, 0.25, 0], [0, 0, 0.2]))
     for (const s of [-1, 1]) g.add(part(ball(0.03), bone(), [0.12, 0.185, s * 0.04]), part(ball(0.014), dark(), [0.128, 0.185, s * 0.066]))
     g.add(part(box(0.3, 0.03, 0.16), paint(color.wood), [0, 0.015, 0]), part(tube(0.012, 0.012, 0.08, 5), paint(color.wood), [0, 0.06, 0]))
   },
-  esqui(g) {
+  ski(g) {
     for (const s of [-1, 1]) {
       g.add(part(box(0.06, 0.5, 0.02), paint(0xb23350, 0.25), [s * 0.05, 0.28, 0], [0, 0, s * 0.18]), part(box(0.06, 0.09, 0.02), paint(0xb23350, 0.25), [s * 0.1, 0.55, 0.025], [0.6, 0, s * 0.18]))
       g.add(part(box(0.065, 0.03, 0.03), gold(), [s * 0.045, 0.26, 0], [0, 0, s * 0.18]))
     }
   },
-  pantufa(g) {
+  'house-slipper'(g) {
     soft(g, 0, 0.09, 0.03, 0.1, 0.08, 0.19, 0xe79ab0)
     g.add(part(tube(0.075, 0.085, 0.05, 8), bone(), [0, 0.15, -0.06]))
     for (const s of [-1, 1]) {
@@ -147,7 +147,7 @@ Object.assign(drawings, {
     }
     g.add(part(ball(0.02), paint(0xb23350, 0.4), [0, 0.1, 0.22]))
   },
-  'gelo-seco'(g) {
+  'dry-ice'(g) {
     for (const [x, y, z, r] of [[-0.07, 0.08, 0, 0.3], [0.09, 0.08, 0.03, -0.2], [0.01, 0.21, 0, 0.6]]) g.add(part(box(0.15, 0.15, 0.15), paint(0xbfe6f5, 0.35), [x, y, z], [0.1, r, 0.05]))
     for (let i = 0; i < 4; i++) soft(g, Math.cos(i * 1.6) * 0.16, 0.04, Math.sin(i * 1.6) * 0.14, 0.09, 0.04, 0.08, 0xf4f7ff)
   },
@@ -229,22 +229,22 @@ export function itemModel(id: string) {
 }
 
 /** What goes on the tray, in pieces that swing each on its own. */
-export type Serving = 'tacas' | 'jantar' | 'bolo'
+export type Serving = 'goblets' | 'dinner' | 'cake'
 
 const servings: Record<Serving, () => { g: THREE.Group; at: [number, number, number] }[]> = {
-  tacas: () => Array.from({ length: 5 }, (_, i) => {
+  goblets: () => Array.from({ length: 5 }, (_, i) => {
     const g = new THREE.Group()
     g.add(part(tube(0.035, 0.04, 0.01, 8), bone(), [0, 0.005, 0]), part(tube(0.008, 0.008, 0.08, 5), bone(), [0, 0.05, 0]), part(tube(0.045, 0.02, 0.09, 8), paint(0x8e2740, 0.35), [0, 0.13, 0]), part(tube(0.047, 0.046, 0.02, 8), bone(), [0, 0.182, 0]))
     return { g, at: [i ? Math.cos(i * 1.257) * 0.15 : 0, 0.025, i ? Math.sin(i * 1.257) * 0.15 : 0] }
   }),
-  jantar: () => {
+  dinner: () => {
     const [lid, cup, bud] = [new THREE.Group(), new THREE.Group(), new THREE.Group()]
     lid.add(part(tube(0.15, 0.15, 0.014, 14), bone(), [0, 0.007, 0]), part(new THREE.SphereGeometry(0.135, 12, 6, 0, Math.PI * 2, 0, Math.PI / 2), paint(0xc9c4d8, 0.25), [0, 0.015, 0]), part(ball(0.024), gold(), [0, 0.165, 0]))
     cup.add(part(tube(0.045, 0.035, 0.09, 8), paint(0x58b7a4, 0.3), [0, 0.045, 0]), part(tube(0.04, 0.04, 0.01, 8), paint(0x4a2417, 0.3), [0, 0.088, 0]))
     bud.add(part(tube(0.022, 0.03, 0.1, 7), paint(0x8fa3e8, 0.3), [0, 0.05, 0]), part(tube(0.006, 0.006, 0.12, 4), paint(0x4f8f3a, 0.3), [0, 0.15, 0], [0, 0, 0.2]), part(ball(0.035), paint(0xe0533d, 0.4), [-0.012, 0.22, 0]))
     return [{ g: lid, at: [-0.05, 0.025, 0] }, { g: cup, at: [0.17, 0.025, 0.08] }, { g: bud, at: [0.17, 0.025, -0.1] }]
   },
-  bolo: () => {
+  cake: () => {
     const tiers = [[0.21, 0.13, 0xf6e7ee], [0.15, 0.12, 0xf2b9c8], [0.095, 0.11, 0xf6e7ee]].map(([r, h, c], i) => {
       const g = new THREE.Group()
       g.add(part(tube(r, r, h, 12), paint(c, 0.25), [0, h / 2, 0]))
@@ -258,7 +258,7 @@ const servings: Record<Serving, () => { g: THREE.Group; at: [number, number, num
 }
 
 /** What the tray of this plot carries. setPlot, in main.ts, changes it. */
-export const menu: { serving: Serving } = { serving: 'tacas' }
+export const menu: { serving: Serving } = { serving: 'goblets' }
 
 /** The tray, with what it carries. `tilt` leans it as it sways, from 0 to 1. */
 export class Tray {
@@ -290,7 +290,7 @@ export class Tray {
     const s = this.shown
     this.root.rotation.z = Math.sin(this.clock) * 0.42 * s
     this.root.rotation.x = Math.sin(this.clock * 0.77 + 1) * 0.3 * s
-    const high = this.serving === 'bolo'
+    const high = this.serving === 'cake'
     this.pieces.forEach((g, i) => {
       const home = g.userData.home as THREE.Vector3
       const reach = high ? 0.3 + home.y * 3 : 1 // the upper layer of the cake slides more

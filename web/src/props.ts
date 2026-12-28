@@ -69,7 +69,7 @@ export function locket(tint = 0x1d5a55) {
       body.add(half)
     }
     body.add(part(new THREE.TorusGeometry(0.03, 0.009, 4, 8), gold(), [0, 0.11, 0]))
-    return { gadget: { update: ({ time, done }) => void (body.rotation.y = done.has('retrato') ? 0 : Math.sin(time * 1.4) * 0.18) } }
+    return { gadget: { update: ({ time, done }) => void (body.rotation.y = done.has('portrait') ? 0 : Math.sin(time * 1.4) * 0.18) } }
   }
 }
 
@@ -117,7 +117,7 @@ export function rubberStamp(g: THREE.Group, o: Thing): Prop {
         hit = Math.max(0, hit - dt)
         // Jumps high and comes back hard; still, it only breathes, to call attention.
         const t = 1 - hit / 0.6
-        stamp.position.y = 0.04 + (hit ? Math.sin(Math.min(1, t * 1.6) * Math.PI) * 0.26 : done.has('cartorio') ? 0 : Math.max(0, Math.sin(time * 2 + o.x)) * 0.02)
+        stamp.position.y = 0.04 + (hit ? Math.sin(Math.min(1, t * 1.6) * Math.PI) * 0.26 : done.has('registry') ? 0 : Math.max(0, Math.sin(time * 2 + o.x)) * 0.02)
       },
     },
   }
@@ -134,7 +134,7 @@ export function registry(sign: string) {
     g.add(part(tube(0.055, 0.065, 0.02, 10), dark(), [0.38, 0.01, 0.04]), part(new THREE.SphereGeometry(0.052, 9, 5, 0, Math.PI * 2, 0, Math.PI / 2), gold(), [0.38, 0.02, 0.04]), part(ball(0.012), gold(), [0.38, 0.08, 0.04]))
     const quill = moving(g, 0.3, 0.02, -0.12)
     quill.add(part(tube(0.035, 0.045, 0.06, 7), ink(), [0, 0.03, 0]), part(box(0.012, 0.28, 0.05), paint(0x8fa3e8, 0.3), [0.03, 0.18, 0], [0, 0, -0.3]))
-    return { gadget: { update: ({ time, done }) => void (quill.rotation.y = done.has('cartorio') ? 0 : Math.sin(time * 1.7) * 0.4) } }
+    return { gadget: { update: ({ time, done }) => void (quill.rotation.y = done.has('registry') ? 0 : Math.sin(time * 1.7) * 0.4) } }
   }
 }
 
@@ -167,7 +167,7 @@ export function photoBook(cover: number) {
 
 /** One of the eight drawings of the dance carpet. It lights up when somebody gets it right. */
 export function danceTile(g: THREE.Group, o: Thing): Prop {
-  const m = surface(`simbolo-${o.id.split('-')[1]}`, { repeat: false }).clone()
+  const m = surface(`symbol-${o.id.split('-')[1]}`, { repeat: false }).clone()
   m.emissive.set(0xffffff)
   m.emissiveMap = m.map
   g.add(part(box(0.93, 0.012, 0.93), dark(), [0, 0.006, 0]))
@@ -205,13 +205,13 @@ export function letterBoard({ w, h, flat, back, front, pointer }: { w: number; h
         startle: () => (jolt = 0.4),
         update({ dt, time, things, done }) {
           jolt = Math.max(0, jolt - dt)
-          const t = things.get('tabuleiro')
+          const t = things.get('board')
           if (t) {
             hand.position.x = ease(hand.position.x, (t.x / 7 - 0.5) * w, dt * 12)
             hand.position.y = ease(hand.position.y, (0.5 - t.z / 4) * h, dt * 12)
           }
           hand.scale.setScalar(1 + jolt * 1.2)
-          hand.rotation.z = done.has('tabuleiro') ? time * 3 : Math.sin(time * 30) * 0.12 * (t?.n ? 1 : 0)
+          hand.rotation.z = done.has('board') ? time * 3 : Math.sin(time * 30) * 0.12 * (t?.n ? 1 : 0)
         },
       },
     }
@@ -233,7 +233,7 @@ export function carriedByTwo(build: (body: THREE.Group, lid: THREE.Group) => voi
         startle: () => (bump = 0.8),
         update({ dt, time, things, loads }) {
           bump = Math.max(0, bump - dt)
-          const shake = (things.get('caixao')?.n ?? 0) / 100
+          const shake = (things.get('coffin')?.n ?? 0) / 100
           height = ease(height, loads === 2 ? 0.52 : 0, dt * 7)
           body.position.y = height + (loads === 1 ? 0.12 : 0) + Math.abs(Math.sin(bump * 12)) * bump * 0.25
           body.rotation.x = ease(body.rotation.x, loads === 1 ? 0.14 : 0, dt * 8)
@@ -258,8 +258,8 @@ export function runaway(build: (body: THREE.Group) => { legs: THREE.Object3D[]; 
       y: 0,
       gadget: {
         update({ dt, time, things, done }) {
-          const n = things.get('bicho')?.n ?? 0
-          const caught = done.has('bicho')
+          const n = things.get('animal')?.n ?? 0
+          const caught = done.has('animal')
           phase += dt * (n === 1 ? 17 : caught ? 9 : 2)
           const go = n === 1 ? 1 : 0
           body.position.y = Math.abs(Math.sin(phase)) * (go ? 0.13 : caught ? 0.1 : 0)

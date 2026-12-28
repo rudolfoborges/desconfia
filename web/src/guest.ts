@@ -218,8 +218,8 @@ export class Guest {
 
     // The soup changes the body in jolts, because the spring goes past the point before it settles.
     const step = Math.min(dt, 0.03)
-    const big = this.big.step(step, this.soup === 'cabeca' ? 1 : 0, 90, 6)
-    const thin = this.thin.step(step, this.soup === 'fina' ? 1 : 0, 90, 6)
+    const big = this.big.step(step, this.soup === 'head' ? 1 : 0, 90, 6)
+    const thin = this.thin.step(step, this.soup === 'thin' ? 1 : 0, 90, 6)
     const [head, height, girth] = this.grown.map((s, i) => s.step(step, this.build[i], 80, 6))
     // The neck does not follow the rest: a tall body keeps a round head.
     const stretch = 1 + (height > 0 ? height * 0.38 : height * 0.42)

@@ -22,7 +22,7 @@ export function candle(g: THREE.Group, o: Thing): Prop {
     turn: 0,
     gadget: {
       update({ time, things, done }) {
-        const left = done.has('velas') ? 10 : (things.get(o.id)?.n ?? 0)
+        const left = done.has('candles') ? 10 : (things.get(o.id)?.n ?? 0)
         const tall = left ? 0.4 + left * 0.06 : 1
         stick.scale.y = tall
         fire.visible = left > 0
@@ -54,7 +54,7 @@ function crystalBall(g: THREE.Group): Prop {
       startle: () => (talk = 2.2),
       update({ dt, time, done }) {
         talk = Math.max(0, talk - dt)
-        const awake = done.has('fantasma') ? 0 : 0.25 + Math.min(1, talk) * 0.75
+        const awake = done.has('ghost') ? 0 : 0.25 + Math.min(1, talk) * 0.75
         face.scale.setScalar(Math.max(0.01, awake * (0.9 + Math.sin(time * (talk ? 21 : 2)) * 0.08)))
         face.rotation.y = Math.sin(time * 0.8) * (talk ? 0.2 : 1.6)
         glass.emissiveIntensity = 0.35 + awake * 0.6 + Math.sin(time * 3) * 0.12
@@ -84,30 +84,30 @@ function grimoire(g: THREE.Group): Prop {
 }
 
 const clues: PlotLook['clues'] = {
-  castical(g) {
+  candlestick(g) {
     const brass = () => paint(0xc99a3a, 0.25)
     g.add(part(tube(0.05, 0.13, 0.05, 9), brass(), [0, 0.025, 0]), part(tube(0.02, 0.03, 0.24, 7), brass(), [0, 0.16, 0]), part(new THREE.TorusGeometry(0.13, 0.014, 4, 9, Math.PI), brass(), [0, 0.3, 0], [0, 0, Math.PI]))
     for (const x of [-0.13, 0, 0.13]) g.add(part(tube(0.035, 0.02, 0.04, 7), brass(), [x, x ? 0.31 : 0.29, 0]), part(tube(0.02, 0.022, x ? 0.1 : 0.05, 6), wax(), [x, x ? 0.37 : 0.33, 0]))
     for (const [x, t] of [[-0.03, 0.5], [0.01, -0.3], [0.05, 0.4]]) g.add(part(box(0.05, 0.008, 0.008), ink(), [x, 0.035, 0.115], [-0.5, 0, t]))
   },
-  cera(g) {
+  wax(g) {
     for (const [x, z, r] of [[0, 0, 0.17], [0.13, 0.06, 0.1], [-0.12, 0.08, 0.09], [0.02, -0.13, 0.1]]) g.add(part(tube(r, r * 1.08, 0.022, 9), paint(0xb23350, 0.3), [x, 0.011, z]))
     g.add(part(tube(0.05, 0.075, 0.09, 8), paint(0xb23350, 0.3), [-0.02, 0.06, -0.09]), part(tube(0.004, 0.004, 0.04, 4), ink(), [-0.02, 0.12, -0.09]))
     for (let i = 0; i < 3; i++) g.add(part(box(0.2 - i * 0.04, 0.006, 0.012), bone(), [0.02, 0.026, 0.01 + i * 0.045], [0, 0.1, 0]))
   },
-  'foto-borrada'(g) {
+  'blurry-photo'(g) {
     g.rotation.z = -0.05
     g.add(part(box(0.72, 0.54, 0.05), dark()), part(box(0.62, 0.44, 0.054), paint(0xb9a88a, 0.35), [0, 0, 0.002]))
     for (const [x, c] of [[-0.18, 0x5a4a5e], [0, 0x6a5238], [0.18, 0x3f5a55]]) {
       blob(g, c, x, -0.13, 0.03, 0.08, 0.1, 0.02)
       blob(g, 0xd8b48e, x, 0.0, 0.03, 0.05, 0.06, 0.02, 0.3)
     }
-    // O vulto, bem no meio, querendo aparecer.
+    // The figure, right in the middle, trying to show up.
     blob(g, 0xeef3ff, 0.09, 0.12, 0.028, 0.08, 0.09, 0.02, 0.7)
     g.add(part(box(0.03, 0.16, 0.01), paint(0xeef3ff, 0.7), [0.2, 0.13, 0.035], [0, 0, -0.6]))
     for (const s of [-1, 1]) g.add(part(ball(0.012), ink(), [0.09 + s * 0.025, 0.13, 0.05]))
   },
-  lencol(g) {
+  sheet(g) {
     g.rotation.y = Math.PI
     const cloth = paint(0xf4f7ff, 0.35)
     g.add(part(new THREE.SphereGeometry(0.26, 9, 6, 0, Math.PI * 2, 0, Math.PI / 2), cloth, [0, 0.12, 0]), part(tube(0.26, 0.42, 0.85, 9), cloth, [0, -0.3, 0]))
@@ -116,15 +116,15 @@ const clues: PlotLook['clues'] = {
     g.add(part(ball(0.035), ink(), [0.01, 0.02, 0.27]), part(tube(0.012, 0.012, 1.1, 4), wood(), [0, 0.9, 0]))
     for (let i = 0; i < 4; i++) g.add(part(box(0.09, 0.02, 0.01), paint(color.wine, 0.4), [-0.16 + i * 0.11, -0.6, 0.405], [-0.18, 0, (i % 2) * 0.3 - 0.15]))
   },
-  sapatilha(g) {
+  'ballet-shoe'(g) {
     g.rotation.y = -0.5
     blob(g, 0xe79ab0, 0, 0.05, 0.05, 0.065, 0.05, 0.15, 0.3)
     blob(g, 0x7a3550, 0, 0.085, -0.01, 0.045, 0.025, 0.085, 0.1)
-    // As fitas subiram sozinhas.
+    // The ribbons went up by themselves.
     for (const s of [-1, 1]) for (let i = 0; i < 4; i++) g.add(part(box(0.018, 0.1, 0.008), paint(0xe79ab0, 0.4), [s * (0.05 + Math.sin(i * 1.5) * 0.03), 0.12 + i * 0.085, -0.05], [0, 0, s * Math.cos(i * 1.5) * 0.45]))
     g.add(part(box(0.1, 0.09, 0.01), bone(), [0, 0.13, 0.0], [-0.5, 0.2, 0.1]))
   },
-  pegadas(g) {
+  tracks(g) {
     const chalk = () => paint(0xf1e6cf, 0.6)
     for (let i = 0; i < 5; i++) {
       const [x, z, r] = [(i % 2 ? 0.13 : -0.13) + Math.sin(i) * 0.05, 0.5 - i * 0.25, (i % 2 ? -0.3 : 0.3) + i * 0.15]
@@ -140,18 +140,18 @@ const clues: PlotLook['clues'] = {
 }
 
 export const seance: PlotLook = {
-  start: 'comeco-sessao',
+  start: 'intro-seance',
   letter: { from: 'do falecido', after: 'a palavra do tabuleiro aparecer' },
-  verbs: { bola: 'Chamar o falecido' },
+  verbs: { ball: 'Chamar o falecido' },
   props: {
-    vela: candle, bola: crystalBall, album: photoBook(0x46568a), grimorio: grimoire, ladrilho: danceTile,
-    tabuleiro: letterBoard({ w: 0.86, h: 0.5, flat: true, back: '#c79257', front: '#000', pointer: color.mustard }),
+    candle: candle, ball: crystalBall, album: photoBook(0x46568a), grimoire: grimoire, tile: danceTile,
+    board: letterBoard({ w: 0.86, h: 0.5, flat: true, back: '#c79257', front: '#000', pointer: color.mustard }),
   },
   panels: {
-    bola: { title: 'A bola de cristal', text: 'Pergunte ao falecido. Ele mente quando quer, e só quem está com o álbum aberto percebe.', leave: 'Desligar do além' },
+    ball: { title: 'A bola de cristal', text: 'Pergunte ao falecido. Ele mente quando quer, e só quem está com o álbum aberto percebe.', leave: 'Desligar do além' },
     album: { title: 'O álbum dos falecidos', text: 'Os rostos só aparecem aqui, e o aviso de quando ele mente. Conte tudo! Toque em um retrato para riscar.', leave: 'Fechar o álbum', dead: true },
-    grimorio: { title: 'O grimório', text: 'Os passos só aparecem aqui. Alguém no tapete precisa parar em cima de cada desenho, nesta ordem.', leave: 'Fechar o grimório' },
-    tabuleiro: { title: 'O tabuleiro', text: 'Escrevam a palavra das páginas. O ponteiro só anda com duas mãos ou mais, e marca a letra em que parar.', leave: 'Tirar a mão' },
+    grimoire: { title: 'O grimório', text: 'Os passos só aparecem aqui. Alguém no tapete precisa parar em cima de cada desenho, nesta ordem.', leave: 'Fechar o grimório' },
+    board: { title: 'O tabuleiro', text: 'Escrevam a palavra das páginas. O ponteiro só anda com duas mãos ou mais, e marca a letra em que parar.', leave: 'Tirar a mão' },
   },
   clues,
 }

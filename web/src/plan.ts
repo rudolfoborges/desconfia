@@ -16,7 +16,7 @@ export class Plan {
   private shutting = 0
 
   constructor(readonly house: House) {
-    const gate = house.boxes.find((b) => b.kind === 'porta-elevador')
+    const gate = house.boxes.find((b) => b.kind === 'elevator-door')
     if (gate) this.shaft = { x1: gate.x1 - 0.3, x2: gate.x2 + 0.3, z1: 0.15, z2: gate.z1 }
   }
 
@@ -55,7 +55,7 @@ export class Plan {
   }
 
   private solid(b: Box, f: number) {
-    return b.f === f && b.y === 0 && !(b.id && this.doors.has(b.id)) && !(b.kind === 'porta-elevador' && this.landing === f)
+    return b.f === f && b.y === 0 && !(b.id && this.doors.has(b.id)) && !(b.kind === 'elevator-door' && this.landing === f)
   }
 
   private stairAt(p: Spot): Stair | undefined {
@@ -109,7 +109,7 @@ export class Plan {
 
   /** Tells if there is no wall or closed door between two points of the same floor. */
   clear(a: Spot, b: Spot) {
-    return a.f === b.f && !this.house.boxes.some((w) => (w.kind === 'parede' || w.kind === 'porta' || w.kind === 'porta-elevador' || w.kind === 'airlock-door' || w.kind === 'night-door') && this.solid(w, a.f) && hits(a, b, w))
+    return a.f === b.f && !this.house.boxes.some((w) => (w.kind === 'wall' || w.kind === 'door' || w.kind === 'elevator-door' || w.kind === 'airlock-door' || w.kind === 'night-door') && this.solid(w, a.f) && hits(a, b, w))
   }
 
   /** How far the eyes reach from a point, until something tall. dx and dz have length 1. */

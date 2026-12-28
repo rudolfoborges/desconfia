@@ -16,22 +16,22 @@ import { surface } from './surfaces'
 const WIDE = 26 / 6 // the width of a room
 
 function rooms(): Room[] {
-  const wood = surface('piso', { tint: 0xd8b28c })
-  const tiles = surface('piso-azulejo', { tint: 0xa6a2ac })
-  const carpet = surface('carpete')
-  const lobby = { paper: surface('papel-recepcao'), floor: wood, tile: 2.6, panel: true, beams: true }
-  const logs = { paper: surface('parede-toras'), floor: wood, tile: 2.6, beams: true }
-  const wet = { paper: surface('papel-cozinha', { tint: 0x9aa4ac }), floor: tiles, tile: 2.4 }
-  const service = { paper: surface('parede-servico', { tint: 0xa9a4a8 }), floor: surface('piso-pedra'), tile: 3 }
+  const wood = surface('floor', { tint: 0xd8b28c })
+  const tiles = surface('floor-tiles', { tint: 0xa6a2ac })
+  const carpet = surface('carpet')
+  const lobby = { paper: surface('wallpaper-reception'), floor: wood, tile: 2.6, panel: true, beams: true }
+  const logs = { paper: surface('wall-logs'), floor: wood, tile: 2.6, beams: true }
+  const wet = { paper: surface('wallpaper-kitchen', { tint: 0x9aa4ac }), floor: tiles, tile: 2.4 }
+  const service = { paper: surface('wall-service', { tint: 0xa9a4a8 }), floor: surface('floor-stone'), tile: 3 }
   const hall = (f: number): Room => ({ f, x1: 0, z1: 0, x2: 26, z2: 4.2, paper: lobby.paper, floor: carpet, tile: 2, panel: true })
   const bedrooms = (f: number) => Array.from({ length: 6 }, (_, i): Room =>
-    ({ f, x1: i * WIDE, z1: 4.2, x2: (i + 1) * WIDE, z2: 10, paper: surface('papel-hospede'), floor: wood, tile: 2.6, panel: true }))
+    ({ f, x1: i * WIDE, z1: 4.2, x2: (i + 1) * WIDE, z2: 10, paper: surface('wallpaper-guest-room'), floor: wood, tile: 2.6, panel: true }))
   return [
     { f: 0, x1: 0, z1: 0, x2: 20, z2: 8.5, ...lobby },
     { f: 0, x1: 20, z1: 0, x2: 26, z2: 8.5, ...logs },
-    { f: 0, x1: 0, z1: 8.5, x2: 13, z2: 16, ...lobby, paper: surface('papel-restaurante') },
+    { f: 0, x1: 0, z1: 8.5, x2: 13, z2: 16, ...lobby, paper: surface('wallpaper-restaurant') },
     { f: 0, x1: 13, z1: 8.5, x2: 18.6, z2: 16, ...wet, beams: true },
-    { f: 0, x1: 18.6, z1: 8.5, x2: 26, z2: 16, ...wet, paper: surface('parede-servico', { tint: 0xc9c2c6 }) },
+    { f: 0, x1: 18.6, z1: 8.5, x2: 26, z2: 16, ...wet, paper: surface('wall-service', { tint: 0xc9c2c6 }) },
     hall(1), ...bedrooms(1), hall(2), ...bedrooms(2),
     { f: -1, x1: 6, z1: 0, x2: 26, z2: 5.5, ...service, beams: true },
     { f: -1, x1: 6, z1: 5.5, x2: 16, z2: 16, ...service },
@@ -55,17 +55,17 @@ function snowWindow(view: HouseView, f: number, x: number, z: number, turn: numb
 }
 
 function ground(view: HouseView) {
-  rug(view, 0, 8, 3.2, 3.6, 2.4, 'tapete-neve')
-  rug(view, 0, 14.5, 5.6, 4.4, 2.8, 'tapete-neve')
-  rug(view, 0, 5.7, 12.2, 7, 3.4, 'tapete-neve')
+  rug(view, 0, 8, 3.2, 3.6, 2.4, 'rug-snow')
+  rug(view, 0, 14.5, 5.6, 4.4, 2.8, 'rug-snow')
+  rug(view, 0, 5.7, 12.2, 7, 3.4, 'rug-snow')
   rug(view, 0, 1.6, 6.6, 2.2, 1.4)
-  picture(view, 0, 'quadro-gerente', 5.6, 1.95, 0.2, N, 1.15)
-  picture(view, 0, 'quadro-montanha', 10, 1.9, 8.38, S, 1.5)
-  picture(view, 0, 'quadro-yeti', 13.4, 1.9, 8.38, S, 1.1)
-  picture(view, 0, 'quadro-cozinheira', 10.6, 1.95, 8.68, N, 1.1)
-  picture(view, 0, 'quadro-montanha', 2.4, 1.95, 8.68, N, 1.2)
-  picture(view, 0, 'quadro-gerente', 9.6, 1.9, 15.82, S, 1.05)
-  picture(view, 0, 'quadro-yeti', 24.6, 1.95, 0.2, N, 1)
+  picture(view, 0, 'picture-manager', 5.6, 1.95, 0.2, N, 1.15)
+  picture(view, 0, 'picture-mountain', 10, 1.9, 8.38, S, 1.5)
+  picture(view, 0, 'picture-yeti', 13.4, 1.9, 8.38, S, 1.1)
+  picture(view, 0, 'picture-cook', 10.6, 1.95, 8.68, N, 1.1)
+  picture(view, 0, 'picture-mountain', 2.4, 1.95, 8.68, N, 1.2)
+  picture(view, 0, 'picture-manager', 9.6, 1.9, 15.82, S, 1.05)
+  picture(view, 0, 'picture-yeti', 24.6, 1.95, 0.2, N, 1)
   sign(view, 0, 'Recepção', 1.4, 2.4, 0.18, N, 0.9, 0.26)
   sign(view, 0, 'Restaurante', 6, 2.5, 8.38, S, 0.9, 0.24)
   sign(view, 0, 'Hoje: fondue\nOntem: fondue', 9.2, 1.75, 8.7, N, 0.8, 0.5)
@@ -78,7 +78,7 @@ function ground(view: HouseView) {
   snowWindow(view, 0, 16, 15.82, S)
   snowWindow(view, 0, 22.4, 15.82 - 1.9, S)
   sign(view, 0, 'Funcionário do mês:\no freezer', 25.82, 1.9, 10.4, E, 0.9, 0.36)
-  picture(view, 0, 'quadro-cozinheira', 20.2, 1.95, 8.68, N, 1.1)
+  picture(view, 0, 'picture-cook', 20.2, 1.95, 8.68, N, 1.1)
   backDoor(view, 0, 0.2, 6.6, W, 0x8e2740)
   backDoor(view, 0, 25.8, 7.05, E, 0x3f6f8a)
   backDoor(view, 0, 25.8, 12.6, E, 0x5d6f58)
@@ -96,14 +96,14 @@ function bedrooms(view: HouseView, f: number) {
   for (let n = 1; n <= 6; n++) {
     const x = (n - 1) * WIDE
     sign(view, f, String(f * 100 + n), x + 1.9, 2.42, 4.02, S, 0.42, 0.22)
-    rug(view, f, x + 2.1, 6.9, 1.9, 1.3, 'tapete-neve')
+    rug(view, f, x + 2.1, 6.9, 1.9, 1.3, 'rug-snow')
     snowWindow(view, f, x + 1.15, 9.82, S, { curtain: n % 3 === 0 })
   }
   sign(view, f, f === 1 ? 'Silêncio: hóspedes\nfingindo dormir' : 'Vista para a neve.\nToda ela.', 9.1, 1.7, 0.18, N, 0.9, 0.42)
-  picture(view, f, 'quadro-montanha', f === 1 ? 13 : 14.6, 1.95, 0.2, N, 1.25)
-  picture(view, f, 'quadro-gerente', f === 1 ? 2.2 : 1.8, 1.95, 0.2, N, 1.1)
-  picture(view, f, 'quadro-yeti', 23.4, 1.95, 0.2, N, 1.15)
-  picture(view, f, 'quadro-cozinheira', f === 1 ? 20.4 : 18.6, 1.95, 0.2, N, 1.1)
+  picture(view, f, 'picture-mountain', f === 1 ? 13 : 14.6, 1.95, 0.2, N, 1.25)
+  picture(view, f, 'picture-manager', f === 1 ? 2.2 : 1.8, 1.95, 0.2, N, 1.1)
+  picture(view, f, 'picture-yeti', 23.4, 1.95, 0.2, N, 1.15)
+  picture(view, f, 'picture-cook', f === 1 ? 20.4 : 18.6, 1.95, 0.2, N, 1.1)
   snowWindow(view, f, 0.17, f === 1 ? 3 : 1.4, W, { broken: f === 1 })
   snowWindow(view, f, 25.82, f === 1 ? 3.1 : 3.25, E, { broken: f === 2 })
 }
@@ -128,9 +128,9 @@ const guestRoom = (n: number) => ({ yaw: 0, y: 0.2, ahead: 0.05, room: String(n)
 export const hotel: Scenery = {
   inside: 'no hotel',
   soup: 'a fondue',
-  music: 'musica-hotel',
-  plots: { checkout, neve: yeti, casamento: wedding, inspetor: inspector },
-  panels: { elevador: { title: 'O elevador', text: 'Cabem quatro. Cinco, só se alguém prender a respiração, e não adianta.', leave: 'Ficar neste andar' } },
+  music: 'music-hotel',
+  plots: { checkout, snow: yeti, wedding: wedding, inspector: inspector },
+  panels: { elevator: { title: 'O elevador', text: 'Cabem quatro. Cinco, só se alguém prender a respiração, e não adianta.', leave: 'Ficar neste andar' } },
   dress(view) {
     raise(view.house, rooms(), view.add)
     ground(view)
@@ -151,17 +151,17 @@ export const hotel: Scenery = {
     for (const [x, z] of [[12.8, 3.4], [21, 3.2], [11, 8], [19.4, 9.2], [21, 13.2]]) view.lamp(-1, x, z, 14, { bare: true })
   },
   nooks: {
-    'armario-1': { yaw: W }, 'armario-2': { yaw: E }, 'armario-3': { yaw: W }, 'armario-4': { yaw: W },
-    'armario-5': { yaw: E }, 'armario-6': { yaw: E }, 'armario-7': { yaw: E }, 'armario-8': { yaw: E },
-    balcao: { yaw: S, y: 1.24, room: 'recepcao' }, cortina: { yaw: E, y: 1.45, ahead: 0.32, room: 'recepcao' }, sofa: { yaw: 0, y: 0.98, room: 'recepcao' },
-    carrinho: { yaw: 0, y: 1.05, ahead: 0.1, room: 'recepcao' }, 'mesa-recepcao': { yaw: S, y: 0.5, room: 'recepcao' }, casacos: { yaw: S, y: 1.4, ahead: 0.05, room: 'esqui' },
-    'mesa-restaurante': { yaw: S, y: 0.5, room: 'restaurante' }, despensa: { yaw: 0, y: 1.45, ahead: 0.1, room: 'cozinha' }, freezer: { yaw: S, y: 1.02, ahead: 0.05, room: 'copa' },
-    'cama-102': guestRoom(102), 'cama-105': guestRoom(105), 'cama-201': guestRoom(201), 'cama-204': guestRoom(204), 'cama-206': guestRoom(206),
-    malas: { yaw: S, y: 0.8, room: 'deposito' }, lencois: { yaw: 0, y: 1.45, room: 'lavanderia' }, cesto: { yaw: S, y: 1, room: 'lavanderia' }, barril: { yaw: 0, y: 1.08, room: 'caldeira' },
+    'wardrobe-1': { yaw: W }, 'wardrobe-2': { yaw: E }, 'wardrobe-3': { yaw: W }, 'wardrobe-4': { yaw: W },
+    'wardrobe-5': { yaw: E }, 'wardrobe-6': { yaw: E }, 'wardrobe-7': { yaw: E }, 'wardrobe-8': { yaw: E },
+    'front-counter': { yaw: S, y: 1.24, room: 'reception' }, drape: { yaw: E, y: 1.45, ahead: 0.32, room: 'reception' }, sofa: { yaw: 0, y: 0.98, room: 'reception' },
+    trolley: { yaw: 0, y: 1.05, ahead: 0.1, room: 'reception' }, 'reception-table': { yaw: S, y: 0.5, room: 'reception' }, coats: { yaw: S, y: 1.4, ahead: 0.05, room: 'ski' },
+    'restaurant-table': { yaw: S, y: 0.5, room: 'restaurant' }, larder: { yaw: 0, y: 1.45, ahead: 0.1, room: 'kitchen' }, freezer: { yaw: S, y: 1.02, ahead: 0.05, room: 'scullery' },
+    'bed-102': guestRoom(102), 'bed-105': guestRoom(105), 'bed-201': guestRoom(201), 'bed-204': guestRoom(204), 'bed-206': guestRoom(206),
+    suitcases: { yaw: S, y: 0.8, room: 'storeroom' }, sheets: { yaw: 0, y: 1.45, room: 'laundry' }, basket: { yaw: S, y: 1, room: 'laundry' }, cask: { yaw: 0, y: 1.08, room: 'boiler' },
   },
   rooms: {
-    recepcao: 'Recepção', restaurante: 'Restaurante', cozinha: 'Cozinha', copa: 'Copa', esqui: 'Sala de esqui',
-    deposito: 'Depósito', lavanderia: 'Lavanderia', caldeira: 'Caldeira',
+    reception: 'Recepção', restaurant: 'Restaurante', kitchen: 'Cozinha', scullery: 'Copa', ski: 'Sala de esqui',
+    storeroom: 'Depósito', laundry: 'Lavanderia', boiler: 'Caldeira',
     102: 'Quarto 102', 105: 'Quarto 105', 201: 'Quarto 201', 204: 'Quarto 204', 206: 'Quarto 206',
   },
   places: [
@@ -170,9 +170,9 @@ export const hotel: Scenery = {
     { f: -1, x: 14, z: 3.8, name: 'Depósito' }, { f: -1, x: 11, z: 13.4, name: 'Lavanderia' }, { f: -1, x: 20.4, z: 10, name: 'Caldeira' },
   ],
   noises: {
-    porta: 'A porta da frente do hotel se abriu!', elevador: 'O elevador chegou sozinho ao térreo!', cozinha: 'Tem alguém na entrada da copa!',
-    esqui: 'Botas cheias de neve na sala de esqui!', janela: 'Uma janela quebrou no segundo andar!', quartos: 'Tem alguém entrando pelo primeiro andar!',
-    servico: 'Uma encomenda chegou no depósito. Ela anda!',
+    door: 'A porta da frente do hotel se abriu!', elevator: 'O elevador chegou sozinho ao térreo!', kitchen: 'Tem alguém na entrada da copa!',
+    ski: 'Botas cheias de neve na sala de esqui!', window: 'Uma janela quebrou no segundo andar!', bedrooms: 'Tem alguém entrando pelo primeiro andar!',
+    service: 'Uma encomenda chegou no depósito. Ela anda!',
   },
   lobby: {
     camera: [9.6, 1.4, 6.9],

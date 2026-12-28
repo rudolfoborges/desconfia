@@ -57,7 +57,7 @@ function thaw(g: THREE.Group): Prop {
   sign.position.set(0, 0.42, 0.47)
   tag.add(sign, part(box(0.64, 0.2, 0.015), dark(), [0, 0.42, 0.458]))
   for (const s of [-1, 1]) tag.add(part(box(0.03, 0.34, 0.03), wood(), [s * 0.26, 0.17, 0.45]))
-  return { turn: 0, y: 0, gadget: { update: ({ done }) => void (tag.visible = !done.has('caixao')) } }
+  return { turn: 0, y: 0, gadget: { update: ({ done }) => void (tag.visible = !done.has('coffin')) } }
 }
 
 /** The bellows camera on the tripod, with a flash that blinds. */
@@ -101,13 +101,13 @@ function mark(g: THREE.Group, o: Thing): Prop {
 }
 
 const clues: PlotLook['clues'] = {
-  negativo(g) {
+  negative(g) {
     g.rotation.z = -0.12
     g.add(part(box(0.46, 0.54, 0.02), bone()), part(box(0.38, 0.36, 0.022), paint(0x2a3b4d, 0.2), [0, 0.05, 0.002]), part(ball(0.02), gold(), [0, 0.25, 0.02]))
     for (const x of [-0.09, 0, 0.09]) blob(g, 0xdfe9f2, x, 0.03, 0.015, 0.07, 0.13, 0.008, 0.25 + x)
     for (const s of [-1, 1]) g.add(part(ball(0.013), ink(), [s * 0.022, 0.09, 0.028]))
   },
-  pegada(g) {
+  footprint(g) {
     g.rotation.y = 0.35
     const card = () => paint(0xb48a5e, 0.2)
     const sole = part(tube(0.17, 0.17, 0.03, 12), card(), [0, 0, 0.04])
@@ -117,20 +117,20 @@ const clues: PlotLook['clues'] = {
     g.add(part(box(0.44, 0.012, 0.05), paint(0x8f93a8, 0.2), [0, 0.02, 0.05], [0, 0.1, 0]))
     for (let i = 0; i < 3; i++) g.add(part(box(0.18 - i * 0.03, 0.006, 0.014), ink(), [0, 0.02, 0.13 + i * 0.045]))
   },
-  sardinha(g) {
+  sardine(g) {
     g.rotation.y = -0.4
     const tin = () => paint(0xb9b3c9, 0.2)
     g.add(part(box(0.3, 0.07, 0.2), tin(), [0, -0.01, 0]), part(box(0.26, 0.02, 0.16), paint(0xc4a13c, 0.2), [0, 0.022, 0]), part(tube(0.05, 0.05, 0.2, 9), tin(), [-0.13, 0.07, 0], [Math.PI / 2, 0, 0]), part(box(0.1, 0.01, 0.2), tin(), [-0.09, 0.04, 0]))
     for (let i = 0; i < 3; i++) blob(g, 0x7f97a8, 0.03, 0.035, -0.05 + i * 0.05, 0.1, 0.018, 0.02, 0.25)
     g.add(part(ball(0.012), bone(), [0.11, 0.05, 0]), part(ball(0.006), ink(), [0.118, 0.056, 0]))
   },
-  gravata(g) {
+  necktie(g) {
     g.rotation.y = 0.3
     for (const s of [-1, 1]) g.add(part(new THREE.ConeGeometry(0.09, 0.18, 4), paint(0x23202f, 0.15), [s * 0.1, 0.03, 0], [0, 0, s * Math.PI / 2]), part(ball(0.018), bone(), [s * 0.12, 0.07, 0.03]))
     g.add(part(ball(0.045), paint(0xb23350, 0.3), [0, 0.03, 0]), note(0.14, 0.1, 2, [0.02, 0.0, 0.14]))
     g.children.at(-1)!.rotation.x = -Math.PI / 2
   },
-  gelo(g) {
+  ice(g) {
     blob(g, 0xbfe6f5, 0, -0.04, 0, 0.4, 0.02, 0.3, 0.3)
     for (const [x, z, s, r] of [[-0.2, -0.08, 0.16, 0.4], [0.2, 0.06, 0.14, 1.1], [0.06, -0.16, 0.12, 0.2]]) g.add(part(box(s, s * 0.8, s), paint(0xcfeafb, 0.4), [x, s * 0.3, z], [0.1, r, 0.1]))
     const sheet = note(0.22, 0.28, 4)
@@ -138,7 +138,7 @@ const clues: PlotLook['clues'] = {
     sheet.rotation.set(-Math.PI / 2 + 0.12, 0, 0.3)
     g.add(sheet)
   },
-  cachecol(g) {
+  scarf(g) {
     g.add(part(tube(0.02, 0.02, 0.14, 6), gold(), [0, 0.3, -0.04], [Math.PI / 2, 0, 0]))
     const tints = [0xb23350, 0xf1e6cf]
     for (const s of [-1, 1]) for (let i = 0; i < 6; i++) g.add(part(box(0.13, 0.11, 0.035), paint(tints[i % 2], 0.2), [s * (0.07 + i * 0.006), 0.22 - i * 0.108 - (s > 0 ? 0.06 : 0), 0], [0, 0, s * 0.05]))
@@ -147,11 +147,11 @@ const clues: PlotLook['clues'] = {
 }
 
 export const yeti: PlotLook = {
-  start: 'comeco-neve',
+  start: 'intro-snow',
   letter: { from: 'do fundo da panela', after: 'a fondue ficar pronta' },
   carry: { load: 'o picolé' },
-  pet: 'pinguim',
-  props: { bicho: penguin, caixao: popsicle, velorio: thaw, camera, posicao: mark },
+  pet: 'penguin',
+  props: { animal: penguin, coffin: popsicle, bier: thaw, camera, pose: mark },
   panels: {
     camera: { title: 'A câmera', text: 'Só daqui se vê a pose do folheto. Mande cada pessoa para a marca certa, virada para o lado certo, e bata a foto.', leave: 'Sair da câmera' },
   },

@@ -8,7 +8,7 @@ import type { PlotLook } from './scenarios'
 // The plot `cheese`: the scent, the x-ray, the crane and the customs. The rules are in cruise_cheese.go.
 
 export const cheese: PlotLook = {
-  start: 'comeco-cheese',
+  start: 'intro-cheese',
   letter: { from: 'do fundo da panela', after: 'a alfândega liberar o navio' },
   props: { stash, belt, scanner, crane, chute, radio, hotline },
   panels: {

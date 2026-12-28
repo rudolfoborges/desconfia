@@ -11,12 +11,12 @@ import { raise, type Room } from './shell'
 import { surface, tiledBox } from './surfaces'
 
 function rooms(): Room[] {
-  const wood = surface('piso')
-  const tiles = surface('piso-azulejo', { tint: 0x9a8b98 })
-  const hall = { paper: surface('papel-hall'), floor: wood, tile: 2.6, panel: true, beams: true }
-  const library = { ...hall, paper: surface('papel-biblioteca') }
-  const bedroom = { ...hall, paper: surface('papel-quarto') }
-  const wet = { paper: surface('papel-cozinha', { tint: 0x8f9a92 }), floor: tiles, tile: 2.4 }
+  const wood = surface('floor')
+  const tiles = surface('floor-tiles', { tint: 0x9a8b98 })
+  const hall = { paper: surface('wallpaper-hall'), floor: wood, tile: 2.6, panel: true, beams: true }
+  const library = { ...hall, paper: surface('wallpaper-library') }
+  const bedroom = { ...hall, paper: surface('wallpaper-bedroom') }
+  const wet = { paper: surface('wallpaper-kitchen', { tint: 0x8f9a92 }), floor: tiles, tile: 2.4 }
   return [
     { f: 0, x1: 0, z1: 0, x2: 12, z2: 10, ...hall },
     { f: 0, x1: 12, z1: 0, x2: 24, z2: 10, ...library },
@@ -27,8 +27,8 @@ function rooms(): Room[] {
     { f: 1, x1: 0, z1: 4, x2: 8, z2: 13, ...bedroom },
     { f: 1, x1: 8, z1: 4, x2: 13, z2: 13, ...wet },
     { f: 1, x1: 13, z1: 4, x2: 24, z2: 13, ...library },
-    { f: 2, x1: 8, z1: 0, x2: 24, z2: 10, paper: surface('parede-sotao'), floor: wood, tile: 2.6, beams: true },
-    { f: -1, x1: 6, z1: 8, x2: 24, z2: 20, paper: surface('parede-porao'), floor: surface('piso-pedra'), tile: 3, beams: true },
+    { f: 2, x1: 8, z1: 0, x2: 24, z2: 10, paper: surface('wall-attic'), floor: wood, tile: 2.6, beams: true },
+    { f: -1, x1: 6, z1: 8, x2: 24, z2: 20, paper: surface('wall-cellar'), floor: surface('floor-stone'), tile: 3, beams: true },
   ]
 }
 
@@ -37,13 +37,13 @@ function ground(view: HouseView) {
   rug(view, 0, 7.2, 6.4, 4.2, 3.2)
   rug(view, 0, 20.2, 4.6, 3.4, 3)
   rug(view, 0, 5.5, 16.4, 6.4, 3.4)
-  picture(view, 0, 'retrato-condessa', 3, 1.95, 0.2, N, 1.25)
-  picture(view, 0, 'retrato-mordomo', 11.8, 1.9, 8.8, E, 1.05)
-  picture(view, 0, 'retrato-general', 7.4, 1.9, 12.8, S, 1.2)
-  picture(view, 0, 'retrato-condessa', 17, 1.9, 12.8, S, 1.05)
-  picture(view, 0, 'poema', 14.6, 1.8, 9.8, S, 1.3)
-  picture(view, 0, 'retrato-general', 0.2, 1.95, 14.4, W, 0.95)
-  picture(view, 0, 'retrato-mordomo', 8.2, 2.05, 13.2, N, 1.1)
+  picture(view, 0, 'portrait-countess', 3, 1.95, 0.2, N, 1.25)
+  picture(view, 0, 'portrait-butler', 11.8, 1.9, 8.8, E, 1.05)
+  picture(view, 0, 'portrait-general', 7.4, 1.9, 12.8, S, 1.2)
+  picture(view, 0, 'portrait-countess', 17, 1.9, 12.8, S, 1.05)
+  picture(view, 0, 'poem', 14.6, 1.8, 9.8, S, 1.3)
+  picture(view, 0, 'portrait-general', 0.2, 1.95, 14.4, W, 0.95)
+  picture(view, 0, 'portrait-butler', 8.2, 2.05, 13.2, N, 1.1)
   moonWindow(view, 0, 0.17, 3, W, { curtain: true })
   moonWindow(view, 0, 3, 19.82, S)
   moonWindow(view, 0, 14.4, 19.82, S)
@@ -66,12 +66,12 @@ function upstairs(view: HouseView) {
   rug(view, 1, 17.8, 3, 11, 1.4)
   rug(view, 1, 4.4, 8.4, 3, 3.6)
   rug(view, 1, 18.8, 7, 5.4, 1.8)
-  picture(view, 1, 'retrato-general', 2, 1.95, 0.2, N, 1.3)
-  picture(view, 1, 'retrato-mordomo', 5.4, 1.95, 0.2, N, 1.1)
-  picture(view, 1, 'retrato-condessa', 13.6, 1.95, 0.2, N, 1.25)
-  picture(view, 1, 'retrato-general', 14.2, 1.9, 3.8, S, 1)
-  picture(view, 1, 'retrato-condessa', 7.8, 1.95, 9.4, E, 1.4)
-  picture(view, 1, 'retrato-general', 13.2, 1.95, 8.8, W, 1.4)
+  picture(view, 1, 'portrait-general', 2, 1.95, 0.2, N, 1.3)
+  picture(view, 1, 'portrait-butler', 5.4, 1.95, 0.2, N, 1.1)
+  picture(view, 1, 'portrait-countess', 13.6, 1.95, 0.2, N, 1.25)
+  picture(view, 1, 'portrait-general', 14.2, 1.9, 3.8, S, 1)
+  picture(view, 1, 'portrait-countess', 7.8, 1.95, 9.4, E, 1.4)
+  picture(view, 1, 'portrait-general', 13.2, 1.95, 8.8, W, 1.4)
   moonWindow(view, 1, 0.17, 2.7, W, { broken: true })
   moonWindow(view, 1, 3.6, 12.82, S, { curtain: true })
   moonWindow(view, 1, 9.4, 12.82, S)
@@ -84,11 +84,11 @@ function upstairs(view: HouseView) {
 function attic(view: HouseView) {
   // The roof goes down on one side only, away from the stair.
   const slope = Math.hypot(2.5, 1.2)
-  view.add(2, part(tiledBox(16, 0.06, slope, 2.2), surface('parede-sotao'), [16, 2.6, 8.75], [Math.atan2(1.2, 2.5), 0, 0]))
+  view.add(2, part(tiledBox(16, 0.06, slope, 2.2), surface('wall-attic'), [16, 2.6, 8.75], [Math.atan2(1.2, 2.5), 0, 0]))
   for (let x = 9; x < 24; x += 2) view.add(2, part(box(0.16, 0.14, slope), paint(color.woodDark), [x, 2.54, 8.72], [Math.atan2(1.2, 2.5), 0, 0]))
   rug(view, 2, 15.5, 6.2, 4, 2.6)
-  picture(view, 2, 'retrato-mordomo', 14, 0.62, 0.32, N, 0.95)
-  picture(view, 2, 'retrato-condessa', 23.6, 0.62, 6, E, 0.95)
+  picture(view, 2, 'portrait-butler', 14, 0.62, 0.32, N, 0.95)
+  picture(view, 2, 'portrait-countess', 23.6, 0.62, 6, E, 0.95)
   moonWindow(view, 2, 23.82, 3.2, E)
   // The trunk where he takes a nap
   view.add(2, part(box(0.7, 2, 1.3), paint(color.wood), [8.5, 1, 8.5]), part(box(0.05, 1.8, 1.1), paint(0x160d1c), [8.87, 1, 8.5]), part(box(0.6, 1.9, 0.08), paint(color.woodLight), [9.05, 1, 9.3], [0, 0.5, 0]))
@@ -115,8 +115,8 @@ function cellar(view: HouseView) {
 export const mansion: Scenery = {
   inside: 'na mansão',
   soup: 'a sopa',
-  music: 'musica-casa',
-  plots: { crime, jantar: dinner, testamento: will, sessao: seance },
+  music: 'music-house',
+  plots: { crime, dinner: dinner, will: will, seance: seance },
   dress(view) {
     raise(view.house, rooms(), view.add)
     ground(view)
@@ -142,16 +142,16 @@ export const mansion: Scenery = {
   },
   // Where to look from inside each wardrobe and hiding place, the height of the eyes and how far ahead they go.
   nooks: {
-    'armario-1': { yaw: W }, 'armario-2': { yaw: E }, 'armario-3': { yaw: 0 }, 'armario-4': { yaw: E }, 'armario-5': { yaw: W },
-    'armario-6': { yaw: W }, 'armario-7': { yaw: E },
-    'mesa-hall': { yaw: 0, y: 0.5, room: 'hall' }, cortina: { yaw: E, y: 1.45, ahead: 0.32, room: 'hall' }, sofa: { yaw: 0, y: 0.98, room: 'hall' },
-    'mesa-biblioteca': { yaw: S, y: 0.5, room: 'biblioteca' }, bau: { yaw: 0, y: 0.72, ahead: 0.05, room: 'corredor' }, 'mesa-jantar': { yaw: 0, y: 0.5, room: 'jantar' },
-    despensa: { yaw: 0, y: 1.45, ahead: 0.1, room: 'cozinha' }, cama: { yaw: E, y: 0.22, ahead: 0.05, room: 'condessa' }, banheira: { yaw: 0, y: 0.78, room: 'banheiro' },
-    armadura: { yaw: E, y: 1.5, ahead: 0.05, room: 'general' }, manequins: { yaw: S, y: 1.45, ahead: 0.05, room: 'sotao' }, barril: { yaw: 0, y: 1.08, room: 'porao' },
+    'wardrobe-1': { yaw: W }, 'wardrobe-2': { yaw: E }, 'wardrobe-3': { yaw: 0 }, 'wardrobe-4': { yaw: E }, 'wardrobe-5': { yaw: W },
+    'wardrobe-6': { yaw: W }, 'wardrobe-7': { yaw: E },
+    'hall-table': { yaw: 0, y: 0.5, room: 'hall' }, drape: { yaw: E, y: 1.45, ahead: 0.32, room: 'hall' }, sofa: { yaw: 0, y: 0.98, room: 'hall' },
+    'library-table': { yaw: S, y: 0.5, room: 'library' }, trunk: { yaw: 0, y: 0.72, ahead: 0.05, room: 'corridor' }, 'dining-table': { yaw: 0, y: 0.5, room: 'dinner' },
+    larder: { yaw: 0, y: 1.45, ahead: 0.1, room: 'kitchen' }, bed: { yaw: E, y: 0.22, ahead: 0.05, room: 'countess' }, bathtub: { yaw: 0, y: 0.78, room: 'bathroom' },
+    armor: { yaw: E, y: 1.5, ahead: 0.05, room: 'general' }, mannequins: { yaw: S, y: 1.45, ahead: 0.05, room: 'attic' }, cask: { yaw: 0, y: 1.08, room: 'cellar' },
   },
   rooms: {
-    hall: 'Hall', biblioteca: 'Biblioteca', corredor: 'Corredor', jantar: 'Sala de jantar', cozinha: 'Cozinha',
-    condessa: 'Quarto da condessa', banheiro: 'Banheiro', general: 'Quarto do general', sotao: 'Sótão', porao: 'Porão',
+    hall: 'Hall', library: 'Biblioteca', corridor: 'Corredor', dinner: 'Sala de jantar', kitchen: 'Cozinha',
+    countess: 'Quarto da condessa', bathroom: 'Banheiro', general: 'Quarto do general', attic: 'Sótão', cellar: 'Porão',
   },
   places: [
     { f: 0, x: 6, z: 5.5, name: 'Hall' }, { f: 0, x: 18, z: 5.5, name: 'Biblioteca' }, { f: 0, x: 12, z: 11.5, name: 'Corredor' },
@@ -159,9 +159,9 @@ export const mansion: Scenery = {
     { f: 1, x: 4, z: 2, name: 'Galeria' }, { f: 1, x: 4, z: 8.5, name: 'Condessa' }, { f: 1, x: 10.5, z: 8.5, name: 'Banho' }, { f: 1, x: 18.5, z: 8.5, name: 'General' },
   ],
   noises: {
-    corredor: 'Uma porta bateu no corredor!', lareira: 'Tem algo caindo na lareira do hall!', escada: 'A escada rangeu lá em cima!',
-    cozinha: 'Panelas no chão da cozinha!', janela: 'Uma janela se abriu no quarto do general!', porao: 'Correntes no porão!',
-    sotao: 'Arrastaram um baú no sótão!',
+    corridor: 'Uma porta bateu no corredor!', fireplace: 'Tem algo caindo na lareira do hall!', stairs: 'A escada rangeu lá em cima!',
+    kitchen: 'Panelas no chão da cozinha!', window: 'Uma janela se abriu no quarto do general!', cellar: 'Correntes no porão!',
+    attic: 'Arrastaram um baú no sótão!',
   },
   lobby: {
     camera: [6.4, 1.35, 3.4],

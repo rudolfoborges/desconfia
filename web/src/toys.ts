@@ -112,7 +112,7 @@ export const toyCards: Record<Toy, Builder> = {
   ...islandCards,
   ...hospitalCards,
 
-  medalhao(tools) {
+  locket(tools) {
     const frame = el('div', 'locket')
     return {
       card: el('div', 'card toy', tools.side([]), el('div', 'pad', frame)),
@@ -120,7 +120,7 @@ export const toyCards: Record<Toy, Builder> = {
     }
   },
 
-  cavalete(tools, size) {
+  easel(tools, size) {
     const picked = Array.from({ length: size }, (_, i) => (i * 2 + 1) % 5)
     const canvas = el('div', 'canvas')
     const names = parts.slice(0, size).map(() => el('small'))
@@ -150,7 +150,7 @@ export const toyCards: Record<Toy, Builder> = {
     }
   },
 
-  bola(tools, _size, names) {
+  ball(tools, _size, names) {
     const answer = live('echo')
     const said = traits.map(() => el('small'))
     const asks = el('div', 'asks', ...traits.map((trait, i) => {
@@ -184,7 +184,7 @@ export const toyCards: Record<Toy, Builder> = {
       card: el('div', 'card toy wide', tools.side([], answer), el('div', 'pad', asks), el('div', 'pad', list, call)),
       mirror: (code) => names[Number(code)] && choose(Number(code)),
       show({ k, nums = [] }) {
-        if (k === 'ofendido') {
+        if (k === 'offended') {
           // Another ghost took over: what was already answered is not good anymore.
           answer.textContent = ''
           for (const s of said) s.textContent = ''
@@ -211,7 +211,7 @@ export const toyCards: Record<Toy, Builder> = {
       },
       card: el('div', 'card toy wide', tools.side([], mood), el('div', 'pad', grid)),
       show({ k, nums = [] }) {
-        if (k === 'humor') {
+        if (k === 'mood') {
           mood.replaceChildren(`Perguntaram se tem ${traits[nums[0]]}. `, el('strong', '', nums[1] ? 'A resposta foi MENTIRA.' : 'A resposta foi verdade.'))
           mood.classList.toggle('ok', !nums[1])
           mood.animate([{ transform: 'scale(1.12)' }, { transform: 'none' }], { duration: 260 })
@@ -234,20 +234,20 @@ export const toyCards: Record<Toy, Builder> = {
     }
   },
 
-  grimorio(tools) {
+  grimoire(tools) {
     const row = el('ol', 'steps')
     const status = live('status')
     return {
       card: el('div', 'card toy', tools.side([], status), el('div', 'pad', row)),
       show({ nums = [] }) {
         const [now, ...steps] = nums
-        row.replaceChildren(...steps.map((s, i) => el('li', i < now ? 'done' : i === now ? 'on' : '', picture(`simbolo-${s}`, symbolNames[s]))))
+        row.replaceChildren(...steps.map((s, i) => el('li', i < now ? 'done' : i === now ? 'on' : '', picture(`symbol-${s}`, symbolNames[s]))))
         status.textContent = `Passo ${now + 1} de ${steps.length}: ${symbolNames[steps[now]].toLowerCase()}. Descreva para quem está no tapete.`
       },
     }
   },
 
-  tabuleiro(tools, size) {
+  board(tools, size) {
     const typed = live('slots')
     const cells = Array.from({ length: 28 }, (_, i) => el('span', i > 26 ? 'none' : '', i < 26 ? String.fromCharCode(65 + i) : i === 26 ? 'Apaga' : ''))
     const pointer = el('i', 'planchette')
@@ -267,7 +267,7 @@ export const toyCards: Record<Toy, Builder> = {
     board.addEventListener('pointermove', (e) => aim && grab(e))
     for (const type of ['pointerup', 'pointercancel'] as const) board.addEventListener(type, () => (aim = undefined))
     const dirs: Record<string, [number, number]> = { ArrowLeft: [-1, 0], ArrowRight: [1, 0], ArrowUp: [0, -1], ArrowDown: [0, 1], KeyA: [-1, 0], KeyD: [1, 0], KeyW: [0, -1], KeyS: [0, 1] }
-    const card = el('div', 'card toy', tools.side(['carta'], typed, hands), el('div', 'pad', board, el('p', 'small', isTouch ? 'Segure o dedo no tabuleiro para puxar o ponteiro.' : 'Use as setas, ou segure o mouse no tabuleiro.')))
+    const card = el('div', 'card toy', tools.side(['letter'], typed, hands), el('div', 'pad', board, el('p', 'small', isTouch ? 'Segure o dedo no tabuleiro para puxar o ponteiro.' : 'Use as setas, ou segure o mouse no tabuleiro.')))
     card.addEventListener('keydown', (e) => {
       if (!dirs[e.code]) return
       e.preventDefault()
@@ -287,7 +287,7 @@ export const toyCards: Record<Toy, Builder> = {
       card,
       show: ({ text = '' }) => typed.replaceChildren(...Array.from({ length: size }, (_, i) => el('span', '', text[i] ?? ''))),
       tick(dt, things) {
-        const now = things.find((t) => t.id === 'tabuleiro')
+        const now = things.find((t) => t.id === 'board')
         if (now) spot = { x: spot.x + (now.x - spot.x) * Math.min(1, dt * 12), z: spot.z + (now.z - spot.z) * Math.min(1, dt * 12) }
         pointer.style.left = `${(spot.x / 7) * 100}%`
         pointer.style.top = `${(spot.z / 4) * 100}%`
@@ -377,7 +377,7 @@ export const toyCards: Record<Toy, Builder> = {
     }
   },
 
-  telefone(tools) {
+  telephone(tools) {
     const [room, order] = [el('strong', 'room'), el('ul', 'order')]
     return {
       card: el('div', 'card toy', tools.side([]), el('div', 'pad ticket', el('span', '', 'Quarto'), room, order)),
@@ -388,7 +388,7 @@ export const toyCards: Record<Toy, Builder> = {
     }
   },
 
-  montagem(tools, size) {
+  plating(tools, size) {
     const picked = Array<number>(size).fill(-1)
     const serve = button('Montar a bandeja', 'primary', () => tools.send({ t: 'dish', code: picked.join('') }))
     serve.disabled = true
@@ -404,7 +404,7 @@ export const toyCards: Record<Toy, Builder> = {
           paint()
           tools.draft(picked.join(','))
         })
-        b.append(picture(`prato-${i}${n}`, name))
+        b.append(picture(`plate-${i}${n}`, name))
         b.setAttribute('aria-pressed', 'false')
         return b
       }))
@@ -422,18 +422,18 @@ export const toyCards: Record<Toy, Builder> = {
     }
   },
 
-  lavadora(tools) {
+  washer(tools) {
     const [drum, name] = [el('div', 'drum'), live('echo')]
     return {
       card: el('div', 'card toy', tools.side([], button('É par!', 'primary', () => tools.send({ t: 'pair' }))), el('div', 'pad', drum, name)),
       show({ nums = [] }) {
-        drum.replaceChildren(picture(`meia-${nums[0]}`, `Meia ${socks[nums[0]]}`))
+        drum.replaceChildren(picture(`sock-${nums[0]}`, `Meia ${socks[nums[0]]}`))
         name.textContent = `Meia ${socks[nums[0]]}`
       },
     }
   },
 
-  caldeira(tools) {
+  boiler(tools) {
     const dial = el('div', 'gauge')
     const status = live('status')
     // The needle goes from left to right, over the top. The end of the scale is a bit after the limit.
@@ -467,7 +467,7 @@ export const toyCards: Record<Toy, Builder> = {
     }
   },
 
-  'quadro-chaves'(tools) {
+  'key-rack'(tools) {
     const [room, bar, pips] = [el('strong', 'room'), el('b'), el('div', 'dots')]
     let [left, all] = [0, 1]
     return {
@@ -493,7 +493,7 @@ export const toyCards: Record<Toy, Builder> = {
     const [pose, pips] = [el('ul', 'pose'), el('div', 'dots')]
     // The marks as the photographer sees them: the back one on top, and the left one on the left.
     const eye = tools.objects.find((o) => o.kind === 'camera')
-    const marks = tools.objects.filter((o) => o.kind === 'posicao').map((o) => ({ n: Number(o.id.split('-')[1]), x: o.x, z: o.z }))
+    const marks = tools.objects.filter((o) => o.kind === 'pose').map((o) => ({ n: Number(o.id.split('-')[1]), x: o.x, z: o.z }))
     const middle = { x: marks.reduce((s, m) => s + m.x, 0) / marks.length, z: marks.reduce((s, m) => s + m.z, 0) / marks.length }
     const [fx, fz] = eye ? [middle.x - eye.x, middle.z - eye.z] : [0, -1]
     const far = Math.hypot(fx, fz) || 1
@@ -519,9 +519,9 @@ export const toyCards: Record<Toy, Builder> = {
     }
   },
 
-  caixa(tools, size) {
+  till(tools, size) {
     const { pad, type, mirror } = keypad(size, tools, (code) => tools.send({ t: 'code', code }))
-    const card = el('div', 'card toy', tools.side(['carta']), pad)
+    const card = el('div', 'card toy', tools.side(['letter']), pad)
     card.addEventListener('keydown', (e) => {
       if (/^\d$/.test(e.key)) type(e.key)
       if (e.key === 'Backspace') type('<')
@@ -529,7 +529,7 @@ export const toyCards: Record<Toy, Builder> = {
     return { card, mirror }
   },
 
-  elevador(tools, size, names) {
+  elevator(tools, size, names) {
     const buttons = names.map((name, i) => {
       const b = button('', 'floor', () => {
         tools.tap()

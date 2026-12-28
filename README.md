@@ -34,7 +34,7 @@ ipconfig getifaddr en0
 
 Assim o jogo abre sem voz, porque o navegador só libera o microfone em `localhost` ou em https.
 
-**Sozinho no computador**, abra o link da sala em várias abas, com `?eu=2` e `?eu=3` no final. Sem isso, o jogo entende que é a mesma pessoa voltando.
+**Sozinho no computador**, abra o link da sala em várias abas, com `?me=2` e `?me=3` no final. Sem isso, o jogo entende que é a mesma pessoa voltando.
 
 ## Controles
 
@@ -68,7 +68,7 @@ Vão depois de `go run .`, dentro de `server`:
 
 ## Ver o FPS
 
-Abra o jogo local com `?fps` no endereço, como em <http://localhost:8080/?fps>. Em um link de sala vale o mesmo: `/s/CODIGO?fps`, ou `/s/CODIGO?eu=2&fps`. O contador fica no canto de baixo e se renova a cada segundo:
+Abra o jogo local com `?fps` no endereço, como em <http://localhost:8080/?fps>. Em um link de sala vale o mesmo: `/s/CODIGO?fps`, ou `/s/CODIGO?me=2&fps`. O contador fica no canto de baixo e se renova a cada segundo:
 
 | Número | O que diz |
 | --- | --- |
@@ -107,7 +107,7 @@ railway up server --path-as-root --service servidor
 **Página**, a partir da raiz:
 
 ```bash
-npm --prefix web run publica
+npm --prefix web run deploy
 ```
 
 Se a mudança mexer nas mensagens entre os dois, publique a API primeiro.
@@ -117,11 +117,11 @@ Se a mudança mexer nas mensagens entre os dois, publique a API primeiro.
 | Onde | Variável | Sem ela |
 | --- | --- | --- |
 | API | `SENTRY_DSN`, no Railway | O erro fica só no log |
-| Página | `VITE_SENTRY`, em `web/.env.publicado` | A página é montada sem o Sentry |
+| Página | `VITE_SENTRY`, em `web/.env.published` | A página é montada sem o Sentry |
 
 Cada erro leva o código da sala, o cenário, o enredo, a fase, o tamanho da tela e o navegador. Nome, papel secreto, token e endereço de rede ficam de fora, mas o Sentry guarda a cidade aproximada de onde veio a conexão. A mesma falha vai uma vez por página aberta e, no servidor, uma vez a cada 10 minutos por sala.
 
-Para o erro da página mostrar o arquivo e a linha certa, `npm run publica` manda os mapas do código ao Sentry e os apaga antes de publicar. Ele usa a chave `SENTRY_AUTH_TOKEN`, do `~/.claude.env`; sem ela, a página é publicada do mesmo jeito, e os erros chegam com o código compactado.
+Para o erro da página mostrar o arquivo e a linha certa, `npm run deploy` manda os mapas do código ao Sentry e os apaga antes de publicar. Ele usa a chave `SENTRY_AUTH_TOKEN`, do `~/.claude.env`; sem ela, a página é publicada do mesmo jeito, e os erros chegam com o código compactado.
 
 O monitor `Backend is up` abre o `/healthz` a cada minuto e avisa depois de três falhas seguidas.
 

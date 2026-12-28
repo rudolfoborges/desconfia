@@ -8,7 +8,7 @@ import type { PlotLook } from './scenarios'
 // The plot `overboard`: the rescue, the melon, the leak and the helm. The rules are in cruise_overboard.go.
 
 export const overboard: PlotLook = {
-  start: 'comeco-overboard',
+  start: 'intro-overboard',
   letter: { from: 'do fundo da panela', after: 'o navio passar pelas pedras' },
   props: { searchlight, launcher, melon: runawayMelon, drain, hole, pump, helm },
   panels: {

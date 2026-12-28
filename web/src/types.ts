@@ -1,13 +1,13 @@
 // The same messages as server/internal/transport/format.go, after the translation of wire.ts.
 
 export type Kind =
-  | 'livro' | 'carta' | 'marca' | 'quadro' | 'cofre' | 'alavanca' | 'relogio' | 'disjuntor' | 'arca' | 'porta' | 'esconderijo' | 'armario' | 'pista'
-  | 'fruteira' | 'caldeirao' | 'sino' | 'lugares' | 'gramofone' | 'piano' | 'bandeja' | 'mesa-posta' | 'ingrediente'
-  | 'medalhao' | 'cavalete' | 'bicho' | 'caixao' | 'velorio' | 'carimbo' | 'tabeliao'
-  | 'vela' | 'bola' | 'album' | 'grimorio' | 'ladrilho' | 'tabuleiro'
-  | 'telefone' | 'montagem' | 'hospede' | 'plaquinha' | 'campainha' | 'enfeite' | 'lavadora' | 'caldeira' | 'aquecedor'
+  | 'book' | 'letter' | 'mark' | 'picture' | 'safe' | 'lever' | 'clock' | 'fuse-box' | 'chest' | 'door' | 'hideout' | 'wardrobe' | 'clue'
+  | 'fruit-bowl' | 'cauldron' | 'bell' | 'seating' | 'gramophone' | 'piano' | 'tray' | 'set-table' | 'ingredient'
+  | 'locket' | 'easel' | 'animal' | 'coffin' | 'bier' | 'stamp' | 'notary'
+  | 'candle' | 'ball' | 'album' | 'grimoire' | 'tile' | 'board'
+  | 'telephone' | 'plating' | 'lodger' | 'sign' | 'buzzer' | 'ornament' | 'washer' | 'boiler' | 'heater'
   | 'bucket'
-  | 'quadro-chaves' | 'camera' | 'posicao' | 'caixa' | 'elevador'
+  | 'key-rack' | 'camera' | 'pose' | 'till' | 'elevator'
   | 'searchlight' | 'launcher' | 'melon' | 'drain' | 'hole' | 'pump' | 'helm'
   | 'diva' | 'glass-tower' | 'stage-lamp' | 'hatch' | 'prompter' | 'karaoke'
   | 'stash' | 'belt' | 'scanner' | 'crane' | 'chute' | 'radio' | 'hotline'
@@ -202,7 +202,7 @@ export interface PlayerState extends Spot {
 }
 
 /** The effect of the soup; empty for whoever did not drink it. */
-export type Soup = '' | 'fina' | 'cabeca' | 'soluco'
+export type Soup = '' | 'thin' | 'head' | 'hiccup'
 
 export interface PeelState extends Spot {
   who: number
@@ -354,7 +354,7 @@ export interface GameEvent {
 
 /** The panels of the puzzles in toys.ts. */
 export type Toy =
-  | 'medalhao' | 'cavalete' | 'bola' | 'album' | 'grimorio' | 'tabuleiro' | 'telefone' | 'montagem' | 'lavadora' | 'caldeira' | 'quadro-chaves' | 'camera' | 'caixa' | 'elevador' | 'helm'
+  | 'locket' | 'easel' | 'ball' | 'album' | 'grimoire' | 'board' | 'telephone' | 'plating' | 'washer' | 'boiler' | 'key-rack' | 'camera' | 'till' | 'elevator' | 'helm'
   | 'karaoke' | 'prompter' | 'scanner' | 'hotline'
   | 'map-table' | 'springboard' | 'compass' | 'tide'
   | 'bottles' | 'crank' | 'dummy'
@@ -426,7 +426,7 @@ export type Incoming =
   /** The ticket in the hand of this person, and of nobody else; 0 without one. */
   | { t: 'ticket'; n: number }
   | { t: 'read'; title: string; text: string; lie?: string }
-  | { t: 'open'; k: 'cofre' | 'relogio' | 'disjuntor' | 'arca' | 'carta' | 'sino' | 'lugares' | 'gramofone' | 'piano' | Toy; size?: number; names?: string[]; by?: number; next?: boolean }
+  | { t: 'open'; k: 'safe' | 'clock' | 'fuse-box' | 'chest' | 'letter' | 'bell' | 'seating' | 'gramophone' | 'piano' | Toy; size?: number; names?: string[]; by?: number; next?: boolean }
   | Audience
   | { t: 'draft'; code: string }
   /** The paint on the walls of a floor: four corners for each piece, with x, y and z. */

@@ -8,8 +8,8 @@ import { surface, tiledBox } from './surfaces'
 // The furniture of the snow hotel. Back to -z and front to +z; w is the width and d the depth.
 
 export const hotelFurniture: Record<string, Maker> = {
-  balcao(_w, h, _d, g) {
-    g.add(piece('balcao'))
+  'front-counter'(_w, h, _d, g) {
+    g.add(piece('front-counter'))
     const sign = lettering('Volto já\n(desde 1987)', 0.42, 0.2)
     sign.position.set(-0.62, h + 0.11, 0.2)
     sign.rotation.x = -0.25
@@ -18,24 +18,24 @@ export const hotelFurniture: Record<string, Maker> = {
     g.add(part(new THREE.TorusGeometry(0.05, 0.018, 4, 8, Math.PI), paint(0xd9576b, 0.25), [-1.05, h + 0.1, -0.02], [Math.PI / 2, 0, 0]))
   },
 
-  'lareira-hotel'(w, _h, d, g) {
-    g.add(piece('lareira-hotel'), part(box(w, 0.1, d + 0.5), paint(0x5c5462), [0, 0.05, 0.25]))
+  'hotel-fireplace'(w, _h, d, g) {
+    g.add(piece('hotel-fireplace'), part(box(w, 0.1, d + 0.5), paint(0x5c5462), [0, 0.05, 0.25]))
     for (const [x, y, r] of [[-0.2, 0.17, 0.3], [0.16, 0.17, -0.25], [0, 0.3, 0.05]]) g.add(part(tube(0.07, 0.08, 0.72, 7), dark(), [x * 0.6, y, 0.02], [0.2, 0, Math.PI / 2 + r]))
     for (const [x, y, s] of [[-0.24, 0.42, 0.17], [0.02, 0.5, 0.24], [0.24, 0.4, 0.15]]) g.add(part(new THREE.ConeGeometry(s * 0.6, s * 2, 5), paint(0xff8a3c, 1), [x, y, 0.02]), part(new THREE.ConeGeometry(s * 0.32, s * 1.2, 5), paint(0xffd873, 1.2), [x, y - 0.06, 0.08]))
     for (const [x, c] of [[-0.75, color.wine], [0.72, 0x3f7fb0]] as const) g.add(part(box(0.13, 0.26, 0.05), paint(c, 0.15), [x, 1.46, 0.36], [0, 0, 0.08]), part(box(0.2, 0.1, 0.05), paint(c, 0.15), [x + 0.05, 1.32, 0.36], [0, 0, 0.08]))
   },
 
-  carrinho: whole('carrinho'),
+  trolley: whole('trolley'),
 
-  casacos(w, _h, _d, g) {
-    const rack = piece('casacos')
+  coats(w, _h, _d, g) {
+    const rack = piece('coats')
     rack.scale.x = w / 2.8
     g.add(rack)
   },
 
-  esquis: whole('esquis'),
+  skis: whole('skis'),
 
-  banco: whole('banco'),
+  bench: whole('bench'),
 
   freezer(_w, _h, _d, g) {
     const label = lettering('Só gelo.\nPode confiar.', 0.52, 0.2, { back: '#3f7fb0', front: '#ffffff' })
@@ -43,46 +43,46 @@ export const hotelFurniture: Record<string, Maker> = {
     g.add(piece('freezer'), label)
   },
 
-  'cama-hotel': whole('cama-hotel'),
+  'hotel-bed': whole('hotel-bed'),
 
-  'criado-hotel': whole('criado-hotel'),
+  'hotel-nightstand': whole('hotel-nightstand'),
 
-  comoda(_w, _h, d, g) {
-    g.add(piece('comoda'))
+  dresser(_w, _h, d, g) {
+    g.add(piece('dresser'))
     // The mirror hangs from the wall, above.
     g.add(part(box(0.62, 0.8, 0.04), gold(), [0, 1.6, -d / 2 + 0.03], [0, 0, 0.03]), part(box(0.52, 0.7, 0.045), paint(0x9fb8c9, 0.22), [0, 1.6, -d / 2 + 0.032], [0, 0, 0.03]))
   },
 
-  malas(w, _h, _d, g) {
-    const pile = piece('malas')
+  suitcases(w, _h, _d, g) {
+    const pile = piece('suitcases')
     pile.scale.x = w / 2
     g.add(pile)
   },
 
-  prateleira(w, _h, _d, g) {
-    const shelf = piece('prateleira')
+  shelf(w, _h, _d, g) {
+    const shelf = piece('shelf')
     shelf.scale.x = w / 4
     const sign = lettering('Achados e perdidos', 1.3, 0.2)
     sign.position.set(0, 2.06, 0.306)
     g.add(shelf, sign)
   },
 
-  lavadoras(w, _h, _d, g) {
+  laundromat(w, _h, _d, g) {
     const n = Math.round(w / 0.8)
     for (let i = 0; i < n; i++) {
       const x = -w / 2 + (w / n) * (i + 0.5)
-      const washer = piece('lavadora')
+      const washer = piece('washer')
       washer.position.x = x
       g.add(washer, part(ball(0.02), paint(i % 3 ? 0x4fc4ac : 0xe0533d, 0.7), [x + 0.28, 0.79, 0.323]))
     }
   },
 
-  cesto: whole('cesto'),
+  basket: whole('basket'),
 
-  varal: whole('varal'),
+  clothesline: whole('clothesline'),
 }
 
 /** A wall of logs seen up close: boards with the texture to scale. */
 export function planks(w: number, h: number) {
-  return part(tiledBox(w, h, 0.05, 2.2), surface('parede-toras'))
+  return part(tiledBox(w, h, 0.05, 2.2), surface('wall-logs'))
 }

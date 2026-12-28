@@ -1,4 +1,4 @@
-// For an error of the published page to show the real file and line in Sentry. `npm run publica` calls this between the build and the deploy.
+// For an error of the published page to show the real file and line in Sentry. `npm run deploy` calls this between the build and the deploy.
 // It marks each file, sends the maps to Sentry and deletes them, so that they do not go to the site.
 import { spawnSync } from 'node:child_process'
 import { readdirSync, rmSync } from 'node:fs'
@@ -8,7 +8,7 @@ import { fileURLToPath } from 'node:url'
 // The browser keeps each file for a year by its name, so a name can never have two contents.
 // The mark comes after the name is chosen: if this version changes, change `-s1` in vite.config.ts too.
 const CLI = '@sentry/cli@4.9.0'
-const folder = fileURLToPath(new URL('../web/dist-publicado/assets/', import.meta.url))
+const folder = fileURLToPath(new URL('../web/dist-published/assets/', import.meta.url))
 const { SENTRY_AUTH_TOKEN, PATH, HOME } = process.env
 
 /** Only the key of Sentry goes along: the same file has the ones of other services. */

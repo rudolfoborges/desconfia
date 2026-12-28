@@ -8,7 +8,7 @@ import type { PlotLook } from './scenarios'
 // The plot `karaoke`: the diva, the tower of glasses, the light and the song. The rules are in cruise_karaoke.go.
 
 export const karaoke: PlotLook = {
-  start: 'comeco-karaoke',
+  start: 'intro-karaoke',
   letter: { from: 'do fundo da panela', after: 'o show acabar' },
   props: { diva, 'glass-tower': tower, 'stage-lamp': lamp, hatch, karaoke: machine, prompter },
   panels: {

@@ -100,4 +100,4 @@ export interface Scenery {
 }
 
 /** The places, by the same id as server/internal/game/scenario.go. */
-export const sceneries: Record<string, Scenery> = { mansao: mansion, hotel, cruise, hospital }
+export const sceneries: Record<string, Scenery> = { mansion: mansion, hotel, cruise, hospital }

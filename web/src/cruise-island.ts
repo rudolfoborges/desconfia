@@ -8,7 +8,7 @@ import type { PlotLook } from './scenarios'
 // The plot `island`: the torn map, the sand, the magnet and the refloating. The rules are in cruise_island.go.
 
 export const island: PlotLook = {
-  start: 'comeco-island',
+  start: 'intro-island',
   letter: { from: 'do fundo da panela', after: 'o navio desencalhar' },
   props: { 'map-table': mapTable, sand, springboard, compass, motor, pipe, tide },
   panels: {

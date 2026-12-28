@@ -7,7 +7,7 @@ import type { GameEvent } from './types'
 // What everybody sees and hears in the plot of the doctor on duty.
 
 /** The effect of each gesture, in the order of gestures.ts. */
-const noises = ['mime-head', 'mime-belly', 'mime-jump', 'mime-shiver', 'mime-spin', 'baque']
+const noises = ['mime-head', 'mime-belly', 'mime-jump', 'mime-shiver', 'mime-spin', 'thud']
 /** The same as bandageTied, in mummy.go. */
 const TIED = 4
 

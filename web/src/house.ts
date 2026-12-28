@@ -49,17 +49,17 @@ export interface Scene extends Omit<Mood, 'dt' | 'time' | 'lit'> {
 }
 
 /** Drawn along the axes of the house, whatever is near. */
-const unturned = new Set(['corrimao', 'biombo', 'pilar', 'varal', 'bulwark', 'pool', 'deck-bar', 'funnel', 'engine', 'buffet', 'crate'])
+const unturned = new Set(['handrail', 'folding-screen', 'column', 'clothesline', 'bulwark', 'pool', 'deck-bar', 'funnel', 'engine', 'buffet', 'crate'])
 
 /** What the house itself keeps in place, in any plot. */
-const standing: Partial<Record<Thing['kind'], () => THREE.Object3D>> = { fruteira: fruitBowl, bucket }
+const standing: Partial<Record<Thing['kind'], () => THREE.Object3D>> = { 'fruit-bowl': fruitBowl, bucket }
 
 /** Where the back of a piece of furniture goes: the closest wall. Returns the turn of the front. */
 function facing(b: Box, house: House) {
   const [w, d] = [b.x2 - b.x1, b.z2 - b.z1]
   const near = { north: Infinity, south: Infinity, west: Infinity, east: Infinity }
   for (const o of house.boxes) {
-    if (!(o.kind === 'parede' || o.kind === 'bulwark') || o.f !== b.f || o.y > 0) continue
+    if (!(o.kind === 'wall' || o.kind === 'bulwark') || o.f !== b.f || o.y > 0) continue
     if (o.x1 < b.x2 && o.x2 > b.x1) {
       if (o.z2 <= b.z1 + 0.01) near.north = Math.min(near.north, b.z1 - o.z2)
       if (o.z1 >= b.z2 - 0.01) near.south = Math.min(near.south, o.z1 - b.z2)
@@ -71,7 +71,7 @@ function facing(b: Box, house: House) {
   }
   // A long piece always has the long side against the wall. For the others, it only settles the corners.
   const long = Math.max(w, d) > 2 * Math.min(w, d)
-  const bed = b.kind === 'cama-hotel' || b.kind === 'hospital-bed' // a bed has the headboard against the wall, which is the short side
+  const bed = b.kind === 'hotel-bed' || b.kind === 'hospital-bed' // a bed has the headboard against the wall, which is the short side
   const bias = (w >= d === !bed ? 1 : -1) * (long || bed ? 100 : 0.12)
   const options: [number, number][] = [
     [near.north - bias, 0], [near.south - bias, Math.PI], [near.west + bias, Math.PI / 2], [near.east + bias, -Math.PI / 2],
@@ -168,12 +168,12 @@ export class HouseView {
   }
 
   private furnish(b: Box) {
-    if (b.kind === 'parede' || b.kind === 'lado-escada') return
+    if (b.kind === 'wall' || b.kind === 'stair-side') return
     const g = new THREE.Group()
     g.position.set((b.x1 + b.x2) / 2, 0, (b.z1 + b.z2) / 2)
     const [w, d] = [b.x2 - b.x1, b.z2 - b.z1]
     this.add(b.f, g)
-    if (b.kind === 'porta-elevador') {
+    if (b.kind === 'elevator-door') {
       this.gates.push({ f: b.f, move: liftGate(g, w, b.h) })
       if (this.cabin) return
       const [x1, x2, z1, z2] = [b.x1 - 0.3, b.x2 + 0.3, 0.15, b.z1]
@@ -183,7 +183,7 @@ export class HouseView {
       this.root.add(this.cabin)
       return
     }
-    if (b.kind === 'porta') {
+    if (b.kind === 'door') {
       const stair = this.house.stairs.find((s) => (s.f === b.f || s.f === b.f - 1) && s.x1 < b.x2 + 0.5 && s.x2 > b.x1 - 0.5 && s.z1 < b.z2 && s.z2 > b.z1)
       g.rotation.y = Math.PI / 2 // facing x; the length of the leaf runs along z
       const away = stair && (stair.x1 + stair.x2) / 2 > g.position.x ? -1 : 1
@@ -253,10 +253,10 @@ export class HouseView {
     list.forEach((o, i) => {
       const g = new THREE.Group()
       g.position.set(o.x, o.y, o.z)
-      if (o.kind === 'marca') this.scribble(g, o)
-      else if (o.kind === 'carta') this.letter(g, o, i)
-      else if (o.kind === 'sino') this.bell(g, o)
-      else if (o.kind === 'ingrediente') this.item(g, o, i)
+      if (o.kind === 'mark') this.scribble(g, o)
+      else if (o.kind === 'letter') this.letter(g, o, i)
+      else if (o.kind === 'bell') this.bell(g, o)
+      else if (o.kind === 'ingredient') this.item(g, o, i)
       else if (this.cast?.props[o.kind]) this.drawn(g, o)
       else this.book(g, o, i)
       this.finds.get(o.f)!.add(g)
@@ -276,7 +276,7 @@ export class HouseView {
   private drawn(g: THREE.Group, o: Thing) {
     g.userData.fixed = true
     const { turn, y = this.rest(o), gadget, roams, quick } = this.cast!.props[o.kind]!(g, o)
-    if (roams) this.walkers.push({ id: o.id, g, f: o.f, rest: y, quick, home: o.kind === 'caixao' ? this.stand : undefined })
+    if (roams) this.walkers.push({ id: o.id, g, f: o.f, rest: y, quick, home: o.kind === 'coffin' ? this.stand : undefined })
     g.position.y = y
     if (turn === undefined) this.faceRoom(g, o)
     else g.rotation.y = turn
@@ -319,15 +319,15 @@ export class HouseView {
 
   private book(g: THREE.Group, o: Thing, i: number) {
     const covers = [0xa8364f, 0x58b7a4, color.mustard, 0x8fa3e8, 0xd98452]
-    for (const name of ['capa', 'miolo']) {
-      const mesh = glowing(piece('livro', name), 0.28, name === 'capa' ? covers[i % covers.length] : 0xffffff)
+    for (const name of ['cover', 'pages']) {
+      const mesh = glowing(piece('book', name), 0.28, name === 'cover' ? covers[i % covers.length] : 0xffffff)
       mesh.position.y = -0.18 // the model has the base at zero, and a find turns around its middle
       g.add(mesh)
     }
     const shelf = this.shelfAt(o)
     if (!shelf) return void g.rotation.set(-Math.PI / 2, 0, i % 2 ? 0.5 : -0.4)
     // Standing on the shelf, with the spine out and half pulled.
-    this.faceRoom(g, o, 'estante')
+    this.faceRoom(g, o, 'bookcase')
     g.translateZ(-0.03)
     g.position.y = shelf + 0.18
     g.rotateY(Math.PI / 2)
@@ -335,14 +335,14 @@ export class HouseView {
   }
 
   private letter(g: THREE.Group, o: Thing, i: number) {
-    g.add(glowing(piece('carta'), 0.3))
+    g.add(glowing(piece('letter'), 0.3))
     const shelf = this.shelfAt(o)
     if (!shelf) {
       g.position.y -= 0.03 // the envelope is thinner than the gap of its place
       return void g.rotation.set(-Math.PI / 2, 0, i * 1.3)
     }
     // Leaning on the books, at the edge of the shelf.
-    this.faceRoom(g, o, 'estante')
+    this.faceRoom(g, o, 'bookcase')
     g.translateZ(-0.05)
     g.position.y = shelf + 0.12
     g.rotateX(-0.15)
@@ -350,7 +350,7 @@ export class HouseView {
 
   /** The height of the shelf right below a find. Zero if it is not in a bookcase. */
   private shelfAt(o: Thing) {
-    const b = this.house.boxes.find((b) => b.kind === 'estante' && b.f === o.f && gap(b, o) < 0.2)
+    const b = this.house.boxes.find((b) => b.kind === 'bookcase' && b.f === o.f && gap(b, o) < 0.2)
     return b && o.y > 1.2 ? shelfBelow(b.h, o.y) : 0
   }
 
@@ -390,14 +390,14 @@ export class HouseView {
     this.cast = look
     this.propGadgets = []
     this.carts = []
-    this.stand = plot.objects.find((o) => o.kind === 'velorio')
+    this.stand = plot.objects.find((o) => o.kind === 'bier')
     this.byId.clear()
     strike(...[...this.clues.values()].map((c) => c.g))
     this.clues.clear()
     for (const layer of this.props.values()) strike(...layer.children)
     // Of the house, only what the plot wants to draw matters, like the guests in the beds.
     for (const o of [...this.house.objects, ...plot.objects]) {
-      if (o.kind === 'pista') {
+      if (o.kind === 'clue') {
         this.addClue(o, look.clues[o.id])
         continue
       }
@@ -419,7 +419,7 @@ export class HouseView {
     for (const m of this.machines) {
       const far = (o: Spot) => Math.hypot(o.x - m.x, o.z - m.z)
       const own = [...this.house.objects, ...plot.objects]
-        .filter((o) => o.f === m.f && (o.kind === m.kind || o.id === m.kind || (o.kind === 'caldeirao' && m.kind === 'fogao')))
+        .filter((o) => o.f === m.f && (o.kind === m.kind || o.id === m.kind || (o.kind === 'cauldron' && m.kind === 'stove')))
         .sort((p, q) => far(p) - far(q))[0]
       if (own) this.byId.set(own.id, m.gadget)
     }
@@ -447,7 +447,7 @@ export class HouseView {
   }
 
   /** Turns a piece of a wall, or of a bookcase, to the inside of the room. */
-  private faceRoom(g: THREE.Group, o: Thing, against = 'parede') {
+  private faceRoom(g: THREE.Group, o: Thing, against = 'wall') {
     let best = Infinity
     for (const b of this.house.boxes) {
       if (b.kind !== against || b.f !== o.f || b.y > 0) continue

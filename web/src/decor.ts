@@ -52,7 +52,7 @@ export function backDoor(view: HouseView, f: number, x: number, z: number, turn:
   view.add(f, g)
 }
 
-export function rug(view: HouseView, f: number, x: number, z: number, w: number, d: number, name = 'tapete') {
+export function rug(view: HouseView, f: number, x: number, z: number, w: number, d: number, name = 'rug') {
   const mesh = part(new THREE.PlaneGeometry(w, d), surface(name), [x, 0.012, z], [-Math.PI / 2, 0, 0])
   const uv = (mesh.geometry as THREE.BufferGeometry).attributes.uv
   for (let i = 0; i < uv.count; i++) uv.setXY(i, (uv.getX(i) * w) / 1.7, (uv.getY(i) * d) / 1.7)

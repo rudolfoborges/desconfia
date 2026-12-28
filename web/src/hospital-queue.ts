@@ -8,7 +8,7 @@ import type { PlotLook } from './scenarios'
 // The plot `queue`: the tickets, the jelly, the rubber heart and the laughing gas. The rules are in hospital_queue.go.
 
 export const queue: PlotLook = {
-  start: 'comeco-hospital',
+  start: 'intro-hospital',
   letter: { from: 'do fundo da panela', after: 'o gerador encher de riso' },
   props: { 'ticket-machine': ticketMachine, 'ticket-window': ticketWindow, jelly, 'jelly-key': jellyKey, 'rubber-heart': rubberHeart, 'heart-dummy': heartDummy, 'laugh-meter': laughMeter },
   clues: queueClues,

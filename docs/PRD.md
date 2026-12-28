@@ -731,7 +731,7 @@ Sombra, reflexo e luz são código: não gastam crédito. O que gasta é o detal
 - **Essencial:** ambulância, balcão da recepção, cadeiras de espera, esqueleto sentado, maca, cama, mesa de cirurgia, boneco de treino, foco de luz, tomógrafo, balcão da farmácia, estante do arquivo, gavetas geladas e gerador do riso.
 - **Mais detalhe:** múmia, cadeira de rodas, bebedouro, suporte de soro com peixe, carrinho de remédios e máquina de café.
 - **O que segue montado em código:** a gelatina, que afunda com quem pula, e o correio de tubo, que troca de cor. O biombo e a cama da triagem também.
-- **Aprovados e prontos.** RB aprovou os 20 desenhos em 28/12/2026, e os 20 modelos entraram no jogo no mesmo dia. Cada um tem as suas notas em `modelos/<nome>/`.
+- **Aprovados e prontos.** RB aprovou os 20 desenhos em 28/12/2026, e os 20 modelos entraram no jogo no mesmo dia. Cada um tem as suas notas em `models/<nome>/`.
 - **O que se mexe:** a cabeça e os braços da múmia, a cabeça do boneco, o foco de luz e o gerador, que treme conforme o grupo ri.
 - **Sem sangue:** a bolsa do suporte de soro é azul. Na cor de vinho do desenho, ela parecia outra coisa.
 - **Ordem:** o [saguão](#escolher-o-cenário-no-saguão) sobe na mesma versão. A lista do que falta antes de publicar está no [plano](PLANO.md).

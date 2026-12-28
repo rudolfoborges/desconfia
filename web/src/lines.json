@@ -1,1631 +1,1631 @@
 {
-  "resmungo-0": {
+  "mumble-0": {
     "text": "Quem deixou esse tapete aqui?",
     "voice": "[muttering] Quem deixou esse tapete aqui?"
   },
-  "resmungo-1": {
+  "mumble-1": {
     "text": "Ai, meu joelho.",
     "voice": "[sighs] Ai... meu joelho."
   },
-  "resmungo-2": {
+  "mumble-2": {
     "text": "Onde foi que eu pus os óculos?",
     "voice": "[muttering] Onde foi que eu pus os óculos?"
   },
-  "resmungo-3": {
+  "mumble-3": {
     "text": "Eu ouvi risada. Eu ouvi.",
     "voice": "[suspicious] Eu ouvi risada. [whispers] Eu ouvi."
   },
-  "resmungo-4": {
+  "mumble-4": {
     "text": "Essa casa precisa de uma faxina.",
     "voice": "[annoyed] Essa casa precisa de uma faxina."
   },
-  "resmungo-5": {
+  "mumble-5": {
     "text": "Vem cá, só quero conversar.",
     "voice": "[mischievously] Vem cá... só quero conversar. [chuckles]"
   },
-  "resmungo-6": {
+  "mumble-6": {
     "text": "Boa noite. Digo, buuu.",
     "voice": "Boa noite. [clears throat] Digo... buuu."
   },
-  "resmungo-7": {
+  "mumble-7": {
     "text": "Hoje não é meu dia.",
     "voice": "[sighs] Hoje não é meu dia."
   },
-  "tombo-0": {
+  "tumble-0": {
     "text": "AI!",
     "voice": "[shouts] Aaai!"
   },
-  "tombo-1": {
+  "tumble-1": {
     "text": "Ninguém viu isso.",
     "voice": "[groans] Ninguém viu isso."
   },
-  "tombo-2": {
+  "tumble-2": {
     "text": "Tapete maldito!",
     "voice": "[angry] Tapete maldito!"
   },
-  "tombo-3": {
+  "tumble-3": {
     "text": "Eu quis cair.",
     "voice": "[embarrassed] Eu quis cair."
   },
-  "achei-0": {
+  "found-0": {
     "text": "Achei! Pro armário.",
     "voice": "[excited] Achei! Pro armário."
   },
-  "achei-1": {
+  "found-1": {
     "text": "Te vi daqui, hein.",
     "voice": "[laughs] Te vi daqui, hein."
   },
-  "achei-2": {
+  "found-2": {
     "text": "Mais um pra coleção.",
     "voice": "[mischievously] Mais um pra coleção."
   },
-  "casca-0": {
+  "peel-0": {
     "text": "Banana? A essa hora?",
     "voice": "[groans] Banana? [confused] A essa hora?"
   },
-  "casca-1": {
+  "peel-1": {
     "text": "Eu vi a casca. E pisei mesmo assim.",
     "voice": "[embarrassed] Eu vi a casca. [sighs] E pisei mesmo assim."
   },
-  "casca-2": {
+  "peel-2": {
     "text": "Quem é que come fruta na minha casa?",
     "voice": "[angry] Quem é que come fruta na minha casa?"
   },
-  "ouvi-0": {
+  "heard-0": {
     "text": "Quem riu? Quem foi que riu?",
     "voice": "[suspicious] Quem riu? [whispers] Quem foi que riu?"
   },
-  "ouvi-1": {
+  "heard-1": {
     "text": "Opa. Esse móvel deu uma risadinha.",
     "voice": "[mischievously] Opa... esse móvel deu uma risadinha."
   },
-  "ouvi-2": {
+  "heard-2": {
     "text": "Tem alguém aí. E está se divertindo.",
     "voice": "[suspicious] Tem alguém aí. [offended] E está se divertindo."
   },
-  "desiste-0": {
+  "gives-up-0": {
     "text": "Só cheiro de poeira. E de medo.",
     "voice": "[sniffs] Só cheiro de poeira. [disappointed] E de medo."
   },
-  "desiste-1": {
+  "gives-up-1": {
     "text": "Devo estar ouvindo coisas. De novo.",
     "voice": "[sighs] Devo estar ouvindo coisas. De novo."
   },
-  "desiste-2": {
+  "gives-up-2": {
     "text": "Móvel não ri. Móvel não ri.",
     "voice": "[muttering] Móvel não ri. [reassuring himself] Móvel não ri."
   },
-  "riu-0": {
+  "laughed-0": {
     "text": "Riu, perdeu. Pro armário!",
     "voice": "[laughs] Riu, perdeu! Pro armário!"
   },
-  "riu-1": {
+  "laughed-1": {
     "text": "A piada foi boa? Conta pro armário.",
     "voice": "[mischievously] A piada foi boa? Conta pro armário."
   },
-  "riu-2": {
+  "laughed-2": {
     "text": "Sabia! Móvel não ri.",
     "voice": "[triumphantly] Sabia! Móvel não ri!"
   },
-  "fim-salvou": {
+  "end-saved": {
     "text": "Ah, não! Eu tinha ensaiado tanto.",
     "voice": "[disappointed] Ah, não! Eu tinha ensaiado tanto."
   },
-  "fim-perdeu": {
+  "end-lost": {
     "text": "Meia-noite! Agora ninguém ri.",
     "voice": "[laughs] Meia-noite! Agora ninguém ri."
   },
-  "dica-apagao": {
-    "by": "mordomo",
+  "hint-blackout": {
+    "by": "butler",
     "text": "Escondam-se!",
     "voice": "[shouts] Escondam-se..."
   },
-  "dica-saiu": {
-    "by": "mordomo",
+  "hint-left": {
+    "by": "butler",
     "text": "Ele foi embora. Por enquanto.",
     "voice": "[relieved sigh] Ele foi embora. [deadpan] Por enquanto."
   },
-  "dica-preso": {
-    "by": "mordomo",
+  "hint-caught": {
+    "by": "butler",
     "text": "Te pegaram! Peça socorro.",
     "voice": "[laughs] Te pegaram! Peça socorro."
   },
-  "dica-solto": {
-    "by": "mordomo",
+  "hint-freed": {
+    "by": "butler",
     "text": "O armário abriu. Corra!",
     "voice": "[excited] O armário abriu. Corra!"
   },
-  "dica-todos-presos": {
-    "by": "mordomo",
+  "hint-all-caught": {
+    "by": "butler",
     "text": "Todo mundo preso! Os armários abriram, mas o relógio correu.",
     "voice": "[disappointed] Todo mundo preso! Os armários abriram, mas o relógio correu."
   },
-  "dica-alavanca-ocupada": {
-    "by": "mordomo",
+  "hint-lever-busy": {
+    "by": "butler",
     "text": "Já tem alguém segurando a alavanca.",
     "voice": "[annoyed] Já tem alguém segurando a alavanca."
   },
-  "dica-ponteiros-travados": {
-    "by": "mordomo",
+  "hint-pointers-stuck": {
+    "by": "butler",
     "text": "Os ponteiros estão travados. Alguém precisa segurar a alavanca.",
     "voice": "[sighs] Os ponteiros estão travados. Alguém precisa segurar a alavanca."
   },
-  "dica-segure": {
-    "by": "mordomo",
+  "hint-hold": {
+    "by": "butler",
     "text": "Segure firme. Se soltar, os ponteiros voltam.",
     "voice": "[stern] Segure firme. Se soltar, os ponteiros voltam."
   },
-  "dica-soltou": {
-    "by": "mordomo",
+  "hint-let-go": {
+    "by": "butler",
     "text": "A alavanca soltou e os ponteiros voltaram. Parabéns.",
     "voice": "[sarcastic] A alavanca soltou, e os ponteiros voltaram. Parabéns."
   },
-  "dica-espiou": {
-    "by": "mordomo",
+  "hint-peeked": {
+    "by": "butler",
     "text": "Você espiou a resposta. Que feio! Chame outra pessoa, ou peça para largarem lá e começarem de novo.",
     "voice": "[disapproving] Você espiou a resposta. [sighs] Que feio! Chame outra pessoa, ou peça para largarem lá e começarem de novo."
   },
-  "dica-sua-vez": {
-    "by": "mordomo",
+  "hint-your-turn": {
+    "by": "butler",
     "text": "Sobrou para você. Tente não estragar.",
     "voice": "[amused] Sobrou para você. Tente não estragar."
   },
-  "dica-ocupado": {
-    "by": "mordomo",
+  "hint-busy": {
+    "by": "butler",
     "text": "Ocupado! {quem} chegou antes.",
     "voice": "[amused] Ocupado! Chegaram antes."
   },
-  "dica-visita": {
-    "by": "mordomo",
+  "hint-visit": {
+    "by": "butler",
     "text": "{quem} quer dividir o esconderijo com você.",
     "voice": "[mischievously] Tem visita querendo dividir o esconderijo com você."
   },
-  "dica-armario-vazio": {
-    "by": "mordomo",
+  "hint-wardrobe-empty": {
+    "by": "butler",
     "text": "Vazio. Por enquanto.",
     "voice": "[ominously] Vazio. Por enquanto."
   },
-  "dica-codigo-errado": {
-    "by": "mordomo",
+  "hint-wrong-code": {
+    "by": "butler",
     "text": "{quem} errou o código do cofre.",
     "voice": "[tuts] Código errado."
   },
-  "dica-cuco": {
-    "by": "mordomo",
+  "hint-cuckoo": {
+    "by": "butler",
     "text": "Hora errada! {quem} acordou o cuco.",
     "voice": "[exasperated] Hora errada! Acordaram o cuco."
   },
-  "dica-entrou-corredor": {
-    "by": "mordomo",
+  "hint-entered-corridor": {
+    "by": "butler",
     "text": "Ele entrou pelo corredor.",
     "voice": "[whispers] Ele entrou... pelo corredor."
   },
-  "dica-comeco": {
-    "by": "mordomo",
+  "hint-intro": {
+    "by": "butler",
     "text": "São quatro enigmas até a meia-noite. Salvem a vítima!",
     "voice": "[dramatic] São quatro enigmas até a meia-noite. [tired] Eu contei duas vezes. Salvem a vítima!"
   },
-  "dica-falta-lugar": {
-    "by": "mordomo",
+  "hint-no-place": {
+    "by": "butler",
     "text": "Falta um esconderijo. Alguém vai ter que correr.",
     "voice": "[mischievously] Falta um esconderijo. Alguém vai ter que correr."
   },
-  "lugar-hall": {
-    "by": "mordomo",
+  "place-hall": {
+    "by": "butler",
     "text": "No hall!",
     "voice": "[shouts] No hall!"
   },
-  "lugar-biblioteca": {
-    "by": "mordomo",
+  "place-library": {
+    "by": "butler",
     "text": "Na biblioteca!",
     "voice": "[shouts] Na biblioteca!"
   },
-  "lugar-corredor": {
-    "by": "mordomo",
+  "place-corridor": {
+    "by": "butler",
     "text": "No corredor!",
     "voice": "[shouts] No corredor!"
   },
-  "lugar-jantar": {
-    "by": "mordomo",
+  "place-dinner": {
+    "by": "butler",
     "text": "Na sala de jantar!",
     "voice": "[shouts] Na sala de jantar!"
   },
-  "lugar-cozinha": {
-    "by": "mordomo",
+  "place-kitchen": {
+    "by": "butler",
     "text": "Na cozinha!",
     "voice": "[shouts] Na cozinha!"
   },
-  "lugar-condessa": {
-    "by": "mordomo",
+  "place-countess": {
+    "by": "butler",
     "text": "No quarto da condessa!",
     "voice": "[shouts] No quarto da condessa!"
   },
-  "lugar-banheiro": {
-    "by": "mordomo",
+  "place-bathroom": {
+    "by": "butler",
     "text": "No banheiro!",
     "voice": "[shouts] No banheiro!"
   },
-  "lugar-general": {
-    "by": "mordomo",
+  "place-general": {
+    "by": "butler",
     "text": "No quarto do general!",
     "voice": "[shouts] No quarto do general!"
   },
-  "lugar-sotao": {
-    "by": "mordomo",
+  "place-attic": {
+    "by": "butler",
     "text": "No sótão!",
     "voice": "[shouts] No sótão!"
   },
-  "lugar-porao": {
-    "by": "mordomo",
+  "place-cellar": {
+    "by": "butler",
     "text": "No porão!",
     "voice": "[shouts] No porão!"
   },
-  "corre-0": {
-    "by": "mordomo",
+  "run-0": {
+    "by": "butler",
     "text": "Para um de vocês, não tem. Que pena.",
     "voice": "[deadpan] Para um de vocês, não tem. Que pena."
   },
-  "corre-1": {
-    "by": "mordomo",
+  "run-1": {
+    "by": "butler",
     "text": "Quem chegar por último, corre.",
     "voice": "[mischievously] Quem chegar por último, corre."
   },
-  "corre-2": {
-    "by": "mordomo",
+  "run-2": {
+    "by": "butler",
     "text": "Vai sobrar um. Sempre sobra um.",
     "voice": "[sighs] Vai sobrar um. Sempre sobra um."
   },
-  "dica-esconder-cedo": {
-    "by": "mordomo",
+  "hint-hide-early": {
+    "by": "butler",
     "text": "Esconder de quem? Ele nem chegou.",
     "voice": "[bored] Esconder de quem? Ele nem chegou."
   },
-  "dica-esconderijo-fechado": {
-    "by": "mordomo",
+  "hint-hideout-closed": {
+    "by": "butler",
     "text": "Aí não. Tem uma aranha, e ela chegou antes.",
     "voice": "[deadpan] Aí não. Tem uma aranha, e ela chegou antes."
   },
-  "dica-entrou-lareira": {
-    "by": "mordomo",
+  "hint-entered-fireplace": {
+    "by": "butler",
     "text": "Ele desceu pela lareira. E nem é Natal.",
     "voice": "[whispers] Ele desceu pela lareira. [annoyed] E nem é Natal."
   },
-  "dica-entrou-escada": {
-    "by": "mordomo",
+  "hint-entered-stairs": {
+    "by": "butler",
     "text": "Ele está no andar de cima, e vai descer a escada.",
     "voice": "[whispers] Ele está no andar de cima... e vai descer a escada."
   },
-  "dica-entrou-cozinha": {
-    "by": "mordomo",
+  "hint-entered-kitchen": {
+    "by": "butler",
     "text": "Ele entrou pela cozinha. Deve ser fome.",
     "voice": "[whispers] Ele entrou pela cozinha. [deadpan] Deve ser fome."
   },
-  "dica-entrou-janela": {
-    "by": "mordomo",
+  "hint-entered-window": {
+    "by": "butler",
     "text": "Ele entrou pela janela do general. Exibido.",
     "voice": "[whispers] Ele entrou pela janela do general. [annoyed] Exibido."
   },
-  "dica-entrou-porao": {
-    "by": "mordomo",
+  "hint-entered-cellar": {
+    "by": "butler",
     "text": "Ele está subindo do porão, com teia de aranha e tudo.",
     "voice": "[whispers] Ele está subindo do porão... com teia de aranha e tudo."
   },
-  "dica-entrou-sotao": {
-    "by": "mordomo",
+  "hint-entered-attic": {
+    "by": "butler",
     "text": "Ele estava no sótão esse tempo todo.",
     "voice": "[alarmed] Ele estava no sótão... esse tempo todo."
   },
-  "dica-resolvido-relogio": {
-    "by": "mordomo",
+  "hint-solved-clock": {
+    "by": "butler",
     "text": "O relógio voltou a andar! De dentro dele caiu a chave do porão.",
     "voice": "[surprised] O relógio voltou a andar! De dentro dele, caiu a chave do porão."
   },
-  "dica-resolvido-cofre": {
-    "by": "mordomo",
+  "hint-solved-safe": {
+    "by": "butler",
     "text": "O cofre abriu! A chave do sótão estava lá dentro.",
     "voice": "[surprised] O cofre abriu! A chave do sótão estava lá dentro."
   },
-  "dica-resolvido-luz": {
-    "by": "mordomo",
+  "hint-solved-light": {
+    "by": "butler",
     "text": "Fez-se a luz! Agora, quem paga a conta?",
     "voice": "[relieved sigh] Fez-se a luz! [suspicious] Agora, quem paga a conta?"
   },
-  "dica-relogio-certo": {
-    "by": "mordomo",
+  "hint-clock-correct": {
+    "by": "butler",
     "text": "O relógio já está certo. Deixe o coitado em paz.",
     "voice": "[tired] O relógio já está certo. Deixe o coitado em paz."
   },
-  "dica-luz-ligada": {
-    "by": "mordomo",
+  "hint-light-on": {
+    "by": "butler",
     "text": "A luz já voltou. Tire a mão daí.",
     "voice": "[stern] A luz já voltou. Tire a mão daí."
   },
-  "dica-choque": {
-    "by": "mordomo",
+  "hint-shock": {
+    "by": "butler",
     "text": "{quem} levou um choque. A sequência mudou.",
     "voice": "[laughs] Choque! A sequência mudou."
   },
-  "dica-arca-errada": {
-    "by": "mordomo",
+  "hint-wrong-chest": {
+    "by": "butler",
     "text": "A arca espirrou em {quem}. Ordem errada.",
     "voice": "[amused] A arca espirrou. Ordem errada."
   },
-  "dica-porta-porao-relogio": {
-    "by": "mordomo",
+  "hint-door-cellar-clock": {
+    "by": "butler",
     "text": "O porão está trancado. A chave sumiu dentro do relógio do hall.",
     "voice": "[ominously] O porão está trancado. A chave sumiu dentro do relógio do hall."
   },
-  "dica-porta-sotao-cofre": {
-    "by": "mordomo",
+  "hint-door-attic-safe": {
+    "by": "butler",
     "text": "O sótão está trancado. A chave foi parar no cofre da biblioteca.",
     "voice": "[sighs] O sótão está trancado. A chave foi parar no cofre da biblioteca."
   },
-  "dica-porta-sotao-luz": {
-    "by": "mordomo",
+  "hint-door-attic-light": {
+    "by": "butler",
     "text": "A chave serve, mas lá em cima está um breu. Religuem a luz no porão.",
     "voice": "[whispers] A chave serve... mas lá em cima está um breu. Religuem a luz no porão."
   },
-  "dica-ajuda-relogio-achar": {
-    "by": "mordomo",
+  "hint-help-clock-find": {
+    "by": "butler",
     "text": "A condessa e o general escreveram sobre o relógio. Procurem as cartas lá em cima.",
     "voice": "[tired] A condessa e o general escreveram sobre o relógio. Procurem as cartas, lá em cima."
   },
-  "dica-ajuda-relogio-usar": {
-    "by": "mordomo",
+  "hint-help-clock-use": {
+    "by": "butler",
     "text": "Vocês já têm a hora. Um segura a alavanca do hall, e outro acerta o relógio.",
     "voice": "[impatient] Vocês já têm a hora. Um segura a alavanca do hall, e outro acerta o relógio."
   },
-  "dica-ajuda-cofre-achar": {
-    "by": "mordomo",
+  "hint-help-safe-find": {
+    "by": "butler",
     "text": "Ainda faltam livros com número. Nem todos ficaram na biblioteca.",
     "voice": "[sighs] Ainda faltam livros com número. Nem todos ficaram na biblioteca."
   },
-  "dica-ajuda-cofre-usar": {
-    "by": "mordomo",
+  "hint-help-safe-use": {
+    "by": "butler",
     "text": "Vocês têm os quatro números. O poema do quadro da biblioteca diz a ordem.",
     "voice": "[impatient] Vocês têm os quatro números. O poema do quadro da biblioteca diz a ordem."
   },
-  "dica-ajuda-luz-usar": {
-    "by": "mordomo",
+  "hint-help-light-use": {
+    "by": "butler",
     "text": "O porão fica na cozinha. Cada quadro de luz mostra a chave do outro, então conversem.",
     "voice": "[tired] O porão fica na cozinha. Cada quadro de luz mostra a chave do outro. Então, conversem."
   },
-  "dica-ajuda-arca-achar": {
-    "by": "mordomo",
+  "hint-help-chest-find": {
+    "by": "butler",
     "text": "Olhem as paredes. Alguém rabiscou a casa inteira, até o porão.",
     "voice": "[annoyed] Olhem as paredes. Alguém rabiscou a casa inteira, até o porão."
   },
-  "dica-ajuda-arca-usar": {
-    "by": "mordomo",
+  "hint-help-chest-use": {
+    "by": "butler",
     "text": "Vocês já viram todos os rabiscos. A arca do sótão quer os desenhos na ordem.",
     "voice": "[impatient] Vocês já viram todos os rabiscos. A arca do sótão quer os desenhos na ordem."
   },
-  "dica-pistas": {
-    "by": "mordomo",
+  "hint-clues": {
+    "by": "butler",
     "text": "Apareceram duas pistas! Cada pessoa leva uma só, e só quem leva consegue ler.",
     "voice": "[surprised] Apareceram duas pistas! [whispers] Cada pessoa leva uma só, e só quem leva consegue ler."
   },
-  "dica-uma-pista-so": {
-    "by": "mordomo",
+  "hint-one-clue-only": {
+    "by": "butler",
     "text": "Uma pista por pessoa! Deixe a outra para alguém de confiança. Se houver.",
     "voice": "[annoyed] Uma pista por pessoa! Deixe a outra para alguém de confiança. [suspicious] Se houver."
   },
-  "dica-resolvido-arca": {
-    "by": "mordomo",
+  "hint-solved-chest": {
+    "by": "butler",
     "text": "A arca abriu! Lá dentro, uma carta mostra uma pista para todos. Depois, é com vocês.",
     "voice": "[surprised] A arca abriu! Lá dentro, uma carta mostra uma pista para todos. [ominously] Depois, é com vocês."
   },
-  "dica-carta-lida": {
-    "by": "mordomo",
+  "hint-letter-read": {
+    "by": "butler",
     "text": "A carta mostrou uma pista para todo mundo. Está no caderno.",
     "voice": "[relieved sigh] A carta mostrou uma pista para todo mundo. Está no caderno."
   },
-  "dica-arca-vazia": {
-    "by": "mordomo",
+  "hint-chest-empty": {
+    "by": "butler",
     "text": "A arca já deu tudo o que tinha. Agora falta a resposta de vocês.",
     "voice": "[tired] A arca já deu tudo o que tinha. Agora, falta a resposta de vocês."
   },
-  "dica-empate": {
-    "by": "mordomo",
+  "hint-tie": {
+    "by": "butler",
     "text": "Empatou! Conversem e votem de novo. A vítima está esperando, coitada.",
     "voice": "[impatient] Empatou! Conversem e votem de novo. [sighs] A vítima está esperando, coitada."
   },
-  "dica-ajuda-pista": {
-    "by": "mordomo",
+  "hint-help-clue": {
+    "by": "butler",
     "text": "Tem pista sem dono perto de um enigma que vocês já resolveram. Eu não li, juro.",
     "voice": "[tired] Tem pista sem dono, perto de um enigma que vocês já resolveram. [nervously] Eu não li, juro."
   },
-  "dica-ajuda-voto": {
-    "by": "mordomo",
+  "hint-help-vote": {
+    "by": "butler",
     "text": "Falta dizer quem, onde e como. Abram o caderno e votem.",
     "voice": "[impatient] Falta dizer quem, onde e como. Abram o caderno e votem."
   },
-  "fim-errou": {
+  "end-wrong": {
     "text": "Erraram! Era só ter me perguntado.",
     "voice": "[laughs] Erraram! [smug] Era só ter me perguntado."
   },
-  "dica-casca": {
-    "by": "mordomo",
+  "hint-peel": {
+    "by": "butler",
     "text": "Que lindo. Largue no caminho de alguém.",
     "voice": "[sarcastic] Que lindo. Largue no caminho de alguém."
   },
-  "dica-casca-na-mao": {
-    "by": "mordomo",
+  "hint-peel-in-hand": {
+    "by": "butler",
     "text": "Uma casca por vez. Isto não é uma feira.",
     "voice": "[annoyed] Uma casca por vez. Isto não é uma feira."
   },
-  "dica-ouviu": {
-    "by": "mordomo",
+  "hint-heard-it": {
+    "by": "butler",
     "text": "Ele ouviu você! Segure esse riso.",
     "voice": "[whispers] Ele ouviu você. Segure esse riso."
   },
-  "dica-sopa-fina": {
-    "by": "mordomo",
+  "hint-soup-thin": {
+    "by": "butler",
     "text": "Sua voz encolheu, e você também. Só você não escuta.",
     "voice": "[amused] Sua voz encolheu, e você também. Só você não escuta."
   },
-  "dica-sopa-cabeca": {
-    "by": "mordomo",
+  "hint-soup-head": {
+    "by": "butler",
     "text": "Sua cabeça inchou. Deve ser o sucesso.",
     "voice": "[deadpan] Sua cabeça inchou. Deve ser o sucesso."
   },
-  "dica-sopa-soluco": {
-    "by": "mordomo",
+  "hint-soup-hiccup": {
+    "by": "butler",
     "text": "Soluço. Eu não me esconderia agora.",
     "voice": "[amused] Soluço. Eu não me esconderia agora."
   },
-  "dica-sopa-calma": {
-    "by": "mordomo",
+  "hint-soup-calm": {
+    "by": "butler",
     "text": "Um gole por vez. Isso nem é comida.",
     "voice": "[annoyed] Um gole por vez. Isso nem é comida."
   },
-  "guizo-0": {
+  "jingle-0": {
     "text": "Um gatinho? Vem cá, pspsps.",
     "voice": "[surprised] Um gatinho? [sweetly] Vem cá... pspsps."
   },
-  "guizo-1": {
+  "jingle-1": {
     "text": "Sino? Já é Natal e ninguém me avisou.",
     "voice": "[confused] Sino? [annoyed] Já é Natal e ninguém me avisou."
   },
-  "guizo-2": {
+  "jingle-2": {
     "text": "Que bom, o jantar está servido.",
     "voice": "[excited] Que bom! [mischievously] O jantar está servido."
   },
-  "fim-cumplice": {
+  "end-accomplice": {
     "text": "Meu cúmplice! Que orgulho.",
     "voice": "[touched, sniffling] Meu cúmplice! [proudly] Que orgulho."
   },
-  "fim-cumplice-falhou": {
+  "end-accomplice-failed": {
     "text": "Contratei mal. Muito mal.",
     "voice": "[sighs] Contratei mal. [disappointed] Muito mal."
   },
-  "dica-sabotador": {
-    "by": "mordomo",
+  "hint-saboteur": {
+    "by": "butler",
     "text": "Um de vocês ajuda o assassino. Não olhem para mim.",
     "voice": "[ominously] Um de vocês ajuda o assassino. [offended] Não olhem para mim."
   },
-  "dica-sino-apagao": {
-    "by": "mordomo",
+  "hint-bell-blackout": {
+    "by": "butler",
     "text": "Tocar sino no escuro? Ele agradece o endereço.",
     "voice": "[deadpan] Tocar sino no escuro? Ele agradece o endereço."
   },
-  "dica-reuniao": {
-    "by": "mordomo",
+  "hint-meeting": {
+    "by": "butler",
     "text": "Todos ao hall! Acusem alguém. De preferência, quem merece.",
     "voice": "[announcing] Todos ao hall! Acusem alguém. [deadpan] De preferência, quem merece."
   },
-  "dica-reuniao@cruise": {
-    "by": "mordomo",
+  "hint-meeting@cruise": {
+    "by": "butler",
     "text": "Todos ao salão! Acusem alguém. O culpado volta a nado.",
     "voice": "[announcing] Todos ao salão! Acusem alguém. [deadpan] O culpado volta a nado."
   },
-  "dica-sino-dono": {
-    "by": "mordomo",
+  "hint-bell-owner": {
+    "by": "butler",
     "text": "O sino tem dono. Agora, cada passo é um aviso.",
     "voice": "[amused] O sino tem dono. Agora, cada passo é um aviso."
   },
-  "dica-sino-voce": {
-    "by": "mordomo",
+  "hint-bell-you": {
+    "by": "butler",
     "text": "Que elegante. Agora todo mundo ouve você chegar.",
     "voice": "[sarcastic] Que elegante. Agora todo mundo ouve você chegar."
   },
-  "dica-sino-empate": {
-    "by": "mordomo",
+  "hint-bell-tie": {
+    "by": "butler",
     "text": "Empate. O sino fica sem pescoço, e eu, sem diversão.",
     "voice": "[disappointed] Empate. O sino fica sem pescoço... e eu, sem diversão."
   },
-  "dica-sino-ouviu": {
-    "by": "mordomo",
+  "hint-bell-heard-it": {
+    "by": "butler",
     "text": "Ele ouviu o sino. Vire estátua!",
     "voice": "[whispers] Ele ouviu o sino. [urgently] Vire estátua!"
   },
-  "dica-pista-repetida": {
-    "by": "mordomo",
+  "hint-clue-repeated": {
+    "by": "butler",
     "text": "Você já sabe demais sobre isso. Deixe para outra pessoa.",
     "voice": "[suspicious] Você já sabe demais sobre isso. Deixe para outra pessoa."
   },
-  "dica-comeco-jantar": {
-    "by": "mordomo",
+  "hint-intro-dinner": {
+    "by": "butler",
     "text": "O general convidou vocês para jantar. São quatro enigmas, e um crime de sobremesa.",
     "voice": "[announcing] O general convidou vocês para jantar. São quatro enigmas... [deadpan] e um crime de sobremesa."
   },
-  "dica-resolvido-mesa": {
-    "by": "mordomo",
+  "hint-solved-table": {
+    "by": "butler",
     "text": "Todos sentados, e ninguém sangrando! Embaixo de um prato estava a chave do porão.",
     "voice": "[surprised] Todos sentados, e ninguém sangrando! Embaixo de um prato, estava a chave do porão."
   },
-  "dica-resolvido-orquestra": {
-    "by": "mordomo",
+  "hint-solved-orchestra": {
+    "by": "butler",
     "text": "Que música horrível! O piano cuspiu a chave do sótão, só para vocês pararem.",
     "voice": "[disgusted] Que música horrível! O piano cuspiu a chave do sótão... só para vocês pararem."
   },
-  "dica-resolvido-brinde": {
-    "by": "mordomo",
+  "hint-solved-toast": {
+    "by": "butler",
     "text": "As taças chegaram inteiras! Perdi uma aposta.",
     "voice": "[surprised] As taças chegaram inteiras! [disappointed] Perdi uma aposta."
   },
-  "dica-resolvido-sopa": {
-    "by": "mordomo",
+  "hint-solved-soup": {
+    "by": "butler",
     "text": "A sopa está pronta! No fundo do caldeirão tem uma carta. Eu não provaria.",
     "voice": "[surprised] A sopa está pronta! No fundo do caldeirão tem uma carta. [disgusted] Eu não provaria."
   },
-  "dica-porta-porao-mesa": {
-    "by": "mordomo",
+  "hint-door-cellar-table": {
+    "by": "butler",
     "text": "O porão está trancado. O general só entrega a chave com todos sentados no lugar certo.",
     "voice": "[sighs] O porão está trancado. O general só entrega a chave... com todos sentados no lugar certo."
   },
-  "dica-porta-sotao-orquestra": {
-    "by": "mordomo",
+  "hint-door-attic-orchestra": {
+    "by": "butler",
     "text": "O sótão está trancado. A chave caiu dentro do piano, e ele só devolve com música.",
     "voice": "[tired] O sótão está trancado. A chave caiu dentro do piano, e ele só devolve com música."
   },
-  "dica-ajuda-mesa-achar": {
-    "by": "mordomo",
+  "hint-help-table-find": {
+    "by": "butler",
     "text": "Os convidados se odeiam, e alguém anotou tudo. Procurem as fofocas no andar de baixo.",
     "voice": "[whispers] Os convidados se odeiam, e alguém anotou tudo. Procurem as fofocas no andar de baixo."
   },
-  "dica-ajuda-mesa-usar": {
-    "by": "mordomo",
+  "hint-help-table-use": {
+    "by": "butler",
     "text": "Vocês já leram todas as fofocas. Falta arrumar os lugares, no quarto do general.",
     "voice": "[impatient] Vocês já leram todas as fofocas. Falta arrumar os lugares, no quarto do general."
   },
-  "dica-ajuda-orquestra-usar": {
-    "by": "mordomo",
+  "hint-help-orchestra-use": {
+    "by": "butler",
     "text": "Um gira o gramofone da biblioteca e imita os bichos. Outro procura no piano. Sem vergonha.",
     "voice": "[tired] Um gira o gramofone da biblioteca, e imita os bichos. Outro procura no piano. [amused] Sem vergonha."
   },
-  "dica-ajuda-brinde-usar": {
-    "by": "mordomo",
+  "hint-help-toast-use": {
+    "by": "butler",
     "text": "A bandeja está na adega. Devagar, com alguém do lado, e parem quando ela balançar.",
     "voice": "[stern] A bandeja está na adega. Devagar, com alguém do lado, e parem quando ela balançar."
   },
-  "dica-ajuda-sopa-achar": {
-    "by": "mordomo",
+  "hint-help-soup-find": {
+    "by": "butler",
     "text": "A receita da sopa virou página solta. Procurem no andar de cima e no corredor.",
     "voice": "[sighs] A receita da sopa virou página solta. Procurem no andar de cima, e no corredor."
   },
-  "dica-ajuda-sopa-usar": {
-    "by": "mordomo",
+  "hint-help-soup-use": {
+    "by": "butler",
     "text": "Vocês já têm a receita. Cada um leva um ingrediente ao caldeirão, na ordem das páginas.",
     "voice": "[impatient] Vocês já têm a receita. Cada um leva um ingrediente ao caldeirão, na ordem das páginas."
   },
-  "dica-mesa-errada": {
-    "by": "mordomo",
+  "hint-wrong-table": {
+    "by": "butler",
     "text": "Lugar errado! {quem} começou uma guerra de pratos.",
     "voice": "[exasperated] Lugar errado! Começou uma guerra de pratos."
   },
-  "dica-mesa-pronta": {
-    "by": "mordomo",
+  "hint-table-done": {
+    "by": "butler",
     "text": "Todos no lugar. Não mexa, que a briga acorda.",
     "voice": "[whispers] Todos no lugar. Não mexa, que a briga acorda."
   },
-  "dica-disco-parado": {
-    "by": "mordomo",
+  "hint-record-stopped": {
+    "by": "butler",
     "text": "O disco já descansa. Os meus ouvidos também.",
     "voice": "[relieved sigh] O disco já descansa. Os meus ouvidos também."
   },
-  "dica-piano-cansado": {
-    "by": "mordomo",
+  "hint-piano-tired": {
+    "by": "butler",
     "text": "O piano pediu aposentadoria.",
     "voice": "[deadpan] O piano pediu aposentadoria."
   },
-  "dica-bandeja": {
-    "by": "mordomo",
+  "hint-tray": {
+    "by": "butler",
     "text": "Cristal da condessa. Ande devagar, e pare quando balançar.",
     "voice": "[nervously] Cristal da condessa. Ande devagar, e pare quando balançar."
   },
-  "dica-bandeja-fora": {
-    "by": "mordomo",
+  "hint-tray-outside": {
+    "by": "butler",
     "text": "{quem} saiu com a bandeja. Reze.",
     "voice": "[deadpan] A bandeja já saiu daqui. Reze."
   },
-  "dica-bandeja-caiu": {
-    "by": "mordomo",
+  "hint-tray-fell": {
+    "by": "butler",
     "text": "{quem} quebrou o cristal da condessa. Tem outra bandeja na adega.",
     "voice": "[sighs] Lá se foi o cristal da condessa. Tem outra bandeja na adega."
   },
-  "dica-maos-cheias": {
-    "by": "mordomo",
+  "hint-hands-full": {
+    "by": "butler",
     "text": "Você só tem duas mãos, e as duas estão ocupadas.",
     "voice": "[annoyed] Você só tem duas mãos, e as duas estão ocupadas."
   },
-  "dica-sopa-cedo": {
-    "by": "mordomo",
+  "hint-soup-early": {
+    "by": "butler",
     "text": "A sopa vem depois da música e do brinde. Somos finos.",
     "voice": "[haughty] A sopa vem depois da música e do brinde. Somos finos."
   },
-  "dica-sopa-cuspiu": {
-    "by": "mordomo",
+  "hint-soup-spat": {
+    "by": "butler",
     "text": "O caldeirão cuspiu em {quem}. Não era isso, ou não era agora.",
     "voice": "[amused] O caldeirão cuspiu! Não era isso... ou não era agora."
   },
-  "dica-arrumou": {
-    "by": "mordomo",
+  "hint-tidied": {
+    "by": "butler",
     "text": "O assassino guardou o que estava no chão. Mata, mas é organizado.",
     "voice": "[impressed] O assassino guardou o que estava no chão. Mata, mas é organizado."
   },
-  "dica-comeco-testamento": {
-    "by": "mordomo",
+  "hint-intro-will": {
+    "by": "butler",
     "text": "A condessa morreu de tédio, e o testamento sumiu. São quatro enigmas, e uma vaga no caixão.",
     "voice": "[solemn] A condessa morreu de tédio, e o testamento sumiu. São quatro enigmas... [deadpan] e uma vaga no caixão."
   },
-  "dica-comeco-sessao": {
-    "by": "mordomo",
+  "hint-intro-seance": {
+    "by": "butler",
     "text": "Um falecido quer conversar. São quatro enigmas até a meia-noite, e ele não aceita recado.",
     "voice": "[whispers] Um falecido quer conversar. São quatro enigmas até a meia-noite... [nervously] e ele não aceita recado."
   },
-  "dica-comeco-checkout": {
-    "by": "mordomo",
+  "hint-intro-checkout": {
+    "by": "butler",
     "text": "Bem-vindos ao hotel! São quatro enigmas até a meia-noite. O café da manhã é só para quem sobreviver.",
     "voice": "[announcing] Bem-vindos ao hotel! São quatro enigmas até a meia-noite. [deadpan] O café da manhã é só para quem sobreviver."
   },
-  "dica-comeco-neve": {
-    "by": "mordomo",
+  "hint-intro-snow": {
+    "by": "butler",
     "text": "Dizem que há um iéti no hotel. São quatro enigmas até a meia-noite, e ele usa botas iguais às do dono.",
     "voice": "[whispers] Dizem que há um iéti no hotel. São quatro enigmas até a meia-noite... [skeptical] e ele usa botas iguais às do dono."
   },
-  "dica-comeco-casamento": {
-    "by": "mordomo",
+  "hint-intro-wedding": {
+    "by": "butler",
     "text": "Hoje tem casamento! São quatro enigmas, e um convidado que não vai chegar ao bolo.",
     "voice": "[announcing] Hoje tem casamento! São quatro enigmas... [deadpan] e um convidado que não vai chegar ao bolo."
   },
-  "dica-comeco-inspetor": {
-    "by": "mordomo",
+  "hint-intro-inspector": {
+    "by": "butler",
     "text": "Há um inspetor disfarçado no hotel. São quatro enigmas, e ninguém comenta sobre o corpo.",
     "voice": "[nervously] Há um inspetor disfarçado no hotel. São quatro enigmas... [whispers] e ninguém comenta sobre o corpo."
   },
-  "dica-medalhao-fechado": {
-    "by": "mordomo",
+  "hint-locket-closed": {
+    "by": "butler",
     "text": "Ninguém está olhando o medalhão. Assim, você desenha a sua própria imaginação.",
     "voice": "[sighs] Ninguém está olhando o medalhão. Assim, você desenha a sua própria imaginação."
   },
-  "dica-pronto-retrato": {
-    "by": "mordomo",
+  "hint-ready-portrait": {
+    "by": "butler",
     "text": "O retrato já está pronto. E feio, como o original.",
     "voice": "[deadpan] O retrato já está pronto. E feio, como o original."
   },
-  "dica-resolvido-retrato@testamento": {
-    "by": "mordomo",
+  "hint-solved-portrait@will": {
+    "by": "butler",
     "text": "É ele, o herdeiro! Atrás da moldura estava a chave do porão. Que família feia.",
     "voice": "[surprised] É ele, o herdeiro! Atrás da moldura estava a chave do porão. [deadpan] Que família feia."
   },
-  "dica-resolvido-retrato": {
-    "by": "mordomo",
+  "hint-solved-portrait": {
+    "by": "butler",
     "text": "É a cara dela! Atrás da tela estava a chave da caldeira. Quem guarda chave aí?",
     "voice": "[surprised] É a cara dela! Atrás da tela estava a chave da caldeira. [suspicious] Quem guarda chave aí?"
   },
-  "dica-ajuda-retrato-usar@testamento": {
-    "by": "mordomo",
+  "hint-help-portrait-use@will": {
+    "by": "butler",
     "text": "Um abre o medalhão no quarto da condessa, e descreve. Outro monta o rosto na biblioteca. Sem ofender ninguém.",
     "voice": "[tired] Um abre o medalhão no quarto da condessa, e descreve. Outro monta o rosto na biblioteca. [amused] Sem ofender ninguém."
   },
-  "dica-ajuda-retrato-usar": {
-    "by": "mordomo",
+  "hint-help-portrait-use": {
+    "by": "butler",
     "text": "Um abre o medalhão no duzentos e seis, e descreve a noiva. Outro monta o rosto no restaurante. Com carinho.",
     "voice": "[tired] Um abre o medalhão no duzentos e seis, e descreve a noiva. Outro monta o rosto no restaurante. [amused] Com carinho."
   },
-  "dica-porta-porao-retrato": {
-    "by": "mordomo",
+  "hint-door-cellar-portrait": {
+    "by": "butler",
     "text": "O porão está trancado. A chave está com o herdeiro, e ninguém lembra a cara dele.",
     "voice": "[sighs] O porão está trancado. A chave está com o herdeiro, e ninguém lembra a cara dele."
   },
-  "dica-porta-caldeira-retrato": {
-    "by": "mordomo",
+  "hint-door-boiler-portrait": {
+    "by": "butler",
     "text": "A caldeira está trancada. A noiva sumiu com a chave, e ninguém lembra a cara dela.",
     "voice": "[sighs] A caldeira está trancada. A noiva sumiu com a chave, e ninguém lembra a cara dela."
   },
-  "dica-bicho-foge@testamento": {
-    "by": "mordomo",
+  "hint-animal-flees@will": {
+    "by": "butler",
     "text": "Sozinho, você nunca alcança esse poodle. Alguém espanta, e alguém espera.",
     "voice": "[amused] Sozinho, você nunca alcança esse poodle. Alguém espanta, e alguém espera."
   },
-  "dica-bicho-foge": {
-    "by": "mordomo",
+  "hint-animal-flees": {
+    "by": "butler",
     "text": "Sozinho, você nunca alcança esse pinguim. Alguém espanta, e alguém espera.",
     "voice": "[amused] Sozinho, você nunca alcança esse pinguim. Alguém espanta, e alguém espera."
   },
-  "dica-pronto-bicho": {
-    "by": "mordomo",
+  "hint-ready-animal": {
+    "by": "butler",
     "text": "O bicho já foi pego. Deixe o coitado digerir.",
     "voice": "[relieved sigh] O bicho já foi pego. Deixe o coitado digerir."
   },
-  "dica-resolvido-bicho@testamento": {
-    "by": "mordomo",
+  "hint-solved-animal@will": {
+    "by": "butler",
     "text": "Pegaram o poodle! Ele devolveu a chave do sótão. Não perguntem por onde.",
     "voice": "[surprised] Pegaram o poodle! Ele devolveu a chave do sótão. [disgusted] Não perguntem por onde."
   },
-  "dica-resolvido-bicho": {
-    "by": "mordomo",
+  "hint-solved-animal": {
+    "by": "butler",
     "text": "Pegaram o pinguim! Ele largou a chave da caldeira. Queria só atenção.",
     "voice": "[surprised] Pegaram o pinguim! Ele largou a chave da caldeira. [amused] Queria só atenção."
   },
-  "dica-ajuda-bicho-usar@testamento": {
-    "by": "mordomo",
+  "hint-help-animal-use@will": {
+    "by": "butler",
     "text": "O poodle foge sempre pelo mesmo caminho. Um espanta, e outro fica esperando na próxima parada.",
     "voice": "[tired] O poodle foge sempre pelo mesmo caminho. Um espanta, e outro fica esperando na próxima parada."
   },
-  "dica-ajuda-bicho-usar": {
-    "by": "mordomo",
+  "hint-help-animal-use": {
+    "by": "butler",
     "text": "O pinguim foge sempre pelo mesmo caminho. Um espanta, e outro fica esperando na próxima parada.",
     "voice": "[tired] O pinguim foge sempre pelo mesmo caminho. Um espanta, e outro fica esperando na próxima parada."
   },
-  "dica-porta-sotao-bicho": {
-    "by": "mordomo",
+  "hint-door-attic-animal": {
+    "by": "butler",
     "text": "O sótão está trancado. O poodle engoliu a chave. Peguem o bicho, e esperem.",
     "voice": "[disgusted] O sótão está trancado. O poodle engoliu a chave. Peguem o bicho... e esperem."
   },
-  "dica-porta-caldeira-bicho": {
-    "by": "mordomo",
+  "hint-door-boiler-animal": {
+    "by": "butler",
     "text": "A caldeira está trancada. O pinguim passou por aqui com a chave no bico.",
     "voice": "[sighs] A caldeira está trancada. O pinguim passou por aqui com a chave no bico."
   },
-  "dica-caixao-cheio@testamento": {
-    "by": "mordomo",
+  "hint-coffin-full@will": {
+    "by": "butler",
     "text": "Duas pessoas bastam. A condessa era de regime.",
     "voice": "[deadpan] Duas pessoas bastam. A condessa era de regime."
   },
-  "dica-caixao-cheio": {
-    "by": "mordomo",
+  "hint-coffin-full": {
+    "by": "butler",
     "text": "Duas pessoas bastam. Ele é só gelo e arrependimento.",
     "voice": "[deadpan] Duas pessoas bastam. Ele é só gelo e arrependimento."
   },
-  "dica-caixao-longe": {
-    "by": "mordomo",
+  "hint-coffin-far": {
+    "by": "butler",
     "text": "Longe demais. Venha para perto de quem está segurando.",
     "voice": "[stern] Longe demais. Venha para perto de quem está segurando."
   },
-  "dica-caixao-falta-um": {
-    "by": "mordomo",
+  "hint-coffin-missing-one": {
+    "by": "butler",
     "text": "Falta alguém na outra ponta. Chame um amigo. Se tiver.",
     "voice": "[impatient] Falta alguém na outra ponta. Chame um amigo. [doubtful] Se tiver."
   },
-  "dica-pronto-caixao@testamento": {
-    "by": "mordomo",
+  "hint-ready-coffin@will": {
+    "by": "butler",
     "text": "A condessa já está no lugar. Não acorde ela.",
     "voice": "[whispers] A condessa já está no lugar. Não acorde ela."
   },
-  "dica-pronto-caixao": {
-    "by": "mordomo",
+  "hint-ready-coffin": {
+    "by": "butler",
     "text": "Ele já está descongelando. Deixe pingar.",
     "voice": "[whispers] Ele já está descongelando. Deixe pingar."
   },
-  "dica-resolvido-caixao@testamento": {
-    "by": "mordomo",
+  "hint-solved-coffin@will": {
+    "by": "butler",
     "text": "A condessa chegou à biblioteca, e só caiu um pouquinho. Ela está até mais corada.",
     "voice": "[relieved sigh] A condessa chegou à biblioteca, e só caiu um pouquinho. [impressed] Ela está até mais corada."
   },
-  "dica-resolvido-caixao": {
-    "by": "mordomo",
+  "hint-solved-coffin": {
+    "by": "butler",
     "text": "O picolé chegou à lareira! Ele abriu um olho, e pediu a conta.",
     "voice": "[relieved sigh] O picolé chegou à lareira! Ele abriu um olho... [amused] e pediu a conta."
   },
-  "dica-ajuda-caixao-usar@testamento": {
-    "by": "mordomo",
+  "hint-help-coffin-use@will": {
+    "by": "butler",
     "text": "O caixão está no porão. Dois pegam, um em cada ponta, e levam até a biblioteca. Juntinhos, sem correr.",
     "voice": "[tired] O caixão está no porão. Dois pegam, um em cada ponta, e levam até a biblioteca. Juntinhos, sem correr."
   },
-  "dica-ajuda-caixao-usar": {
-    "by": "mordomo",
+  "hint-help-coffin-use": {
+    "by": "butler",
     "text": "O hóspede congelado está no depósito. Dois levam até a lareira, juntinhos e sem correr. O elevador ajuda.",
     "voice": "[tired] O hóspede congelado está no depósito. Dois levam até a lareira, juntinhos e sem correr. O elevador ajuda."
   },
-  "dica-caixao-tombo@testamento": {
-    "by": "mordomo",
+  "hint-coffin-tumble@will": {
+    "by": "butler",
     "text": "Derrubaram a condessa! Ela não reclamou.",
     "voice": "[shocked] Derrubaram a condessa! [deadpan] Ela não reclamou."
   },
-  "dica-caixao-tombo": {
-    "by": "mordomo",
+  "hint-coffin-tumble": {
+    "by": "butler",
     "text": "Derrubaram o hóspede! Lascou um pedacinho.",
     "voice": "[shocked] Derrubaram o hóspede! [deadpan] Lascou um pedacinho."
   },
-  "dica-caixao-separou": {
-    "by": "mordomo",
+  "hint-coffin-split": {
+    "by": "butler",
     "text": "Cada um para um lado, e ele foi para o chão. Andem juntos!",
     "voice": "[annoyed] Cada um para um lado, e ele foi para o chão. Andem juntos!"
   },
-  "dica-carimbo-sem-papel": {
-    "by": "mordomo",
+  "hint-stamp-no-paper": {
+    "by": "butler",
     "text": "Carimbar o quê? Volte com o papel.",
     "voice": "[bored] Carimbar o quê? Volte com o papel."
   },
-  "dica-carimbo-almoco": {
-    "by": "mordomo",
+  "hint-stamp-lunch": {
+    "by": "butler",
     "text": "Este guichê está em horário de almoço. Desde mil oitocentos e doze.",
     "voice": "[deadpan] Este guichê está em horário de almoço. Desde mil oitocentos e doze."
   },
-  "dica-carimbo-ja": {
-    "by": "mordomo",
+  "hint-stamp-already": {
+    "by": "butler",
     "text": "Este carimbo o papel já tem. Quer dois? Não pode.",
     "voice": "[annoyed] Este carimbo o papel já tem. Quer dois? Não pode."
   },
-  "dica-carimbo-conflito": {
-    "by": "mordomo",
+  "hint-stamp-conflict": {
+    "by": "butler",
     "text": "Você acabou de carimbar. Passe o papel para outra pessoa. É a lei.",
     "voice": "[stern] Você acabou de carimbar. Passe o papel para outra pessoa. É a lei."
   },
-  "dica-tabeliao-sem-papel": {
-    "by": "mordomo",
+  "hint-notary-no-paper": {
+    "by": "butler",
     "text": "Sem papel, não há o que registrar. Pegue uma senha.",
     "voice": "[bored] Sem papel, não há o que registrar. Pegue uma senha."
   },
-  "dica-tabeliao-falta": {
-    "by": "mordomo",
+  "hint-notary-missing": {
+    "by": "butler",
     "text": "Faltam carimbos. Volte para o fim da fila.",
     "voice": "[tuts] Faltam carimbos. Volte para o fim da fila."
   },
-  "dica-pronto-cartorio": {
-    "by": "mordomo",
+  "hint-ready-registry": {
+    "by": "butler",
     "text": "Já está carimbado e registrado. Que orgulho da burocracia.",
     "voice": "[proudly] Já está carimbado e registrado. Que orgulho da burocracia."
   },
-  "dica-resolvido-cartorio@testamento": {
-    "by": "mordomo",
+  "hint-solved-registry@will": {
+    "by": "butler",
     "text": "Registrado! No verso do testamento há uma carta, que mostra uma pista para todos. Depois, é com vocês.",
     "voice": "[announcing] Registrado! No verso do testamento há uma carta, que mostra uma pista para todos. [ominously] Depois, é com vocês."
   },
-  "dica-resolvido-cartorio": {
-    "by": "mordomo",
+  "hint-solved-registry": {
+    "by": "butler",
     "text": "Reclamação registrada em seis vias! O gerente vai ignorar as seis.",
     "voice": "[impressed] Reclamação registrada em seis vias! [deadpan] O gerente vai ignorar as seis."
   },
-  "dica-ajuda-cartorio-achar": {
-    "by": "mordomo",
+  "hint-help-registry-find": {
+    "by": "butler",
     "text": "Os avisos dizem a ordem dos carimbos. Procurem os papéis que faltam, em todos os andares.",
     "voice": "[sighs] Os avisos dizem a ordem dos carimbos. Procurem os papéis que faltam, em todos os andares."
   },
-  "dica-ajuda-cartorio-usar": {
-    "by": "mordomo",
+  "hint-help-registry-use": {
+    "by": "butler",
     "text": "Vocês já têm os avisos. Levem o papel aos carimbos, na ordem, e quem carimba passa para outro.",
     "voice": "[impatient] Vocês já têm os avisos. Levem o papel aos carimbos, na ordem, e quem carimba passa para outro."
   },
-  "dica-carimbo-negado": {
-    "by": "mordomo",
+  "hint-stamp-denied": {
+    "by": "butler",
     "text": "Fora de ordem! O papel pegou fogo, e perdeu um carimbo.",
     "voice": "[exasperated] Fora de ordem! O papel pegou fogo... [deadpan] e perdeu um carimbo."
   },
-  "dica-vela-vento": {
-    "by": "mordomo",
+  "hint-candle-wind": {
+    "by": "butler",
     "text": "Com ele na casa, o vento apaga tudo. Espere a luz voltar.",
     "voice": "[whispers] Com ele na casa, o vento apaga tudo. Espere a luz voltar."
   },
-  "dica-pronto-velas": {
-    "by": "mordomo",
+  "hint-ready-candles": {
+    "by": "butler",
     "text": "As velas já não apagam mais. Um milagre, e um pouco de cola.",
     "voice": "[relieved sigh] As velas já não apagam mais. Um milagre, e um pouco de cola."
   },
-  "dica-resolvido-velas": {
-    "by": "mordomo",
+  "hint-solved-candles": {
+    "by": "butler",
     "text": "Todas acesas! A cera derreteu, e dentro dela estava a chave do porão.",
     "voice": "[surprised] Todas acesas! A cera derreteu, e dentro dela estava a chave do porão."
   },
-  "dica-ajuda-velas-achar": {
-    "by": "mordomo",
+  "hint-help-candles-find": {
+    "by": "butler",
     "text": "As velas apagam sozinhas. Dividam a casa, combinem a hora, e acendam todas quase juntas.",
     "voice": "[impatient] As velas apagam sozinhas. Dividam a casa, combinem a hora, e acendam todas quase juntas."
   },
-  "dica-ajuda-velas-usar": {
-    "by": "mordomo",
+  "hint-help-candles-use": {
+    "by": "butler",
     "text": "Vocês já sabem onde está cada vela. Agora acendam todas de uma vez.",
     "voice": "[impatient] Vocês já sabem onde está cada vela. Agora acendam todas de uma vez."
   },
-  "dica-porta-porao-velas": {
-    "by": "mordomo",
+  "hint-door-cellar-candles": {
+    "by": "butler",
     "text": "O porão está trancado. Os espíritos só abrem com todas as velas acesas ao mesmo tempo.",
     "voice": "[ominously] O porão está trancado. Os espíritos só abrem com todas as velas acesas ao mesmo tempo."
   },
-  "dica-album-fechado@sessao": {
-    "by": "mordomo",
+  "hint-album-closed@seance": {
+    "by": "butler",
     "text": "Ninguém está com o álbum aberto. Sem ele, o fantasma mente à vontade.",
     "voice": "[annoyed] Ninguém está com o álbum aberto. Sem ele, o fantasma mente à vontade."
   },
-  "dica-album-fechado": {
-    "by": "mordomo",
+  "hint-album-closed": {
+    "by": "butler",
     "text": "Ninguém está com o livro de hóspedes aberto. Sem ele, o papagaio mente à vontade.",
     "voice": "[annoyed] Ninguém está com o livro de hóspedes aberto. Sem ele, o papagaio mente à vontade."
   },
-  "dica-pronto-fantasma@sessao": {
-    "by": "mordomo",
+  "hint-ready-ghost@seance": {
+    "by": "butler",
     "text": "O falecido já foi embora. Deixe ele descansar.",
     "voice": "[relieved sigh] O falecido já foi embora. Deixe ele descansar."
   },
-  "dica-pronto-fantasma": {
-    "by": "mordomo",
+  "hint-ready-ghost": {
+    "by": "butler",
     "text": "O inspetor já foi descoberto. O papagaio pede desculpa.",
     "voice": "[amused] O inspetor já foi descoberto. O papagaio pede desculpa."
   },
-  "dica-resolvido-fantasma@sessao": {
-    "by": "mordomo",
+  "hint-solved-ghost@seance": {
+    "by": "butler",
     "text": "Era ele mesmo! Ficou tão emocionado que derrubou a chave do sótão.",
     "voice": "[surprised] Era ele mesmo! Ficou tão emocionado que derrubou a chave do sótão."
   },
-  "dica-resolvido-fantasma": {
-    "by": "mordomo",
+  "hint-solved-ghost": {
+    "by": "butler",
     "text": "Era ele, o inspetor! O papagaio entregou tudo, e a chave da caldeira.",
     "voice": "[surprised] Era ele, o inspetor! O papagaio entregou tudo... [amused] e a chave da caldeira."
   },
-  "dica-ajuda-fantasma-usar@sessao": {
-    "by": "mordomo",
+  "hint-help-ghost-use@seance": {
+    "by": "butler",
     "text": "Um pergunta à bola de cristal, na sala de jantar. Outro abre o álbum, no quarto do general, e avisa quando for mentira.",
     "voice": "[tired] Um pergunta à bola de cristal, na sala de jantar. Outro abre o álbum, no quarto do general, e avisa quando for mentira."
   },
-  "dica-ajuda-fantasma-usar": {
-    "by": "mordomo",
+  "hint-help-ghost-use": {
+    "by": "butler",
     "text": "Um pergunta ao papagaio, no restaurante. Outro abre o livro de hóspedes, no primeiro andar, e avisa quando for mentira.",
     "voice": "[tired] Um pergunta ao papagaio, no restaurante. Outro abre o livro de hóspedes, no primeiro andar, e avisa quando for mentira."
   },
-  "dica-porta-sotao-fantasma": {
-    "by": "mordomo",
+  "hint-door-attic-ghost": {
+    "by": "butler",
     "text": "O sótão está trancado. A chave está com um falecido que quer ser chamado pelo nome.",
     "voice": "[whispers] O sótão está trancado. A chave está com um falecido que quer ser chamado pelo nome."
   },
-  "dica-porta-caldeira-fantasma": {
-    "by": "mordomo",
+  "hint-door-boiler-ghost": {
+    "by": "butler",
     "text": "A caldeira está trancada. A chave está com o papagaio, e ele só entrega o inspetor.",
     "voice": "[sighs] A caldeira está trancada. A chave está com o papagaio, e ele só entrega o inspetor."
   },
-  "dica-fantasma-ofendido@sessao": {
-    "by": "mordomo",
+  "hint-ghost-offended@seance": {
+    "by": "butler",
     "text": "Nome errado! Ele se ofendeu, e mandou outro no lugar.",
     "voice": "[gasps] Nome errado! Ele se ofendeu, e mandou outro no lugar."
   },
-  "dica-fantasma-ofendido": {
-    "by": "mordomo",
+  "hint-ghost-offended": {
+    "by": "butler",
     "text": "Hóspede errado! O papagaio riu, e o inspetor trocou de disfarce.",
     "voice": "[gasps] Hóspede errado! O papagaio riu, e o inspetor trocou de disfarce."
   },
-  "dica-pronto-danca": {
-    "by": "mordomo",
+  "hint-ready-dance": {
+    "by": "butler",
     "text": "Já dançaram. Eu ainda estou tentando esquecer.",
     "voice": "[deadpan] Já dançaram. Eu ainda estou tentando esquecer."
   },
-  "dica-resolvido-danca@sessao": {
-    "by": "mordomo",
+  "hint-solved-dance@seance": {
+    "by": "butler",
     "text": "Que elegância! Os espíritos aplaudiram. Os vivos, não.",
     "voice": "[impressed] Que elegância! Os espíritos aplaudiram. [deadpan] Os vivos, não."
   },
-  "dica-resolvido-danca": {
-    "by": "mordomo",
+  "hint-solved-dance": {
+    "by": "butler",
     "text": "Que valsa linda! No recheio do bolo há uma carta, que mostra uma pista para todos. Depois, é com vocês.",
     "voice": "[touched] Que valsa linda! No recheio do bolo há uma carta, que mostra uma pista para todos. [ominously] Depois, é com vocês."
   },
-  "dica-ajuda-danca-usar@sessao": {
-    "by": "mordomo",
+  "hint-help-dance-use@seance": {
+    "by": "butler",
     "text": "No porão, um lê os passos no grimório. Outro para em cima de cada desenho do tapete, na ordem. Parado conta. Rebolar, não.",
     "voice": "[tired] No porão, um lê os passos no grimório. Outro para em cima de cada desenho do tapete, na ordem. Parado conta. Rebolar, não."
   },
-  "dica-ajuda-danca-usar": {
-    "by": "mordomo",
+  "hint-help-dance-use": {
+    "by": "butler",
     "text": "Um lê os passos na sala da caldeira. Outro para em cima de cada desenho do tapete do restaurante, na ordem.",
     "voice": "[tired] Um lê os passos na sala da caldeira. Outro para em cima de cada desenho do tapete do restaurante, na ordem."
   },
-  "dica-passo-errado": {
-    "by": "mordomo",
+  "hint-wrong-step": {
+    "by": "butler",
     "text": "Pé esquerdo! A dança recomeça, e com outros passos.",
     "voice": "[exasperated] Pé esquerdo! A dança recomeça, e com outros passos."
   },
-  "dica-tabuleiro-cedo@sessao": {
-    "by": "mordomo",
+  "hint-board-early@seance": {
+    "by": "butler",
     "text": "O tabuleiro ainda está frio. Ele só acorda depois do fantasma e da dança.",
     "voice": "[whispers] O tabuleiro ainda está frio. Ele só acorda depois do fantasma e da dança."
   },
-  "dica-tabuleiro-cedo": {
-    "by": "mordomo",
+  "hint-board-early": {
+    "by": "butler",
     "text": "O letreiro só liga depois do inspetor e do formulário.",
     "voice": "[bored] O letreiro só liga depois do inspetor e do formulário."
   },
-  "dica-pronto-tabuleiro": {
-    "by": "mordomo",
+  "hint-ready-board": {
+    "by": "butler",
     "text": "A palavra já foi escrita. Tire a mão daí.",
     "voice": "[relieved sigh] A palavra já foi escrita. Tire a mão daí."
   },
-  "dica-resolvido-tabuleiro@sessao": {
-    "by": "mordomo",
+  "hint-solved-board@seance": {
+    "by": "butler",
     "text": "Era essa a palavra! O falecido deixou uma carta, que mostra uma pista para todos. Depois, é com vocês.",
     "voice": "[surprised] Era essa a palavra! O falecido deixou uma carta, que mostra uma pista para todos. [ominously] Depois, é com vocês."
   },
-  "dica-resolvido-tabuleiro": {
-    "by": "mordomo",
+  "hint-solved-board": {
+    "by": "butler",
     "text": "O letreiro acendeu! Atrás dele há uma carta, que mostra uma pista para todos. Depois, é com vocês.",
     "voice": "[surprised] O letreiro acendeu! Atrás dele há uma carta, que mostra uma pista para todos. [ominously] Depois, é com vocês."
   },
-  "dica-ajuda-tabuleiro-achar@sessao": {
-    "by": "mordomo",
+  "hint-help-board-find@seance": {
+    "by": "butler",
     "text": "Ainda faltam letras da palavra. Procurem papéis pela casa toda, até no porão e no sótão.",
     "voice": "[sighs] Ainda faltam letras da palavra. Procurem papéis pela casa toda, até no porão e no sótão."
   },
-  "dica-ajuda-tabuleiro-achar": {
-    "by": "mordomo",
+  "hint-help-board-find": {
+    "by": "butler",
     "text": "Ainda faltam letras da nota. Procurem papéis pelos andares e no serviço, até na sala da caldeira.",
     "voice": "[sighs] Ainda faltam letras da nota. Procurem papéis pelos andares e no serviço, até na sala da caldeira."
   },
-  "dica-ajuda-tabuleiro-usar@sessao": {
-    "by": "mordomo",
+  "hint-help-board-use@seance": {
+    "by": "butler",
     "text": "Vocês já têm as letras. Subam ao sótão, e empurrem o ponteiro juntos.",
     "voice": "[impatient] Vocês já têm as letras. Subam ao sótão, e empurrem o ponteiro juntos."
   },
-  "dica-ajuda-tabuleiro-usar": {
-    "by": "mordomo",
+  "hint-help-board-use": {
+    "by": "butler",
     "text": "Vocês já têm as letras. Vão até a caldeira, e empurrem o ímã juntos.",
     "voice": "[impatient] Vocês já têm as letras. Vão até a caldeira, e empurrem o ímã juntos."
   },
-  "dica-tabuleiro-errado@sessao": {
-    "by": "mordomo",
+  "hint-wrong-board@seance": {
+    "by": "butler",
     "text": "O falecido gargalhou. Essa palavra não existe nem no além.",
     "voice": "[laughs] O falecido gargalhou. Essa palavra não existe nem no além."
   },
-  "dica-tabuleiro-errado": {
-    "by": "mordomo",
+  "hint-wrong-board": {
+    "by": "butler",
     "text": "O letreiro apagou de vergonha. Não era essa palavra.",
     "voice": "[laughs] O letreiro apagou de vergonha. Não era essa palavra."
   },
-  "dica-montagem-sem-pedido": {
-    "by": "mordomo",
+  "hint-plating-no-order": {
+    "by": "butler",
     "text": "Pedido de quem? Alguém precisa ficar no telefone da recepção.",
     "voice": "[bored] Pedido de quem? Alguém precisa ficar no telefone da recepção."
   },
-  "dica-bandeja-quarto": {
-    "by": "mordomo",
+  "hint-tray-bedroom": {
+    "by": "butler",
     "text": "Agora leve ao quarto certo. Devagar, e pare quando balançar.",
     "voice": "[nervously] Agora leve ao quarto certo. Devagar, e pare quando balançar."
   },
-  "dica-hospede-dorme": {
-    "by": "mordomo",
+  "hint-lodger-sleeps": {
+    "by": "butler",
     "text": "Está dormindo. E ronca pelado. Não insista.",
     "voice": "[whispers] Está dormindo. E ronca pelado. Não insista."
   },
-  "dica-pronto-servico": {
-    "by": "mordomo",
+  "hint-ready-service": {
+    "by": "butler",
     "text": "O pedido já foi entregue. Ele não deu gorjeta.",
     "voice": "[relieved sigh] O pedido já foi entregue. Ele não deu gorjeta."
   },
-  "dica-resolvido-servico": {
-    "by": "mordomo",
+  "hint-solved-service": {
+    "by": "butler",
     "text": "Entregue, e quente! Embaixo do guardanapo estava a chave do serviço.",
     "voice": "[surprised] Entregue, e quente! Embaixo do guardanapo estava a chave do serviço."
   },
-  "dica-ajuda-servico-usar": {
-    "by": "mordomo",
+  "hint-help-service-use": {
+    "by": "butler",
     "text": "Um fica no telefone da recepção e conta o pedido. Outro monta a bandeja na cozinha, e leva ao quarto certo.",
     "voice": "[tired] Um fica no telefone da recepção e conta o pedido. Outro monta a bandeja na cozinha, e leva ao quarto certo."
   },
-  "dica-porta-servico-servico": {
-    "by": "mordomo",
+  "hint-door-service-service": {
+    "by": "butler",
     "text": "O serviço está trancado. Primeiro, atendam o telefone. Cliente com fome morde.",
     "voice": "[sighs] O serviço está trancado. Primeiro, atendam o telefone. Cliente com fome morde."
   },
-  "dica-pedido-errado": {
-    "by": "mordomo",
+  "hint-wrong-order": {
+    "by": "butler",
     "text": "Não foi isso que o hóspede pediu. Confirme no telefone.",
     "voice": "[disgusted] Não foi isso que o hóspede pediu. Confirme no telefone."
   },
-  "dica-quarto-errado@checkout": {
-    "by": "mordomo",
+  "hint-wrong-room@checkout": {
+    "by": "butler",
     "text": "Quarto errado! Alguém viu mais do que devia.",
     "voice": "[embarrassed] Quarto errado! Alguém viu mais do que devia."
   },
-  "dica-quarto-errado": {
-    "by": "mordomo",
+  "hint-wrong-room": {
+    "by": "butler",
     "text": "Quarto errado! Essa pessoa nem foi convidada.",
     "voice": "[embarrassed] Quarto errado! Essa pessoa nem foi convidada."
   },
-  "dica-campainha-vazia": {
-    "by": "mordomo",
+  "hint-buzzer-empty": {
+    "by": "butler",
     "text": "Nenhuma plaquinha pendurada. O gerente não sai da cama por nada.",
     "voice": "[bored] Nenhuma plaquinha pendurada. O gerente não sai da cama por nada."
   },
-  "dica-pronto-quartos": {
-    "by": "mordomo",
+  "hint-ready-bedrooms": {
+    "by": "butler",
     "text": "Os quartos já estão certos. Não mexam no vaso.",
     "voice": "[relieved sigh] Os quartos já estão certos. Não mexam no vaso."
   },
-  "dica-resolvido-quartos": {
-    "by": "mordomo",
+  "hint-solved-bedrooms": {
+    "by": "butler",
     "text": "Acertaram todos! O gerente chorou, e deu a chave da caldeira.",
     "voice": "[impressed] Acertaram todos! O gerente chorou, e deu a chave da caldeira."
   },
-  "dica-ajuda-quartos-usar": {
-    "by": "mordomo",
+  "hint-help-bedrooms-use": {
+    "by": "butler",
     "text": "Comparem cada quarto do segundo andar com o de baixo: quadro, abajur, colcha e vaso. Plaquinha nos diferentes, e toquem a campainha.",
     "voice": "[tired] Comparem cada quarto do segundo andar com o de baixo: quadro, abajur, colcha e vaso. Plaquinha nos diferentes, e toquem a campainha."
   },
-  "dica-porta-caldeira-quartos": {
-    "by": "mordomo",
+  "hint-door-boiler-bedrooms": {
+    "by": "butler",
     "text": "A caldeira está trancada. O gerente só dá a chave quando souber quais quartos estão errados.",
     "voice": "[sighs] A caldeira está trancada. O gerente só dá a chave quando souber quais quartos estão errados."
   },
-  "dica-gerente-bravo": {
-    "by": "mordomo",
+  "hint-angry-manager": {
+    "by": "butler",
     "text": "Não são esses! O gerente arrancou todas as plaquinhas.",
     "voice": "[shouts] Não são esses! [tired] O gerente arrancou todas as plaquinhas."
   },
-  "dica-lavadora-quebrada": {
-    "by": "mordomo",
+  "hint-washer-broken": {
+    "by": "butler",
     "text": "Quebrada. Desde a inauguração.",
     "voice": "[deadpan] Quebrada. Desde a inauguração."
   },
-  "dica-lavadora-vazia": {
-    "by": "mordomo",
+  "hint-washer-empty": {
+    "by": "butler",
     "text": "Esta máquina já foi esvaziada.",
     "voice": "[bored] Esta máquina já foi esvaziada."
   },
-  "dica-meia-sozinha": {
-    "by": "mordomo",
+  "hint-sock-alone": {
+    "by": "butler",
     "text": "Um par precisa de dois. Alguém tem que abrir outra máquina.",
     "voice": "[amused] Um par precisa de dois. Alguém tem que abrir outra máquina."
   },
-  "dica-pronto-meias": {
-    "by": "mordomo",
+  "hint-ready-socks": {
+    "by": "butler",
     "text": "As meias já têm par. Mais do que eu posso dizer de mim.",
     "voice": "[relieved sigh] As meias já têm par. Mais do que eu posso dizer de mim."
   },
-  "dica-resolvido-meias": {
-    "by": "mordomo",
+  "hint-solved-socks": {
+    "by": "butler",
     "text": "Todas as meias se reencontraram! Desculpem, caiu sabão no meu olho.",
     "voice": "[touched] Todas as meias se reencontraram! [sniffling] Desculpem, caiu sabão no meu olho."
   },
-  "dica-ajuda-meias-achar": {
-    "by": "mordomo",
+  "hint-help-socks-find": {
+    "by": "butler",
     "text": "Na lavanderia, cada um abre uma máquina e diz a meia que viu. Se duas forem iguais, é par.",
     "voice": "[tired] Na lavanderia, cada um abre uma máquina e diz a meia que viu. Se duas forem iguais, é par."
   },
-  "dica-ajuda-meias-usar": {
-    "by": "mordomo",
+  "hint-help-socks-use": {
+    "by": "butler",
     "text": "Na lavanderia, cada um abre uma máquina e diz a meia que viu. Se duas forem iguais, é par.",
     "voice": "[tired] Na lavanderia, cada um abre uma máquina e diz a meia que viu. Se duas forem iguais, é par."
   },
-  "dica-meia-errada": {
-    "by": "mordomo",
+  "hint-wrong-sock": {
+    "by": "butler",
     "text": "Não era par! A máquina cuspiu água, e as meias trocaram de lugar.",
     "voice": "[laughs] Não era par! A máquina cuspiu água, e as meias trocaram de lugar."
   },
-  "dica-caldeira-cedo": {
-    "by": "mordomo",
+  "hint-boiler-early": {
+    "by": "butler",
     "text": "A caldeira ainda está fria. Ela vem depois dos quartos e das meias.",
     "voice": "[bored] A caldeira ainda está fria. Ela vem depois dos quartos e das meias."
   },
-  "dica-aquecedor-enfeite": {
-    "by": "mordomo",
+  "hint-heater-ornament": {
+    "by": "butler",
     "text": "Este aquecedor é só enfeite. Como o gerente.",
     "voice": "[deadpan] Este aquecedor é só enfeite. Como o gerente."
   },
-  "dica-aquecedor-frio": {
-    "by": "mordomo",
+  "hint-heater-cold": {
+    "by": "butler",
     "text": "Está gelado. A caldeira ainda não ligou.",
     "voice": "[shivers] Está gelado. A caldeira ainda não ligou."
   },
-  "dica-pronto-caldeira": {
-    "by": "mordomo",
+  "hint-ready-boiler": {
+    "by": "butler",
     "text": "A pressão está ótima. A minha, não.",
     "voice": "[relieved sigh] A pressão está ótima. A minha, não."
   },
-  "dica-resolvido-caldeira": {
-    "by": "mordomo",
+  "hint-solved-boiler": {
+    "by": "butler",
     "text": "A água esquentou! O vapor soltou uma carta, que mostra uma pista para todos. Depois, é com vocês.",
     "voice": "[surprised] A água esquentou! O vapor soltou uma carta, que mostra uma pista para todos. [ominously] Depois, é com vocês."
   },
-  "dica-ajuda-caldeira-usar": {
-    "by": "mordomo",
+  "hint-help-boiler-use": {
+    "by": "butler",
     "text": "Um lê o ponteiro da caldeira. Os outros abrem e fecham os aquecedores, até parar no verde.",
     "voice": "[tired] Um lê o ponteiro da caldeira. Os outros abrem e fecham os aquecedores, até parar no verde."
   },
-  "dica-caldeira-apitou": {
-    "by": "mordomo",
+  "hint-boiler-whistled": {
+    "by": "butler",
     "text": "Pressão demais! Os aquecedores fecharam todos.",
     "voice": "[alarmed] Pressão demais! Os aquecedores fecharam todos."
   },
-  "dica-despertar-sem-quadro": {
-    "by": "mordomo",
+  "hint-wake-up-no-board": {
+    "by": "butler",
     "text": "Acordar quem? Só o quadro de chaves da recepção sabe.",
     "voice": "[bored] Acordar quem? Só o quadro de chaves da recepção sabe."
   },
-  "dica-pronto-despertar": {
-    "by": "mordomo",
+  "hint-ready-wake-up": {
+    "by": "butler",
     "text": "Os padrinhos já acordaram. Banho, eu não garanto.",
     "voice": "[relieved sigh] Os padrinhos já acordaram. Banho, eu não garanto."
   },
-  "dica-resolvido-despertar": {
-    "by": "mordomo",
+  "hint-solved-wake-up": {
+    "by": "butler",
     "text": "Todos acordados! O último padrinho dormia em cima da chave do serviço.",
     "voice": "[surprised] Todos acordados! O último padrinho dormia em cima da chave do serviço."
   },
-  "dica-ajuda-despertar-achar": {
-    "by": "mordomo",
+  "hint-help-wake-up-find": {
+    "by": "butler",
     "text": "Um fica no quadro de chaves e grita o quarto. Os outros esperam nos corredores, e correm para bater.",
     "voice": "[tired] Um fica no quadro de chaves e grita o quarto. Os outros esperam nos corredores, e correm para bater."
   },
-  "dica-ajuda-despertar-usar": {
-    "by": "mordomo",
+  "hint-help-wake-up-use": {
+    "by": "butler",
     "text": "Um fica no quadro de chaves e grita o quarto. Os outros esperam nos corredores, e correm para bater.",
     "voice": "[tired] Um fica no quadro de chaves e grita o quarto. Os outros esperam nos corredores, e correm para bater."
   },
-  "dica-porta-servico-despertar": {
-    "by": "mordomo",
+  "hint-door-service-wake-up": {
+    "by": "butler",
     "text": "O serviço está trancado. A chave está embaixo de um padrinho que perdeu a hora.",
     "voice": "[sighs] O serviço está trancado. A chave está embaixo de um padrinho que perdeu a hora."
   },
-  "dica-dormiu": {
-    "by": "mordomo",
+  "hint-slept": {
+    "by": "butler",
     "text": "Demoraram, e ele virou para o lado. Perderam um padrinho.",
     "voice": "[yawns] Demoraram, e ele virou para o lado. Perderam um padrinho."
   },
-  "dica-pronto-foto": {
-    "by": "mordomo",
+  "hint-ready-photo": {
+    "by": "butler",
     "text": "As fotos já ficaram ótimas. Eu saí de olho fechado.",
     "voice": "[deadpan] As fotos já ficaram ótimas. Eu saí de olho fechado."
   },
-  "dica-resolvido-foto": {
-    "by": "mordomo",
+  "hint-solved-photo": {
+    "by": "butler",
     "text": "Que fotos lindas! O folheto pagou com a chave do serviço.",
     "voice": "[impressed] Que fotos lindas! O folheto pagou com a chave do serviço."
   },
-  "dica-ajuda-foto-achar": {
-    "by": "mordomo",
+  "hint-help-photo-find": {
+    "by": "butler",
     "text": "Na sala de esqui, um fica na câmera e manda nos outros. Cada um na sua marca, virado para o lado certo.",
     "voice": "[tired] Na sala de esqui, um fica na câmera e manda nos outros. Cada um na sua marca, virado para o lado certo."
   },
-  "dica-ajuda-foto-usar": {
-    "by": "mordomo",
+  "hint-help-photo-use": {
+    "by": "butler",
     "text": "Na sala de esqui, um fica na câmera e manda nos outros. Cada um na sua marca, virado para o lado certo.",
     "voice": "[tired] Na sala de esqui, um fica na câmera e manda nos outros. Cada um na sua marca, virado para o lado certo."
   },
-  "dica-porta-servico-foto": {
-    "by": "mordomo",
+  "hint-door-service-photo": {
+    "by": "butler",
     "text": "O serviço está trancado. Sem as fotos do folheto, o hotel não entrega a chave.",
     "voice": "[sighs] O serviço está trancado. Sem as fotos do folheto, o hotel não entrega a chave."
   },
-  "dica-foto-tremida": {
-    "by": "mordomo",
+  "hint-shaky-photo": {
+    "by": "butler",
     "text": "Tremeu! Alguém saiu de costas.",
     "voice": "[amused] Tremeu! Alguém saiu de costas."
   },
-  "dica-pronto-conta": {
-    "by": "mordomo",
+  "hint-ready-bill": {
+    "by": "butler",
     "text": "A conta já fechou. O frigobar agradece.",
     "voice": "[relieved sigh] A conta já fechou. O frigobar agradece."
   },
-  "dica-resolvido-conta": {
-    "by": "mordomo",
+  "hint-solved-bill": {
+    "by": "butler",
     "text": "Bateu, até o centavo! A gaveta abriu, e lá estava a chave do serviço.",
     "voice": "[surprised] Bateu, até o centavo! A gaveta abriu, e lá estava a chave do serviço."
   },
-  "dica-ajuda-conta-achar": {
-    "by": "mordomo",
+  "hint-help-bill-find": {
+    "by": "butler",
     "text": "Ainda faltam papéis. Os recibos ficaram nos quartos, e a tabela de preços, no térreo.",
     "voice": "[sighs] Ainda faltam papéis. Os recibos ficaram nos quartos, e a tabela de preços, no térreo."
   },
-  "dica-ajuda-conta-usar": {
-    "by": "mordomo",
+  "hint-help-bill-use": {
+    "by": "butler",
     "text": "Vocês já têm os recibos e a tabela. Somem tudo, e digitem no caixa. Sem dedos sobrando.",
     "voice": "[impatient] Vocês já têm os recibos e a tabela. Somem tudo, e digitem no caixa. [amused] Sem dedos sobrando."
   },
-  "dica-porta-servico-conta": {
-    "by": "mordomo",
+  "hint-door-service-bill": {
+    "by": "butler",
     "text": "O serviço está trancado. A chave só sai do caixa quando a conta fechar.",
     "voice": "[sighs] O serviço está trancado. A chave só sai do caixa quando a conta fechar."
   },
-  "dica-conta-errada": {
-    "by": "mordomo",
+  "hint-wrong-bill": {
+    "by": "butler",
     "text": "A conta não bate. Contem de novo, desta vez com o cérebro.",
     "voice": "[tuts] A conta não bate. Contem de novo, desta vez com o cérebro."
   },
-  "dica-elevador-apagao": {
-    "by": "mordomo",
+  "hint-elevator-blackout": {
+    "by": "butler",
     "text": "Sem luz, sem elevador. Use as pernas!",
     "voice": "[whispers] Sem luz, sem elevador. Use as pernas!"
   },
-  "dica-elevador-aqui": {
-    "by": "mordomo",
+  "hint-elevator-here": {
+    "by": "butler",
     "text": "Ele já está aqui. É só entrar.",
     "voice": "[bored] Ele já está aqui. É só entrar."
   },
-  "dica-elevador-vem": {
-    "by": "mordomo",
+  "hint-elevator-coming": {
+    "by": "butler",
     "text": "Ele já vem. Reclamar não acelera. Eu testei.",
     "voice": "[tired] Ele já vem. Reclamar não acelera. Eu testei."
   },
-  "dica-elevador-trancado": {
-    "by": "mordomo",
+  "hint-elevator-locked": {
+    "by": "butler",
     "text": "Esse andar está trancado até para o elevador.",
     "voice": "[deadpan] Esse andar está trancado até para o elevador."
   },
-  "dica-elevador-peso": {
-    "by": "mordomo",
+  "hint-elevator-weight": {
+    "by": "butler",
     "text": "Peso demais! Alguém desce, ou emagrece agora.",
     "voice": "[amused] Peso demais! Alguém desce... [deadpan] ou emagrece agora."
   },
-  "dica-elevador-porta": {
-    "by": "mordomo",
+  "hint-elevator-doorstop": {
+    "by": "butler",
     "text": "{quem} está no meio da porta. Assim, ela não fecha.",
     "voice": "[annoyed] Tem gente no meio da porta. Assim, ela não fecha."
   },
-  "dica-entrou-porta": {
-    "by": "mordomo",
+  "hint-entered-door": {
+    "by": "butler",
     "text": "Ele entrou pela porta da frente. Nem limpou a neve dos pés.",
     "voice": "[whispers] Ele entrou pela porta da frente. [annoyed] Nem limpou a neve dos pés."
   },
-  "dica-entrou-elevador": {
-    "by": "mordomo",
+  "hint-entered-elevator": {
+    "by": "butler",
     "text": "Ele saiu do elevador. Estava até cantarolando.",
     "voice": "[whispers] Ele saiu do elevador. [amused] Estava até cantarolando."
   },
-  "dica-entrou-esqui": {
-    "by": "mordomo",
+  "hint-entered-ski": {
+    "by": "butler",
     "text": "Ele entrou pela sala de esqui, sem os esquis.",
     "voice": "[whispers] Ele entrou pela sala de esqui... [deadpan] sem os esquis."
   },
-  "dica-entrou-quartos": {
-    "by": "mordomo",
+  "hint-entered-bedrooms": {
+    "by": "butler",
     "text": "Ele estava em um dos quartos, no primeiro andar. E usou o frigobar.",
     "voice": "[whispers] Ele estava em um dos quartos, no primeiro andar. [suspicious] E usou o frigobar."
   },
-  "dica-entrou-servico": {
-    "by": "mordomo",
+  "hint-entered-service": {
+    "by": "butler",
     "text": "Ele está subindo pela entrada de serviço.",
     "voice": "[whispers] Ele está subindo pela entrada de serviço."
   },
-  "dica-entrou-janela@hotel": {
-    "by": "mordomo",
+  "hint-entered-window@hotel": {
+    "by": "butler",
     "text": "Ele entrou pela janela do segundo andar. Com aquele joelho.",
     "voice": "[whispers] Ele entrou pela janela do segundo andar. [impressed] Com aquele joelho."
   },
-  "dica-entrou-cozinha@hotel": {
-    "by": "mordomo",
+  "hint-entered-kitchen@hotel": {
+    "by": "butler",
     "text": "Ele entrou pelos fundos da cozinha. Roubou um pão.",
     "voice": "[whispers] Ele entrou pelos fundos da cozinha. [deadpan] Roubou um pão."
   },
-  "dica-resolvido-brinde@casamento": {
-    "by": "mordomo",
+  "hint-solved-toast@wedding": {
+    "by": "butler",
     "text": "O bolo chegou inteiro! Perdi outra aposta.",
     "voice": "[surprised] O bolo chegou inteiro! [disappointed] Perdi outra aposta."
   },
-  "dica-ajuda-brinde-usar@casamento": {
-    "by": "mordomo",
+  "hint-help-toast-use@wedding": {
+    "by": "butler",
     "text": "O bolo está no depósito. Devagar, com alguém do lado, e parem quando ele balançar. O elevador ajuda.",
     "voice": "[stern] O bolo está no depósito. Devagar, com alguém do lado, e parem quando ele balançar. O elevador ajuda."
   },
-  "dica-bandeja@casamento": {
-    "by": "mordomo",
+  "hint-tray@wedding": {
+    "by": "butler",
     "text": "Três andares de glacê. Ande devagar, e pare quando balançar.",
     "voice": "[nervously] Três andares de glacê. Ande devagar, e pare quando balançar."
   },
-  "dica-bandeja-fora@casamento": {
-    "by": "mordomo",
+  "hint-tray-outside@wedding": {
+    "by": "butler",
     "text": "{quem} saiu com o bolo. Reze.",
     "voice": "[deadpan] O bolo já saiu daqui. Reze."
   },
-  "dica-bandeja-caiu@casamento": {
-    "by": "mordomo",
+  "hint-tray-fell@wedding": {
+    "by": "butler",
     "text": "{quem} derrubou o bolo. Por sorte, a noiva encomendou dois.",
     "voice": "[sighs] Lá se foi o bolo. Por sorte, a noiva encomendou dois."
   },
-  "dica-bandeja-caiu@checkout": {
-    "by": "mordomo",
+  "hint-tray-fell@checkout": {
+    "by": "butler",
     "text": "{quem} derrubou o jantar do hóspede. Montem outra bandeja.",
     "voice": "[sighs] Lá se foi o jantar do hóspede. Montem outra bandeja."
   },
-  "dica-resolvido-sopa@neve": {
-    "by": "mordomo",
+  "hint-solved-soup@snow": {
+    "by": "butler",
     "text": "A fondue está pronta! No fundo da panela há uma carta. E uma pantufa.",
     "voice": "[surprised] A fondue está pronta! No fundo da panela há uma carta. [disgusted] E uma pantufa."
   },
-  "dica-ajuda-sopa-achar@neve": {
-    "by": "mordomo",
+  "hint-help-soup-find@snow": {
+    "by": "butler",
     "text": "A receita da fondue virou página solta. Procurem nos quartos e na recepção.",
     "voice": "[sighs] A receita da fondue virou página solta. Procurem nos quartos e na recepção."
   },
-  "dica-ajuda-sopa-usar@neve": {
-    "by": "mordomo",
+  "hint-help-soup-use@snow": {
+    "by": "butler",
     "text": "Vocês já têm a receita. Cada um leva um ingrediente à panela da cozinha, na ordem das páginas.",
     "voice": "[impatient] Vocês já têm a receita. Cada um leva um ingrediente à panela da cozinha, na ordem das páginas."
   },
-  "dica-sopa-cedo@neve": {
-    "by": "mordomo",
+  "hint-soup-early@snow": {
+    "by": "butler",
     "text": "A fondue vem depois do pinguim e do picolé. Somos finos.",
     "voice": "[haughty] A fondue vem depois do pinguim e do picolé. Somos finos."
   },
-  "dica-sopa-cuspiu@neve": {
-    "by": "mordomo",
+  "hint-soup-spat@snow": {
+    "by": "butler",
     "text": "A panela cuspiu em {quem}. Não era isso, ou não era agora.",
     "voice": "[amused] A panela cuspiu! Não era isso... ou não era agora."
   },
-  "dica-reuniao@hotel": {
-    "by": "mordomo",
+  "hint-meeting@hotel": {
+    "by": "butler",
     "text": "Todos à recepção! Acusem alguém. De preferência, quem merece.",
     "voice": "[announcing] Todos à recepção! Acusem alguém. [deadpan] De preferência, quem merece."
   },
-  "dica-esconderijo-fechado@hotel": {
-    "by": "mordomo",
+  "hint-hideout-closed@hotel": {
+    "by": "butler",
     "text": "Aí não. Já está reservado para uma família de cinco.",
     "voice": "[deadpan] Aí não. Já está reservado para uma família de cinco."
   },
-  "fantasma-sim-0": {
-    "by": "fantasma",
+  "ghost-yes-0": {
+    "by": "ghost",
     "text": "Siiiim...",
     "voice": "[ghostly, moaning] Siiiim..."
   },
-  "fantasma-sim-1": {
-    "by": "fantasma",
+  "ghost-yes-1": {
+    "by": "ghost",
     "text": "Sim. E pare de gritar.",
     "voice": "[ghostly, annoyed] Sim. E pare de gritar."
   },
-  "fantasma-sim-2": {
-    "by": "fantasma",
+  "ghost-yes-2": {
+    "by": "ghost",
     "text": "Sim, sim... infelizmente.",
     "voice": "[ghostly, sighing] Sim, sim... infelizmente."
   },
-  "fantasma-nao-0": {
-    "by": "fantasma",
+  "ghost-no-0": {
+    "by": "ghost",
     "text": "Nããão...",
     "voice": "[ghostly, moaning] Nããão..."
   },
-  "fantasma-nao-1": {
-    "by": "fantasma",
+  "ghost-no-1": {
+    "by": "ghost",
     "text": "Não! Que pergunta.",
     "voice": "[ghostly, offended] Não! Que pergunta."
   },
-  "fantasma-nao-2": {
-    "by": "fantasma",
+  "ghost-no-2": {
+    "by": "ghost",
     "text": "Não... quem dera.",
     "voice": "[ghostly, laughing] Não... quem dera."
   },
-  "papagaio-sim-0": {
-    "by": "papagaio",
+  "parrot-yes-0": {
+    "by": "parrot",
     "text": "Sim! Sim! Biscoito!",
     "voice": "[squawking like a parrot] Sim! Sim! Biscoito!"
   },
-  "papagaio-sim-1": {
-    "by": "papagaio",
+  "parrot-yes-1": {
+    "by": "parrot",
     "text": "Cróóó! É sim!",
     "voice": "[squawking like a parrot] Cróóó! É sim!"
   },
-  "papagaio-sim-2": {
-    "by": "papagaio",
+  "parrot-yes-2": {
+    "by": "parrot",
     "text": "Sim! Quem falou foi ele!",
     "voice": "[squawking like a parrot] Sim! Quem falou foi ele!"
   },
-  "papagaio-nao-0": {
-    "by": "papagaio",
+  "parrot-no-0": {
+    "by": "parrot",
     "text": "Não! Não! Biscoito!",
     "voice": "[squawking like a parrot] Não! Não! Biscoito!"
   },
-  "papagaio-nao-1": {
-    "by": "papagaio",
+  "parrot-no-1": {
+    "by": "parrot",
     "text": "Cróóó! É não!",
     "voice": "[squawking like a parrot] Cróóó! É não!"
   },
-  "papagaio-nao-2": {
-    "by": "papagaio",
+  "parrot-no-2": {
+    "by": "parrot",
     "text": "Não! Mentira, mentira!",
     "voice": "[squawking like a parrot] Não! Mentira, mentira!"
   },
-  "lugar-recepcao": {
-    "by": "mordomo",
+  "place-reception": {
+    "by": "butler",
     "text": "Na recepção!",
     "voice": "[shouts] Na recepção!"
   },
-  "lugar-restaurante": {
-    "by": "mordomo",
+  "place-restaurant": {
+    "by": "butler",
     "text": "No restaurante!",
     "voice": "[shouts] No restaurante!"
   },
-  "lugar-copa": {
-    "by": "mordomo",
+  "place-scullery": {
+    "by": "butler",
     "text": "Na copa!",
     "voice": "[shouts] Na copa!"
   },
-  "lugar-esqui": {
-    "by": "mordomo",
+  "place-ski": {
+    "by": "butler",
     "text": "Na sala de esqui!",
     "voice": "[shouts] Na sala de esqui!"
   },
-  "lugar-deposito": {
-    "by": "mordomo",
+  "place-storeroom": {
+    "by": "butler",
     "text": "No depósito!",
     "voice": "[shouts] No depósito!"
   },
-  "lugar-lavanderia": {
-    "by": "mordomo",
+  "place-laundry": {
+    "by": "butler",
     "text": "Na lavanderia!",
     "voice": "[shouts] Na lavanderia!"
   },
-  "lugar-caldeira": {
-    "by": "mordomo",
+  "place-boiler": {
+    "by": "butler",
     "text": "Na caldeira!",
     "voice": "[shouts] Na caldeira!"
   },
-  "lugar-102": {
-    "by": "mordomo",
+  "place-102": {
+    "by": "butler",
     "text": "No 102!",
     "voice": "[shouts] No cento e dois!"
   },
-  "lugar-105": {
-    "by": "mordomo",
+  "place-105": {
+    "by": "butler",
     "text": "No 105!",
     "voice": "[shouts] No cento e cinco!"
   },
-  "lugar-201": {
-    "by": "mordomo",
+  "place-201": {
+    "by": "butler",
     "text": "No 201!",
     "voice": "[shouts] No duzentos e um!"
   },
-  "lugar-204": {
-    "by": "mordomo",
+  "place-204": {
+    "by": "butler",
     "text": "No 204!",
     "voice": "[shouts] No duzentos e quatro!"
   },
-  "lugar-206": {
-    "by": "mordomo",
+  "place-206": {
+    "by": "butler",
     "text": "No 206!",
     "voice": "[shouts] No duzentos e seis!"
   },
-  "dica-entrou-gangway": {
-    "by": "mordomo",
+  "hint-entered-gangway": {
+    "by": "butler",
     "text": "Ele subiu pela passarela. Com passagem comprada.",
     "voice": "[whispers] Ele subiu pela passarela. [annoyed] Com passagem comprada."
   },
-  "dica-entrou-trapdoor": {
-    "by": "mordomo",
+  "hint-entered-trapdoor": {
+    "by": "butler",
     "text": "Ele saiu do alçapão do palco. Ninguém aplauda.",
     "voice": "[whispers] Ele saiu do alçapão do palco. [stern] Ninguém aplauda."
   },
-  "dica-entrou-dumbwaiter": {
-    "by": "mordomo",
+  "hint-entered-dumbwaiter": {
+    "by": "butler",
     "text": "Ele veio no elevador de pratos. Coube, infelizmente.",
     "voice": "[whispers] Ele veio no elevador de pratos. [deadpan] Coube, infelizmente."
   },
-  "dica-entrou-funnel": {
-    "by": "mordomo",
+  "hint-entered-funnel": {
+    "by": "butler",
     "text": "Ele desceu pela chaminé do navio. Vai deixar fuligem.",
     "voice": "[whispers] Ele desceu pela chaminé do navio. [annoyed] Vai deixar fuligem."
   },
-  "dica-entrou-raft": {
-    "by": "mordomo",
+  "hint-entered-raft": {
+    "by": "butler",
     "text": "Ele chegou de bote, pela lateral do convés. Remando mal.",
     "voice": "[whispers] Ele chegou de bote, pela lateral do convés. [deadpan] Remando mal."
   },
-  "dica-entrou-porthole": {
-    "by": "mordomo",
+  "hint-entered-porthole": {
+    "by": "butler",
     "text": "Ele entrou pela escotilha da cabine do capitão. Entalou um pouco.",
     "voice": "[whispers] Ele entrou pela escotilha da cabine do capitão. [deadpan] Entalou um pouco."
   },
-  "dica-entrou-engine": {
-    "by": "mordomo",
+  "hint-entered-engine": {
+    "by": "butler",
     "text": "Ele está subindo da casa de máquinas, todo sujo de graxa.",
     "voice": "[whispers] Ele está subindo da casa de máquinas... todo sujo de graxa."
   },
-  "dica-door-engine-velas": {
-    "by": "mordomo",
+  "hint-door-engine-candles": {
+    "by": "butler",
     "text": "A casa de máquinas está trancada. Com esta luz, nem eu acho a chave. Acendam as velas.",
     "voice": "[sighs] A casa de máquinas está trancada. Com esta luz, nem eu acho a chave. Acendam as velas."
   },
-  "dica-door-bridge-despertar": {
-    "by": "mordomo",
+  "hint-door-bridge-wake-up": {
+    "by": "butler",
     "text": "A ponte de comando está trancada. A chave está com um marinheiro que não acorda.",
     "voice": "[sighs] A ponte de comando está trancada. A chave está com um marinheiro... que não acorda."
   },
-  "dica-wave": {
-    "by": "mordomo",
+  "hint-wave": {
+    "by": "butler",
     "text": "O apito quer dizer onda. Encostem em uma parede e parem de andar.",
     "voice": "[alarmed] O apito quer dizer onda! Encostem em uma parede... e parem de andar."
   },
@@ -1641,313 +1641,313 @@
     "text": "Eu não devia ter repetido o camarão.",
     "voice": "[groaning] Eu não devia... ter repetido o camarão."
   },
-  "lugar-stage": {
-    "by": "mordomo",
+  "place-stage": {
+    "by": "butler",
     "text": "No palco!",
     "voice": "[shouts] No palco!"
   },
-  "lugar-dressing-room": {
-    "by": "mordomo",
+  "place-dressing-room": {
+    "by": "butler",
     "text": "No camarim!",
     "voice": "[shouts] No camarim!"
   },
-  "lugar-salon": {
-    "by": "mordomo",
+  "place-salon": {
+    "by": "butler",
     "text": "No salão!",
     "voice": "[shouts] No salão!"
   },
-  "lugar-buffet": {
-    "by": "mordomo",
+  "place-buffet": {
+    "by": "butler",
     "text": "No buffet!",
     "voice": "[shouts] No buffet!"
   },
-  "lugar-infirmary": {
-    "by": "mordomo",
+  "place-infirmary": {
+    "by": "butler",
     "text": "Na enfermaria!",
     "voice": "[shouts] Na enfermaria!"
   },
-  "lugar-deck": {
-    "by": "mordomo",
+  "place-deck": {
+    "by": "butler",
     "text": "No convés!",
     "voice": "[shouts] No convés!"
   },
-  "lugar-aft": {
-    "by": "mordomo",
+  "place-aft": {
+    "by": "butler",
     "text": "No corredor das cabines!",
     "voice": "[shouts] No corredor das cabines!"
   },
-  "lugar-captain": {
-    "by": "mordomo",
+  "place-captain": {
+    "by": "butler",
     "text": "Na cabine do capitão!",
     "voice": "[shouts] Na cabine do capitão!"
   },
-  "lugar-hold": {
-    "by": "mordomo",
+  "place-hold": {
+    "by": "butler",
     "text": "No porão de carga!",
     "voice": "[shouts] No porão de carga!"
   },
-  "lugar-cold-room": {
-    "by": "mordomo",
+  "place-cold-room": {
+    "by": "butler",
     "text": "No frigorífico!",
     "voice": "[shouts] No frigorífico!"
   },
-  "lugar-engine-room": {
-    "by": "mordomo",
+  "place-engine-room": {
+    "by": "butler",
     "text": "Na casa de máquinas!",
     "voice": "[shouts] Na casa de máquinas!"
   },
-  "lugar-cabin-2": {
-    "by": "mordomo",
+  "place-cabin-2": {
+    "by": "butler",
     "text": "Na cabine 2!",
     "voice": "[shouts] Na cabine dois!"
   },
-  "lugar-cabin-3": {
-    "by": "mordomo",
+  "place-cabin-3": {
+    "by": "butler",
     "text": "Na cabine 3!",
     "voice": "[shouts] Na cabine três!"
   },
-  "lugar-cabin-5": {
-    "by": "mordomo",
+  "place-cabin-5": {
+    "by": "butler",
     "text": "Na cabine 5!",
     "voice": "[shouts] Na cabine cinco!"
   },
-  "lugar-cabin-8": {
-    "by": "mordomo",
+  "place-cabin-8": {
+    "by": "butler",
     "text": "Na cabine 8!",
     "voice": "[shouts] Na cabine oito!"
   },
-  "dica-comeco-cruise": {
-    "by": "mordomo",
+  "hint-intro-cruise": {
+    "by": "butler",
     "text": "Bem-vindos a bordo do Inafundável II. Alguém morre à meia-noite, e o primeiro Inafundável não é assunto.",
     "voice": "[grandly] Bem-vindos a bordo do Inafundável... Dois. [deadpan] Alguém morre à meia-noite, e o primeiro Inafundável não é assunto."
   },
-  "dica-comeco-overboard": {
-    "by": "mordomo",
+  "hint-intro-overboard": {
+    "by": "butler",
     "text": "Bem-vindos ao Inafundável II. Alguém vai ao mar à meia-noite, e não vai ser para nadar. Comecem pelo convés e pelo salão.",
     "voice": "[grandly] Bem-vindos ao Inafundável... Dois. [deadpan] Alguém vai ao mar à meia-noite, e não vai ser para nadar. Comecem pelo convés, e pelo salão."
   },
-  "dica-door-engine-rescue": {
-    "by": "mordomo",
+  "hint-door-engine-rescue": {
+    "by": "butler",
     "text": "A casa de máquinas está trancada. A chave está no bolso de um boneco, e o boneco está no mar.",
     "voice": "[sighs] A casa de máquinas está trancada. A chave está no bolso de um boneco... e o boneco está no mar."
   },
-  "dica-door-bridge-melon": {
-    "by": "mordomo",
+  "hint-door-bridge-melon": {
+    "by": "butler",
     "text": "A ponte está trancada. A chave desceu pelo ralo da pista de dança, e o ralo entupiu.",
     "voice": "[tired] A ponte está trancada. A chave desceu pelo ralo da pista de dança... e o ralo entupiu."
   },
-  "dica-ajuda-rescue-achar": {
-    "by": "mordomo",
+  "hint-help-rescue-find": {
+    "by": "butler",
     "text": "Os bonecos de treino boiam no escuro, do lado do convés. Um mira o holofote, e outro joga a boia.",
     "voice": "[impatient] Os bonecos de treino boiam no escuro, do lado do convés. Um mira o holofote, e outro joga a boia."
   },
-  "dica-ajuda-rescue-usar": {
-    "by": "mordomo",
+  "hint-help-rescue-use": {
+    "by": "butler",
     "text": "Segurem o botão da boia para pegar força, e soltem. Quem está no holofote avisa se foi perto ou longe.",
     "voice": "[impatient] Segurem o botão da boia para pegar força, e soltem. Quem está no holofote avisa se foi perto, ou longe."
   },
-  "dica-ajuda-melon-usar": {
-    "by": "mordomo",
+  "hint-help-melon-use": {
+    "by": "butler",
     "text": "O salão inclina para onde vocês vão. Fiquem juntos do lado do ralo, e saiam da frente da melancia.",
     "voice": "[impatient] O salão inclina para onde vocês vão. Fiquem juntos do lado do ralo... e saiam da frente da melancia."
   },
-  "dica-ajuda-leak-usar": {
-    "by": "mordomo",
+  "hint-help-leak-use": {
+    "by": "butler",
     "text": "Um segura a bomba, e os outros ficam em cima dos buracos. Quando um buraco muda de lugar, corram para o novo.",
     "voice": "[impatient] Um segura a bomba, e os outros ficam em cima dos buracos. Quando um buraco muda de lugar, corram para o novo."
   },
-  "dica-ajuda-helm-usar": {
-    "by": "mordomo",
+  "hint-help-helm-use": {
+    "by": "butler",
     "text": "Um fica no leme, e outro na proa, gritando o lado. Da ponte não se vê nada, e as gaivotas estão orgulhosas.",
     "voice": "[impatient] Um fica no leme, e outro na proa, gritando o lado. [deadpan] Da ponte não se vê nada, e as gaivotas estão orgulhosas."
   },
-  "dica-resolvido-rescue": {
-    "by": "mordomo",
+  "hint-solved-rescue": {
+    "by": "butler",
     "text": "Todos os bonecos a bordo! Um deles estava com a chave da casa de máquinas no bolso.",
     "voice": "[surprised] Todos os bonecos a bordo! Um deles estava com a chave da casa de máquinas no bolso."
   },
-  "dica-resolvido-melon": {
-    "by": "mordomo",
+  "hint-solved-melon": {
+    "by": "butler",
     "text": "A melancia passou! O ralo desentupiu e devolveu a chave da ponte. E uma dentadura.",
     "voice": "[surprised] A melancia passou! O ralo desentupiu, e devolveu a chave da ponte. [disgusted] E uma dentadura."
   },
-  "dica-resolvido-leak": {
-    "by": "mordomo",
+  "hint-solved-leak": {
+    "by": "butler",
     "text": "Secou! O leme voltou a funcionar. Obrigado a quem emprestou o pé.",
     "voice": "[relieved sigh] Secou! O leme voltou a funcionar. [deadpan] Obrigado a quem emprestou o pé."
   },
-  "dica-resolvido-helm": {
-    "by": "mordomo",
+  "hint-solved-helm": {
+    "by": "butler",
     "text": "Passamos por todas as pedras! No fundo da panela há uma carta, que mostra uma pista para todos. Depois, é com vocês.",
     "voice": "[surprised] Passamos por todas as pedras! No fundo da panela há uma carta, que mostra uma pista para todos. [ominously] Depois, é com vocês."
   },
-  "dica-pronto-rescue": {
-    "by": "mordomo",
+  "hint-ready-rescue": {
+    "by": "butler",
     "text": "Não sobrou ninguém na água. Que eu saiba.",
     "voice": "[relieved] Não sobrou ninguém na água. [suspicious] Que eu saiba."
   },
-  "dica-pronto-leak": {
-    "by": "mordomo",
+  "hint-ready-leak": {
+    "by": "butler",
     "text": "Já está seco. Deixem a bomba em paz, ela é mais velha do que eu.",
     "voice": "[tired] Já está seco. Deixem a bomba em paz... ela é mais velha do que eu."
   },
-  "dica-pronto-helm": {
-    "by": "mordomo",
+  "hint-ready-helm": {
+    "by": "butler",
     "text": "Já passamos pelas pedras. Agora larguem o leme, por favor.",
     "voice": "[nervously] Já passamos pelas pedras. Agora larguem o leme. Por favor."
   },
-  "dica-leak-early": {
-    "by": "mordomo",
+  "hint-leak-early": {
+    "by": "butler",
     "text": "A bomba está travada. Primeiro tirem os bonecos do mar.",
     "voice": "[sighs] A bomba está travada. Primeiro tirem os bonecos do mar."
   },
-  "dica-helm-early": {
-    "by": "mordomo",
+  "hint-helm-early": {
+    "by": "butler",
     "text": "O leme está travado. Primeiro sequem a casa de máquinas: navio cheio de água não faz curva.",
     "voice": "[sighs] O leme está travado. Primeiro sequem a casa de máquinas. [deadpan] Navio cheio de água não faz curva."
   },
-  "dica-helm-dizzy": {
-    "by": "mordomo",
+  "hint-helm-dizzy": {
+    "by": "butler",
     "text": "Quem acabou de bater ainda está vendo estrelas. Outra pessoa pega o leme.",
     "voice": "[deadpan] Quem acabou de bater ainda está vendo estrelas. Outra pessoa pega o leme."
   },
-  "dica-helm-crash": {
-    "by": "mordomo",
+  "hint-helm-crash": {
+    "by": "butler",
     "text": "{quem} achou uma pedra, com o navio. Este pedaço começa de novo.",
     "voice": "[exasperated] Acharam uma pedra... com o navio. Este pedaço começa de novo."
   },
-  "dica-leak-burst": {
-    "by": "mordomo",
+  "hint-leak-burst": {
+    "by": "butler",
     "text": "Um buraco desistiu, e abriu outro. Procurem o jato novo!",
     "voice": "[alarmed] Um buraco desistiu... e abriu outro! Procurem o jato novo!"
   },
-  "dica-melon-squash": {
-    "by": "mordomo",
+  "hint-melon-squash": {
+    "by": "butler",
     "text": "{quem} virou tapete. A melancia voltou para o buffet.",
     "voice": "[laughs] Virou tapete! A melancia voltou para o buffet."
   },
-  "dica-comeco-karaoke": {
-    "by": "mordomo",
+  "hint-intro-karaoke": {
+    "by": "butler",
     "text": "Boa noite, Inafundável II! É noite de karaokê, e alguém não chega ao refrão. Comecem pelo palco e pelo buffet.",
     "voice": "[grandly] Boa noite, Inafundável Dois! [deadpan] É noite de karaokê... e alguém não chega ao refrão. Comecem pelo palco, e pelo buffet."
   },
-  "dica-door-engine-statue": {
-    "by": "mordomo",
+  "hint-door-engine-statue": {
+    "by": "butler",
     "text": "A casa de máquinas está trancada. A chave está pendurada em um microfone, e a diva não empresta.",
     "voice": "[sighs] A casa de máquinas está trancada. A chave está pendurada em um microfone... e a diva não empresta."
   },
-  "dica-door-bridge-glasses": {
-    "by": "mordomo",
+  "hint-door-bridge-glasses": {
+    "by": "butler",
     "text": "A ponte está trancada. A gaivota está com a chave, e só troca por uma torre de taças. Não perguntem.",
     "voice": "[tired] A ponte está trancada. A gaivota está com a chave, e só troca por uma torre de taças. [deadpan] Não perguntem."
   },
-  "dica-ajuda-statue-achar": {
-    "by": "mordomo",
+  "hint-help-statue-find": {
+    "by": "butler",
     "text": "A diva ensaia no palco. Saiam da linha, no fundo do salão, e peguem o microfone da mão dela.",
     "voice": "[impatient] A diva ensaia no palco. Saiam da linha, no fundo do salão, e peguem o microfone da mão dela."
   },
-  "dica-ajuda-statue-usar": {
-    "by": "mordomo",
+  "hint-help-statue-use": {
+    "by": "butler",
     "text": "Enquanto ela canta, andem. Quando ela segurar a nota, parem. Depois da nota, vem o olhar.",
     "voice": "[whispers] Enquanto ela canta, andem. Quando ela segurar a nota... parem. [ominously] Depois da nota, vem o olhar."
   },
-  "dica-ajuda-glasses-achar": {
-    "by": "mordomo",
+  "hint-help-glasses-find": {
+    "by": "butler",
     "text": "Tem uma gaivota no buffet, com uma taça no bico. Soltem uma de cada vez, bem no meio da torre.",
     "voice": "[impatient] Tem uma gaivota no buffet, com uma taça. Soltem uma de cada vez, bem no meio da torre."
   },
-  "dica-ajuda-glasses-usar": {
-    "by": "mordomo",
+  "hint-help-glasses-use": {
+    "by": "butler",
     "text": "Se a torre entortou para um lado, soltem a próxima taça no outro. E nunca a mesma pessoa duas vezes seguidas.",
     "voice": "[impatient] Se a torre entortou para um lado, soltem a próxima taça no outro. E nunca a mesma pessoa duas vezes seguidas."
   },
-  "dica-ajuda-mirrors-usar": {
-    "by": "mordomo",
+  "hint-help-mirrors-use": {
+    "by": "butler",
     "text": "Peguem as bandejas de prata lá embaixo. Quem segura uma vira espelho: a luz sai para onde a pessoa olha.",
     "voice": "[impatient] Peguem as bandejas de prata, lá embaixo. Quem segura uma vira espelho: a luz sai para onde a pessoa olha."
   },
-  "dica-ajuda-karaoke-usar": {
-    "by": "mordomo",
+  "hint-help-karaoke-use": {
+    "by": "butler",
     "text": "A letra só aparece na tela da ponte. Um lê lá em cima, outro canta no palco, e quem sobrar faz plateia.",
     "voice": "[impatient] A letra só aparece na tela da ponte. Um lê lá em cima, outro canta no palco... [deadpan] e quem sobrar faz plateia."
   },
-  "dica-resolvido-statue": {
-    "by": "mordomo",
+  "hint-solved-statue": {
+    "by": "butler",
     "text": "Acabaram os microfones, e a diva fez voto de silêncio. A chave da casa de máquinas estava no fio.",
     "voice": "[surprised] Acabaram os microfones, e a diva fez voto de silêncio! [relieved sigh] A chave da casa de máquinas estava no fio."
   },
-  "dica-resolvido-glasses": {
-    "by": "mordomo",
+  "hint-solved-glasses": {
+    "by": "butler",
     "text": "A torre ficou de pé! A gaivota soltou a chave da ponte. Soltou outra coisa também, mas essa eu limpo.",
     "voice": "[surprised] A torre ficou de pé! A gaivota soltou a chave da ponte. [disgusted] Soltou outra coisa também, mas essa eu limpo."
   },
-  "dica-resolvido-mirrors": {
-    "by": "mordomo",
+  "hint-solved-mirrors": {
+    "by": "butler",
     "text": "Luz no palco! O karaokê ligou sozinho. Eu tinha esperança de que não ligasse.",
     "voice": "[surprised] Luz no palco! O karaokê ligou sozinho. [sighs] Eu tinha esperança de que não ligasse."
   },
-  "dica-resolvido-karaoke": {
-    "by": "mordomo",
+  "hint-solved-karaoke": {
+    "by": "butler",
     "text": "Que apresentação. Eu chorei, por motivos meus. No fundo da panela há uma carta, que mostra uma pista para todos. Depois, é com vocês.",
     "voice": "[moved] Que apresentação. Eu chorei... [deadpan] por motivos meus. No fundo da panela há uma carta, que mostra uma pista para todos. [ominously] Depois, é com vocês."
   },
-  "dica-pronto-statue": {
-    "by": "mordomo",
+  "hint-ready-statue": {
+    "by": "butler",
     "text": "Ela não tem mais microfone. Não deem ideia.",
     "voice": "[whispers] Ela não tem mais microfone. [nervously] Não deem ideia."
   },
-  "dica-pronto-glasses": {
-    "by": "mordomo",
+  "hint-ready-glasses": {
+    "by": "butler",
     "text": "A torre está pronta. Não respirem perto dela.",
     "voice": "[nervously] A torre está pronta. Não respirem perto dela."
   },
-  "dica-pronto-karaoke": {
-    "by": "mordomo",
+  "hint-ready-karaoke": {
+    "by": "butler",
     "text": "O show acabou. Bis, só por cima do meu cadáver. E hoje a fila é grande.",
     "voice": "[tired] O show acabou. Bis, só por cima do meu cadáver. [ominously] E hoje a fila é grande."
   },
-  "dica-statue-line": {
-    "by": "mordomo",
+  "hint-statue-line": {
+    "by": "butler",
     "text": "Ela só entrega para quem veio lá do fundo. Volte até a linha e comece de lá.",
     "voice": "[disapproving] Ela só entrega para quem veio lá do fundo. Volte até a linha, e comece de lá."
   },
-  "dica-statue-scream": {
-    "by": "mordomo",
+  "hint-statue-scream": {
+    "by": "butler",
     "text": "O agudo pegou {quem} em cheio. De volta para a linha!",
     "voice": "[laughs] O agudo pegou em cheio! De volta para a linha!"
   },
-  "dica-glasses-turn": {
-    "by": "mordomo",
+  "hint-glasses-turn": {
+    "by": "butler",
     "text": "Você acabou de soltar uma taça. Agora é a vez de outra pessoa.",
     "voice": "[annoyed] Você acabou de soltar uma taça. Agora é a vez de outra pessoa."
   },
-  "dica-glasses-fell": {
-    "by": "mordomo",
+  "hint-glasses-fell": {
+    "by": "butler",
     "text": "A torre caiu. Eram as taças da mãe do capitão.",
     "voice": "[exasperated] A torre caiu. [sighs] Eram as taças da mãe do capitão."
   },
-  "dica-mirrors-weak": {
-    "by": "mordomo",
+  "hint-mirrors-weak": {
+    "by": "butler",
     "text": "A luz chegou fraca. Ela precisa bater em mais uma bandeja antes de subir.",
     "voice": "[disapproving] A luz chegou fraca. Ela precisa bater em mais uma bandeja, antes de subir."
   },
-  "dica-mirrors-dazzle": {
-    "by": "mordomo",
+  "hint-mirrors-dazzle": {
+    "by": "butler",
     "text": "{quem} olhou direto para a luz. Agora só enxerga bolinhas.",
     "voice": "[laughs] Olharam direto para a luz. Agora, só enxergam bolinhas."
   },
-  "dica-karaoke-early": {
-    "by": "mordomo",
+  "hint-karaoke-early": {
+    "by": "butler",
     "text": "O palco está sem luz, e a tela da ponte também. Primeiro terminem a torre e levem a luz até o alçapão.",
     "voice": "[sighs] O palco está sem luz, e a tela da ponte também. Primeiro terminem a torre, e levem a luz até o alçapão."
   },
-  "dica-karaoke-alone": {
-    "by": "mordomo",
+  "hint-karaoke-alone": {
+    "by": "butler",
     "text": "Cantar sem ninguém na letra? Alguém precisa estar na tela da ponte.",
     "voice": "[disapproving] Cantar sem ninguém na letra? Alguém precisa estar na tela da ponte."
   },
-  "dica-karaoke-booed": {
-    "by": "mordomo",
+  "hint-karaoke-booed": {
+    "by": "butler",
     "text": "A plateia vaiou {quem} e pediu outra música. E tampões.",
     "voice": "[exasperated] Vaia! A plateia pediu outra música. [deadpan] E tampões."
   },
@@ -1966,148 +1966,148 @@
     "text": "Três dias sem um peixe, e o primeiro que morde é uma boia!",
     "voice": "[shouting, exasperated] Três dias sem um peixe! E o primeiro que morde... é uma boia!"
   },
-  "dica-comeco-cheese": {
-    "by": "mordomo",
+  "hint-intro-cheese": {
+    "by": "butler",
     "text": "Boa noite, Inafundável II! Há contrabando a bordo, e ele cheira. Comecem pelas caixas e pelas malas da recepção.",
     "voice": "[formal, holding his breath] Boa noite, Inafundável II! Há contrabando a bordo... e ele cheira. Comecem pelas caixas, e pelas malas da recepção."
   },
-  "dica-door-engine-scent": {
-    "by": "mordomo",
+  "hint-door-engine-scent": {
+    "by": "butler",
     "text": "Trancada. A chave da casa de máquinas está dentro de um queijo. Literalmente.",
     "voice": "[dry] Trancada. A chave da casa de máquinas está dentro de um queijo. [pause] Literalmente."
   },
-  "dica-door-bridge-xray": {
-    "by": "mordomo",
+  "hint-door-bridge-xray": {
+    "by": "butler",
     "text": "A ponte só abre quando a bagagem estiver limpa. As malas, quero dizer. As pessoas eu já desisti.",
     "voice": "[weary] A ponte só abre quando a bagagem estiver limpa. As malas, quero dizer. As pessoas, eu já desisti."
   },
-  "dica-ajuda-scent-usar": {
-    "by": "mordomo",
+  "hint-help-scent-use": {
+    "by": "butler",
     "text": "Quem está sem prendedor segue o cheiro. Quando não aguentar mais, chame quem está com o prendedor no nariz.",
     "voice": "[helpful] Quem está sem prendedor segue o cheiro. Quando não aguentar mais, chame quem está com o prendedor no nariz."
   },
-  "dica-ajuda-scent-achar": {
-    "by": "mordomo",
+  "hint-help-scent-find": {
+    "by": "butler",
     "text": "Ainda há queijo escondido. Meu nariz garante, e ele nunca mentiu. Eu, às vezes.",
     "voice": "[sniffing] Ainda há queijo escondido. Meu nariz garante, e ele nunca mentiu. [pause] Eu, às vezes."
   },
-  "dica-resolvido-scent": {
-    "by": "mordomo",
+  "hint-solved-scent": {
+    "by": "butler",
     "text": "Queijo apreendido! Dentro dele havia uma chave. E uma meia. Fiquem com a chave.",
     "voice": "[proud] Queijo apreendido! Dentro dele havia uma chave... e uma meia. Fiquem com a chave."
   },
-  "dica-pronto-scent": {
-    "by": "mordomo",
+  "hint-ready-scent": {
+    "by": "butler",
     "text": "Aqui não há mais queijo. O cheiro fica por uns três anos.",
     "voice": "[resigned] Aqui não há mais queijo. O cheiro fica... por uns três anos."
   },
-  "dica-scent-nose": {
-    "by": "mordomo",
+  "hint-scent-nose": {
+    "by": "butler",
     "text": "Sem prendedor no nariz, ninguém abre essa caixa. Eu vi um homem tentar. Era bonito, antes.",
     "voice": "[grave] Sem prendedor no nariz, ninguém abre essa caixa. Eu vi um homem tentar. [pause] Era bonito, antes."
   },
-  "dica-scent-peg": {
-    "by": "mordomo",
+  "hint-scent-peg": {
+    "by": "butler",
     "text": "Agora você não sente nada. Peça que os outros guiem você. Daqui a pouco ele pula do nariz.",
     "voice": "[nasal voice, amused] Agora você não sente nada. Peça que os outros guiem você. Daqui a pouco ele pula do nariz."
   },
-  "dica-ajuda-xray-usar": {
-    "by": "mordomo",
+  "hint-help-xray-use": {
+    "by": "butler",
     "text": "Uma pessoa fica na tela da enfermaria e diz o que há em cada mala. Outra fica na esteira, olha a cor e confere a placa.",
     "voice": "[helpful] Uma pessoa fica na tela da enfermaria, e diz o que há em cada mala. Outra fica na esteira, olha a cor e confere a placa."
   },
-  "dica-ajuda-xray-achar": {
-    "by": "mordomo",
+  "hint-help-xray-find": {
+    "by": "butler",
     "text": "Ainda passam malas proibidas. Uma delas acenou para mim.",
     "voice": "[suspicious] Ainda passam malas proibidas. [pause] Uma delas acenou para mim."
   },
-  "dica-resolvido-xray": {
-    "by": "mordomo",
+  "hint-solved-xray": {
+    "by": "butler",
     "text": "Bagagem limpa! A ponte de comando está aberta. Os donos das malas estão furiosos, e eu disse que a ideia foi de vocês.",
     "voice": "[pleased] Bagagem limpa! A ponte de comando está aberta. Os donos das malas estão furiosos... e eu disse que a ideia foi de vocês."
   },
-  "dica-pronto-xray": {
-    "by": "mordomo",
+  "hint-ready-xray": {
+    "by": "butler",
     "text": "Já conferimos tudo. O que sobrou são cuecas, e eu preferia não ter visto.",
     "voice": "[embarrassed] Já conferimos tudo. O que sobrou são cuecas... e eu preferia não ter visto."
   },
-  "dica-xray-off": {
-    "by": "mordomo",
+  "hint-xray-off": {
+    "by": "butler",
     "text": "A esteira só anda com alguém na tela do raio X, na enfermaria. Segurança em primeiro lugar. Fofoca em segundo.",
     "voice": "[matter-of-fact] A esteira só anda com alguém na tela do raio X, na enfermaria. Segurança em primeiro lugar. Fofoca, em segundo."
   },
-  "dica-crane-tired": {
-    "by": "mordomo",
+  "hint-crane-tired": {
+    "by": "butler",
     "text": "A alavanca escapou da sua mão suada. Deixe outra pessoa segurar um pouco.",
     "voice": "[amused] A alavanca escapou da sua mão suada. [dry] Deixe outra pessoa segurar um pouco."
   },
-  "dica-crane-early": {
-    "by": "mordomo",
+  "hint-crane-early": {
+    "by": "butler",
     "text": "O guindaste está sem energia. Primeiro, achem os queijos pequenos. O cheiro deles entope o gerador.",
     "voice": "[apologetic] O guindaste está sem energia. Primeiro, achem os queijos pequenos. O cheiro deles entope o gerador."
   },
-  "dica-ajuda-crane-usar": {
-    "by": "mordomo",
+  "hint-help-crane-use": {
+    "by": "butler",
     "text": "Cada alavanca leva o gancho para um lado. Segurem, soltem um pouco antes, esperem ele parar de balançar e só então apertem o botão da garra.",
     "voice": "[helpful, slow] Cada alavanca leva o gancho para um lado. Segurem, soltem um pouco antes, esperem ele parar de balançar... e só então apertem o botão da garra."
   },
-  "dica-ajuda-crane-achar": {
-    "by": "mordomo",
+  "hint-help-crane-find": {
+    "by": "butler",
     "text": "Há mais um queijo gigante no porão. Se ele rolar na sua direção, não o abrace.",
     "voice": "[urgent] Há mais um queijo gigante no porão. Se ele rolar na sua direção, não o abrace."
   },
-  "dica-resolvido-crane": {
-    "by": "mordomo",
+  "hint-solved-crane": {
+    "by": "butler",
     "text": "O queijo desceu pela escotilha! Agora ele é problema do mar. Falem com a alfândega pelo rádio da ponte.",
     "voice": "[relieved] O queijo desceu pela escotilha! Agora ele é problema do mar. Falem com a alfândega, pelo rádio da ponte."
   },
-  "dica-pronto-crane": {
-    "by": "mordomo",
+  "hint-ready-crane": {
+    "by": "butler",
     "text": "O guindaste já trabalhou demais por hoje. E pediu para não falar de queijo.",
     "voice": "[gentle] O guindaste já trabalhou demais por hoje. E pediu para não falar de queijo."
   },
-  "dica-customs-early": {
-    "by": "mordomo",
+  "hint-customs-early": {
+    "by": "butler",
     "text": "O fiscal só conversa com o porão vazio e as malas em ordem. Ele é assim desde pequeno.",
     "voice": "[dry] O fiscal só conversa com o porão vazio e as malas em ordem. Ele é assim desde pequeno."
   },
-  "dica-customs-off": {
-    "by": "mordomo",
+  "hint-customs-off": {
+    "by": "butler",
     "text": "Mudo. Primeiro, peçam liberação no rádio da ponte de comando. Depois, este telefone não vai parar.",
     "voice": "[ominous] Mudo. Primeiro, peçam liberação no rádio da ponte de comando. Depois... este telefone não vai parar."
   },
-  "dica-customs-wait": {
-    "by": "mordomo",
+  "hint-customs-wait": {
+    "by": "butler",
     "text": "O fiscal já está com o caso de vocês. Fiquem perto dos telefones e combinem as respostas.",
     "voice": "[whispering] O fiscal já está com o caso de vocês. Fiquem perto dos telefones... e combinem as respostas."
   },
-  "dica-customs-busy": {
-    "by": "mordomo",
+  "hint-customs-busy": {
+    "by": "butler",
     "text": "Só dá sinal de ocupado. O fiscal está ligando em outro lugar.",
     "voice": "[listening] Só dá sinal de ocupado. O fiscal está ligando em outro lugar."
   },
-  "dica-customs-other": {
-    "by": "mordomo",
+  "hint-customs-other": {
+    "by": "butler",
     "text": "Essa ligação é para outra pessoa. E ele conhece a voz de todo mundo. Não pergunte como.",
     "voice": "[hushed] Essa ligação é para outra pessoa. E ele conhece a voz de todo mundo. [pause] Não pergunte como."
   },
-  "dica-customs-copies": {
-    "by": "mordomo",
+  "hint-customs-copies": {
+    "by": "butler",
     "text": "Ele percebeu! Quer tudo de novo, com perguntas novas e em três vias. A terceira via é por pura maldade.",
     "voice": "[panicking] Ele percebeu! Quer tudo de novo, com perguntas novas, e em três vias. [pause] A terceira via é por pura maldade."
   },
-  "dica-ajuda-customs-usar": {
-    "by": "mordomo",
+  "hint-help-customs-use": {
+    "by": "butler",
     "text": "Quando o fiscal ligar, a pessoa inventa e conta para todos o que respondeu. Depois ele pergunta a mesma coisa a outra pessoa.",
     "voice": "[conspiratorial] Quando o fiscal ligar, a pessoa inventa... e conta para todos o que respondeu. Depois, ele pergunta a mesma coisa a outra pessoa."
   },
-  "dica-resolvido-customs": {
-    "by": "mordomo",
+  "hint-solved-customs": {
+    "by": "butler",
     "text": "Liberados! O fiscal chorou com a história do queijo. No fundo da panela há uma carta, que mostra uma pista para todos. Agora, digam quem é.",
     "voice": "[moved] Liberados! O fiscal chorou com a história do queijo. No fundo da panela há uma carta, que mostra uma pista para todos. Agora, digam quem é."
   },
-  "dica-pronto-customs": {
-    "by": "mordomo",
+  "hint-ready-customs": {
+    "by": "butler",
     "text": "O fiscal não atende mais. Foi comprar queijo.",
     "voice": "[deadpan] O fiscal não atende mais. [pause] Foi comprar queijo."
   },
@@ -2191,163 +2191,163 @@
     "text": "Ninguém atende? Eu tenho o dia todo. E uma cadeira ótima.",
     "voice": "[calm, menacing, bureaucratic] Ninguém atende? Eu tenho o dia todo. E uma cadeira ótima."
   },
-  "dica-comeco-island": {
-    "by": "mordomo",
+  "hint-intro-island": {
+    "by": "butler",
     "text": "Boa noite, Inafundável II! Encalhamos em uma ilha que não existe. Catem os pedaços do mapa, e não parem na areia da piscina.",
     "voice": "[formal, worried] Boa noite, Inafundável II! Encalhamos em uma ilha... que não existe. Catem os pedaços do mapa, e não parem na areia da piscina."
   },
-  "dica-door-engine-map": {
-    "by": "mordomo",
+  "hint-door-engine-map": {
+    "by": "butler",
     "text": "Trancada. Só o mapa sabe onde está a chave, e ele está em pedaços. Eu também.",
     "voice": "[weary] Trancada. Só o mapa sabe onde está a chave, e ele está em pedaços. [sighs] Eu também."
   },
-  "dica-door-bridge-sand": {
-    "by": "mordomo",
+  "hint-door-bridge-sand": {
+    "by": "butler",
     "text": "A ponte fica trancada até alguém avisar que estamos aqui. O avião só lê recado escrito na areia.",
     "voice": "[matter-of-fact] A ponte fica trancada até alguém avisar que estamos aqui. O avião só lê recado escrito na areia."
   },
-  "dica-ajuda-map-usar": {
-    "by": "mordomo",
+  "hint-help-map-use": {
+    "by": "butler",
     "text": "Cada pedaço combina com o vizinho pelo desenho da borda. Contem o que viram, combinem a ordem e montem na mesa do salão.",
     "voice": "[helpful] Cada pedaço combina com o vizinho pelo desenho da borda. Contem o que viram, combinem a ordem, e montem na mesa do salão."
   },
-  "dica-ajuda-map-achar": {
-    "by": "mordomo",
+  "hint-help-map-find": {
+    "by": "butler",
     "text": "Ainda falta pedaço de mapa. Achem antes que uma gaivota ache.",
     "voice": "[whispering] Ainda falta pedaço de mapa. [pause] Achem antes que uma gaivota ache."
   },
-  "dica-resolvido-map": {
-    "by": "mordomo",
+  "hint-solved-map": {
+    "by": "butler",
     "text": "O mapa está inteiro! O xis marcava a chave da casa de máquinas. Estava no meu bolso. Que ilha curiosa.",
     "voice": "[excited] O mapa está inteiro! O xis marcava a chave da casa de máquinas. [embarrassed] Estava no meu bolso. Que ilha curiosa."
   },
-  "dica-pronto-map": {
-    "by": "mordomo",
+  "hint-ready-map": {
+    "by": "butler",
     "text": "O mapa já está montado. Diz aqui que estamos perdidos, mas com muita precisão.",
     "voice": "[deadpan] O mapa já está montado. Diz aqui que estamos perdidos... mas com muita precisão."
   },
-  "dica-map-enough": {
-    "by": "mordomo",
+  "hint-map-enough": {
+    "by": "butler",
     "text": "Você já viu pedaços demais. Mapa é como fofoca: cada um sabe um pouco. Chame outra pessoa.",
     "voice": "[scolding] Você já viu pedaços demais. Mapa é como fofoca: cada um sabe um pouco. Chame outra pessoa."
   },
-  "dica-map-hand": {
-    "by": "mordomo",
+  "hint-map-hand": {
+    "by": "butler",
     "text": "Para pôr um pedaço, venha com ele na mão e escolha um lugar vazio. Para tirar, venha de mãos vazias.",
     "voice": "[patient] Para pôr um pedaço, venha com ele na mão, e escolha um lugar vazio. Para tirar, venha de mãos vazias."
   },
-  "dica-map-gull": {
-    "by": "mordomo",
+  "hint-map-gull": {
+    "by": "butler",
     "text": "Uma gaivota levou o seu pedaço do mapa. Ela também quer sair daqui.",
     "voice": "[surprised] Uma gaivota levou o seu pedaço do mapa! [sympathetic] Ela também quer sair daqui."
   },
-  "dica-wrong-island-0": {
-    "by": "mordomo",
+  "hint-wrong-island-0": {
+    "by": "butler",
     "text": "Isto não é a ilha. É o mapa de um shopping. Estamos ao lado da praça de alimentação.",
     "voice": "[confused] Isto não é a ilha. É o mapa de um shopping. [pause] Estamos ao lado da praça de alimentação."
   },
-  "dica-wrong-island-1": {
-    "by": "mordomo",
+  "hint-wrong-island-1": {
+    "by": "butler",
     "text": "Vocês montaram a receita de pudim da minha tia. O vento não gostou, e olhe que o pudim é bom.",
     "voice": "[amused] Vocês montaram a receita de pudim da minha tia. O vento não gostou... e olhe que o pudim é bom."
   },
-  "dica-wrong-island-2": {
-    "by": "mordomo",
+  "hint-wrong-island-2": {
+    "by": "butler",
     "text": "Segundo este mapa, estamos dentro de um camelo.",
     "voice": "[grave] Segundo este mapa... estamos dentro de um camelo."
   },
-  "dica-wrong-island-3": {
-    "by": "mordomo",
+  "hint-wrong-island-3": {
+    "by": "butler",
     "text": "Aqui diz que a ilha é plana, e que acaba logo ali. Não vou conferir.",
     "voice": "[nervous] Aqui diz que a ilha é plana, e que acaba logo ali. [pause] Não vou conferir."
   },
-  "dica-wrong-island-4": {
-    "by": "mordomo",
+  "hint-wrong-island-4": {
+    "by": "butler",
     "text": "Vocês montaram o rosto de um homem. Ele parece decepcionado.",
     "voice": "[uneasy] Vocês montaram o rosto de um homem. [pause] Ele parece decepcionado."
   },
-  "dica-wrong-island-5": {
-    "by": "mordomo",
+  "hint-wrong-island-5": {
+    "by": "butler",
     "text": "Este mapa diz que o tesouro está embaixo da minha cama. Montem outro. Por favor.",
     "voice": "[panicking] Este mapa diz que o tesouro está embaixo da minha cama! Montem outro. Por favor."
   },
-  "dica-ajuda-sand-usar": {
-    "by": "mordomo",
+  "hint-help-sand-use": {
+    "by": "butler",
     "text": "Do trampolim, uma pessoa vê o desenho e guia as outras. Na areia, quem para afunda. Continuem andando até saber onde parar.",
     "voice": "[helpful] Do trampolim, uma pessoa vê o desenho, e guia as outras. Na areia, quem para afunda. Continuem andando até saber onde parar."
   },
-  "dica-resolvido-sand": {
-    "by": "mordomo",
+  "hint-solved-sand": {
+    "by": "butler",
     "text": "O avião entendeu! Jogou a chave da ponte e um folheto de turismo. Fiquem com a chave.",
     "voice": "[joyful] O avião entendeu! Jogou a chave da ponte... e um folheto de turismo. Fiquem com a chave."
   },
-  "dica-pronto-sand": {
-    "by": "mordomo",
+  "hint-ready-sand": {
+    "by": "butler",
     "text": "O recado já foi lido. Agora é só areia, e ela vai sair das nossas roupas por uns três anos.",
     "voice": "[resigned] O recado já foi lido. Agora é só areia, e ela vai sair das nossas roupas... por uns três anos."
   },
-  "dica-sand-crab": {
-    "by": "mordomo",
+  "hint-sand-crab": {
+    "by": "butler",
     "text": "Um caranguejo grudou no seu pé. Com ele aí, você não marca a areia. Não puxe: ele é sensível.",
     "voice": "[alarmed] Um caranguejo grudou no seu pé! Com ele aí, você não marca a areia. [gentle] Não puxe... ele é sensível."
   },
-  "dica-ajuda-magnet-usar": {
-    "by": "mordomo",
+  "hint-help-magnet-use": {
+    "by": "butler",
     "text": "A ilha é um ímã, e na casa de máquinas as direções mudam. Alguém lê a bússola da porta e guia quem leva a peça. Longe dos canos!",
     "voice": "[helpful] A ilha é um ímã, e na casa de máquinas as direções mudam. Alguém lê a bússola da porta, e guia quem leva a peça. [urgent] Longe dos canos!"
   },
-  "dica-ajuda-magnet-achar": {
-    "by": "mordomo",
+  "hint-help-magnet-find": {
+    "by": "butler",
     "text": "Ainda falta peça no motor. Elas rolaram pelo porão, que é o que elas sempre quiseram.",
     "voice": "[tired] Ainda falta peça no motor. Elas rolaram pelo porão... que é o que elas sempre quiseram."
   },
-  "dica-resolvido-magnet": {
-    "by": "mordomo",
+  "hint-solved-magnet": {
+    "by": "butler",
     "text": "O motor pegou! Fez um barulho horrível, que é o normal dele. Agora, falta desencalhar.",
     "voice": "[relieved] O motor pegou! Fez um barulho horrível, que é o normal dele. Agora, falta desencalhar."
   },
-  "dica-pronto-magnet": {
-    "by": "mordomo",
+  "hint-ready-magnet": {
+    "by": "butler",
     "text": "O motor já está funcionando. Não encoste, não elogie e não olhe muito.",
     "voice": "[whispering] O motor já está funcionando. Não encoste, não elogie, e não olhe muito."
   },
-  "dica-magnet-pull": {
-    "by": "mordomo",
+  "hint-magnet-pull": {
+    "by": "butler",
     "text": "O ímã da ilha perdeu a paciência e puxou a peça de volta. Ela está onde começou, do outro lado da parede.",
     "voice": "[dry] O ímã da ilha perdeu a paciência... e puxou a peça de volta. Ela está onde começou, do outro lado da parede."
   },
-  "dica-magnet-early": {
-    "by": "mordomo",
+  "hint-magnet-early": {
+    "by": "butler",
     "text": "Ainda não. Primeiro, o mapa. Sem ele, o motor nem sabe para onde não ir.",
     "voice": "[dry] Ainda não. Primeiro, o mapa. Sem ele, o motor nem sabe para onde não ir."
   },
-  "dica-magnet-part": {
-    "by": "mordomo",
+  "hint-magnet-part": {
+    "by": "butler",
     "text": "O motor quer uma peça. Está no porão, do outro lado da parede. Traga na mão, e de preferência sem choque.",
     "voice": "[patient] O motor quer uma peça. Está no porão, do outro lado da parede. Traga na mão... e de preferência sem choque."
   },
-  "dica-refloat-early": {
-    "by": "mordomo",
+  "hint-refloat-early": {
+    "by": "butler",
     "text": "Ainda não. Sem o motor e sem o recado na areia, seria só um navio parado com gente correndo.",
     "voice": "[dry] Ainda não. Sem o motor e sem o recado na areia, seria só um navio parado... com gente correndo."
   },
-  "dica-ajuda-refloat-usar": {
-    "by": "mordomo",
+  "hint-help-refloat-use": {
+    "by": "butler",
     "text": "Alguém fica na ponte e grita: vermelho ou verde. Os outros correm juntos para esse lado do convés, antes que o tempo acabe.",
     "voice": "[commanding] Alguém fica na ponte e grita: vermelho, ou verde! Os outros correm juntos para esse lado do convés, antes que o tempo acabe."
   },
-  "dica-ajuda-refloat-achar": {
-    "by": "mordomo",
+  "hint-help-refloat-find": {
+    "by": "butler",
     "text": "Faltam balanços, e eles têm de ser seguidos. Quem fica no meio do convés encalha todo mundo.",
     "voice": "[stern] Faltam balanços, e eles têm de ser seguidos. Quem fica no meio do convés... encalha todo mundo."
   },
-  "dica-resolvido-refloat": {
-    "by": "mordomo",
+  "hint-solved-refloat": {
+    "by": "butler",
     "text": "Desencalhamos! E a ilha sumiu do mapa outra vez. No fundo da panela há uma carta, que mostra uma pista para todos. Agora, digam quem é.",
     "voice": "[overjoyed] Desencalhamos! E a ilha sumiu do mapa outra vez. [serious] No fundo da panela há uma carta, que mostra uma pista para todos. Agora, digam quem é."
   },
-  "dica-pronto-refloat": {
-    "by": "mordomo",
+  "hint-ready-refloat": {
+    "by": "butler",
     "text": "Já estamos navegando. Parem de correr, que eu enjoo.",
     "voice": "[nauseous] Já estamos navegando. Parem de correr... que eu enjoo."
   },
@@ -2414,793 +2414,793 @@
     "text": "Essa coroa coça. Mas é minha.",
     "voice": "[annoyed] Essa coroa coça. [proudly] Mas é minha."
   },
-  "dica-sheet-won": {
-    "by": "mordomo",
+  "hint-sheet-won": {
+    "by": "butler",
     "text": "Nem se escondeu! Tome um lençol. Vista no apagão e vire um móvel.",
     "voice": "[impressed] Nem se escondeu! Tome um lençol. Vista no apagão... e vire um móvel."
   },
-  "dica-sheet-early": {
-    "by": "mordomo",
+  "hint-sheet-early": {
+    "by": "butler",
     "text": "Guarde para o apagão. No claro, é só cama desfeita.",
     "voice": "Guarde para o apagão. No claro, é só cama desfeita."
   },
-  "dica-sheet-gone": {
-    "by": "mordomo",
+  "hint-sheet-gone": {
+    "by": "butler",
     "text": "O lençol voltou para a lavanderia. Limpo e sem uso.",
     "voice": "[disappointed] O lençol voltou para a lavanderia. Limpo... e sem uso."
   },
-  "dica-sheet-hide": {
-    "by": "mordomo",
+  "hint-sheet-hide": {
+    "by": "butler",
     "text": "Móvel não se esconde dentro de móvel.",
     "voice": "[dry] Móvel não se esconde dentro de móvel."
   },
-  "dica-comeco-hospital": {
-    "by": "mordomo",
+  "hint-intro-hospital": {
+    "by": "butler",
     "text": "Bem-vindos ao Hospital Santa Paciência. Alguém morre à meia-noite, e o convênio já recusou.",
     "voice": "[grandly] Bem-vindos ao Hospital Santa Paciência. [deadpan] Alguém morre à meia-noite, e o convênio já recusou."
   },
-  "dica-reuniao@hospital": {
-    "by": "mordomo",
+  "hint-meeting@hospital": {
+    "by": "butler",
     "text": "Todos à recepção! Acusem alguém. Quem errar pega uma senha.",
     "voice": "[announcing] Todos à recepção! Acusem alguém. [deadpan] Quem errar... pega uma senha."
   },
-  "dica-entrou-ambulance-bay": {
-    "by": "mordomo",
+  "hint-entered-ambulance-bay": {
+    "by": "butler",
     "text": "Ele chegou de ambulância. E veio dirigindo.",
     "voice": "[whispers] Ele chegou de ambulância. [alarmed] E veio dirigindo."
   },
-  "dica-entrou-front-door": {
-    "by": "mordomo",
+  "hint-entered-front-door": {
+    "by": "butler",
     "text": "Ele entrou pela porta da frente. E furou a fila.",
     "voice": "[whispers] Ele entrou pela porta da frente. [annoyed] E furou a fila."
   },
-  "dica-entrou-chute": {
-    "by": "mordomo",
+  "hint-entered-chute": {
+    "by": "butler",
     "text": "Ele saiu do duto de roupa suja. Combina com ele.",
     "voice": "[whispers] Ele saiu do duto de roupa suja. [deadpan] Combina com ele."
   },
-  "dica-entrou-lift": {
-    "by": "mordomo",
+  "hint-entered-lift": {
+    "by": "butler",
     "text": "O elevador quebrado abriu no primeiro andar. Ele esperou desde 1994.",
     "voice": "[whispers] O elevador quebrado abriu no primeiro andar. [deadpan] Ele esperou desde mil novecentos e noventa e quatro."
   },
-  "dica-entrou-lift-up": {
-    "by": "mordomo",
+  "hint-entered-lift-up": {
+    "by": "butler",
     "text": "O elevador abriu na ala fechada. Ele apertou o botão errado.",
     "voice": "[whispers] O elevador abriu na ala fechada. [annoyed] Ele apertou o botão errado."
   },
-  "dica-entrou-drawer": {
-    "by": "mordomo",
+  "hint-entered-drawer": {
+    "by": "butler",
     "text": "Ele saiu de uma gaveta da câmara fria. Descansado.",
     "voice": "[whispers] Ele saiu de uma gaveta da câmara fria. [deadpan] Descansado."
   },
-  "dica-outbreak": {
-    "by": "mordomo",
+  "hint-outbreak": {
+    "by": "butler",
     "text": "Atenção: surto no hospital. Pega encostando, e só sara quem passa adiante. Que gentileza.",
     "voice": "[announcing] Atenção: surto no hospital. Pega encostando, e só sara quem passa adiante. [deadpan] Que gentileza."
   },
-  "dica-ill-sneeze": {
-    "by": "mordomo",
+  "hint-ill-sneeze": {
+    "by": "butler",
     "text": "Você pegou espirro-foguete. Encoste em alguém para passar.",
     "voice": "[deadpan] Você pegou espirro-foguete. Encoste em alguém... para passar."
   },
-  "dica-ill-jelly": {
-    "by": "mordomo",
+  "hint-ill-jelly": {
+    "by": "butler",
     "text": "Você pegou perna de gelatina. Encoste em alguém para passar.",
     "voice": "[deadpan] Você pegou perna de gelatina. Encoste em alguém... para passar."
   },
-  "dica-ill-echo": {
-    "by": "mordomo",
+  "hint-ill-echo": {
+    "by": "butler",
     "text": "Você pegou eco de papagaio. Ninguém aguenta. Encoste em alguém.",
     "voice": "[deadpan] Você pegou eco de papagaio. [annoyed] Ninguém aguenta. Encoste em alguém."
   },
-  "dica-ill-drowsy": {
-    "by": "mordomo",
+  "hint-ill-drowsy": {
+    "by": "butler",
     "text": "Você pegou sonolência. Quando o olho fechar, balance a cabeça.",
     "voice": "[yawns] Você pegou sonolência. Quando o olho fechar, balance a cabeça."
   },
-  "lugar-waiting-room": {
-    "by": "mordomo",
+  "place-waiting-room": {
+    "by": "butler",
     "text": "Na sala de espera!",
     "voice": "[shouts] Na sala de espera!"
   },
-  "lugar-triage": {
-    "by": "mordomo",
+  "place-triage": {
+    "by": "butler",
     "text": "Na triagem!",
     "voice": "[shouts] Na triagem!"
   },
-  "lugar-pharmacy": {
-    "by": "mordomo",
+  "place-pharmacy": {
+    "by": "butler",
     "text": "Na farmácia!",
     "voice": "[shouts] Na farmácia!"
   },
-  "lugar-xray": {
-    "by": "mordomo",
+  "place-xray": {
+    "by": "butler",
     "text": "No raio X!",
     "voice": "[shouts] No raio xis!"
   },
-  "lugar-canteen": {
-    "by": "mordomo",
+  "place-canteen": {
+    "by": "butler",
     "text": "No refeitório!",
     "voice": "[shouts] No refeitório!"
   },
-  "lugar-ambulance": {
-    "by": "mordomo",
+  "place-ambulance": {
+    "by": "butler",
     "text": "Na ambulância!",
     "voice": "[shouts] Na ambulância!"
   },
-  "lugar-patient-1": {
-    "by": "mordomo",
+  "place-patient-1": {
+    "by": "butler",
     "text": "No quarto 1!",
     "voice": "[shouts] No quarto um!"
   },
-  "lugar-patient-3": {
-    "by": "mordomo",
+  "place-patient-3": {
+    "by": "butler",
     "text": "No quarto 3!",
     "voice": "[shouts] No quarto três!"
   },
-  "lugar-patient-4": {
-    "by": "mordomo",
+  "place-patient-4": {
+    "by": "butler",
     "text": "No quarto 4!",
     "voice": "[shouts] No quarto quatro!"
   },
-  "lugar-physio": {
-    "by": "mordomo",
+  "place-physio": {
+    "by": "butler",
     "text": "Na fisioterapia!",
     "voice": "[shouts] Na fisioterapia!"
   },
-  "lugar-lift-hall": {
-    "by": "mordomo",
+  "place-lift-hall": {
+    "by": "butler",
     "text": "No elevador!",
     "voice": "[shouts] No elevador!"
   },
-  "lugar-director": {
-    "by": "mordomo",
+  "place-director": {
+    "by": "butler",
     "text": "Na diretoria!",
     "voice": "[shouts] Na diretoria!"
   },
-  "lugar-surgery": {
-    "by": "mordomo",
+  "place-surgery": {
+    "by": "butler",
     "text": "No centro cirúrgico!",
     "voice": "[shouts] No centro cirúrgico!"
   },
-  "lugar-scrub": {
-    "by": "mordomo",
+  "place-scrub": {
+    "by": "butler",
     "text": "Na esterilização!",
     "voice": "[shouts] Na esterilização!"
   },
-  "lugar-gallery": {
-    "by": "mordomo",
+  "place-gallery": {
+    "by": "butler",
     "text": "Na galeria!",
     "voice": "[shouts] Na galeria!"
   },
-  "lugar-archive": {
-    "by": "mordomo",
+  "place-archive": {
+    "by": "butler",
     "text": "No arquivo morto!",
     "voice": "[shouts] No arquivo morto!"
   },
-  "lugar-generator": {
-    "by": "mordomo",
+  "place-generator": {
+    "by": "butler",
     "text": "No gerador!",
     "voice": "[shouts] No gerador!"
   },
-  "lugar-cold-chamber": {
-    "by": "mordomo",
+  "place-cold-chamber": {
+    "by": "butler",
     "text": "Na câmara fria!",
     "voice": "[shouts] Na câmara fria!"
   },
-  "dica-door-basement-ram": {
-    "by": "mordomo",
+  "hint-door-basement-ram": {
+    "by": "butler",
     "text": "O subsolo abriu! Bater com a cabeça funcionou. O arquivo morto fica lá embaixo.",
     "voice": "[surprised] O subsolo abriu! [deadpan] Bater com a cabeça funcionou. O arquivo morto fica lá embaixo."
   },
-  "dica-door-upper-scrawl": {
-    "by": "mordomo",
+  "hint-door-upper-scrawl": {
+    "by": "butler",
     "text": "Remédios entregues, e o andar de cima abriu. Podem subir. Devagar, que é hospital.",
     "voice": "[pleased] Remédios entregues, e o andar de cima abriu. Podem subir. [deadpan] Devagar... que é hospital."
   },
-  "dica-ajuda-ram-achar": {
-    "by": "mordomo",
+  "hint-help-ram-find": {
+    "by": "butler",
     "text": "A porta do subsolo emperrou. Na ambulância tem uma maca com rodinhas. Pensem comigo.",
     "voice": "[sighs] A porta do subsolo emperrou. Na ambulância tem uma maca com rodinhas... [mischievously] Pensem comigo."
   },
-  "dica-ajuda-ram-usar": {
-    "by": "mordomo",
+  "hint-help-ram-use": {
+    "by": "butler",
     "text": "Um deita na maca, outro empurra correndo, e o resto tira a tralha do caminho. É assim que se abre porta aqui.",
     "voice": "[instructing] Um deita na maca, outro empurra correndo, e o resto tira a tralha do caminho. [deadpan] É assim que se abre porta aqui."
   },
-  "dica-resolvido-ram": {
-    "by": "mordomo",
+  "hint-solved-ram": {
+    "by": "butler",
     "text": "A porta caiu! O paciente passa bem. A porta, não.",
     "voice": "[excited] A porta caiu! O paciente passa bem. [deadpan] A porta, não."
   },
-  "dica-pronto-ram": {
-    "by": "mordomo",
+  "hint-ready-ram": {
+    "by": "butler",
     "text": "A porta já caiu. Deixem a maca descansar.",
     "voice": "[tired] A porta já caiu. Deixem a maca descansar."
   },
-  "dica-ajuda-scrawl-achar": {
-    "by": "mordomo",
+  "hint-help-scrawl-find": {
+    "by": "butler",
     "text": "Alguém pintou uma receita nas paredes do primeiro andar, aos pedaços. Letra de médico, claro.",
     "voice": "[sighs] Alguém pintou uma receita nas paredes do primeiro andar, aos pedaços. [deadpan] Letra de médico, claro."
   },
-  "dica-ajuda-scrawl-usar": {
-    "by": "mordomo",
+  "hint-help-scrawl-use": {
+    "by": "butler",
     "text": "Os riscos só fazem sentido de um lugar. Andem até virar um rosto, e contem como ele é para quem está na farmácia.",
     "voice": "[instructing] Os riscos só fazem sentido de um lugar. Andem até virar um rosto... e contem como ele é para quem está na farmácia."
   },
-  "dica-resolvido-scrawl": {
-    "by": "mordomo",
+  "hint-solved-scrawl": {
+    "by": "butler",
     "text": "Todos os remédios certos! É a primeira vez que alguém entende essa letra.",
     "voice": "[amazed] Todos os remédios certos! [deadpan] É a primeira vez que alguém entende essa letra."
   },
-  "dica-pronto-scrawl": {
-    "by": "mordomo",
+  "hint-ready-scrawl": {
+    "by": "butler",
     "text": "Os remédios já foram entregues. Os que sobraram, eu não tomaria.",
     "voice": "[dry] Os remédios já foram entregues. Os que sobraram... eu não tomaria."
   },
-  "dica-ajuda-shelves-achar": {
-    "by": "mordomo",
+  "hint-help-shelves-find": {
+    "by": "butler",
     "text": "O arquivo morto fica no subsolo. As estantes andam em trilhos, e só cabe um corredor aberto.",
     "voice": "[explaining] O arquivo morto fica no subsolo. As estantes andam em trilhos, e só cabe um corredor aberto."
   },
-  "dica-ajuda-shelves-usar": {
-    "by": "mordomo",
+  "hint-help-shelves-use": {
+    "by": "butler",
     "text": "Um gira a manivela, e outro entra no corredor. Quem gira olha antes se tem alguém dentro. Ou não olha.",
     "voice": "[instructing] Um gira a manivela, e outro entra no corredor. Quem gira olha antes se tem alguém dentro. [mischievously] Ou não olha."
   },
-  "dica-resolvido-shelves": {
-    "by": "mordomo",
+  "hint-solved-shelves": {
+    "by": "butler",
     "text": "Todas as fichas na mão! Estavam procurando a primeira desde 1994.",
     "voice": "[relieved] Todas as fichas na mão! [deadpan] Estavam procurando a primeira desde mil novecentos e noventa e quatro."
   },
-  "dica-pronto-shelves": {
-    "by": "mordomo",
+  "hint-ready-shelves": {
+    "by": "butler",
     "text": "As fichas já apareceram. Deixem as estantes quietas, elas passaram anos se empurrando.",
     "voice": "[tired] As fichas já apareceram. Deixem as estantes quietas... elas passaram anos se empurrando."
   },
-  "dica-shelves-early": {
-    "by": "mordomo",
+  "hint-shelves-early": {
+    "by": "butler",
     "text": "A manivela está trancada. Primeiro, abram a porta do subsolo do jeito combinado.",
     "voice": "[dry] A manivela está trancada. Primeiro, abram a porta do subsolo do jeito combinado."
   },
-  "dica-flat-hands": {
-    "by": "mordomo",
+  "hint-flat-hands": {
+    "by": "butler",
     "text": "Você está da espessura de uma folha. Espere encher para segurar alguma coisa.",
     "voice": "[amused] Você está da espessura de uma folha. [deadpan] Espere encher para segurar alguma coisa."
   },
-  "dica-ajuda-surgery-achar": {
-    "by": "mordomo",
+  "hint-help-surgery-find": {
+    "by": "butler",
     "text": "No centro cirúrgico, lá em cima, tem um boneco que engoliu o que não devia. Tirem de dentro, por favor.",
     "voice": "[sighs] No centro cirúrgico, lá em cima, tem um boneco que engoliu o que não devia. Tirem de dentro, por favor."
   },
-  "dica-ajuda-surgery-usar": {
-    "by": "mordomo",
+  "hint-help-surgery-use": {
+    "by": "butler",
     "text": "Um opera com a pinça, e os outros seguram a luz. Em silêncio: cada risada treme a mão de quem opera.",
     "voice": "[whispers] Um opera com a pinça, e os outros seguram a luz. Em silêncio... cada risada treme a mão de quem opera."
   },
-  "dica-resolvido-surgery": {
-    "by": "mordomo",
+  "hint-solved-surgery": {
+    "by": "butler",
     "text": "O boneco teve alta! No fundo da panela há uma carta, que mostra uma pista para todos. Depois, é com vocês.",
     "voice": "[excited] O boneco teve alta! No fundo da panela há uma carta, que mostra uma pista para todos. [ominously] Depois, é com vocês."
   },
-  "dica-pronto-surgery": {
-    "by": "mordomo",
+  "hint-ready-surgery": {
+    "by": "butler",
     "text": "O boneco já teve alta. Ele pediu para ninguém mais encostar nele.",
     "voice": "[dry] O boneco já teve alta. Ele pediu para ninguém mais encostar nele."
   },
-  "dica-surgery-early": {
-    "by": "mordomo",
+  "hint-surgery-early": {
+    "by": "butler",
     "text": "Sem os remédios e sem as fichas, ninguém opera. Até aqui existe regra.",
     "voice": "[sternly] Sem os remédios e sem as fichas, ninguém opera. [deadpan] Até aqui existe regra."
   },
-  "dica-ram-taken": {
-    "by": "mordomo",
+  "hint-ram-taken": {
+    "by": "butler",
     "text": "{quem} já deitou. Se quer ajudar, empurre.",
     "voice": "[dry] A maca já tem dono. Se quer ajudar... empurre."
   },
-  "dica-ram-dark": {
-    "by": "mordomo",
+  "hint-ram-dark": {
+    "by": "butler",
     "text": "No escuro, ninguém deita. Primeiro, se esconda.",
     "voice": "[urgent whisper] No escuro, ninguém deita. Primeiro... se esconda."
   },
-  "dica-door-basement-guinea": {
-    "by": "mordomo",
+  "hint-door-basement-guinea": {
+    "by": "butler",
     "text": "O subsolo abriu! Com os frascos no lugar certo, a farmácia parou de proibir a passagem.",
     "voice": "[surprised] O subsolo abriu! [deadpan] Com os frascos no lugar certo, a farmácia parou de proibir a passagem."
   },
-  "dica-door-upper-hiccups": {
-    "by": "mordomo",
+  "hint-door-upper-hiccups": {
+    "by": "butler",
     "text": "A radiografia saiu nítida, e o andar de cima abriu. Podem subir, sem pular.",
     "voice": "[pleased] A radiografia saiu nítida, e o andar de cima abriu. [deadpan] Podem subir... sem pular."
   },
-  "dica-ajuda-guinea-achar": {
-    "by": "mordomo",
+  "hint-help-guinea-find": {
+    "by": "butler",
     "text": "Os frascos da farmácia perderam o rótulo. O laboratório resolvia isso provando. Escolham um voluntário.",
     "voice": "[sighs] Os frascos da farmácia perderam o rótulo. O laboratório resolvia isso provando. [mischievously] Escolham um voluntário."
   },
-  "dica-ajuda-guinea-usar": {
-    "by": "mordomo",
+  "hint-help-guinea-use": {
+    "by": "butler",
     "text": "Quem prova não percebe nada. Os outros olham, contam o que mudou, e alguém normal escreve na ficha da prateleira.",
     "voice": "[instructing] Quem prova não percebe nada. Os outros olham, contam o que mudou... e alguém normal escreve na ficha da prateleira."
   },
-  "dica-resolvido-guinea": {
-    "by": "mordomo",
+  "hint-solved-guinea": {
+    "by": "butler",
     "text": "Todos os rótulos certos! Quem ficou esquisito pode tomar o frasco contrário. Ou assumir.",
     "voice": "[excited] Todos os rótulos certos! Quem ficou esquisito pode tomar o frasco contrário. [deadpan] Ou assumir."
   },
-  "dica-pronto-guinea": {
-    "by": "mordomo",
+  "hint-ready-guinea": {
+    "by": "butler",
     "text": "A ficha já está certa. Não mexam, que é a única coisa em ordem neste prédio.",
     "voice": "[dry] A ficha já está certa. Não mexam... que é a única coisa em ordem neste prédio."
   },
-  "dica-ajuda-hiccups-achar": {
-    "by": "mordomo",
+  "hint-help-hiccups-find": {
+    "by": "butler",
     "text": "Alguém está com soluço, e o raio X não aceita ninguém pulando. O remédio é antigo: um bom susto.",
     "voice": "[sighs] Alguém está com soluço, e o raio X não aceita ninguém pulando. O remédio é antigo... [mischievously] um bom susto."
   },
-  "dica-ajuda-hiccups-usar": {
-    "by": "mordomo",
+  "hint-help-hiccups-use": {
+    "by": "butler",
     "text": "Fique alguns segundos fora da vista, apareça bem na frente e aperte na hora. Cada susto, em um lugar diferente.",
     "voice": "[instructing] Fique alguns segundos fora da vista, apareça bem na frente e aperte na hora. Cada susto... em um lugar diferente."
   },
-  "dica-resolvido-hiccups": {
-    "by": "mordomo",
+  "hint-solved-hiccups": {
+    "by": "butler",
     "text": "A foto saiu! Dá para ver os ossos, o coração e um pato de borracha.",
     "voice": "[amazed] A foto saiu! Dá para ver os ossos, o coração... [deadpan] e um pato de borracha."
   },
-  "dica-pronto-hiccups": {
-    "by": "mordomo",
+  "hint-ready-hiccups": {
+    "by": "butler",
     "text": "O raio X já fez a parte dele. Uma foto por século está bom.",
     "voice": "[tired] O raio X já fez a parte dele. [deadpan] Uma foto por século está bom."
   },
-  "dica-ajuda-blend-achar": {
-    "by": "mordomo",
+  "hint-help-blend-find": {
+    "by": "butler",
     "text": "O microscópio da câmara fria pede um germe que ainda não existe. Vocês vão ter que fabricar.",
     "voice": "[explaining] O microscópio da câmara fria pede um germe que ainda não existe. [mischievously] Vocês vão ter que fabricar."
   },
-  "dica-ajuda-blend-usar": {
-    "by": "mordomo",
+  "hint-help-blend-use": {
+    "by": "butler",
     "text": "Cada um pega um germe em um pratinho diferente, e depois vocês se esbarram. As cores se misturam como tinta.",
     "voice": "[instructing] Cada um pega um germe em um pratinho diferente, e depois vocês se esbarram. As cores se misturam... como tinta."
   },
-  "dica-resolvido-blend": {
-    "by": "mordomo",
+  "hint-solved-blend": {
+    "by": "butler",
     "text": "Exame completo! Descobriram três doenças novas. O prêmio é lavar as mãos.",
     "voice": "[excited] Exame completo! Descobriram três doenças novas. [deadpan] O prêmio é lavar as mãos."
   },
-  "dica-pronto-blend": {
-    "by": "mordomo",
+  "hint-ready-blend": {
+    "by": "butler",
     "text": "O exame acabou. Deixem os germes descansarem, eles trabalharam muito.",
     "voice": "[tired] O exame acabou. Deixem os germes descansarem... eles trabalharam muito."
   },
-  "dica-ajuda-quarantine-achar": {
-    "by": "mordomo",
+  "hint-help-quarantine-find": {
+    "by": "butler",
     "text": "No último andar, a ala fechada tem uma câmara de vidro. Apertem o botão com todo mundo junto.",
     "voice": "[explaining] No último andar, a ala fechada tem uma câmara de vidro. Apertem o botão com todo mundo junto."
   },
-  "dica-ajuda-quarantine-usar": {
-    "by": "mordomo",
+  "hint-help-quarantine-use": {
+    "by": "butler",
     "text": "Cabem poucos na câmara, e alguém sempre volta para abrir. Duas pulseiras da mesma cor nunca ficam a sós.",
     "voice": "[instructing] Cabem poucos na câmara, e alguém sempre volta para abrir. [ominously] Duas pulseiras da mesma cor nunca ficam a sós."
   },
-  "dica-resolvido-quarantine": {
-    "by": "mordomo",
+  "hint-solved-quarantine": {
+    "by": "butler",
     "text": "Todos do outro lado! No fundo da panela há uma carta, que mostra uma pista para todos. Depois, é com vocês.",
     "voice": "[excited] Todos do outro lado! No fundo da panela há uma carta, que mostra uma pista para todos. [ominously] Depois, é com vocês."
   },
-  "dica-pronto-quarantine": {
-    "by": "mordomo",
+  "hint-ready-quarantine": {
+    "by": "butler",
     "text": "A quarentena acabou. Podem respirar. Perto uns dos outros, eu não recomendo.",
     "voice": "[dry] A quarentena acabou. Podem respirar. Perto uns dos outros... eu não recomendo."
   },
-  "dica-vials-dizzy": {
-    "by": "mordomo",
+  "hint-vials-dizzy": {
+    "by": "butler",
     "text": "Você não está em condições de escrever. Peça para alguém com o corpo normal.",
     "voice": "[amused] Você não está em condições de escrever. [deadpan] Peça para alguém com o corpo normal."
   },
-  "dica-vials-blank": {
-    "by": "mordomo",
+  "hint-vials-blank": {
+    "by": "butler",
     "text": "Faltam rótulos. A farmácia só confere a ficha inteira.",
     "voice": "[dry] Faltam rótulos. A farmácia só confere a ficha inteira."
   },
-  "dica-hiccups-self": {
-    "by": "mordomo",
+  "hint-hiccups-self": {
+    "by": "butler",
     "text": "Ninguém consegue se assustar sozinho. Neste hospital, já tentaram.",
     "voice": "[deadpan] Ninguém consegue se assustar sozinho. Neste hospital... já tentaram."
   },
-  "dica-hiccups-tired": {
-    "by": "mordomo",
+  "hint-hiccups-tired": {
+    "by": "butler",
     "text": "Você já não assusta mais ninguém. Deixe outra pessoa tentar.",
     "voice": "[pitying] Você já não assusta mais ninguém. Deixe outra pessoa tentar."
   },
-  "dica-hiccups-behind": {
-    "by": "mordomo",
+  "hint-hiccups-behind": {
+    "by": "butler",
     "text": "{quem} nem viu você. Susto é pela frente.",
     "voice": "[whispers] O paciente nem viu você. [deadpan] Susto é pela frente."
   },
-  "dica-hiccups-here": {
-    "by": "mordomo",
+  "hint-hiccups-here": {
+    "by": "butler",
     "text": "Neste lugar o susto já foi. Tentem mais longe.",
     "voice": "[dry] Neste lugar o susto já foi. Tentem mais longe."
   },
-  "dica-scan-early": {
-    "by": "mordomo",
+  "hint-scan-early": {
+    "by": "butler",
     "text": "O raio X está esquentando. Só mais um pouco.",
     "voice": "[dry] O raio X está esquentando. Só mais um pouco."
   },
-  "dica-scan-blur": {
-    "by": "mordomo",
+  "hint-scan-blur": {
+    "by": "butler",
     "text": "A foto saiu tremida. {quem} não para de pular.",
     "voice": "[annoyed] A foto saiu tremida. Tem gente aqui que não para de pular."
   },
-  "dica-blend-early": {
-    "by": "mordomo",
+  "hint-blend-early": {
+    "by": "butler",
     "text": "O microscópio está trancado. Primeiro, os rótulos da farmácia.",
     "voice": "[dry] O microscópio está trancado. Primeiro, os rótulos da farmácia."
   },
-  "dica-dish-ill": {
-    "by": "mordomo",
+  "hint-dish-ill": {
+    "by": "butler",
     "text": "Você já está doente. Um germe por vez, isto aqui é um hospital sério.",
     "voice": "[sternly] Você já está doente. Um germe por vez. [deadpan] Isto aqui é um hospital sério."
   },
-  "dica-ill-mixed": {
-    "by": "mordomo",
+  "hint-ill-mixed": {
+    "by": "butler",
     "text": "Você está com duas doenças ao mesmo tempo. Leve para o microscópio, se for a cor que ele quer.",
     "voice": "[impressed] Você está com duas doenças ao mesmo tempo. Leve para o microscópio... se for a cor que ele quer."
   },
-  "dica-gown": {
-    "by": "mordomo",
+  "hint-gown": {
+    "by": "butler",
     "text": "Você teve alta e ganhou o avental da casa. Atrás, ele não fecha. Os outros já viram.",
     "voice": "[formally] Você teve alta, e ganhou o avental da casa. [deadpan] Atrás, ele não fecha. [whispers] Os outros já viram."
   },
-  "dica-quarantine-early": {
-    "by": "mordomo",
+  "hint-quarantine-early": {
+    "by": "butler",
     "text": "A câmara não abre sem a radiografia e sem os exames.",
     "voice": "[sternly] A câmara não abre sem a radiografia e sem os exames."
   },
-  "dica-quarantine-dark": {
-    "by": "mordomo",
+  "hint-quarantine-dark": {
+    "by": "butler",
     "text": "No escuro, ninguém atravessa. Primeiro, se esconda.",
     "voice": "[urgent whisper] No escuro, ninguém atravessa. Primeiro... se esconda."
   },
-  "dica-quarantine-alone": {
-    "by": "mordomo",
+  "hint-quarantine-alone": {
+    "by": "butler",
     "text": "Uma pessoa só não faz quarentena. Chame pelo menos mais uma para o centro cirúrgico.",
     "voice": "[deadpan] Uma pessoa só não faz quarentena. Chame pelo menos mais uma para o centro cirúrgico."
   },
-  "dica-quarantine-list": {
-    "by": "mordomo",
+  "hint-quarantine-list": {
+    "by": "butler",
     "text": "Seu nome não está na lista desta travessia. Fique de fora e torça.",
     "voice": "[dry] Seu nome não está na lista desta travessia. Fique de fora... e torça."
   },
-  "dica-quarantine-full": {
-    "by": "mordomo",
+  "hint-quarantine-full": {
+    "by": "butler",
     "text": "Tem gente demais na câmara. Cabem {quem}.",
     "voice": "[annoyed] Tem gente demais na câmara. Alguém precisa sair."
   },
-  "dica-chair-rest": {
-    "by": "mordomo",
+  "hint-chair-rest": {
+    "by": "butler",
     "text": "O esqueleto está descansando. Ele só atravessa quando a lista chamar.",
     "voice": "[whispers] O esqueleto está descansando. Ele só atravessa quando a lista chamar."
   },
-  "dica-door-basement-cotton": {
-    "by": "mordomo",
+  "hint-door-basement-cotton": {
+    "by": "butler",
     "text": "O subsolo abriu! Entender uma queixa sem uma palavra: nem o convênio consegue.",
     "voice": "[surprised] O subsolo abriu! Entender uma queixa sem uma palavra... [deadpan] nem o convênio consegue."
   },
-  "dica-door-upper-tube": {
-    "by": "mordomo",
+  "hint-door-upper-tube": {
+    "by": "butler",
     "text": "As cápsulas chegaram, e uma delas trazia a chave. O último andar abriu.",
     "voice": "[pleased] As cápsulas chegaram, e uma delas trazia a chave. O último andar abriu."
   },
-  "dica-ajuda-cotton-achar": {
-    "by": "mordomo",
+  "hint-help-cotton-find": {
+    "by": "butler",
     "text": "O doutor da triagem atende um por vez, e quem senta não ouve nada. A queixa está na ficha da recepção.",
     "voice": "[explaining] O doutor da triagem atende um por vez, e quem senta não ouve nada. [mischievously] A queixa está na ficha da recepção."
   },
-  "dica-ajuda-cotton-usar": {
-    "by": "mordomo",
+  "hint-help-cotton-use": {
+    "by": "butler",
     "text": "Quem leu a ficha vai para a frente do paciente e mostra a queixa com gestos. São sempre dois gestos juntos.",
     "voice": "[instructing] Quem leu a ficha vai para a frente do paciente e mostra a queixa com gestos. São sempre dois gestos... juntos."
   },
-  "dica-resolvido-cotton": {
-    "by": "mordomo",
+  "hint-solved-cotton": {
+    "by": "butler",
     "text": "Consultas encerradas! O doutor nunca entendeu tão bem. Pode tirar o algodão.",
     "voice": "[excited] Consultas encerradas! O doutor nunca entendeu tão bem. [shouts] Pode tirar o algodão!"
   },
-  "dica-pronto-cotton": {
-    "by": "mordomo",
+  "hint-ready-cotton": {
+    "by": "butler",
     "text": "O doutor já atendeu todo mundo. Volte em seis meses.",
     "voice": "[dry] O doutor já atendeu todo mundo. Volte em seis meses."
   },
-  "dica-ajuda-tube-achar": {
-    "by": "mordomo",
+  "hint-help-tube-find": {
+    "by": "butler",
     "text": "Na recepção há um correio de tubo. Mandem uma cápsula e corram: ela passa por quatro desvios.",
     "voice": "[explaining] Na recepção há um correio de tubo. Mandem uma cápsula e corram... ela passa por quatro desvios."
   },
-  "dica-ajuda-tube-usar": {
-    "by": "mordomo",
+  "hint-help-tube-use": {
+    "by": "butler",
     "text": "A placa do desvio mostra as cores que viram ali. Se for a cor da cápsula, aperte a chave quando ela chegar. Se não for, não encoste.",
     "voice": "[instructing] A placa do desvio mostra as cores que viram ali. Se for a cor da cápsula, aperte a chave quando ela chegar. [sternly] Se não for, não encoste."
   },
-  "dica-resolvido-tube": {
-    "by": "mordomo",
+  "hint-solved-tube": {
+    "by": "butler",
     "text": "Correspondência entregue! Neste prédio, é a primeira em trinta anos.",
     "voice": "[amazed] Correspondência entregue! Neste prédio... [deadpan] é a primeira em trinta anos."
   },
-  "dica-pronto-tube": {
-    "by": "mordomo",
+  "hint-ready-tube": {
+    "by": "butler",
     "text": "O correio já entregou tudo. Carta de amor, só amanhã.",
     "voice": "[tired] O correio já entregou tudo. [deadpan] Carta de amor, só amanhã."
   },
-  "dica-ajuda-sleepwalker-usar": {
-    "by": "mordomo",
+  "hint-help-sleepwalker-use": {
+    "by": "butler",
     "text": "O paciente anda dormindo, sempre reto, e vira à direita quando bate em algo. Abram as portas e fiquem parados onde ele precisa virar.",
     "voice": "[whispers] O paciente anda dormindo, sempre reto, e vira à direita quando bate em algo. [instructing] Abram as portas... e fiquem parados onde ele precisa virar."
   },
-  "dica-resolvido-sleepwalker": {
-    "by": "mordomo",
+  "hint-solved-sleepwalker": {
+    "by": "butler",
     "text": "Dormiu na maca! Falem baixo. Da última vez que ele acordou, pediu a conta.",
     "voice": "[whispers] Dormiu na maca! Falem baixo. [deadpan] Da última vez que ele acordou, pediu a conta."
   },
-  "dica-pronto-sleepwalker": {
-    "by": "mordomo",
+  "hint-ready-sleepwalker": {
+    "by": "butler",
     "text": "Ele está dormindo. Alguém aqui precisava.",
     "voice": "[whispers] Ele está dormindo. [tired] Alguém aqui precisava."
   },
-  "dica-ajuda-mummy-achar": {
-    "by": "mordomo",
+  "hint-help-mummy-find": {
+    "by": "butler",
     "text": "No centro cirúrgico, a múmia está presa às colunas. Cada um pega uma ponta da atadura.",
     "voice": "[explaining] No centro cirúrgico, a múmia está presa às colunas. Cada um pega uma ponta da atadura."
   },
-  "dica-ajuda-mummy-usar": {
-    "by": "mordomo",
+  "hint-help-mummy-use": {
+    "by": "butler",
     "text": "Dê a volta na coluna no sentido das setas. Só sai a volta que está por cima, então uma cor espera a outra.",
     "voice": "[instructing] Dê a volta na coluna no sentido das setas. Só sai a volta que está por cima... então uma cor espera a outra."
   },
-  "dica-resolvido-mummy": {
-    "by": "mordomo",
+  "hint-solved-mummy": {
+    "by": "butler",
     "text": "Desenrolaram! Embaixo não havia ninguém, o que explica o silêncio. No fundo da panela há uma carta, que mostra uma pista para todos. Depois, é com vocês.",
     "voice": "[excited] Desenrolaram! Embaixo não havia ninguém... [deadpan] o que explica o silêncio. No fundo da panela há uma carta, que mostra uma pista para todos. [ominously] Depois, é com vocês."
   },
-  "dica-pronto-mummy": {
-    "by": "mordomo",
+  "hint-ready-mummy": {
+    "by": "butler",
     "text": "A múmia já está solta. E sem roupa. Respeitem.",
     "voice": "[dry] A múmia já está solta. E sem roupa. [sternly] Respeitem."
   },
-  "dica-consult-again": {
-    "by": "mordomo",
+  "hint-consult-again": {
+    "by": "butler",
     "text": "O doutor não quer ver você agora. Deixe outra pessoa sentar.",
     "voice": "[dry] O doutor não quer ver você agora. Deixe outra pessoa sentar."
   },
-  "dica-consult-busy": {
-    "by": "mordomo",
+  "hint-consult-busy": {
+    "by": "butler",
     "text": "{quem} está em consulta. Fique na frente da mesa e faça os gestos.",
     "voice": "[whispers] Já tem gente em consulta. [instructing] Fique na frente da mesa e faça os gestos."
   },
-  "dica-consult-swap": {
-    "by": "mordomo",
+  "hint-consult-swap": {
+    "by": "butler",
     "text": "Você já leu a ficha, então o doutor trocou de paciente. Alguém precisa ler de novo.",
     "voice": "[sternly] Você já leu a ficha, então o doutor trocou de paciente. Alguém precisa ler de novo."
   },
-  "dica-tube-busy": {
-    "by": "mordomo",
+  "hint-tube-busy": {
+    "by": "butler",
     "text": "O tubo está ocupado. Espere a cápsula chegar.",
     "voice": "[dry] O tubo está ocupado. Espere a cápsula chegar."
   },
-  "dica-tube-dark": {
-    "by": "mordomo",
+  "hint-tube-dark": {
+    "by": "butler",
     "text": "Sem luz, o tubo não sopra. Primeiro, se esconda.",
     "voice": "[urgent whisper] Sem luz, o tubo não sopra. Primeiro... se esconda."
   },
-  "dica-tube-jammed": {
-    "by": "mordomo",
+  "hint-tube-jammed": {
+    "by": "butler",
     "text": "Esta chave não confia mais em você. Deixe outra pessoa virar.",
     "voice": "[deadpan] Esta chave não confia mais em você. Deixe outra pessoa virar."
   },
-  "dica-sleeper-hush": {
-    "by": "mordomo",
+  "hint-sleeper-hush": {
+    "by": "butler",
     "text": "Não adianta falar com ele. Fique parado na frente, que ele vira.",
     "voice": "[whispers] Não adianta falar com ele. Fique parado na frente... que ele vira."
   },
-  "dica-sleeper-coffee": {
-    "by": "mordomo",
+  "hint-sleeper-coffee": {
+    "by": "butler",
     "text": "Ele acordou. Agora só volta a dormir depois do café.",
     "voice": "[sighs] Ele acordou. [deadpan] Agora só volta a dormir depois do café."
   },
-  "dica-mummy-early": {
-    "by": "mordomo",
+  "hint-mummy-early": {
+    "by": "butler",
     "text": "A múmia ainda está bem amarrada. Primeiro, o correio e o paciente do subsolo.",
     "voice": "[dry] A múmia ainda está bem amarrada. Primeiro, o correio e o paciente do subsolo."
   },
-  "dica-mummy-hands": {
-    "by": "mordomo",
+  "hint-mummy-hands": {
+    "by": "butler",
     "text": "Uma ponta de cada vez. Você só tem duas mãos, e uma está tremendo.",
     "voice": "[amused] Uma ponta de cada vez. Você só tem duas mãos... [deadpan] e uma está tremendo."
   },
-  "dica-mummy-banned": {
-    "by": "mordomo",
+  "hint-mummy-banned": {
+    "by": "butler",
     "text": "Você já apertou demais a coitada. Deixe outra pessoa segurar a atadura.",
     "voice": "[annoyed] Você já apertou demais a coitada. Deixe outra pessoa segurar a atadura."
   },
-  "dica-mummy-mumble": {
-    "by": "mordomo",
+  "hint-mummy-mumble": {
+    "by": "butler",
     "text": "Ela disse \"mmmf\". Deve ser \"andem logo\".",
     "voice": "[muffled] Mmmf! [deadpan] Deve ser... andem logo."
   },
-  "dica-mummy-slip": {
-    "by": "mordomo",
+  "hint-mummy-slip": {
+    "by": "butler",
     "text": "A ponta escorregou da sua mão. Quem segura precisa andar.",
     "voice": "[amused] A ponta escorregou da sua mão. Quem segura precisa andar."
   },
-  "dica-door-basement-ticket": {
-    "by": "mordomo",
+  "hint-door-basement-ticket": {
+    "by": "butler",
     "text": "O subsolo abriu! Três filas na ordem certa, e ninguém brigou. Vou contar para os meus netos.",
     "voice": "[amazed] O subsolo abriu! Três filas na ordem certa... e ninguém brigou. [proud] Vou contar para os meus netos."
   },
-  "dica-door-upper-jelly": {
-    "by": "mordomo",
+  "hint-door-upper-jelly": {
+    "by": "butler",
     "text": "As chaves desceram, e a ala fechada abriu. Limpem os pés, por favor.",
     "voice": "[pleased] As chaves desceram, e a ala fechada abriu. [deadpan] Limpem os pés, por favor."
   },
-  "dica-ajuda-ticket-achar": {
-    "by": "mordomo",
+  "hint-help-ticket-find": {
+    "by": "butler",
     "text": "Na sala de espera há uma máquina de senhas. Cada um pega a sua e não conta o número para ninguém.",
     "voice": "[explaining] Na sala de espera há uma máquina de senhas. Cada um pega a sua... [whispers] e não conta o número para ninguém."
   },
-  "dica-ajuda-ticket-usar": {
-    "by": "mordomo",
+  "hint-help-ticket-use": {
+    "by": "butler",
     "text": "Vão ao guichê da menor senha para a maior. Os esqueletos vão sempre na hora certa: reparem no ritmo deles e contem em silêncio.",
     "voice": "[instructing] Vão ao guichê da menor senha para a maior. Os esqueletos vão sempre na hora certa... reparem no ritmo deles e contem em silêncio."
   },
-  "dica-resolvido-ticket": {
-    "by": "mordomo",
+  "hint-solved-ticket": {
+    "by": "butler",
     "text": "A fila andou! Depois de trinta e dois anos, os esqueletos finalmente foram atendidos.",
     "voice": "[astonished] A fila andou! Depois de trinta e dois anos... os esqueletos finalmente foram atendidos."
   },
-  "dica-pronto-ticket": {
-    "by": "mordomo",
+  "hint-ready-ticket": {
+    "by": "butler",
     "text": "O guichê fechou para o almoço. Desde 1994, o almoço dura até as cinco.",
     "voice": "[dry] O guichê fechou para o almoço. Desde mil novecentos e noventa e quatro... o almoço dura até as cinco."
   },
-  "dica-ajuda-jelly-achar": {
-    "by": "mordomo",
+  "hint-help-jelly-find": {
+    "by": "butler",
     "text": "As chaves da ala fechada grudaram no teto do refeitório. Por sorte, embaixo delas há uma gelatina muito, muito antiga.",
     "voice": "[explaining] As chaves da ala fechada grudaram no teto do refeitório. Por sorte, embaixo delas há uma gelatina... [disgusted] muito, muito antiga."
   },
-  "dica-ajuda-jelly-usar": {
-    "by": "mordomo",
+  "hint-help-jelly-use": {
+    "by": "butler",
     "text": "Um pula de cada lado. Quando o outro estiver caindo, aperte para tomar impulso, e você sobe mais. Quem se apressa gruda.",
     "voice": "[instructing] Um pula de cada lado. Quando o outro estiver caindo, aperte para tomar impulso... e você sobe mais! [deadpan] Quem se apressa, gruda."
   },
-  "dica-resolvido-jelly": {
-    "by": "mordomo",
+  "hint-solved-jelly": {
+    "by": "butler",
     "text": "Três chaves e nenhuma perna quebrada! A gelatina manda lembranças.",
     "voice": "[excited] Três chaves e nenhuma perna quebrada! [amused] A gelatina manda lembranças."
   },
-  "dica-pronto-jelly": {
-    "by": "mordomo",
+  "hint-ready-jelly": {
+    "by": "butler",
     "text": "Já pegaram todas as chaves. E não, a gelatina não está boa para comer.",
     "voice": "[tired] Já pegaram todas as chaves. [sternly] E não... a gelatina não está boa para comer."
   },
-  "dica-ajuda-heart-usar": {
-    "by": "mordomo",
+  "hint-help-heart-use": {
+    "by": "butler",
     "text": "O coração de borracha entra em pânico na mão de qualquer um. Espalhem-se até o arquivo e passem de um para o outro. Quem recebe precisa olhar.",
     "voice": "[explaining] O coração de borracha entra em pânico na mão de qualquer um. Espalhem-se até o arquivo e passem de um para o outro. [sternly] Quem recebe... precisa olhar."
   },
-  "dica-resolvido-heart": {
-    "by": "mordomo",
+  "hint-solved-heart": {
+    "by": "butler",
     "text": "O boneco tem coração outra vez! A primeira coisa que ele fez foi se apaixonar pelo extintor.",
     "voice": "[moved] O boneco tem coração outra vez! [deadpan] A primeira coisa que ele fez foi se apaixonar pelo extintor."
   },
-  "dica-pronto-heart": {
-    "by": "mordomo",
+  "hint-ready-heart": {
+    "by": "butler",
     "text": "O coração já está no lugar. Não mexa, que ele é sensível.",
     "voice": "[softly] O coração já está no lugar. Não mexa... que ele é sensível."
   },
-  "dica-ajuda-laughter-achar": {
-    "by": "mordomo",
+  "hint-help-laughter-find": {
+    "by": "butler",
     "text": "O gerador do subsolo só funciona a riso. Fiquem todos em volta dele.",
     "voice": "[explaining] O gerador do subsolo só funciona a riso. Fiquem todos em volta dele."
   },
-  "dica-ajuda-laughter-usar": {
-    "by": "mordomo",
+  "hint-help-laughter-use": {
+    "by": "butler",
     "text": "Olhem um para a cara do outro e riam, todos ao mesmo tempo. Quem está sem microfone ri com o botão. Se alguém fica sério, o ponteiro desce.",
     "voice": "[instructing] Olhem um para a cara do outro e riam, todos ao mesmo tempo! Quem está sem microfone, ri com o botão. [sternly] Se alguém fica sério... o ponteiro desce."
   },
-  "dica-resolvido-laughter": {
-    "by": "mordomo",
+  "hint-solved-laughter": {
+    "by": "butler",
     "text": "Tanque cheio! Este hospital não ria assim desde a inauguração. No fundo da panela há uma carta, que mostra uma pista para todos. Depois, é com vocês.",
     "voice": "[laughing] Tanque cheio! Este hospital não ria assim desde a inauguração. [recovering] No fundo da panela há uma carta, que mostra uma pista para todos. [ominously] Depois, é com vocês."
   },
-  "dica-pronto-laughter": {
-    "by": "mordomo",
+  "hint-ready-laughter": {
+    "by": "butler",
     "text": "O tanque está cheio. Podem voltar a ficar sérios.",
     "voice": "[dry] O tanque está cheio. Podem voltar a ficar sérios."
   },
-  "dica-ticket-dark": {
-    "by": "mordomo",
+  "hint-ticket-dark": {
+    "by": "butler",
     "text": "O guichê não atende no escuro. Nem no claro, na verdade. Esconda-se.",
     "voice": "[urgent whisper] O guichê não atende no escuro. Nem no claro, na verdade. Esconda-se!"
   },
-  "dica-ticket-have": {
-    "by": "mordomo",
+  "hint-ticket-have": {
+    "by": "butler",
     "text": "Você já tem uma senha. Guarde bem e não mostre a ninguém.",
     "voice": "[whispers] Você já tem uma senha. Guarde bem... e não mostre a ninguém."
   },
-  "dica-ticket-late": {
-    "by": "mordomo",
+  "hint-ticket-late": {
+    "by": "butler",
     "text": "O guichê já está atendendo. Espere a próxima fila.",
     "voice": "[dry] O guichê já está atendendo. Espere a próxima fila."
   },
-  "dica-ticket-banned": {
-    "by": "mordomo",
+  "hint-ticket-banned": {
+    "by": "butler",
     "text": "A moça do guichê pediu para você sentar e pensar no que fez. Deixe os outros na fila.",
     "voice": "[sternly] A moça do guichê pediu para você sentar e pensar no que fez. Deixe os outros na fila."
   },
-  "dica-ticket-none": {
-    "by": "mordomo",
+  "hint-ticket-none": {
+    "by": "butler",
     "text": "Sem senha, a moça do guichê não olha nem para o lado. A máquina fica perto da porta do corredor.",
     "voice": "[deadpan] Sem senha, a moça do guichê não olha nem para o lado. A máquina fica perto da porta do corredor."
   },
-  "dica-ticket-shut": {
-    "by": "mordomo",
+  "hint-ticket-shut": {
+    "by": "butler",
     "text": "O guichê ainda não abriu. Decore o seu número enquanto isso.",
     "voice": "[calm] O guichê ainda não abriu. Decore o seu número enquanto isso."
   },
-  "dica-ticket-left": {
-    "by": "mordomo",
+  "hint-ticket-left": {
+    "by": "butler",
     "text": "Quem sai da sala de espera perde a senha. É a única regra que funciona aqui.",
     "voice": "[dry] Quem sai da sala de espera perde a senha. [deadpan] É a única regra que funciona aqui."
   },
-  "dica-ticket-alone": {
-    "by": "mordomo",
+  "hint-ticket-alone": {
+    "by": "butler",
     "text": "Fila de uma pessoa só não é fila. Chame alguém para pegar uma senha.",
     "voice": "[explaining] Fila de uma pessoa só... não é fila. Chame alguém para pegar uma senha."
   },
-  "dica-jelly-dark": {
-    "by": "mordomo",
+  "hint-jelly-dark": {
+    "by": "butler",
     "text": "No escuro, a gelatina endurece de medo. Faça o contrário: corra.",
     "voice": "[urgent whisper] No escuro, a gelatina endurece de medo. Faça o contrário... corra!"
   },
-  "dica-heart-early": {
-    "by": "mordomo",
+  "hint-heart-early": {
+    "by": "butler",
     "text": "O coração está de repouso. Primeiro, resolvam aquela fila da recepção.",
     "voice": "[dry] O coração está de repouso. Primeiro, resolvam aquela fila da recepção."
   },
-  "dica-heart-dark": {
-    "by": "mordomo",
+  "hint-heart-dark": {
+    "by": "butler",
     "text": "O coração se finge de morto quando ele chega. Faça o mesmo, mas dentro de um armário.",
     "voice": "[urgent whisper] O coração se finge de morto quando ele chega. Faça o mesmo... mas dentro de um armário."
   },
-  "dica-heart-tired": {
-    "by": "mordomo",
+  "hint-heart-tired": {
+    "by": "butler",
     "text": "Suas mãos ainda estão tremendo. Deixe outra pessoa pegar.",
     "voice": "[concerned] Suas mãos ainda estão tremendo. Deixe outra pessoa pegar."
   },
-  "dica-heart-banned": {
-    "by": "mordomo",
+  "hint-heart-banned": {
+    "by": "butler",
     "text": "O coração já não confia em você. Acontece nas melhores famílias. Deixe os outros levarem.",
     "voice": "[sighs] O coração já não confia em você. Acontece nas melhores famílias. Deixe os outros levarem."
   },
-  "dica-heart-nobody": {
-    "by": "mordomo",
+  "hint-heart-nobody": {
+    "by": "butler",
     "text": "Não há ninguém para receber. Vire para um amigo e jogue.",
     "voice": "[urgent] Não há ninguém para receber! Vire para um amigo... e jogue!"
   },
-  "dica-heart-dummy": {
-    "by": "mordomo",
+  "hint-heart-dummy": {
+    "by": "butler",
     "text": "Este boneco está sem coração. O dele ficou em uma gaveta da câmara fria.",
     "voice": "[sadly] Este boneco está sem coração. O dele ficou em uma gaveta da câmara fria."
   },
-  "dica-heart-cold": {
-    "by": "mordomo",
+  "hint-heart-cold": {
+    "by": "butler",
     "text": "O boneco só aceita o coração quente. Ele precisa passar de mão em mão pelo menos duas vezes, sem fugir.",
     "voice": "[explaining] O boneco só aceita o coração quente. Ele precisa passar de mão em mão pelo menos duas vezes... sem fugir."
   },
-  "dica-laugh-early": {
-    "by": "mordomo",
+  "hint-laugh-early": {
+    "by": "butler",
     "text": "O gerador ainda não achou graça. Faltam as chaves da gelatina e o coração do boneco.",
     "voice": "[dry] O gerador ainda não achou graça. Faltam as chaves da gelatina e o coração do boneco."
   }

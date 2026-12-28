@@ -58,7 +58,7 @@ RB liberou a publicação em 26/12/2026. Antes da 7, vale fazer o teste sem cód
 
 ## Os seis personagens
 
-As imagens dos seis estão em [personagens.jpg](../modelos/personagens.jpg), aprovadas por RB em 26/12/2026. Cada um tem uma silhueta que se reconhece no escuro e um jeito que aparece na pose e nos gestos.
+As imagens dos seis estão em [characters.jpg](../models/characters.jpg), aprovadas por RB em 26/12/2026. Cada um tem uma silhueta que se reconhece no escuro e um jeito que aparece na pose e nos gestos.
 
 | Personagem | Silhueta | Cor | Jeito |
 | --- | --- | --- | --- |

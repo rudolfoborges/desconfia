@@ -151,9 +151,9 @@ class Drawing {
     c.fillStyle = '#463056'
     rect(floor)
     c.fillStyle = 'rgb(241 230 207 / 0.13)'
-    for (const b of boxes) if (!isWall(b) && b.kind !== 'porta' && b.kind !== 'porta-elevador' && !(b.id && isOpen(b.id))) rect(b)
+    for (const b of boxes) if (!isWall(b) && b.kind !== 'door' && b.kind !== 'elevator-door' && !(b.id && isOpen(b.id))) rect(b)
     c.fillStyle = '#8fd0e8'
-    for (const b of boxes) if (b.kind === 'porta-elevador') rect(b, this.big ? 5 : 3)
+    for (const b of boxes) if (b.kind === 'elevator-door') rect(b, this.big ? 5 : 3)
     for (const s of this.house.stairs) {
       if (s.f !== floor.f && s.f + 1 !== floor.f) continue
       c.fillStyle = 'rgb(241 230 207 / 0.5)'
@@ -166,7 +166,7 @@ class Drawing {
     c.fillStyle = '#cbb9c9'
     for (const b of boxes) if (isWall(b)) rect(b, this.big ? 2 : 1.4)
     c.fillStyle = ink('--mustard')
-    for (const b of boxes) if (b.kind === 'porta' && b.id && !isOpen(b.id)) rect(b, this.big ? 5 : 3.5)
+    for (const b of boxes) if (b.kind === 'door' && b.id && !isOpen(b.id)) rect(b, this.big ? 5 : 3.5)
     if (!this.big) return
     c.textAlign = 'left'
     c.fillStyle = ink('--mustard')
@@ -251,7 +251,7 @@ class Drawing {
 
 const titleSize = Math.min(innerWidth, innerHeight) < 500 ? 17 : 24
 
-const isWall = (b: Box) => b.kind === 'parede' || b.kind === 'bulwark'
+const isWall = (b: Box) => b.kind === 'wall' || b.kind === 'bulwark'
 
 export class HouseMap {
   /** The one in the corner: a touch opens the big one. */

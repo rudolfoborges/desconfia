@@ -77,7 +77,7 @@ export class MeetingBar {
       : m.voted.includes(you) ? 'Seu voto já valeu. Dá para mudar até o fim.' : 'Conversem e acusem alguém. Quem não votar a tempo fica sem voto.'
     this.list.replaceChildren(...others.map((p, i) => {
       const face = el('img')
-      face.src = image(`rosto-${p.character}`).src
+      face.src = image(`face-${p.character}`).src
       face.alt = ''
       face.draggable = false
       const b = button('', 'suspect', () => {

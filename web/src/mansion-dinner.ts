@@ -10,14 +10,14 @@ import type { PlotLook, Prop } from './scenarios'
 
 /** The guests, in the order of the options of the crime. The picture is web/public/img/guest-<id>.jpg. */
 export const guestFace: Record<string, string> = {
-  'o general': 'general', 'a soprano': 'soprano', 'o dentista': 'dentista', 'a sogra': 'sogra', 'o bispo': 'bispo', 'o mágico': 'magico',
+  'o general': 'general', 'a soprano': 'soprano', 'o dentista': 'dentist', 'a sogra': 'mother-in-law', 'o bispo': 'bishop', 'o mágico': 'magician',
 }
 
 /** The seating plan: the model of the table, with a piece for each guest. */
 function seatingPlan(g: THREE.Group): Prop {
   g.add(part(box(0.86, 0.03, 0.5), dark(), [0, 0.015, 0]), part(box(0.8, 0.012, 0.44), paint(color.bottle, 0.15), [0, 0.034, 0]), part(box(0.62, 0.05, 0.13), wood(), [0, 0.06, -0.06]))
   Object.values(guestFace).forEach((id, i) => {
-    const map = new THREE.Texture(image(`convidado-${id}`))
+    const map = new THREE.Texture(image(`guest-${id}`))
     map.colorSpace = THREE.SRGBColorSpace
     map.needsUpdate = true
     const face = new THREE.MeshLambertMaterial({ map, emissive: 0xffffff, emissiveMap: map, emissiveIntensity: 0.25 })
@@ -96,7 +96,7 @@ function pianoNotes(g: THREE.Group): Prop {
 }
 
 const clues: PlotLook['clues'] = {
-  cartao(g) {
+  card(g) {
     g.rotation.y = -0.4
     const card = new THREE.Group()
     card.rotation.x = -0.5
@@ -105,20 +105,20 @@ const clues: PlotLook['clues'] = {
     for (const [x, y] of [[0.15, 0.17], [0.11, 0.18], [0.165, 0.13]]) card.add(part(ball(0.035, 0), ink(), [x, y, 0.004]))
     g.add(card)
   },
-  guardanapo(g) {
+  serviette(g) {
     g.rotation.z = 0.16
     g.add(paper(0.52, 0.52), part(box(0.5, 0.5, 0.014), paint(0xb23350, 0.25), [0, 0, 0.005]), part(box(0.42, 0.42, 0.02), bone(), [0, 0, 0.006]))
     for (let i = 0; i < 5; i++) g.add(stroke(0.3 - (i % 3) * 0.05, (i % 2) * 0.03 - 0.02, 0.13 - i * 0.065, Math.sin(i * 3) * 0.08, color.night))
-    g.add(part(tube(0.05, 0.05, 0.01, 8), paint(0xb9552c, 0.3), [0.13, -0.13, 0.016], [Math.PI / 2, 0, 0])) // molho
+    g.add(part(tube(0.05, 0.05, 0.01, 8), paint(0xb9552c, 0.3), [0.13, -0.13, 0.016], [Math.PI / 2, 0, 0])) // sauce
   },
-  disco(g) {
+  record(g) {
     g.rotation.z = -0.08
     g.add(part(tube(0.27, 0.27, 0.014, 18), paint(0x17101c, 0.15), [0.17, 0.02, 0], [Math.PI / 2, 0, 0]), part(tube(0.08, 0.08, 0.018, 12), paint(color.mustard, 0.4), [0.17, 0.02, 0], [Math.PI / 2, 0, 0]))
     g.add(part(box(0.58, 0.58, 0.03), paint(0x3f3566, 0.35), [-0.04, 0, 0.01]), part(ball(0.11), bone(), [-0.04, 0.06, 0.03]), part(box(0.12, 0.06, 0.06), bone(), [-0.04, -0.05, 0.03]))
     for (const s of [-1, 1]) g.add(part(ball(0.03, 0), ink(), [-0.04 + s * 0.045, 0.07, 0.13]))
     g.add(stroke(0.4, -0.04, -0.17, 0, color.mustard), stroke(0.26, -0.04, -0.22, 0, color.mustard))
   },
-  partitura(g) {
+  'sheet-music'(g) {
     g.rotation.z = 0.05
     g.add(paper(0.5, 0.66))
     for (const row of [0.2, 0.02, -0.16]) {
@@ -130,14 +130,14 @@ const clues: PlotLook['clues'] = {
     }
     g.add(part(tube(0.09, 0.09, 0.008, 9), paint(color.wine, 0.3), [0.12, -0.2, 0.014], [Math.PI / 2, 0, 0]), part(tube(0.03, 0.03, 0.008, 7), paint(color.wine, 0.3), [0.02, -0.27, 0.014], [Math.PI / 2, 0, 0]))
   },
-  rotulo(g) {
+  'tin-label'(g) {
     g.rotation.z = -0.06
     const glass = () => paint(0x2f7a5c, 0.25)
     g.add(part(tube(0.17, 0.17, 0.5, 9), glass(), [0, -0.1, 0]), part(tube(0.06, 0.17, 0.14, 9), glass(), [0, 0.22, 0]), part(tube(0.05, 0.055, 0.18, 8), glass(), [0, 0.37, 0]), part(tube(0.058, 0.058, 0.09, 8), paint(color.wine, 0.3), [0, 0.43, 0]))
     g.add(part(box(0.28, 0.3, 0.02), bone(), [0, -0.1, 0.17]))
     for (const [w, y] of [[0.2, 0], [0.22, -0.06], [0.16, -0.12], [0.2, -0.18]]) g.add(part(box(w, 0.02, 0.01), paint(color.wine, 0.5), [0, y, 0.184]))
   },
-  cardapio(g) {
+  'dinner-menu'(g) {
     for (const s of [-1, 1]) {
       const leaf = new THREE.Group()
       leaf.position.x = s * 0.01
@@ -151,9 +151,9 @@ const clues: PlotLook['clues'] = {
 }
 
 export const dinner: PlotLook = {
-  start: 'comeco-jantar',
+  start: 'intro-dinner',
   letter: { from: 'do caldeirão', after: 'a sopa do general ficar pronta' },
-  carry: { tray: { name: 'a bandeja', serving: 'tacas' } },
-  props: { lugares: seatingPlan, gramofone: gramophone, piano: pianoNotes, bandeja: waitingTray('brinde', 0.43), 'mesa-posta': tableSpot('brinde', 0.82, -0.2, -0.12) },
+  carry: { tray: { name: 'a bandeja', serving: 'goblets' } },
+  props: { seating: seatingPlan, gramophone: gramophone, piano: pianoNotes, tray: waitingTray('toast', 0.43), 'set-table': tableSpot('toast', 0.82, -0.2, -0.12) },
   clues,
 }

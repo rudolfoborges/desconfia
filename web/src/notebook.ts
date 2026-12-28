@@ -22,10 +22,10 @@ export interface CaseActions {
   close(): void
 }
 
-type Page = 'notas' | 'pistas' | 'resposta'
+type Page = 'notes' | 'clues' | 'answer'
 
 /** The poem gives the order of the others, so it comes first; the note of the safe is already in the past. */
-const memoOrder: Kind[] = ['quadro', 'livro', 'carta', 'marca', 'cofre', 'torn']
+const memoOrder: Kind[] = ['picture', 'book', 'letter', 'mark', 'safe', 'torn']
 
 /** What the person has already read, to look up without going back there. Without kinds, it shows everything. */
 export function memoList(memos: Memo[], kinds: Kind[] = memoOrder) {
@@ -44,12 +44,12 @@ export function lieNote(lie: string) {
 }
 
 /** The crossed out lines survive a lost connection, but not a new match. */
-const STORE = 'desconfia:riscos'
+const STORE = 'desconfia:struck'
 
 /** The notebook: what the person has read, the clues of the crime and the answer that is being put together. */
 export class NotebookPanel {
   card = el('div', 'card notebook')
-  private page: Page = 'notas'
+  private page: Page = 'notes'
   private reading = ''
   private held = 0
   private struck: Set<string>
@@ -66,7 +66,7 @@ export class NotebookPanel {
     this.choice = []
     this.reading = ''
     this.held = 0
-    this.page = 'notas'
+    this.page = 'notes'
     sessionStorage.removeItem(STORE)
   }
 
@@ -76,8 +76,8 @@ export class NotebookPanel {
 
   open(view: CaseView) {
     const mine = view.book.clues.filter((c) => c.owner === view.you).length
-    if (view.book.voting) this.page = 'resposta'
-    else if (mine > this.held) this.page = 'pistas' // has just got one: it is the one to read again
+    if (view.book.voting) this.page = 'answer'
+    else if (mine > this.held) this.page = 'clues' // has just got one: it is the one to read again
     this.held = mine
     this.update(view)
     return this.card
@@ -105,9 +105,9 @@ export class NotebookPanel {
     }
     const close = button('Fechar', 'quiet', () => this.actions.close())
     close.dataset.focus = ''
-    const side = el('div', 'book-side', el('div', 'tabs', tab('notas', 'Anotações'), tab('pistas', 'Pistas'), tab('resposta', 'Resposta')), ...(this.page === 'resposta' ? this.ballot() : [this.advice()]), close)
+    const side = el('div', 'book-side', el('div', 'tabs', tab('notes', 'Anotações'), tab('clues', 'Pistas'), tab('answer', 'Resposta')), ...(this.page === 'answer' ? this.ballot() : [this.advice()]), close)
     this.card.classList.toggle('voting', book.voting)
-    this.card.replaceChildren(this.page === 'notas' ? this.notes() : this.page === 'pistas' ? this.clueList() : this.options(), side)
+    this.card.replaceChildren(this.page === 'notes' ? this.notes() : this.page === 'clues' ? this.clueList() : this.options(), side)
     // Whoever only uses the keyboard stays where they were.
     if (focused) [...this.card.querySelectorAll('button')].find((b) => name(b) === focused)?.focus({ preventScroll: true })
   }
@@ -119,7 +119,7 @@ export class NotebookPanel {
 
   private advice() {
     const { book, saboteur } = this.view!
-    if (this.page === 'notas') return el('p', 'status ok', 'Só você vê as suas anotações. O que os outros leram, eles contam. Ou não.')
+    if (this.page === 'notes') return el('p', 'status ok', 'Só você vê as suas anotações. O que os outros leram, eles contam. Ou não.')
     if (saboteur) return el('p', 'status', 'Você é o sabotador. Conte a mentira, e não a pista.')
     if (saboteur === false && book.clues.some((c) => c.owner)) return el('p', 'status ok', 'Você é inocente. Perguntem uns aos outros, porque alguém pode estar mentindo.')
     return el('p', 'status ok', book.clues.some((c) => c.text)
