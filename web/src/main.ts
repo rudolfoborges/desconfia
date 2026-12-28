@@ -103,6 +103,7 @@ let progress: Progress = { t: 'progress', puzzles: [], doors: [] }
 let solved = new Set<string>()
 let book: Notebook = { t: 'notebook', clues: [], voting: false, letter: false, voted: [], tied: [], mine: null, memos: [] }
 let told = false // o mordomo já explicou as pistas do crime
+let admitted = false // the butler has already talked about the gown
 let you = 0
 let maxPlayers = 6
 let state: State | undefined
@@ -373,7 +374,7 @@ function handle(m: Incoming) {
         stumble = hop = tied = 0
         shakeOff()
         sniffed = false
-        warned = told = false
+        warned = told = admitted = false
         saboteur = undefined
         linen = ticket = 0
         fresh = true
@@ -815,6 +816,14 @@ function onState(s: State) {
   voice.sync(s.players.filter((p) => p.on && p.id !== you).map((p) => p.id))
 
   const self = mine()
+  if (self?.gown && !admitted && s.phase === 'playing') {
+    admitted = true
+    setTimeout(() => {
+      if (!playing() || !mine()?.gown) return
+      ui.toast(lines['dica-gown'].text)
+      sound.narrate('dica-gown', false) // after the wardrobe, and never over a warning
+    }, 1500)
+  }
   const spot = self && s.phase === 'playing' ? self.closet || self.hide : ''
   if (spot !== nook) {
     nook = spot

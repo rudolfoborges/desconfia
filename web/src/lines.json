@@ -2849,6 +2849,11 @@
     "text": "Você está com duas doenças ao mesmo tempo. Leve para o microscópio, se for a cor que ele quer.",
     "voice": "[impressed] Você está com duas doenças ao mesmo tempo. Leve para o microscópio... se for a cor que ele quer."
   },
+  "dica-gown": {
+    "by": "mordomo",
+    "text": "Você teve alta e ganhou o avental da casa. Atrás, ele não fecha. Os outros já viram.",
+    "voice": "[formally] Você teve alta, e ganhou o avental da casa. [deadpan] Atrás, ele não fecha. [whispers] Os outros já viram."
+  },
   "dica-quarantine-early": {
     "by": "mordomo",
     "text": "A câmara não abre sem a radiografia e sem os exames.",

@@ -123,6 +123,7 @@ type SavedPlayer struct {
 	Gathered                     bool
 	Shape                        Shape
 	Build                        Build
+	Gown                         bool
 }
 
 type SavedKiller struct {
@@ -179,7 +180,7 @@ func (g *Game) Save() Saved {
 			Bangs: p.bangs, Shocks: p.shocks, Walked: p.walked, Right: p.right,
 			Tricks: p.tricks, Toppled: p.toppled, Giggles: p.giggles, Sips: p.sips, Peel: p.peel,
 			Taste: p.taste, LastTaste: p.last, TasteLeft: p.soup.left, Hic: p.hic, Bell: p.bell, Sharp: p.sharp,
-			Item: p.item, Plays: maps.Clone(p.plays), Tray: p.holding, Sway: p.sway, Rest: p.rest, Broken: p.broken, Burps: p.burps, Mess: p.mess, Load: p.load, Informed: p.informed, Spread: p.spread, Ail: p.ail, Gathered: p.gathered, Shape: p.shape, Build: p.build,
+			Item: p.item, Plays: maps.Clone(p.plays), Tray: p.holding, Sway: p.sway, Rest: p.rest, Broken: p.broken, Burps: p.burps, Mess: p.mess, Load: p.load, Informed: p.informed, Spread: p.spread, Ail: p.ail, Gathered: p.gathered, Shape: p.shape, Build: p.build, Gown: p.gown,
 		})
 	}
 	return s
@@ -240,7 +241,7 @@ func load(cfg Config, s Saved, rng *rand.Rand) (*Game, error) {
 			id: p.ID, name: p.Name, character: p.Character, token: p.Token, chose: p.Chose, connected: p.Connected, gone: p.Gone,
 			pos: p.Pos, back: p.Back, yaw: p.Yaw, budget: p.Budget, grace: p.Grace, run: p.Run, fall: p.Fall, loose: p.Loose, hidNow: p.HidNow,
 			hide: p.Hide, closet: p.Closet, panel: p.Panel, watch: p.Watch, draft: p.Draft, still: p.Still, peeked: p.Peeked, lockedPass: p.LockedPass, knows: filled(p.Knows), memos: p.Memos,
-			peel: p.Peel, bell: p.Bell, item: p.Item, load: p.Load, plays: p.Plays, ail: p.Ail, gathered: p.Gathered, shape: p.Shape, build: p.Build, tray: tray{holding: p.Tray, sway: p.Sway, rest: p.Rest}, soup: soup{taste: p.Taste, last: p.LastTaste, left: p.TasteLeft, hic: p.Hic},
+			peel: p.Peel, bell: p.Bell, item: p.Item, load: p.Load, plays: p.Plays, ail: p.Ail, gathered: p.Gathered, shape: p.Shape, build: p.Build, gown: p.Gown, tray: tray{holding: p.Tray, sway: p.Sway, rest: p.Rest}, soup: soup{taste: p.Taste, last: p.LastTaste, left: p.TasteLeft, hic: p.Hic},
 			stats: stats{solved: p.Solved, freed: p.Freed, hid: p.Hid, escaped: p.Escaped, caught: p.Caught, cuckoo: p.Cuckoo, pages: p.Pages, falls: p.Falls,
 				bangs: p.Bangs, shocks: p.Shocks, walked: p.Walked, right: p.Right,
 				tricks: p.Tricks, toppled: p.Toppled, giggles: p.Giggles, sips: p.Sips, sharp: p.Sharp, broken: p.Broken, burps: p.Burps, mess: p.Mess, informed: p.Informed, spread: p.Spread},

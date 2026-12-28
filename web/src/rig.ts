@@ -52,8 +52,12 @@ export class Rig {
 
   /** The ellipse a belt needs, in the rest pose: where it is, and half of its width and depth. The arms stay out of it. */
   belt() {
-    const y = this.rest('Waist').y
-    const around = this.around(/^(Hip|Pelvis|Waist|Spine)/, y)
+    return this.ring(this.rest('Waist').y, /^(Hip|Pelvis|Waist|Spine)/)
+  }
+
+  /** The same ellipse at any height, with the legs in it. */
+  ring(y: number, bones = /^(Hip|Pelvis|Waist|Spine)|Thigh|Calf/) {
+    const around = this.around(bones, y)
     if (around.isEmpty()) around.setFromCenterAndSize(new THREE.Vector3(0, y, 0), new THREE.Vector3(0.4, 0, 0.4))
     const half = around.getSize(new THREE.Vector3()).multiplyScalar(0.5)
     return { at: around.getCenter(new THREE.Vector3()).setY(y), x: half.x, z: half.z }

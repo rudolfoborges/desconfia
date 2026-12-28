@@ -42,6 +42,7 @@ type player struct {
 	gathered   bool            // is done with the ranking and waits in the lobby
 	shape      Shape           // what an accident did to this body, for a while
 	build      Build           // what the vials did to it, until the opposite one
+	gown       bool            // left the wardrobe of the hospital in one of its gowns
 	tray
 	soup
 	stats

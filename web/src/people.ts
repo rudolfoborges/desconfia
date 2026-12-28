@@ -203,6 +203,7 @@ export class People {
       if (mate.doll instanceof Guest) {
         const item = this.grip(id)
         mate.doll.dress(item ? { ...p, item } : p, p.soup, p.bell, p.ill, p.shape, p.build)
+        mate.doll.admit(!!p.gown)
         mate.doll.laugh(this.merry(id))
         mate.doll.wear(this.bracelet(id))
         mate.doll.sit(this.patient === id)

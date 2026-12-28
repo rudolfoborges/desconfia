@@ -729,13 +729,13 @@ export class Ui {
     this.slats.classList.toggle('on', s.closet)
     this.hud.classList.toggle('hiding', s.hidden)
     this.map.update(s.players.filter((p) => !gone(p)), s.you, s.hunter, s.isOpen, this.panelKind === 'mapa')
-    const key = s.players.map((p) => `${p.id}${p.on}${p.talking}${p.place}${!!p.closet}${p.soup}${p.bell}${p.name}${p.score}${p.crown}${p.sheet}${p.ill}`).join()
+    const key = s.players.map((p) => `${p.id}${p.on}${p.talking}${p.place}${!!p.closet}${p.soup}${p.bell}${p.name}${p.score}${p.crown}${p.sheet}${p.ill}${p.gown}`).join()
     if (key !== this.matesKey) {
       this.matesKey = key
       this.micButton.classList.toggle('talking', !!s.players.find((p) => p.id === s.you)?.talking)
       const [self, others] = [s.players.filter((p) => p.id === s.you), s.players.filter((p) => p.id !== s.you)]
       this.mates.replaceChildren(...[...self, ...others].map((p) => {
-        const note = !p.on && p.sheet ? 'caiu' : gone(p) ? 'sumiu' : [!p.on && 'caiu', p.closet && 'no armário', p.sheet && 'de lençol', p.place, soupText[p.soup], p.ill && illnesses[p.ill]?.short, p.bell && 'com o sino'].filter(Boolean).join(', ')
+        const note = !p.on && p.sheet ? 'caiu' : gone(p) ? 'sumiu' : [!p.on && 'caiu', p.closet && 'no armário', p.sheet && 'de lençol', p.gown && 'de avental', p.place, soupText[p.soup], p.ill && illnesses[p.ill]?.short, p.bell && 'com o sino'].filter(Boolean).join(', ')
         const li = el('li', `${p.talking ? 'talking' : ''} ${p.closet ? 'jailed' : ''}`, icon(speaker), p.id === s.you ? 'Você' : p.name, p.crown && crownIcon(), note && el('small', '', note), p.score !== undefined && el('b', p.score < 0 ? 'minus' : '', `${p.score}`.replace('-', '−')))
         li.style.setProperty('--tint', characterOf(p.character).tint)
         return li

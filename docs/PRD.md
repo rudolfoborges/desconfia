@@ -628,7 +628,7 @@ RB escolheu o hospital e pediu um tom mais sombrio, com mais detalhe, sombras e 
 
 - **Esconderijos:** maca com cortina, gaveta gelada, tubo do tomógrafo, armário de vassouras, cesto de lençóis e uma cadeira na sala de espera, no meio dos esqueletos.
 - **Por onde o assassino entra:** a porta da ambulância, o tubo de roupa suja, uma gaveta gelada, o elevador que não sobe desde 1994 e o subsolo, quando ele abrir.
-- **Quem ele pega, ele interna.** A regra do armário é a mesma. A pessoa sai de lá com aquele avental aberto atrás, até o próximo apagão. (O avental ainda não foi feito.)
+- **Quem ele pega, ele interna.** A regra do armário é a mesma. A pessoa sai de lá com aquele avental aberto atrás, até o próximo apagão. Por baixo, a cueca é de coração. É só fantasia: não muda regra nenhuma.
 - **De que se ri aqui:** da fila, da papelada, da comida, da letra do médico e do assassino. Toda doença é inventada. Ficam de fora sangue, manicômio e piada com quem está doente de verdade.
 
 ### A doença que pega

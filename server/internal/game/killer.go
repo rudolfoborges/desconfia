@@ -155,6 +155,7 @@ func (g *Game) enterKiller() {
 	k.yaw = heading(path[0], path[1])
 	k.trip = 2 + g.rng.IntN(len(path)-4)
 	k.timer = 3
+	g.undress()
 	for _, p := range g.players {
 		p.hidNow, p.loose = false, p.connected && p.closet == ""
 	}

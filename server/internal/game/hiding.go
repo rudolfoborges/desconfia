@@ -165,4 +165,5 @@ func (g *Game) unlock(p *player) {
 	p.pos = g.scenario.closetFronts[p.closet]
 	p.closet, p.budget, p.grace = "", 0, 2 // um respiro para correr
 	g.fix(p)
+	g.admit(p)
 }

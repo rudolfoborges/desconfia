@@ -195,6 +195,8 @@ export interface PlayerState extends Spot {
   shape?: string
   /** What the vials did to the body, until the opposite one: a sign for the head, the height and the girth. */
   build?: string
+  /** Left the wardrobe of the hospital in one of its gowns. */
+  gown?: boolean
   /** After a match: still at the ranking, and not in the lobby. */
   reading?: boolean
 }

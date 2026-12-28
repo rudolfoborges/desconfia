@@ -4,6 +4,7 @@ import { collarBell } from './bell'
 import { emptyHands, Hands, PEG, type Load } from './carried'
 import { characterOf } from './characters'
 import { balance, crown } from './crown'
+import { gownFor } from './gown'
 import { bracelets } from './hospital-airlock'
 import { bandages } from './hospital-mummy'
 import { Legs } from './legs'
@@ -65,6 +66,7 @@ export class Guest {
   /** The bandage that ties this body to a column, and for how long. */
   private ties?: THREE.Mesh
   private tied = 0
+  private gown?: THREE.Group
   private paper = new Spring()
   private wobble = new Spring()
   private drowse = 0
@@ -81,7 +83,7 @@ export class Guest {
   private hat: THREE.Vector3
   private belt: ReturnType<Rig['belt']>
 
-  constructor(id: string) {
+  constructor(private id: string) {
     this.rig = new Rig(id, characterOf(id).height)
     this.hat = this.rig.top().sub(this.rig.rest('Head'))
     this.hat.y -= 0.035
@@ -148,6 +150,12 @@ export class Guest {
       this.body.add(this.ties)
     }
     this.ties.material = paint(bandages[end].tint, 0.35)
+  }
+
+  /** The gown of whoever has been admitted to the hospital. */
+  admit(on: boolean) {
+    if (on && !this.gown) this.body.add((this.gown = gownFor(this.id)))
+    if (this.gown) this.gown.visible = on
   }
 
   crowned(on: boolean) {
@@ -268,6 +276,13 @@ export class Guest {
       rig.turn(`${side}_Upperarm`, x * up + tip * 2.7, 0, out * (z * up - tip * 0.25) + sway * 0.5)
       rig.bend(`${side}_Forearm`, elbow[side], Math.max(-0.1, bend) * up + tip * 0.25)
       rig.turn(`${side}_Hand`, (drag * 0.6 + wave * 0.4 * panic + hop * 0.5) * up, 0, out * hop * 0.4)
+    }
+
+    if (this.gown?.visible) {
+      this.body.updateWorldMatrix(true, true)
+      rig.bone('Waist')?.getWorldPosition(this.gown.position)
+      this.body.worldToLocal(this.gown.position)
+      rig.facing('Waist', this.gown.quaternion).premultiply(this.body.getWorldQuaternion(this.spin).invert())
     }
 
     this.root.rotation.x = -tip * 1.5
