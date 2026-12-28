@@ -3,6 +3,9 @@ import { audio, hasAudio, openAudio } from './assets'
 /** Sons prontos vêm de /audio; os curtinhos são feitos aqui mesmo, sem arquivo. */
 export type MusicName = 'musica-casa' | 'musica-hotel' | 'music-cruise' | 'musica-perigo'
 
+/** The highest sound that an open ear lets in, in Hz. */
+const OPEN = 22000
+
 export class Sound {
   private ctx?: AudioContext
   private master!: GainNode
@@ -17,6 +20,9 @@ export class Sound {
   private talk?: GainNode
   private ducked = false
   private rival = 0
+  /** What everything goes through before it comes out. */
+  private ears!: BiquadFilterNode
+  private plugged = false
   private steps?: { gain: GainNode; pan: StereoPannerNode }
   private glasses?: GainNode
   /** Tudo desligado, até as pessoas. */
@@ -40,7 +46,10 @@ export class Sound {
     for (const kind of ['pointerup', 'keydown']) document.addEventListener(kind, wake, true)
     this.master = this.ctx.createGain()
     this.master.gain.value = this.muted ? 0 : 1
-    this.master.connect(this.ctx.destination)
+    this.ears = this.ctx.createBiquadFilter()
+    this.ears.type = 'lowpass'
+    this.ears.frequency.value = OPEN
+    this.master.connect(this.ears).connect(this.ctx.destination)
     this.music = this.ctx.createGain()
     this.music.gain.value = this.noMusic ? 0 : 0.32
     this.music.connect(this.master)
@@ -50,6 +59,13 @@ export class Sound {
       else void this.ctx?.resume()
       this.level(0.15)
     })
+  }
+
+  /** Cotton in the ears: everything comes from the other side of a pillow. */
+  plug(on: boolean) {
+    if (!this.ctx || on === this.plugged) return
+    this.plugged = on
+    this.ears.frequency.setTargetAtTime(on ? 260 : OPEN, this.ctx.currentTime, 0.15)
   }
 
   /** Por onde saem as vozes de quem joga. */

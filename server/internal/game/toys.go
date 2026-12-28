@@ -47,6 +47,10 @@ type Toys struct {
 	Hiccups  Hiccups
 	Blend    Blend
 	Airlock  Airlock
+	Consult  Consult
+	Tube     Tube
+	Sleeper  Sleeper
+	Mummy    Mummy
 }
 
 func newToys() Toys {
@@ -74,6 +78,10 @@ func newToys() Toys {
 		Hiccups: Hiccups{Seen: map[int]float64{}, Gone: map[int]float64{}, Flops: map[int]int{}, Crew: map[int]bool{}},
 		Blend:   Blend{Crew: map[int]bool{}},
 		Airlock: Airlock{Blame: map[int]int{}},
+		Consult: Consult{Read: map[int]bool{}, Mute: map[int]float64{}, Crew: map[int]bool{}},
+		Tube:    Tube{Blame: map[int]int{}, Crew: map[int]bool{}},
+		Sleeper: Sleeper{Still: map[int]float64{}, Last: map[int]Vec{}, Crew: map[int]bool{}},
+		Mummy:   Mummy{Blame: map[int]int{}, Crew: map[int]bool{}, Tied: map[int]float64{}},
 	}
 }
 
@@ -94,6 +102,10 @@ func (t Toys) filled() Toys {
 	t.Surgery.Hands, t.Surgery.Calm, t.Surgery.Shook, t.Surgery.Crew = filled(t.Surgery.Hands), filled(t.Surgery.Calm), filled(t.Surgery.Shook), filled(t.Surgery.Crew)
 	t.Guinea.Crew, t.Blend.Crew, t.Airlock.Blame = filled(t.Guinea.Crew), filled(t.Blend.Crew), filled(t.Airlock.Blame)
 	t.Hiccups.Seen, t.Hiccups.Gone, t.Hiccups.Flops, t.Hiccups.Crew = filled(t.Hiccups.Seen), filled(t.Hiccups.Gone), filled(t.Hiccups.Flops), filled(t.Hiccups.Crew)
+	t.Consult.Read, t.Consult.Mute, t.Consult.Crew = filled(t.Consult.Read), filled(t.Consult.Mute), filled(t.Consult.Crew)
+	t.Tube.Blame, t.Tube.Crew = filled(t.Tube.Blame), filled(t.Tube.Crew)
+	t.Sleeper.Still, t.Sleeper.Last, t.Sleeper.Crew = filled(t.Sleeper.Still), filled(t.Sleeper.Last), filled(t.Sleeper.Crew)
+	t.Mummy.Blame, t.Mummy.Crew, t.Mummy.Tied = filled(t.Mummy.Blame), filled(t.Mummy.Crew), filled(t.Mummy.Tied)
 	return t
 }
 
@@ -303,6 +315,22 @@ func (g *Game) useToy(p *player, o Object) {
 		g.pullAirlock(p)
 	case kindChair:
 		g.useChair(p, o.ID)
+	case kindFile:
+		g.useFile(p)
+	case kindConsult:
+		g.useConsult(p)
+	case kindTubeStation:
+		g.useStation(p)
+	case kindTubeSwitch:
+		g.useSwitch(p, o.ID)
+	case kindNightDoor:
+		g.useNightDoor(p, o.ID)
+	case kindSleeper:
+		g.useSleeper(p)
+	case kindBandage:
+		g.useBandage(p, o.ID)
+	case kindMummy:
+		g.useMummy(p)
 	}
 }
 
@@ -349,6 +377,10 @@ func (g *Game) handleToy(p *player, a Action) {
 		g.labelVial(p, a.Turn)
 	case "check":
 		g.checkVials(p)
+	case "diagnose":
+		g.diagnose(p, a.Turn)
+	case "mime":
+		g.mime(p, a.Turn)
 	}
 }
 
@@ -385,6 +417,10 @@ func (g *Game) tickToys(dt float64) {
 	g.tickGuinea(dt)
 	g.tickHiccups(dt)
 	g.tickAirlock(dt)
+	g.tickConsult(dt)
+	g.tickTube(dt)
+	g.tickSleeper(dt)
+	g.tickMummy(dt)
 }
 
 // buttonUp is somebody letting go of what only works while it is held.
@@ -451,7 +487,8 @@ func (g *Game) things() []ThingState {
 		g.xrayThings(), g.craneThings(), g.customsThings(),
 		g.mapThings(), g.sandThings(), g.magnetThings(),
 		g.ramThings(), g.scrawlThings(), g.shelfThings(), g.surgeryThings(),
-		g.guineaThings(), g.hiccupThings(), g.blendThings(), g.airlockThings())
+		g.guineaThings(), g.hiccupThings(), g.blendThings(), g.airlockThings(),
+		g.consultThings(), g.tubeThings(), g.sleeperThings(), g.mummyThings())
 }
 
 // layToys acerta o lugar das peças que andam, depois que a casa foi montada de novo.
@@ -466,6 +503,8 @@ func (g *Game) layToys() {
 	g.layRam()
 	g.layHiccups()
 	g.layChairs()
+	g.laySleeper()
+	g.layBandages()
 	for _, id := range g.toys.Magnet.In {
 		delete(g.objects, id)
 	}

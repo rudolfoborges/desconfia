@@ -18,6 +18,7 @@ type panel struct {
 	swap   bool // dá para trocar de mão no meio, sem perder nada
 	secret bool // mostra a resposta que alguém precisa executar em outro lugar
 	shared bool // todo mundo mexe junto, e ninguém assiste
+	alone  bool // there is a single seat, and the others do not see the panel
 }
 
 // panels são os painéis dos enigmas, pelo tipo do objeto.
@@ -55,6 +56,8 @@ var panels = map[string]panel{
 	kindVials:       {puzzle: puzzleGuinea, swap: true},
 	kindVialChart:   {puzzle: puzzleGuinea, swap: true},
 	kindMicro:       {puzzle: puzzleBlend, swap: true},
+	kindFile:        {puzzle: puzzleCotton, swap: true},
+	kindConsult:     {puzzle: puzzleCotton, alone: true},
 	kindBoard:       {puzzle: puzzleBoard, shared: true},
 	kindBoiler:      {puzzle: puzzleBoiler, shared: true},
 }

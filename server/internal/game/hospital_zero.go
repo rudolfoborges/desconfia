@@ -21,7 +21,7 @@ var zeroPlot = Plot{
 		"door-basement": {puzzleGuinea},
 		"door-upper":    {puzzleHiccups},
 	},
-	cleared: slices.Concat(shelvesAway(aisleFirst), airlockDoors),
+	cleared: slices.Concat(shelvesAway(aisleFirst), airlockDoors, nightDoorsAway(), pillarsAway()),
 	Questions: []Question{
 		{ID: "quem", Label: "Quem", Options: []string{"o virologista", "a farmacêutica", "o primo que espirrou", "a vendedora de máscara", "o cientista", "o hamster do laboratório"}},
 		{ID: "onde", Label: "Onde", Options: []string{"na triagem", "na farmácia", "no raio X", "no quarto 2", "no refeitório", "no gerador"}},

@@ -21,7 +21,7 @@ var dischargePlot = Plot{
 		"door-basement": {puzzleRam},
 		"door-upper":    {puzzleScrawl},
 	},
-	cleared: slices.Concat(shelvesAway(aisleFirst), airlockAway()),
+	cleared: slices.Concat(shelvesAway(aisleFirst), airlockAway(), nightDoorsAway(), pillarsAway()),
 	Questions: []Question{
 		{ID: "quem", Label: "Quem", Options: []string{"o cirurgião", "a enfermeira-chefe", "o anestesista", "a recepcionista", "o estagiário", "o paciente do quarto 3"}},
 		{ID: "onde", Label: "Onde", Options: []string{"na recepção", "na farmácia", "no refeitório", "na enfermaria", "na lavanderia", "no arquivo morto"}},

@@ -1,4 +1,5 @@
-import { button, el } from './dom'
+import { button, el, shape } from './dom'
+import { complaints, gestureIcon, gestures, gesturesOf } from './gestures'
 import { vialLabels, vialTints } from './hospital-guinea'
 import { illnesses } from './outbreak'
 import { live } from './toys-ship'
@@ -8,14 +9,6 @@ import type { Toy } from './types'
 // The panels of the puzzles of the hospital. The rules are in the server; the title and the text come from the plot.
 
 type Builder = (tools: ToyTools, size: number, names: string[]) => ToyCard
-
-const NS = 'http://www.w3.org/2000/svg'
-export function shape<K extends keyof SVGElementTagNameMap>(tag: K, attrs: Record<string, string | number>, ...children: SVGElement[]) {
-  const node = document.createElementNS(NS, tag)
-  for (const [k, v] of Object.entries(attrs)) node.setAttribute(k, String(v))
-  node.append(...children)
-  return node
-}
 
 const progress = (list: HTMLElement, done: number, need: number, what: string) => {
   list.replaceChildren(...Array.from({ length: need }, (_, i) => el('li', i < done ? 'done' : i === done ? 'now' : '')))
@@ -132,6 +125,43 @@ export const hospitalCards = {
           el('b', '', `Germe ${colours[want]}`),
         )
         status.textContent = `Falta${need - at > 1 ? 'm' : ''} ${need - at}. As cores se misturam como tinta. Quem ficar com esta cor volta aqui e usa o microscópio.`
+      },
+    }
+  },
+
+  'consult-desk'(tools, size) {
+    const [steps, desk] = [el('ol', 'stretches'), el('div', 'complaints')]
+    let resting = 0
+    const cards = Array.from({ length: size }, (_, i) => button('', 'complaint', () => {
+      if (performance.now() < resting) return
+      tools.tap()
+      tools.send({ t: 'diagnose', turn: i })
+    }))
+    desk.append(...cards)
+    let dealt = ''
+    return {
+      card: el('div', 'card toy finder consult', tools.side([], steps), el('div', 'pad', el('p', '', 'Com algodão no ouvido, você não escuta ninguém. O que estes dois gestos querem dizer?'), desk)),
+      show({ nums = [] }) {
+        const [got, need] = nums
+        const list = nums.slice(2)
+        progress(steps, got, need, 'consultas')
+        if (dealt && dealt !== list.join()) {
+          resting = performance.now() + 900 // the finger may still be on its way to the last ones
+          desk.animate([{ opacity: 0.15 }, { opacity: 1 }], { duration: 900 })
+        }
+        dealt = list.join()
+        cards.forEach((c, i) => (c.textContent = complaints[list[i]] ?? ''))
+      },
+    }
+  },
+
+  'consult-file'(tools) {
+    const paper = el('div', 'case-file')
+    return {
+      card: el('div', 'card toy', tools.side([]), el('div', 'pad', paper)),
+      show({ nums = [] }) {
+        const pair = gesturesOf(nums[0]).map((n) => el('div', '', el('span', '', gestureIcon(n)), el('b', '', gestures[n].name)))
+        paper.replaceChildren(el('small', '', 'Queixa do paciente'), el('p', '', complaints[nums[0]]), el('div', 'gesture-pair', pair[0], el('i', '', '+'), pair[1]))
       },
     }
   },

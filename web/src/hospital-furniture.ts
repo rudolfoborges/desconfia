@@ -122,6 +122,14 @@ export const hospitalFurniture: Record<string, Maker> = {
     for (let i = 0; i < 9; i++) if (i !== 5) put(g, 0.16, 1.75, 0.07, i % 2 ? mint() : paint(0x6d9385), -w / 2 + 0.14 + i * 0.215, 1.26, d / 2 + 0.02 + (i % 2) * 0.05, [0, (i % 2) * 0.4 - 0.2, 0])
   },
 
+  /** Open at the back, for the knees of whoever sits there. */
+  'triage-desk'(w, h, d, g) {
+    put(g, w, 0.05, d, enamel(), 0, h - 0.025, 0)
+    put(g, w - 0.08, h - 0.2, 0.04, mint(), 0, h / 2 + 0.05, d / 2 - 0.08)
+    for (const x of [-1, 1]) for (const z of [-1, 1]) rod(g, 0.025, h, steel(), x * (w / 2 - 0.06), h / 2, z * (d / 2 - 0.08))
+    put(g, 0.4, h - 0.3, d - 0.24, enamel(), w / 2 - 0.3, h / 2 + 0.06, 0)
+  },
+
   scale(w, h, d, g) {
     put(g, w, 0.1, d, enamel(), 0, 0.05, 0)
     put(g, 0.07, h - 0.1, 0.07, enamel(), 0, h / 2, -d / 2 + 0.06)

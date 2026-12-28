@@ -2878,5 +2878,155 @@
     "by": "mordomo",
     "text": "O esqueleto está descansando. Ele só atravessa quando a lista chamar.",
     "voice": "[whispers] O esqueleto está descansando. Ele só atravessa quando a lista chamar."
+  },
+  "dica-door-basement-cotton": {
+    "by": "mordomo",
+    "text": "O subsolo abriu! Entender uma queixa sem uma palavra: nem o convênio consegue.",
+    "voice": "[surprised] O subsolo abriu! Entender uma queixa sem uma palavra... [deadpan] nem o convênio consegue."
+  },
+  "dica-door-upper-tube": {
+    "by": "mordomo",
+    "text": "As cápsulas chegaram, e uma delas trazia a chave. O último andar abriu.",
+    "voice": "[pleased] As cápsulas chegaram, e uma delas trazia a chave. O último andar abriu."
+  },
+  "dica-ajuda-cotton-achar": {
+    "by": "mordomo",
+    "text": "O doutor da triagem atende um por vez, e quem senta não ouve nada. A queixa está na ficha da recepção.",
+    "voice": "[explaining] O doutor da triagem atende um por vez, e quem senta não ouve nada. [mischievously] A queixa está na ficha da recepção."
+  },
+  "dica-ajuda-cotton-usar": {
+    "by": "mordomo",
+    "text": "Quem leu a ficha vai para a frente do paciente e mostra a queixa com gestos. São sempre dois gestos juntos.",
+    "voice": "[instructing] Quem leu a ficha vai para a frente do paciente e mostra a queixa com gestos. São sempre dois gestos... juntos."
+  },
+  "dica-resolvido-cotton": {
+    "by": "mordomo",
+    "text": "Consultas encerradas! O doutor nunca entendeu tão bem. Pode tirar o algodão.",
+    "voice": "[excited] Consultas encerradas! O doutor nunca entendeu tão bem. [shouts] Pode tirar o algodão!"
+  },
+  "dica-pronto-cotton": {
+    "by": "mordomo",
+    "text": "O doutor já atendeu todo mundo. Volte em seis meses.",
+    "voice": "[dry] O doutor já atendeu todo mundo. Volte em seis meses."
+  },
+  "dica-ajuda-tube-achar": {
+    "by": "mordomo",
+    "text": "Na recepção há um correio de tubo. Mandem uma cápsula e corram: ela passa por quatro desvios.",
+    "voice": "[explaining] Na recepção há um correio de tubo. Mandem uma cápsula e corram... ela passa por quatro desvios."
+  },
+  "dica-ajuda-tube-usar": {
+    "by": "mordomo",
+    "text": "A placa do desvio mostra as cores que viram ali. Se for a cor da cápsula, aperte a chave quando ela chegar. Se não for, não encoste.",
+    "voice": "[instructing] A placa do desvio mostra as cores que viram ali. Se for a cor da cápsula, aperte a chave quando ela chegar. [sternly] Se não for, não encoste."
+  },
+  "dica-resolvido-tube": {
+    "by": "mordomo",
+    "text": "Correspondência entregue! Neste prédio, é a primeira em trinta anos.",
+    "voice": "[amazed] Correspondência entregue! Neste prédio... [deadpan] é a primeira em trinta anos."
+  },
+  "dica-pronto-tube": {
+    "by": "mordomo",
+    "text": "O correio já entregou tudo. Carta de amor, só amanhã.",
+    "voice": "[tired] O correio já entregou tudo. [deadpan] Carta de amor, só amanhã."
+  },
+  "dica-ajuda-sleepwalker-usar": {
+    "by": "mordomo",
+    "text": "O paciente anda dormindo, sempre reto, e vira à direita quando bate em algo. Abram as portas e fiquem parados onde ele precisa virar.",
+    "voice": "[whispers] O paciente anda dormindo, sempre reto, e vira à direita quando bate em algo. [instructing] Abram as portas... e fiquem parados onde ele precisa virar."
+  },
+  "dica-resolvido-sleepwalker": {
+    "by": "mordomo",
+    "text": "Dormiu na maca! Falem baixo. Da última vez que ele acordou, pediu a conta.",
+    "voice": "[whispers] Dormiu na maca! Falem baixo. [deadpan] Da última vez que ele acordou, pediu a conta."
+  },
+  "dica-pronto-sleepwalker": {
+    "by": "mordomo",
+    "text": "Ele está dormindo. Alguém aqui precisava.",
+    "voice": "[whispers] Ele está dormindo. [tired] Alguém aqui precisava."
+  },
+  "dica-ajuda-mummy-achar": {
+    "by": "mordomo",
+    "text": "No centro cirúrgico, a múmia está presa às colunas. Cada um pega uma ponta da atadura.",
+    "voice": "[explaining] No centro cirúrgico, a múmia está presa às colunas. Cada um pega uma ponta da atadura."
+  },
+  "dica-ajuda-mummy-usar": {
+    "by": "mordomo",
+    "text": "Dê a volta na coluna no sentido das setas. Só sai a volta que está por cima, então uma cor espera a outra.",
+    "voice": "[instructing] Dê a volta na coluna no sentido das setas. Só sai a volta que está por cima... então uma cor espera a outra."
+  },
+  "dica-resolvido-mummy": {
+    "by": "mordomo",
+    "text": "Desenrolaram! Embaixo não havia ninguém, o que explica o silêncio. No fundo da panela há uma carta, que mostra uma pista para todos. Depois, é com vocês.",
+    "voice": "[excited] Desenrolaram! Embaixo não havia ninguém... [deadpan] o que explica o silêncio. No fundo da panela há uma carta, que mostra uma pista para todos. [ominously] Depois, é com vocês."
+  },
+  "dica-pronto-mummy": {
+    "by": "mordomo",
+    "text": "A múmia já está solta. E sem roupa. Respeitem.",
+    "voice": "[dry] A múmia já está solta. E sem roupa. [sternly] Respeitem."
+  },
+  "dica-consult-again": {
+    "by": "mordomo",
+    "text": "O doutor não quer ver você agora. Deixe outra pessoa sentar.",
+    "voice": "[dry] O doutor não quer ver você agora. Deixe outra pessoa sentar."
+  },
+  "dica-consult-busy": {
+    "by": "mordomo",
+    "text": "{quem} está em consulta. Fique na frente da mesa e faça os gestos.",
+    "voice": "[whispers] Já tem gente em consulta. [instructing] Fique na frente da mesa e faça os gestos."
+  },
+  "dica-consult-swap": {
+    "by": "mordomo",
+    "text": "Você já leu a ficha, então o doutor trocou de paciente. Alguém precisa ler de novo.",
+    "voice": "[sternly] Você já leu a ficha, então o doutor trocou de paciente. Alguém precisa ler de novo."
+  },
+  "dica-tube-busy": {
+    "by": "mordomo",
+    "text": "O tubo está ocupado. Espere a cápsula chegar.",
+    "voice": "[dry] O tubo está ocupado. Espere a cápsula chegar."
+  },
+  "dica-tube-dark": {
+    "by": "mordomo",
+    "text": "Sem luz, o tubo não sopra. Primeiro, se esconda.",
+    "voice": "[urgent whisper] Sem luz, o tubo não sopra. Primeiro... se esconda."
+  },
+  "dica-tube-jammed": {
+    "by": "mordomo",
+    "text": "Esta chave não confia mais em você. Deixe outra pessoa virar.",
+    "voice": "[deadpan] Esta chave não confia mais em você. Deixe outra pessoa virar."
+  },
+  "dica-sleeper-hush": {
+    "by": "mordomo",
+    "text": "Não adianta falar com ele. Fique parado na frente, que ele vira.",
+    "voice": "[whispers] Não adianta falar com ele. Fique parado na frente... que ele vira."
+  },
+  "dica-sleeper-coffee": {
+    "by": "mordomo",
+    "text": "Ele acordou. Agora só volta a dormir depois do café.",
+    "voice": "[sighs] Ele acordou. [deadpan] Agora só volta a dormir depois do café."
+  },
+  "dica-mummy-early": {
+    "by": "mordomo",
+    "text": "A múmia ainda está bem amarrada. Primeiro, o correio e o paciente do subsolo.",
+    "voice": "[dry] A múmia ainda está bem amarrada. Primeiro, o correio e o paciente do subsolo."
+  },
+  "dica-mummy-hands": {
+    "by": "mordomo",
+    "text": "Uma ponta de cada vez. Você só tem duas mãos, e uma está tremendo.",
+    "voice": "[amused] Uma ponta de cada vez. Você só tem duas mãos... [deadpan] e uma está tremendo."
+  },
+  "dica-mummy-banned": {
+    "by": "mordomo",
+    "text": "Você já apertou demais a coitada. Deixe outra pessoa segurar a atadura.",
+    "voice": "[annoyed] Você já apertou demais a coitada. Deixe outra pessoa segurar a atadura."
+  },
+  "dica-mummy-mumble": {
+    "by": "mordomo",
+    "text": "Ela disse \"mmmf\". Deve ser \"andem logo\".",
+    "voice": "[muffled] Mmmf! [deadpan] Deve ser... andem logo."
+  },
+  "dica-mummy-slip": {
+    "by": "mordomo",
+    "text": "A ponta escorregou da sua mão. Quem segura precisa andar.",
+    "voice": "[amused] A ponta escorregou da sua mão. Quem segura precisa andar."
   }
 }

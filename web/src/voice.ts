@@ -290,8 +290,8 @@ export class Voice {
     ear.parrot = { ...bird, stop: () => (bird.stop(), level.disconnect()) }
   }
 
-  /** Põe cada voz no lugar do corpo: longe fica baixa, e parede, piso e armário abafam. Nunca some, porque os enigmas pedem conversa. */
-  place(players: PlayerState[], me: Spot, yaw: number, inMatch: boolean) {
+  /** Põe cada voz no lugar do corpo: longe fica baixa, e parede, piso e armário abafam. Só some para quem está com algodão no ouvido (deaf), porque os enigmas pedem conversa. */
+  place(players: PlayerState[], me: Spot, yaw: number, inMatch: boolean, deaf = false) {
     const now = performance.now()
     const self = players.find((p) => p.id === this.you)
     if (this.status === 'on' && this.power(this.ownMeter) > LOUD) this.ownHeard = now
@@ -314,6 +314,7 @@ export class Voice {
         if (p.hide || self?.hide) cut = Math.min(cut, 1800)
         if (p.closet || self?.closet) cut = 750
       }
+      if (deaf) gain = 0
       const { currentTime } = c.ear.gain.context
       c.ear.gain.gain.setTargetAtTime(gain, currentTime, 0.12)
       c.ear.pan.pan.setTargetAtTime(pan, currentTime, 0.12)

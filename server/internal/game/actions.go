@@ -220,5 +220,9 @@ func (g *Game) use(p *player, id string) {
 // near diz se a pessoa alcança o objeto, sem parede nem porta no meio.
 func (g *Game) near(p *player, id string) bool {
 	o, ok := g.objects[id]
-	return ok && dist(p.pos, o.pos()) <= reach && !g.house.crosses(p.pos, o.pos(), Box.wall)
+	at := o.pos()
+	if o.Kind == kindNightDoor {
+		at = g.handle(p, at)
+	}
+	return ok && dist(p.pos, at) <= reach && !g.house.crosses(p.pos, at, Box.wall)
 }

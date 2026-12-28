@@ -14,6 +14,7 @@ export type Kind =
   | 'torn' | 'map-table' | 'sand' | 'springboard' | 'compass' | 'motor' | 'pipe' | 'tide'
   | 'ram' | 'clutter' | 'bottles' | 'crank' | 'folder' | 'dummy' | 'surgery-lamp'
   | 'vials' | 'vial-chart' | 'hiccups' | 'scan-desk' | 'dish' | 'microscope' | 'airlock' | 'airlock-lever' | 'quarantine-chair'
+  | 'consult-desk' | 'consult-file' | 'tube-station' | 'tube-switch' | 'tube-bend' | 'sleeper' | 'night-door' | 'mummy' | 'bandage'
 
 /** Um ponto no piso. f é o andar: 0 é o térreo e -1 é o porão. */
 export interface Spot {
@@ -334,6 +335,8 @@ export interface GameEvent {
     | 'grabbed' | 'jolt' | 'extracted' | 'tremor'
     | 'sipped' | 'vials-checked' | 'hic-on' | 'hic-jump' | 'hic-caught' | 'hic-scared' | 'dish' | 'blended' | 'blend-wrong' | 'blend-right'
     | 'airlock-run' | 'airlock-turn' | 'airlock-alarm' | 'chair'
+    | 'mime' | 'consult-right' | 'consult-wrong' | 'tube-sent' | 'tube-flip' | 'tube-pop' | 'tube-in'
+    | 'night-door' | 'sleeper-bump' | 'sleeper-awake' | 'sleeper-out' | 'bandage' | 'bandage-off' | 'bandage-under' | 'bandage-tight' | 'bandage-back'
   who?: number
   id?: string
   text?: string
@@ -351,6 +354,7 @@ export type Toy =
   | 'map-table' | 'springboard' | 'compass' | 'tide'
   | 'bottles' | 'crank' | 'dummy'
   | 'vials' | 'vial-chart' | 'microscope'
+  | 'consult-desk' | 'consult-file'
 
 /** Quem mexe no painel aberto e quem assiste. by é 0 quando ele fechou; idle diz que dá para pegar a vez. */
 export interface Audience {

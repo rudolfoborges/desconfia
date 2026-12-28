@@ -110,7 +110,7 @@ export class Plan {
 
   /** Diz se não há parede nem porta fechada entre dois pontos do mesmo andar. */
   clear(a: Spot, b: Spot) {
-    return a.f === b.f && !this.house.boxes.some((w) => (w.kind === 'parede' || w.kind === 'porta' || w.kind === 'porta-elevador' || w.kind === 'airlock-door') && this.solid(w, a.f) && hits(a, b, w))
+    return a.f === b.f && !this.house.boxes.some((w) => (w.kind === 'parede' || w.kind === 'porta' || w.kind === 'porta-elevador' || w.kind === 'airlock-door' || w.kind === 'night-door') && this.solid(w, a.f) && hits(a, b, w))
   }
 
   /** Até onde a vista alcança a partir de um ponto, parando no que é alto. dx e dz têm tamanho 1. */

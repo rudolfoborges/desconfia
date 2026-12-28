@@ -7,6 +7,7 @@ import { HouseMap, type Hunter } from './map'
 import { discCard, pianoCard, seatsCard, type DiscCard, type PianoCard, type SeatsCard } from './dinner'
 import { letterCard, lieNote, memoList, NotebookPanel, type CaseView } from './notebook'
 import { crownIcon, rankingList } from './ranking'
+import { gestureIcon, gestures } from './gestures'
 import { bracelets, type Crossing } from './hospital-airlock'
 import { illnesses } from './outbreak'
 import type { Place } from './scenarios'
@@ -157,6 +158,8 @@ export interface UiActions {
   gather(): void
   accuse(id: number): void
   /** Uma ação do painel de um enigma, já no formato do servidor. */
+  /** One of the gestures of the consultation. */
+  mime(gesture: number): void
   toy(message: Record<string, unknown>): void
   /** O painel fechou: devolve o controle ao jogador. */
   closed(kind: string): void
@@ -215,6 +218,8 @@ export class Ui {
   /** What this person has, and how to get rid of it. */
   private illness = el('div', 'illness')
   private crossing = el('div', 'crossing')
+  private mimes = el('div', 'mimes')
+  private cotton = el('div', 'cotton')
   private illnessKey = ''
   /** The points this person has just made or lost. */
   private gain = el('div', 'gain')
@@ -307,7 +312,21 @@ export class Ui {
     const left = el('div', 'hud-left', el('div', 'top', this.clock, this.caseChip), this.chips, this.illness, this.crossing, this.goal)
     const right = el('div', 'hud-right', el('div', 'switches', this.micButton, this.steady, ...this.audioPair('sound')), el('div', 'whereabouts', this.mates, this.map.corner))
     this.setMic('off')
-    this.hud.append(this.lids, this.veil, this.stench, this.slats, left, right, el('div', 'panic', this.count, this.shelters), this.cross, this.swell, this.prompt, this.meter, this.toss, this.linen, this.caption, this.meeting.box)
+    this.mimes.setAttribute('role', 'group')
+    this.mimes.setAttribute('aria-label', 'Gestos')
+    gestures.forEach(({ name }, i) => {
+      const b = el('button', 'mime', gestureIcon(i), isTouch ? '' : el('kbd', '', String(i + 1)))
+      b.type = 'button'
+      b.title = name
+      b.setAttribute('aria-label', name)
+      b.addEventListener('pointerdown', (e) => {
+        e.preventDefault()
+        actions.mime(i)
+      })
+      b.addEventListener('contextmenu', (e) => e.preventDefault())
+      this.mimes.append(b)
+    })
+    this.hud.append(this.mimes, this.cotton, this.lids, this.veil, this.stench, this.slats, left, right, el('div', 'panic', this.count, this.shelters), this.cross, this.swell, this.prompt, this.meter, this.toss, this.linen, this.caption, this.meeting.box)
     if (isTouch) this.hud.append(this.stick, this.act, this.pointer)
     this.caption.setAttribute('aria-live', 'polite')
     this.feed.setAttribute('aria-live', 'polite')
@@ -863,6 +882,16 @@ export class Ui {
   setVeil(on: boolean, sway = 0) {
     this.veil.classList.toggle('on', on)
     if (on) this.veil.style.transform = `translate(${(sway * 0.9).toFixed(2)}%, ${(Math.abs(sway) * 0.8).toFixed(2)}%)`
+  }
+
+  /** The gestures, for who is in front of the patient. */
+  setMimes(on: boolean) {
+    this.mimes.classList.toggle('on', on)
+  }
+
+  /** What is in the ears shows at the sides of the eyes. */
+  setCotton(on: boolean) {
+    this.cotton.classList.toggle('on', on)
   }
 
   /** Who is on each side of the airlock, and how long is left. It only shows while the crossing is on. */

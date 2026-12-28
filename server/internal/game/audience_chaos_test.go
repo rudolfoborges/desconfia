@@ -45,7 +45,7 @@ func (s *screen) receive(me *player, msg any) {
 		washer := s.kind == kindWasher && (m.Kind == "splash" || m.Kind == "pair" && (m.Who == me.id || m.Text == me.name))
 		crash := m.Kind == "wreck" && s.kind == kindHelm
 		hung := s.kind == kindHotline && (m.Kind == "stamped" || m.Kind == "hangup") || s.kind == kindKaraoke && m.Kind == "booed"
-		drunk := m.Who == me.id && (m.Kind == "sipped" && s.kind == kindVials || m.Kind == "vials-checked" && s.kind == kindVialChart)
+		drunk := m.Who == me.id && (m.Kind == "sipped" && s.kind == kindVials || m.Kind == "vials-checked" && s.kind == kindVialChart || m.Kind == "consult-wrong" && s.kind == kindConsult)
 		if drunk || hung || crash || m.Kind == "caught" && m.Who == me.id || m.Kind == "meet" || m.Kind == "solved" && panels[s.kind].puzzle == m.ID || m.Kind == "tray" && s.kind == kindCounter || washer {
 			*s = screen{}
 		}
@@ -228,6 +228,8 @@ func (c *chaos) rightAnswer(kind string) (Action, bool) {
 			}
 		}
 		return Action{Kind: "check"}, true
+	case kindConsult:
+		return Action{Kind: "diagnose", Turn: c.toys.Consult.Right}, true
 	case kindDummy:
 		return Action{Kind: "tweezers", X: float64(c.rng.IntN(100)), Y: float64(c.rng.IntN(50))}, true
 	}
@@ -307,7 +309,7 @@ func (c *chaos) step(spots []string) {
 			kinds = append(kinds, "sing", "answer", "bag", "lay")
 		}
 		if c.scenario.catches {
-			kinds = append(kinds, "bottle", "crank", "tweezers", "sip", "label", "check")
+			kinds = append(kinds, "bottle", "crank", "tweezers", "sip", "label", "check", "diagnose", "mime")
 		}
 		send(Action{Kind: kinds[r.IntN(len(kinds))], Code: "0000", Turn: r.IntN(6)})
 	}
@@ -366,7 +368,7 @@ func TestAudienceSurvivesChaos(t *testing.T) {
 					if panels[o].shared || panels[o].puzzle == "" || !plot.has(panels[o].puzzle) {
 						continue
 					}
-					if seen["mexe "+o] == 0 || seen["assiste "+o] == 0 || panels[o].swap && seen["pegou "+o] == 0 {
+					if seen["mexe "+o] == 0 || seen["assiste "+o] == 0 && !panels[o].alone || panels[o].swap && seen["pegou "+o] == 0 {
 						t.Errorf("%s ficou sem teste: %v", o, seen)
 					}
 				}

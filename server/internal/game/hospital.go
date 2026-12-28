@@ -5,7 +5,7 @@ package game
 var hospital = Scenario{
 	ID:     "hospital",
 	Name:   "O hospital abandonado",
-	Plots:  []Plot{dischargePlot, zeroPlot},
+	Plots:  []Plot{dischargePlot, zeroPlot, doctorPlot},
 	house:  hospitalHouse(),
 	spawns: on(0, 6.5, 6, 7.4, 5.6, 7.6, 6.8, 6.6, 7.3, 7.4, 8.2, 6.4, 8.8),
 	routes: hospitalRoutes,

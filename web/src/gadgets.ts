@@ -27,6 +27,8 @@ export interface Mood {
   loads: number
   /** As peças que mudam de cara durante a partida, pelo id. */
   things: Map<string, ThingState>
+  /** What is open now, by id, and what this plot took out of the house. */
+  doors: string[]
 }
 
 export interface Gadget {

@@ -1,11 +1,14 @@
 import * as THREE from 'three'
+import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js'
 import { collarBell } from './bell'
 import { emptyHands, Hands, PEG, type Load } from './carried'
 import { characterOf } from './characters'
 import { balance, crown } from './crown'
 import { bracelets } from './hospital-airlock'
+import { bandages } from './hospital-mummy'
 import { Legs } from './legs'
-import { paint, part } from './models'
+import { Mime } from './mime'
+import { ball, paint, part } from './models'
 import { carries } from './outbreak'
 import { elbow, Rig } from './rig'
 import type { Soup } from './types'
@@ -54,6 +57,14 @@ export class Guest {
   private build = [0, 0, 0]
   private grown = [new Spring(), new Spring(), new Spring()]
   private band?: THREE.Mesh
+  private mime = new Mime()
+  /** In the chair of the doctor, with cotton in the ears. */
+  private seat = 0
+  private seated = false
+  private cotton?: THREE.Mesh[]
+  /** The bandage that ties this body to a column, and for how long. */
+  private ties?: THREE.Mesh
+  private tied = 0
   private paper = new Spring()
   private wobble = new Spring()
   private drowse = 0
@@ -105,6 +116,36 @@ export class Guest {
     if (pair) this.band.material = paint(bracelets[pair].tint, 0.9)
   }
 
+  /** One of the gestures of the consultation. */
+  act(gesture: number) {
+    this.mime.start(gesture)
+  }
+
+  sit(on: boolean) {
+    this.seated = on
+    if (on && !this.cotton) {
+      this.cotton = this.rig.ears().map((at) => {
+        const plug = part(ball(0.075, 1), paint(0xf4f1ea, 0.35))
+        plug.userData.at = at
+        this.root.add(plug)
+        return plug
+      })
+    }
+    for (const plug of this.cotton ?? []) plug.visible = on
+  }
+
+  tie(end: number, seconds: number) {
+    this.tied = seconds
+    if (!this.ties) {
+      const { at, x, z } = this.belt
+      // From the hips to the shoulders, each turn a bit crooked
+      const turns = [-0.13, -0.01, 0.11, 0.23].map((y, i) => new THREE.CylinderGeometry(1, 1, 0.1, 14).scale(x + 0.09 - i * 0.008, 1, z + 0.09 - i * 0.008).rotateZ(i % 2 ? 0.16 : -0.13).translate(0, y, 0))
+      this.ties = part(mergeGeometries(turns), paint(bandages[0].tint, 0.35), [at.x, at.y, at.z])
+      this.body.add(this.ties)
+    }
+    this.ties.material = paint(bandages[end].tint, 0.35)
+  }
+
   crowned(on: boolean) {
     this.crown.visible = on
   }
@@ -129,6 +170,12 @@ export class Guest {
   }
 
   update(dt: number, moving: number, fallen: boolean) {
+    const { mime } = this
+    mime.step(dt)
+    fallen ||= mime.down
+    this.seat = near(this.seat, this.seated ? 1 : 0, dt * 7)
+    this.tied = Math.max(0, this.tied - dt)
+    if (this.ties) this.ties.visible = this.tied > 0
     const { rig, springs, clock } = this
     const speed = Math.min(moving, 4.5)
     this.clock += dt
@@ -175,8 +222,8 @@ export class Guest {
     this.jump = Math.max(0, this.jump - dt)
     const air = Math.sin((this.jump / 0.42) * Math.PI) * 0.5
 
-    const drop = (0.02 + walk * (0.075 - beat(0.26, 2) * 0.03)) * up
-    this.body.position.y = air - drop
+    const drop = (0.02 + walk * (0.075 - beat(0.26, 2) * 0.03) + this.seat * this.legs.length * 0.45) * up
+    this.body.position.y = air + mime.air - drop
 
     // The diseases of the hospital.
     const jelly = this.wobble.step(step, carries(this.ill, 'jelly') ? 1 : 0, 60, 6) * up
@@ -185,19 +232,19 @@ export class Guest {
     const after = SNEEZE - this.nose
     const achoo = this.nose <= 0 ? 0 : after < 0.12 ? -after / 0.12 : Math.max(0, 1 - (after - 0.12) / (SNEEZE - 0.12)) ** 2
     const nap = Math.max(0, Math.sin(clock * 0.9)) ** 2 * this.drowse // the head falls, and wakes up on the way
-    this.body.position.x = Math.sin(clock * 4.6 + 0.8) * 0.13 * jelly
+    this.body.position.x = Math.sin(clock * 4.6 + 0.8) * 0.13 * jelly + mime.shake + (this.tied > 0 ? Math.sin(clock * 21) * 0.02 : 0)
     this.body.rotation.z = Math.sin(clock * 4.6) * 0.17 * jelly
     this.body.scale.y *= 1 + Math.sin(clock * 9.2) * 0.06 * jelly
     // Thin as paper, and a bit wider: what a shelf took from one side came out on the other.
     const paper = this.paper.step(step, this.shape === 'flat' ? 1 : 0, 110, 8)
     this.body.scale.z *= Math.max(0.05, 1 - paper * 0.95)
     this.body.scale.x *= 1 + paper * 0.35
-    this.body.rotation.y = Math.sin(clock * 3.1) * 0.12 * paper
+    this.body.rotation.y = Math.sin(clock * 3.1) * 0.12 * paper + mime.spin
     this.legs.pose(this.cycle, stride, walk, drop, tip)
     if (tip > 0.5) rig.turn('L_Foot', Math.sin(clock * 16) * 0.5 - tip * 0.6) // caído, o pé de cima ainda treme
 
     const breath = Math.sin(clock * 1.9) * 0.03
-    rig.turn('Waist', (-0.05 - ahead * 0.035) * up - drag * 0.12 - achoo * 0.55 - nap * 0.15, twist * 0.35 + beat(0) * 0.1 * walk, sway * 0.4 + Math.sin(clock * 0.8) * 0.03)
+    rig.turn('Waist', (-0.05 - ahead * 0.035) * up - drag * 0.12 - achoo * 0.55 - nap * 0.15 - mime.bow, twist * 0.35 + beat(0) * 0.1 * walk, sway * 0.4 + Math.sin(clock * 0.8) * 0.03)
     rig.turn('Spine02', breath - drag * 0.2 + hop * 0.15, twist * 0.5, sway * 0.45)
     rig.turn('Head', nod * (0.7 + big * 0.5) + breath + tip * 0.6 - achoo * 0.6 - nap * 0.75, twist * 0.7 + Math.sin(clock * 0.6) * 0.3 * (1 - walk) * up, -sway * 0.8 + Math.sin(clock * 1.1) * 0.05)
 
@@ -212,6 +259,8 @@ export class Guest {
       else if (this.load.tray || this.load.load) [x, z, bend] = [0.75 + hop * 0.1, 0.12, 0.85]
       else if (side === 'R' && this.pointing > 0) [x, z, bend] = [1.35, 0.45, 0.05]
       else if (side === 'R' && this.load.item && this.load.item !== PEG) [x, z, bend] = [0.8 + hop * 0.2, 0.2, 0.7]
+      if (mime.on > 0.01) [x, z, bend] = [x, z, bend].map((v, i) => v + (mime.arms[i] - v) * mime.on)
+      if (this.tied > 0) [x, z, bend] = [0, 0.05, 0.05]
       rig.turn(`${side}_Upperarm`, x * up + tip * 2.7, 0, out * (z * up - tip * 0.25) + sway * 0.5)
       rig.bend(`${side}_Forearm`, elbow[side], Math.max(-0.1, bend) * up + tip * 0.25)
       rig.turn(`${side}_Hand`, (drag * 0.6 + wave * 0.4 * panic + hop * 0.5) * up, 0, out * hop * 0.4)
@@ -230,6 +279,13 @@ export class Guest {
       rig.facing('Head', this.gaze).premultiply(this.root.getWorldQuaternion(this.spin).invert())
       balance(this.crown, this.root.worldToLocal(this.grip), this.gaze, this.other.copy(this.hat).multiplyScalar(size), sway * 0.5 + hop * 0.25)
       this.crown.scale.setScalar(size)
+    }
+    if (this.cotton?.[0].visible) {
+      const size = 1 + this.big.value * 1.25
+      rig.bone('Head')?.getWorldPosition(this.grip)
+      rig.facing('Head', this.gaze).premultiply(this.root.getWorldQuaternion(this.spin).invert())
+      this.root.worldToLocal(this.grip)
+      for (const plug of this.cotton) plug.position.copy(plug.userData.at).multiplyScalar(size).applyQuaternion(this.gaze).add(this.grip)
     }
     this.carry(dt, sway, drag)
   }

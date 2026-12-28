@@ -1,6 +1,8 @@
 import * as THREE from 'three'
 import { alone, ease, moving, type Gadget } from './gadgets'
 import { airlockGadgets } from './hospital-airlock'
+import { pillar } from './hospital-mummy'
+import { nightDoor } from './hospital-sleepwalker'
 import { ball, box, paint, part, tube } from './models'
 import { dark, gold, ink, iron, lettering } from './props'
 import type { Prop } from './scenarios'
@@ -118,4 +120,4 @@ export function crank(g: THREE.Group): Prop {
   }
 }
 
-export const hospitalGadgets: Record<string, (w: number, h: number, d: number, g: THREE.Group) => Gadget> = { 'track-shelf': trackShelf, ...airlockGadgets }
+export const hospitalGadgets: Record<string, (w: number, h: number, d: number, g: THREE.Group) => Gadget> = { 'track-shelf': trackShelf, ...airlockGadgets, 'night-door': nightDoor, pillar }

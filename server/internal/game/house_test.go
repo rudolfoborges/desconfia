@@ -139,6 +139,9 @@ func TestEveryRouteLeavesAnEscape(t *testing.T) {
 			t.Run(r.ID, func(t *testing.T) {
 				t.Parallel()
 				open := map[string]bool{r.Needs: true} // o pior caso: só a porta por onde ele vem
+				for _, id := range nightDoorsAway() {
+					open[id] = true // these open by themselves when he comes
+				}
 				h := s.house.without(open)
 				reachable := newWalks(h).from(s.spawns[0])
 

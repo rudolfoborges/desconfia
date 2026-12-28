@@ -368,7 +368,8 @@ func TestEveryPlotIsWinnable(t *testing.T) {
 					use(g, 1, door)
 				}
 			}
-			if len(g.progress().Doors) != len(p.doors)+len(p.cleared) || !g.file.voting {
+			doors := slices.DeleteFunc(g.progress().Doors, func(id string) bool { return isNightDoor(id) && !slices.Contains(p.cleared, id) })
+			if len(doors) != len(p.doors)+len(p.cleared) || !g.file.voting {
 				t.Fatalf("semente %d: portas %v, resposta %v", seed, g.progress().Doors, g.file.voting)
 			}
 			g.Drain()

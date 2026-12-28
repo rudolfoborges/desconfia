@@ -45,7 +45,7 @@ func (b Box) tall() bool { return b.solid() && b.H >= 1.5 }
 
 // wall diz se a caixa separa dois cômodos.
 func (b Box) wall() bool {
-	return b.solid() && (b.Kind == kindWall || b.Kind == kindDoor || b.Kind == kindGate || b.Kind == kindAirlockDoor)
+	return b.solid() && (b.Kind == kindWall || b.Kind == kindDoor || b.Kind == kindGate || b.Kind == kindAirlockDoor || b.Kind == kindNightDoor)
 }
 
 // Stair liga o andar F ao de cima. O retângulo é o vão, e a subida vai na direção de DX e DZ.

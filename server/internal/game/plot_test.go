@@ -37,7 +37,7 @@ func TestPlotsFitTheHouse(t *testing.T) {
 				t.Errorf("%s: a luz depende de %q, que não existe", p.ID, p.Light)
 			}
 			for _, b := range s.house.Boxes {
-				if b.ID != "" && b.ID != poolID && !isTrack(b.ID) && !isAirlock(b.ID) && len(p.doors[b.ID]) == 0 {
+				if b.ID != "" && b.ID != poolID && !isTrack(b.ID) && !isAirlock(b.ID) && !isNightDoor(b.ID) && !isPillar(b.ID) && len(p.doors[b.ID]) == 0 {
 					t.Errorf("%s: nenhum enigma abre a %s", p.ID, b.ID)
 				}
 			}

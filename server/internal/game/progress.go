@@ -88,6 +88,12 @@ func (g *Game) tally(puzzle string) (found, total int) {
 		return t.Hiccups.Count, t.Hiccups.Need
 	case puzzleBlend:
 		return t.Blend.At, len(t.Blend.Want)
+	case puzzleCotton:
+		return t.Consult.Got, t.Consult.Need
+	case puzzleTube:
+		return t.Tube.Got, t.Tube.Need
+	case puzzleMummy:
+		return t.Mummy.unwound()
 	}
 	return len(g.done.found[puzzle]), g.mystery.clues(puzzle)
 }
@@ -225,8 +231,9 @@ func (g *Game) rebuild() {
 	g.base = g.scenario.house.without(g.done.open)
 	g.refit()
 	// Para medir caminhos, a cabine conta como aberta: quem está nela também precisa de esconderijo.
+	// The spring doors too, because all of them are open while the killer is around.
 	open := g.base
-	open.Boxes = slices.DeleteFunc(slices.Clone(open.Boxes), func(b Box) bool { return b.Kind == kindGate })
+	open.Boxes = slices.DeleteFunc(slices.Clone(open.Boxes), func(b Box) bool { return b.Kind == kindGate || b.Kind == kindNightDoor })
 	g.walks, g.toHide = newWalks(open), map[string]map[square]float64{}
 }
 

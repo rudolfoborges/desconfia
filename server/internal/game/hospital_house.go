@@ -81,7 +81,7 @@ func hospitalHouse() House {
 
 			// Triage
 			item("triage-bed", 9.6, a, 11.6, 1.15, 0.75),
-			item("mesa", 12.3, 1.9, 14, 2.7, 0.8),
+			item("triage-desk", 12.3, 1.9, 14, 2.7, 0.8),
 			item("armario", wellWest+t, 3.6, 9.55, 4.7, 2.3),
 			item("scale", 14.25, a, 14.85, 0.75, 1.4),
 
@@ -115,7 +115,7 @@ func hospitalHouse() House {
 		}), []Object{
 		thing("door-basement", kindDoor, "a porta do subsolo", 14.8, 1.1, 10.9),
 		thing("fruit-canteen", kindFruit, "a fruteira", 21.7, 0.78, 9.1),
-		thing("fruit-triage", kindFruit, "a fruteira", 12.7, 0.8, 2.3),
+		thing("fruit-reception", kindFruit, "a fruteira", 6, 1.1, 1.85),
 		thing("caldeirao", kindSoup, "a panela", 24.64, 1.2, 13.05),
 
 		thing("desk", kindHide, "embaixo do balcão da recepção", 4.3, 0.6, 2.25),
@@ -223,7 +223,7 @@ func hospitalHouse() House {
 			item("gallery-bench", 19, 11.4, 25, 12, 0.85),
 			item("dead-lift", 31.3, 9.2, e, 11.2, 2.5),
 			item("aparador", 4.8, 13.35, 6.4, s, 0.9),
-		}, airlockBoxes()), []Object{
+		}, airlockBoxes(), pillarBoxes()), []Object{
 		thing("director-desk", kindHide, "embaixo da mesa do diretor", 8.7, 0.5, 3.55),
 		thing("director-sofa", kindHide, "atrás do sofá da diretoria", 11.6, 0.6, 0.55),
 		thing("operating-table", kindHide, "embaixo da mesa de cirurgia", 20.2, 0.5, 4.45),
@@ -260,7 +260,7 @@ func hospitalHouse() House {
 			// Cold room
 			item("cold-drawers", 31.05, 8.9, e, 13.2, 2.1),
 			item("gurney", 27, 10.2, 29, 10.95, 0.8),
-		}, trackShelves()), []Object{
+		}, trackShelves(), nightDoorBoxes()), []Object{
 		thing("archive-crate", kindHide, "dentro da caixa de 1987", 17.05, 0.8, 1.45),
 		thing("barrel", kindHide, "dentro do barril do gerador", 30.9, 0.8, 1.55),
 		thing("wheelchairs", kindHide, "atrás das cadeiras de rodas quebradas", 5.75, 0.7, 12),

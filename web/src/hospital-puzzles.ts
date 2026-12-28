@@ -1,5 +1,7 @@
 import { chairState, crossing, inAirlock } from './hospital-airlock'
+import { patientIn } from './gestures'
 import { patientOf } from './hospital-hiccups'
+import { endOf, holderOf } from './hospital-mummy'
 import { aroundRam, LANE } from './hospital-ram'
 import { aisleOf, inAisle, openAisle } from './hospital-shelves'
 import { surgeryState } from './hospital-surgery'
@@ -26,6 +28,11 @@ export const hospitalPuzzles = {
       const { on, by } = chairState(pieces.get(o.id))
       return on && (by === you || !by && !this.pushing(pieces, you))
     }
+    if (o.kind === 'consult-desk') return !patientIn(pieces)
+    if (o.kind === 'bandage') {
+      const by = holderOf(o.id, pieces)
+      return pieces.has(o.id) && (by === you || !by && !endOf(you, pieces))
+    }
     // Whoever comes to push finds the gurney taken, and the button only gets in the way.
     if (o.kind === 'ram') return !this.rider(pieces) || this.rider(pieces) === you
     if (o.kind === 'clutter') return Math.abs((pieces.get(o.id)?.z ?? LANE) - LANE) < 0.2
@@ -47,6 +54,7 @@ export const hospitalPuzzles = {
   eager(o: Thing, pieces: Pieces, you: number, spotted: boolean) {
     if (o.kind === 'hiccups') return spotted ? 0.4 : -0.6 // a scare does not wait, and from behind it is no scare
     if (o.kind === 'airlock-lever') return 0.5
+    if (o.kind === 'bandage' && holderOf(o.id, pieces) === you) return -0.45 // it is in the hand, wherever the eyes are
     if (o.kind === 'quarantine-chair' && this.pushing(pieces, you)) return -0.3 // it is always ahead of who pushes it
     return 0
   },

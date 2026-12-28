@@ -1,4 +1,5 @@
 import { bracelets } from './hospital-airlock'
+import { doctorTellers } from './hospital-doctor-events'
 import { vialTastes } from './hospital-guinea'
 import { hospitalPuzzles } from './hospital-puzzles'
 import type { HouseView } from './house'
@@ -28,6 +29,10 @@ export interface Happening {
   tumble(seconds: number, along?: [number, number]): void
   /** This body jumps, on the screens of the others. */
   hop(id?: number): void
+  /** Somebody makes a gesture of the consultation. */
+  mime(id: number, gesture: number, self: boolean): void
+  /** The bandage holds this one for some seconds. */
+  tie(id: number, end: number, seconds: number, self: boolean): void
   /** Closes the panel, which the server has already closed. */
   leave(): void
   /** Shakes the open panel, or pushes what the hand holds in it. */
@@ -35,7 +40,7 @@ export interface Happening {
   jolt(kind: string, dx?: number, dy?: number): void
 }
 
-type Teller = (e: GameEvent, h: Happening) => void
+export type Teller = (e: GameEvent, h: Happening) => void
 
 /** "o soro" becomes "do soro" and "no soro". */
 const joined = (letter: 'd' | 'n', label = 'a tralha') => letter + label
@@ -206,7 +211,7 @@ const zero: typeof tellers = {
     if (!self && thing) toast(`${who} está empurrando ${thing.label}.`)
   },
 }
-Object.assign(tellers, zero)
+Object.assign(tellers, zero, doctorTellers)
 
 /** Says what happened, if it is something of the hospital. */
 export function tellHospital(e: GameEvent, h: Happening) {

@@ -53,6 +53,24 @@ export class Rig {
   /** The ellipse a belt needs, in the rest pose: where it is, and half of its width and depth. The arms stay out of it. */
   belt() {
     const y = this.rest('Waist').y
+    const around = this.around(/^(Hip|Pelvis|Waist|Spine)/, y)
+    if (around.isEmpty()) around.setFromCenterAndSize(new THREE.Vector3(0, y, 0), new THREE.Vector3(0.4, 0, 0.4))
+    const half = around.getSize(new THREE.Vector3()).multiplyScalar(0.5)
+    return { at: around.getCenter(new THREE.Vector3()).setY(y), x: half.x, z: half.z }
+  }
+
+  /** Where the ears are in the rest pose, from the bone of the head: the left one is to -x. */
+  ears(): [THREE.Vector3, THREE.Vector3] {
+    const head = this.rest('Head')
+    const y = head.y + (this.top().y - head.y) * 0.42
+    const around = this.around(/^Head/, y)
+    if (around.isEmpty()) around.setFromCenterAndSize(new THREE.Vector3(0, y, 0), new THREE.Vector3(0.3, 0, 0.3))
+    const z = (around.min.z + around.max.z) / 2
+    return [new THREE.Vector3(around.min.x, y, z).sub(head), new THREE.Vector3(around.max.x, y, z).sub(head)]
+  }
+
+  /** What these bones move, at this height. */
+  private around(bones: RegExp, y: number) {
     const at = new THREE.Vector3()
     const around = new THREE.Box3()
     this.model.traverse((m) => {
@@ -61,14 +79,12 @@ export class Rig {
       for (let i = 0; i < position.count; i++) {
         let most = 0
         for (let k = 1; k < 4; k++) if (skinWeight.getComponent(i, k) > skinWeight.getComponent(i, most)) most = k
-        if (!/^(Hip|Pelvis|Waist|Spine)/.test(m.skeleton.bones[skinIndex.getComponent(i, most)].name)) continue
+        if (!bones.test(m.skeleton.bones[skinIndex.getComponent(i, most)].name)) continue
         m.getVertexPosition(i, at).applyMatrix4(m.matrixWorld)
         if (Math.abs(at.y - y) < 0.09) around.expandByPoint(at)
       }
     })
-    if (around.isEmpty()) around.setFromCenterAndSize(at.set(0, y, 0), new THREE.Vector3(0.4, 0, 0.4))
-    const half = around.getSize(new THREE.Vector3()).multiplyScalar(0.5)
-    return { at: around.getCenter(new THREE.Vector3()).setY(y), x: half.x, z: half.z }
+    return around
   }
 
   bone(name: string) {

@@ -1,6 +1,7 @@
 import { backDoor, E, moonWindow, N, S, sign, W } from './decor'
 import type { HouseView } from './house'
 import { discharge } from './hospital-discharge'
+import { doctor } from './hospital-doctor'
 import { skeleton } from './hospital-furniture'
 import { checker, concrete, ward } from './hospital-patterns'
 import { box, color, paint, part, tube } from './models'
@@ -160,7 +161,7 @@ export const hospital: Scenery = {
   inside: 'no hospital',
   soup: 'a sopa do convênio',
   music: 'musica-casa',
-  plots: { discharge, 'patient-zero': zero },
+  plots: { discharge, 'patient-zero': zero, doctor },
   gloomy: true,
   catching: true,
   dress(view) {
