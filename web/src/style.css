@@ -412,6 +412,8 @@ kbd { font: 700 15px/1 var(--body); padding: 7px 10px; background: var(--mustard
 .feed p { padding: 5px 14px; font-size: 15px; font-weight: 550; background: rgb(29 20 38 / 0.82); clip-path: var(--facet); }
 .alert { position: absolute; left: 50%; top: 27%; transform: translate(-50%, 0) scale(0.9); opacity: 0; width: max-content; max-width: min(680px, 62vw); text-align: center; font: 400 clamp(26px, 8.4vh, 46px)/1.05 var(--display); text-wrap: balance; text-shadow: 0 2px 0 var(--night), 0 0 18px var(--night); transition: opacity 0.18s, transform 0.18s; }
 .alert.on { opacity: 1; transform: translate(-50%, 0) scale(1); }
+/* Four lines or more would reach the points, which show up right under it. */
+.alert.long { max-width: min(760px, 72vw); font-size: clamp(20px, 6.2vh, 36px); }
 .offline { position: absolute; inset: auto 0 0; padding: 12px; text-align: center; font-weight: 600; background: var(--wine); display: none; }
 .offline.on { display: block; }
 
@@ -798,6 +800,7 @@ kbd { font: 700 15px/1 var(--body); padding: 7px 10px; background: var(--mustard
   .atlas-side { gap: 8px; max-width: 170px; }
   .atlas-side .small { display: none; }
   .alert { top: 35%; }
+  .alert.long { top: 30%; }
   .count { grid-auto-flow: column; align-items: center; gap: 10px; min-height: 50px; }
   .count b { font-size: 44px; }
   .shelters li { padding: 4px 14px 5px 8px; column-gap: 6px; }

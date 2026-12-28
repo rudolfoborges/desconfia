@@ -1004,6 +1004,7 @@ export class Ui {
 
   alert(text: string) {
     this.alertBox.textContent = text
+    this.alertBox.classList.toggle('long', text.length > 120)
     this.alertBox.classList.add('on')
     clearTimeout(this.alertTimer)
     this.alertTimer = window.setTimeout(() => this.alertBox.classList.remove('on'), 3200)
