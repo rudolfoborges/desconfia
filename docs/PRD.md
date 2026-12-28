@@ -193,7 +193,7 @@ RB quer um jogo mais competitivo e escolheu estas três ideias em 27/12/2026, en
 
 ### Escolher o cenário no saguão
 
-RB pediu para a escolha do cenário sair da tela inicial e ir para dentro da sala (decidido em 27/12/2026). Está construído no branch `hospital` e entra no ar na mesma versão dele; até lá, no jogo publicado, o cenário continua sendo escolhido na tela inicial.
+RB pediu para a escolha do cenário sair da tela inicial e ir para dentro da sala (decidido em 27/12/2026). Está no ar desde 28/12/2026, na mesma versão do hospital.
 
 - **A sala nasce sem cenário.** Na tela inicial, a pessoa só digita o nome e cria a sala ou entra em uma.
 - **Todos veem os cenários no saguão** e discutem por voz qual vai ser.
@@ -617,7 +617,7 @@ O navio aproveita o que já existe: armário, mesa, cadeira, balcão, bancada, f
 
 O *Hospital Santa Paciência* fechou em 1994, mas ninguém avisou a sala de espera. Os esqueletos continuam sentados, com a senha na mão, e o painel está no número 7. O assassino usa máscara de médico da peste: aqui, pela primeira vez, acham que ele trabalha no lugar. Ele gostou.
 
-RB escolheu o hospital e pediu um tom mais sombrio, com mais detalhe, sombras e reflexos, sem perder a fluidez (27/12/2026). No mesmo dia, liberou a construção em blocos, para testar antes de comprar crédito para os móveis. A planta, os esconderijos, as entradas do assassino, a doença, a luz com sombra e reflexo, os quatro enredos, com falas e efeitos, os 20 móveis e a música estão construídos, só no computador do RB. **Falta RB jogar.**
+RB escolheu o hospital e pediu um tom mais sombrio, com mais detalhe, sombras e reflexos, sem perder a fluidez (27/12/2026). No mesmo dia, liberou a construção em blocos, para testar antes de comprar crédito para os móveis. A planta, os esconderijos, as entradas do assassino, a doença, a luz com sombra e reflexo, os quatro enredos, com falas e efeitos, os 20 móveis e a música estão no ar desde 28/12/2026. **Falta ouvir RB e o grupo.**
 
 | Piso | Cômodos |
 | --- | --- |
