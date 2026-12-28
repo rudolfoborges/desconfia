@@ -7,23 +7,23 @@ import (
 
 const (
 	killerSpeed = 2.4
-	killerTurn  = 4.0 // radianos por segundo: ele vira o corpo, não aparece virado
+	killerTurn  = 4.0 // radians per second: he turns his body, he does not show up already turned
 	killerSight = 7.0
 	killerAngle = 110 * math.Pi / 180
-	killerTouch = 1.2 // de perto ele percebe até pelas costas
-	gloating    = 1.8 // comemorando quem pegou, ele não vê mais ninguém
-	allLocked   = 120 // segundos que o relógio perde quando todos são presos
+	killerTouch = 1.2 // this close he notices people even behind his back
+	gloating    = 1.8 // while he celebrates whoever he caught, he sees nobody else
+	allLocked   = 120 // seconds the clock loses when everybody is locked up
 	lastChance  = 30
 )
 
-// Quantas falas existem de cada tipo. O texto e a voz ficam em web/src/lines.json.
+// How many lines there are of each kind. The text and the voice are in web/src/lines.json.
 const (
 	mutterLines = 8
 	tripLines   = 4
 	caughtLines = 3
 )
 
-// O barulho de onde ele vem, em segundos antes de entrar.
+// The noise from where he will come, in seconds before he does.
 var cues = []float64{6, 2.5}
 
 type killerState int
@@ -58,7 +58,7 @@ func (g *Game) say(kind string, count int) {
 	g.all(Event{Kind: "say", ID: fmt.Sprintf("%s-%d", kind, g.rng.IntN(count))})
 }
 
-// drawRoute sorteia por onde ele vem. Nunca repete a última, e prefere um andar em que há gente.
+// drawRoute draws the way he comes in. It never repeats the last one, and prefers a level with people on it.
 func (g *Game) drawRoute() Route {
 	var any, near []Route
 	for _, r := range g.scenario.routes {
@@ -164,7 +164,7 @@ func (g *Game) enterKiller() {
 
 func heading(from, to Vec) float64 { return math.Atan2(-(to.X - from.X), -(to.Z - from.Z)) }
 
-// turned é quanto falta girar de um ângulo até o outro, pelo lado mais curto.
+// turned is how far one angle is from another, by the shorter side.
 func turned(from, to float64) float64 { return math.Remainder(to-from, 2*math.Pi) }
 
 func (g *Game) stepKiller(dt float64) {
@@ -187,13 +187,13 @@ func (g *Game) stepKiller(dt float64) {
 		if k.next == k.trip {
 			k.fall = 2.2
 			g.all(Event{Kind: "trip"})
-			g.say("tombo", tripLines)
+			g.say("tumble", tripLines)
 			return
 		}
 	}
 }
 
-// notices diz se ele percebe alguém em p: à frente, dentro do campo de visão, ou encostado nele.
+// notices says whether he notices somebody at p: ahead, within his field of view, or right next to him.
 func (k killer) notices(h House, p Vec) bool {
 	d := flat(k.pos, p)
 	if d > killerSight || !h.sees(k.pos, p) {
@@ -202,7 +202,7 @@ func (k killer) notices(h House, p Vec) bool {
 	return d <= killerTouch || math.Abs(turned(k.yaw, heading(k.pos, p))) <= killerAngle/2
 }
 
-// look prende na hora quem ele vê. Um por vez: ele para e comemora, e os outros ganham um respiro.
+// look catches whoever he sees at once. One at a time: he stops to celebrate, and the others get a moment.
 func (g *Game) look(dt float64) {
 	k := &g.killer
 	var seen *player
@@ -222,7 +222,7 @@ func (g *Game) look(dt float64) {
 		if g.lock(seen); g.crowned(seen) {
 			g.say("majesty", majestyLines)
 		} else {
-			g.say("achei", caughtLines)
+			g.say("found", caughtLines)
 		}
 	} else {
 		g.wonder()

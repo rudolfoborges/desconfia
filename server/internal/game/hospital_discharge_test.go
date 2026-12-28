@@ -65,7 +65,7 @@ func breakTheDoor(t *testing.T, g *Game) {
 			return
 		}
 	}
-	t.Fatalf("a porta aguentou: %+v", g.toys.Ram)
+	t.Fatalf("the door held: %+v", g.toys.Ram)
 }
 
 func TestRamOpensTheBasement(t *testing.T) {
@@ -75,17 +75,17 @@ func TestRamOpensTheBasement(t *testing.T) {
 		start := g.left
 		breakTheDoor(t, g)
 		if !g.done.open["door-basement"] || len(happened(g, "door")) != 1 {
-			t.Fatal("a porta não abriu com a batida")
+			t.Fatal("the door did not open with the hit")
 		}
 		if spent := start - g.left; spent > 60 {
-			t.Errorf("%d pessoas levaram %.0f s", people, spent)
+			t.Errorf("%d people took %.0f s", people, spent)
 		}
 		p := g.player(1)
 		if p.pos.F != -1 || g.riding(p) || g.house.blocked(p.pos, bodyWidth) {
-			t.Errorf("quem estava deitado parou em %v", p.pos)
+			t.Errorf("whoever was lying down stopped at %v", p.pos)
 		}
 		if o := g.objects[kindRam]; o.F != -1 {
-			t.Errorf("a maca parou em %+v", o)
+			t.Errorf("the stretcher stopped at %+v", o)
 		}
 	}
 }
@@ -96,18 +96,18 @@ func TestRamNeedsSpeedAndWeight(t *testing.T) {
 	clearTheLane(g, 3)
 	shoveOnce(g, 2, 4, 12)
 	if e := happened(g, "ram-weak"); g.toys.Ram.Dents != 0 || len(e) != 1 || e[0].Text != "empty" {
-		t.Fatalf("a maca vazia contou: %d, %v", g.toys.Ram.Dents, e)
+		t.Fatalf("the empty stretcher counted: %d, %v", g.toys.Ram.Dents, e)
 	}
 	g.player(2).pos, g.player(3).pos = Vec{20, 6.5, 0}, Vec{21, 6.5, 0}
 	ticks(g, 25)
 	if g.toys.Ram.X != ramStart {
-		t.Fatalf("a maca não voltou sozinha: %.1f", g.toys.Ram.X)
+		t.Fatalf("the stretcher did not come back by itself: %.1f", g.toys.Ram.X)
 	}
 	clearTheLane(g, 3)
 	use(g, 1, kindRam)
 	shoveOnce(g, 2, 2.5, 15)
 	if e := happened(g, "ram-weak"); g.toys.Ram.Dents != 0 || len(e) != 1 || e[0].Text != "slow" {
-		t.Fatalf("andando também contou: %d, %v", g.toys.Ram.Dents, e)
+		t.Fatalf("walking counted too: %d, %v", g.toys.Ram.Dents, e)
 	}
 }
 
@@ -118,10 +118,10 @@ func TestRamThrowsWhoeverHitsSomething(t *testing.T) {
 	shoveOnce(g, 2, 4, 12)
 	p := g.player(1)
 	if e := happened(g, "ram-crash"); len(e) != 1 || e[0].Who != 1 || g.riding(p) || g.toys.Ram.Dents != 0 {
-		t.Fatalf("ninguém voou: %v", e)
+		t.Fatalf("nobody flew: %v", e)
 	}
 	if g.house.blocked(p.pos, bodyWidth) {
-		t.Errorf("caiu dentro de algo, em %v", p.pos)
+		t.Errorf("fell inside something, at %v", p.pos)
 	}
 }
 
@@ -132,15 +132,15 @@ func TestRiderGoesWithTheGurney(t *testing.T) {
 	p := g.player(1)
 	g.Handle(1, Action{Kind: "move", X: 20, Z: 9, Yaw: 1})
 	if p.pos.X != ramStart || p.yaw != 1 {
-		t.Fatalf("saiu andando deitado: %v", p.pos)
+		t.Fatalf("walked away lying down: %v", p.pos)
 	}
 	use(g, 2, kindRam)
 	if g.toys.Ram.Rider != 1 {
-		t.Fatal("dois na mesma maca")
+		t.Fatal("two on the same stretcher")
 	}
 	g.Handle(1, Action{Kind: "use", ID: kindRam})
 	if g.riding(p) || g.house.blocked(p.pos, bodyWidth) {
-		t.Fatalf("não conseguiu levantar: %v", p.pos)
+		t.Fatalf("could not get up: %v", p.pos)
 	}
 	// Everybody gets up when the lights go out, wherever the gurney is.
 	for x := ramFace + ramHalf; x <= ramStart; x += 0.5 {
@@ -148,12 +148,12 @@ func TestRiderGoesWithTheGurney(t *testing.T) {
 		g.layRam()
 		use(g, 1, kindRam)
 		if !g.riding(p) {
-			t.Fatalf("não deitou em %.1f", x)
+			t.Fatalf("did not lie down at %.1f", x)
 		}
 		g.killer.state, g.killer.timer = warning, 10
 		g.Tick(dt)
 		if g.riding(p) || g.house.blocked(p.pos, bodyWidth) {
-			t.Fatalf("no apagão, ficou em %v", p.pos)
+			t.Fatalf("in the blackout, stayed at %v", p.pos)
 		}
 	}
 }
@@ -167,10 +167,10 @@ func TestNobodyStopsTheRam(t *testing.T) {
 	g.player(3).pos = Vec{ramStart - ramHalf - 2, ramLane, 0}
 	shoveOnce(g, 2, 4, 12)
 	if g.toys.Ram.Dents != 1 {
-		t.Fatalf("seguraram a maca em %.1f", g.toys.Ram.X)
+		t.Fatalf("they held the stretcher at %.1f", g.toys.Ram.X)
 	}
 	if e := happened(g, "ram-over"); len(e) != 1 || e[0].Who != 3 {
-		t.Errorf("ninguém foi atropelado: %v", e)
+		t.Errorf("nobody was run over: %v", e)
 	}
 }
 
@@ -182,7 +182,7 @@ func readTheWalls(t *testing.T, g *Game) {
 		p.pos, p.yaw = s.Eye, s.Yaw
 		g.Tick(dt)
 		if !s.Seen[1] {
-			t.Fatal("ninguém viu o desenho do lugar certo")
+			t.Fatal("nobody saw the drawing from the right place")
 		}
 		picker := g.players[len(g.players)-1].id
 		g.Drain()
@@ -205,7 +205,7 @@ func TestScrawlSpots(t *testing.T) {
 	for _, s := range scrawlSpots {
 		eye := Vec{s.X, s.Z, scrawlFloor}
 		if h.blocked(eye, bodyWidth) || slices.ContainsFunc(h.Stairs, func(st Stair) bool { return st.holds(eye) }) {
-			t.Errorf("ninguém fica parado em %v", eye)
+			t.Errorf("nobody can stand at %v", eye)
 		}
 		for head := range faceParts[0] {
 			for part := range 4 {
@@ -223,7 +223,7 @@ func TestScrawlSpots(t *testing.T) {
 					there += math.Hypot(a[0]-b[0], a[1]-b[1])
 				}
 				if lost > 0 || there < 0.88*whole {
-					t.Errorf("de %v, o rosto %v só tem %.0f%% dos riscos, e %d caem em móveis", eye, face, 100*there/whole, lost)
+					t.Errorf("from %v, face %v only has %.0f%% of its strokes, and %d land on furniture", eye, face, 100*there/whole, lost)
 				}
 			}
 		}
@@ -250,12 +250,12 @@ func TestPaintOnlyMakesSenseFromTheSpot(t *testing.T) {
 		eye := Vec{s.X, s.Z, scrawlFloor}
 		pieces, _ := h.project(eye, s.Yaw, strokes(face))
 		if got := inside(eye, s.Yaw, pieces); got < 0.98 {
-			t.Errorf("de %v, só %.0f%% da tinta cai no desenho", eye, 100*got)
+			t.Errorf("from %v, only %.0f%% of the paint lands on the drawing", eye, 100*got)
 		}
 		for _, side := range []float64{-2, 2} {
 			beside := Vec{eye.X + side*math.Cos(s.Yaw), eye.Z - side*math.Sin(s.Yaw), scrawlFloor}
 			if got := inside(beside, s.Yaw, pieces); got > 0.6 {
-				t.Errorf("a 2 m de %v, %.0f%% da tinta ainda cai no desenho", eye, 100*got)
+				t.Errorf("2 m from %v, %.0f%% of the paint still lands on the drawing", eye, 100*got)
 			}
 		}
 	}
@@ -276,11 +276,11 @@ func TestBottlesAreAlikeButNotTheSame(t *testing.T) {
 				}
 			}
 			if wrong > 2 {
-				t.Errorf("um frasco parece pouco com a receita: %v e %v", b, s.Face)
+				t.Errorf("a bottle looks little like the prescription: %v and %v", b, s.Face)
 			}
 			for _, other := range s.Bottles[:i] {
 				if sketchPath(b) == sketchPath(other) {
-					t.Errorf("dois frascos iguais: %v", b)
+					t.Errorf("two identical bottles: %v", b)
 				}
 			}
 		}
@@ -296,7 +296,7 @@ func TestWrongBottleMakesIll(t *testing.T) {
 	eye := s.Eye
 	g.Handle(2, Action{Kind: "bottle", Turn: wrong})
 	if !g.player(2).ail.ill() || s.Round != 0 || s.Eye != eye {
-		t.Fatalf("o remédio errado não fez nada: %+v", g.player(2).ail)
+		t.Fatalf("the wrong medicine did nothing: %+v", g.player(2).ail)
 	}
 }
 
@@ -304,11 +304,11 @@ func TestFootprintsHelpWhoIsLost(t *testing.T) {
 	g := newPlay(t, hospital, "discharge", 2, 6)
 	g.killer.timer = 500
 	if len(g.scrawlThings()) != 0 {
-		t.Fatal("as pegadas entregam o lugar desde o começo")
+		t.Fatal("the footprints give the place away from the start")
 	}
 	ticks(g, scrawlHelp+1)
 	if list := g.scrawlThings(); len(list) != 1 || list[0].X != round2(g.toys.Scrawl.Eye.X) {
-		t.Fatalf("as pegadas não apareceram: %v", list)
+		t.Fatalf("the footprints did not show up: %v", list)
 	}
 }
 
@@ -326,7 +326,7 @@ func openAisle(t *testing.T, g *Game, id, aisle int) {
 		g.Handle(id, Action{Kind: "crank", Turn: way})
 		ticks(g, shelfSlide+dt)
 	}
-	t.Fatalf("o corredor %d não abriu", aisle)
+	t.Fatalf("aisle %d did not open", aisle)
 }
 
 func findTheFiles(t *testing.T, g *Game) {
@@ -342,7 +342,7 @@ func findTheFiles(t *testing.T, g *Game) {
 		who := 2 + s.Got%(len(g.players)-1)
 		p, area := g.player(who), aisleArea(s.Aisle)
 		if p.pos = (Vec{area.middle().X, g.objects[id].Z, -1}); g.house.blocked(p.pos, bodyWidth) {
-			t.Fatalf("o corredor %d está tampado em %v", s.Aisle, p.pos)
+			t.Fatalf("aisle %d is blocked at %v", s.Aisle, p.pos)
 		}
 		g.Handle(who, Action{Kind: "use", ID: id})
 	}
@@ -359,12 +359,12 @@ func TestShelvesLeaveOneAisle(t *testing.T) {
 			middle := aisleArea(a).middle()
 			for z := trackNorth + 0.1; z < trackSouth; z += 0.2 {
 				if free := !g.house.blocked(Vec{middle.X, z, -1}, bodyWidth); free != (a == aisle) {
-					t.Fatalf("com o %d aberto, o corredor %d está livre: %v", aisle, a, free)
+					t.Fatalf("with %d open, aisle %d is free: %v", aisle, a, free)
 				}
 			}
 		}
 		if n := len(slices.DeleteFunc(g.progress().Doors, func(id string) bool { return !isTrack(id) })); n != trackCount-2 {
-			t.Fatalf("%d estantes fora do lugar", n)
+			t.Fatalf("%d shelves out of place", n)
 		}
 	}
 }
@@ -380,10 +380,10 @@ func TestClosingAisleFlattens(t *testing.T) {
 	g.Handle(1, Action{Kind: "crank", Turn: 1})
 	ticks(g, shelfSlide+dt)
 	if p.shape.Kind != shapeFlat || g.house.blocked(p.pos, bodyWidth) {
-		t.Fatalf("saiu inteiro: %+v em %v", p.shape, p.pos)
+		t.Fatalf("came out whole: %+v at %v", p.shape, p.pos)
 	}
 	if s := g.State(); s.Players[1].Shape != shapeFlat {
-		t.Error("ninguém vê quem ficou achatado")
+		t.Error("nobody sees who was flattened")
 	}
 	area := aisleArea(g.toys.Shelves.Aisle)
 	want := g.toys.Shelves.Want[0]
@@ -391,14 +391,14 @@ func TestClosingAisleFlattens(t *testing.T) {
 	area = aisleArea(folderAisle(want))
 	p.pos = Vec{area.middle().X, 3, -1}
 	if g.Handle(2, Action{Kind: "use", ID: want}); g.toys.Shelves.Got != 0 {
-		t.Error("achatado como papel, ainda pegou a ficha")
+		t.Error("flat as paper, and still took the file")
 	}
 	ticks(g, flatTime)
 	if p.shape.Kind != "" {
-		t.Error("nunca mais voltou ao normal")
+		t.Error("never went back to normal")
 	}
 	if g.Handle(2, Action{Kind: "use", ID: want}); g.toys.Shelves.Got != 1 {
-		t.Error("não conseguiu pegar a ficha depois")
+		t.Error("could not take the file afterwards")
 	}
 }
 
@@ -410,19 +410,19 @@ func TestFilesAreOnlyInTheOpenAisle(t *testing.T) {
 		use(g, 1, kindCrank)
 		s := &g.toys.Shelves
 		if len(s.Want) != min(2, g.Connected()-1) {
-			t.Fatalf("%d fichas pedidas para %d pessoas", len(s.Want), g.Connected())
+			t.Fatalf("%d files asked for with %d people", len(s.Want), g.Connected())
 		}
 		if len(s.Want) == 2 && folderAisle(s.Want[0]) == folderAisle(s.Want[1]) {
-			t.Error("as duas fichas estão no mesmo corredor")
+			t.Error("both files are in the same aisle")
 		}
 		for _, id := range s.Want {
 			if folderAisle(id) == s.Aisle {
-				t.Error("pediram uma ficha do corredor que já estava aberto")
+				t.Error("asked for a file from the aisle that was already open")
 			}
 			p := g.player(2)
 			p.pos = Vec{g.objects[id].X, trackSouth + 0.4, -1}
 			if g.Handle(2, Action{Kind: "use", ID: id}); s.Got != 0 {
-				t.Error("pegou a ficha com o corredor fechado")
+				t.Error("took the file with the aisle closed")
 			}
 		}
 		// A wrong name makes a cloud of dust.
@@ -431,7 +431,7 @@ func TestFilesAreOnlyInTheOpenAisle(t *testing.T) {
 				p := g.player(2)
 				p.pos, p.ail = Vec{aisleArea(s.Aisle).middle().X, o.Z, -1}, Illness{}
 				if g.Handle(2, Action{Kind: "use", ID: o.ID}); p.ail.Kind != illSneeze || s.Got != 0 {
-					t.Error("a ficha errada passou")
+					t.Error("the wrong file got through")
 				}
 				break
 			}
@@ -463,7 +463,7 @@ func operate(t *testing.T, g *Game) {
 		ticks(g, restTime+dt)
 		along(g, 1, way)
 		if !g.toys.Surgery.Held {
-			t.Fatalf("a pinça não pegou %s", cavities[i].id)
+			t.Fatalf("the tweezers did not grab %s", cavities[i].id)
 		}
 		slices.Reverse(way)
 		along(g, 1, way)
@@ -474,11 +474,11 @@ func TestCavitiesFitTheDummy(t *testing.T) {
 	for _, c := range cavities {
 		for i, p := range c.way {
 			if m := c.wide / 2; p[0] < m || p[0] > bodyLong-m || p[1] < 0 || p[1] > bodyWide {
-				t.Errorf("%s sai do boneco no ponto %d", c.id, i)
+				t.Errorf("%s leaves the dummy at point %d", c.id, i)
 			}
 		}
 		if start, end := c.way[0], c.way[len(c.way)-1]; math.Hypot(start[0]-end[0], start[1]-end[1]) < 12 {
-			t.Errorf("%s fica colado no corte", c.id)
+			t.Errorf("%s is glued to the cut", c.id)
 		}
 	}
 }
@@ -500,18 +500,18 @@ func TestTheHandRestsBetweenObjects(t *testing.T) {
 	slices.Reverse(way)
 	along(g, 1, way)
 	if s.At != 1 {
-		t.Fatalf("saíram %d objetos", s.At)
+		t.Fatalf("%d objects came out", s.At)
 	}
 	g.Drain()
 	g.Handle(1, Action{Kind: "tweezers", X: 50, Y: 25})
 	g.tremor(g.player(2))
 	if len(happened(g, "jolt")) > 0 || s.X != s.now().way[0][0] {
-		t.Error("a mão que ainda estava saindo encostou no caminho seguinte")
+		t.Error("the hand still on its way out touched the next path")
 	}
 	ticks(g, restTime+dt)
 	along(g, 1, s.now().way)
 	if !s.Held {
-		t.Error("depois do respiro, a pinça não andou")
+		t.Error("after the pause, the tweezers did not move")
 	}
 }
 
@@ -521,20 +521,20 @@ func TestTouchingTheSideStartsAgain(t *testing.T) {
 	c := s.now()
 	along(g, 1, c.way)
 	if !s.Held {
-		t.Fatal("a pinça não chegou")
+		t.Fatal("the tweezers did not arrive")
 	}
 	g.Drain()
 	g.Handle(1, Action{Kind: "tweezers", X: c.way[0][0], Y: c.way[0][1]}) // straight through the dummy
 	if e := happened(g, "jolt"); len(e) != 1 || s.Held || s.At != 0 || s.X != c.way[0][0] {
-		t.Fatalf("atravessou o boneco: %v %+v", e, s)
+		t.Fatalf("went through the dummy: %v %+v", e, s)
 	}
 	g.Handle(1, Action{Kind: "tweezers", X: c.way[1][0], Y: c.way[1][1]})
 	if s.X != c.way[0][0] {
-		t.Error("mexeu enquanto ele gritava")
+		t.Error("handled it while he was screaming")
 	}
 	g.Handle(2, Action{Kind: "tweezers", X: c.way[1][0], Y: c.way[1][1]})
 	if ticks(g, buzzTime+dt); s.X != c.way[0][0] {
-		t.Error("quem não opera mexeu na pinça")
+		t.Error("somebody who is not operating moved the tweezers")
 	}
 }
 
@@ -545,14 +545,14 @@ func TestLampsLightWhereTheyPoint(t *testing.T) {
 		s.Lit = [lampCount]float64{}
 		use(g, 2, lampName(i))
 		if ticks(g, 2*dt); s.lit() != 1<<i {
-			t.Fatalf("o foco %d acendeu %03b", i, s.lit())
+			t.Fatalf("lamp %d lit %03b", i, s.lit())
 		}
 		g.Handle(2, Action{Kind: "release"})
 		if ticks(g, lampWarm-0.5); s.lit() != 1<<i {
-			t.Error("o foco apagou na hora")
+			t.Error("the lamp went out at once")
 		}
 		if ticks(g, 1); s.lit() != 0 {
-			t.Error("o foco ficou aceso sozinho")
+			t.Error("the lamp stayed on by itself")
 		}
 	}
 }
@@ -566,14 +566,14 @@ func TestNoiseShakesTheHand(t *testing.T) {
 		g.player(2).pos = Vec{5, 11, 2}
 		g.Handle(2, Action{Kind: "noise"})
 		if s.X != x || s.Y != y {
-			t.Fatal("alguém longe fez a mão tremer")
+			t.Fatal("somebody far away made the hand shake")
 		}
 		put(g, 2, kindDummy)
 		g.Drain()
 		g.Handle(2, Action{Kind: "noise"})
 		g.Handle(2, Action{Kind: "noise"})
 		if e := happened(g, "tremor"); len(e) != 1 || e[0].Turn != 2 || e[0].Who != 1 {
-			t.Fatalf("a mão tremeu %d vezes", len(e))
+			t.Fatalf("the hand shook %d times", len(e))
 		}
 		if s.X != x || s.Y != y {
 			shaken++
@@ -583,11 +583,11 @@ func TestNoiseShakesTheHand(t *testing.T) {
 			g.Handle(2, Action{Kind: "noise"})
 		}
 		if s.Shook[2] > 25 {
-			t.Fatalf("a mesma pessoa fez a mão tremer %d vezes em um minuto", s.Shook[2])
+			t.Fatalf("the same person made the hand shake %d times in a minute", s.Shook[2])
 		}
 	}
 	if shaken < 20 {
-		t.Errorf("a mão só saiu do lugar em %d de 40", shaken)
+		t.Errorf("the hand only moved in %d of 40", shaken)
 	}
 }
 
@@ -596,7 +596,7 @@ func TestSurgeryWaitsForTheOthers(t *testing.T) {
 	use(g, 1, kindDummy)
 	use(g, 2, "surgery-lamp-1")
 	if g.player(1).panel != "" || len(g.toys.Surgery.Hands) != 0 {
-		t.Error("deu para operar antes da hora")
+		t.Error("could operate too early")
 	}
 }
 
@@ -609,7 +609,7 @@ func TestStandingBesideTheGurneyDoesNotPush(t *testing.T) {
 			g.toys.Ram.X = 22
 			g.player(2).pos = Vec{22 + along, ramLane + side, 0}
 			if to, from, _ := g.lean(); to != 0 || from != 0 {
-				t.Errorf("parado ao lado, em %v e %v, empurrou: %v %v", along, side, to, from)
+				t.Errorf("standing beside it, at %v and %v, pushed: %v %v", along, side, to, from)
 			}
 		}
 	}
@@ -629,7 +629,7 @@ func TestDischargeKeepsItsSecrets(t *testing.T) {
 		for _, o := range g.Drain() {
 			if s, ok := o.Msg.(Show); ok {
 				if p := g.player(o.To); p == nil || p.panel != s.Kind {
-					t.Fatalf("%s foi para %d, que não está no painel", s.Kind, o.To)
+					t.Fatalf("%s went to %d, who is not at the panel", s.Kind, o.To)
 				}
 				continue
 			}
@@ -638,7 +638,7 @@ func TestDischargeKeepsItsSecrets(t *testing.T) {
 		}
 		for _, field := range []string{"Eye", "Face", "Bottles", "Want", "Used", "List", "way"} {
 			if strings.Contains(string(public), `"`+field+`"`) {
-				t.Fatalf("vazou o campo %s", field)
+				t.Fatalf("field %s leaked", field)
 			}
 		}
 	}
@@ -649,12 +649,12 @@ func TestDischargeKeepsItsSecrets(t *testing.T) {
 		g.Tick(dt)
 		check()
 		if at() {
-			t.Fatal("as pegadas apareceram antes da hora")
+			t.Fatal("the footprints showed up too early")
 		}
 	}
 	ticks(g, 1)
 	if !at() {
-		t.Error("as pegadas não apareceram")
+		t.Error("the footprints did not show up")
 	}
 	g.done.done[puzzleScrawl], g.done.done[puzzleShelves] = true, true
 	use(g, 3, kindDummy)

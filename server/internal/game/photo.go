@@ -6,18 +6,18 @@ import (
 	"strings"
 )
 
-// A foto: só quem está na câmera vê a pose que o folheto pede, com quem fica em qual marca e virado para onde.
-// Os outros obedecem, e o clique confere.
+// The photo: only whoever is at the camera sees the pose that the leaflet asks for, with who stands on which mark, facing where.
+// The others follow, and the click checks it.
 
 const (
-	puzzlePhoto = "foto"
+	puzzlePhoto = "photo"
 	photoReach  = 0.65
 	photoAngle  = 50 * math.Pi / 180
-	photoTurns  = 4 // de frente, de costas, de perfil para um lado e para o outro
+	photoTurns  = 4 // facing the camera, facing away, in profile to one side and to the other
 )
 
 type Photo struct {
-	Pose []int // pares de marca e lado, um por pessoa na foto
+	Pose []int // pairs of mark and side, one per person in the photo
 	Shot int
 	Need int
 }
@@ -29,14 +29,14 @@ func (g *Game) useCamera(p *player) {
 		return
 	}
 	g.open(p, kindCamera, Open{})
-	// Quem posa pode ter mudado de número desde a última vez.
+	// The number of people posing may have changed since last time.
 	if t := &g.toys.Photo; len(t.Pose) != 2*g.models() {
 		g.drawPose()
 	}
 	g.showPose()
 }
 
-// models é quanta gente cabe na foto: todos menos quem fotografa, até quatro.
+// models is how many people fit in the photo: everybody but the photographer, up to four.
 func (g *Game) models() int { return max(1, min(4, g.Connected()-1)) }
 
 func (g *Game) marks() []Object {
@@ -95,7 +95,7 @@ func (g *Game) snap(p *player) {
 			}
 		}
 	}
-	// Com sabotador, a foto vale com uma pessoa fora da pose: sozinho, ele travaria a partida só ficando de costas.
+	// With a saboteur, the photo counts with one person out of the pose: alone, they could block the match by facing away.
 	spare := 0
 	if g.saboteur != 0 {
 		spare = 1

@@ -5,22 +5,22 @@ import (
 	"slices"
 )
 
-// O elevador: leva várias pessoas de uma vez, mas é lento, faz barulho e reclama do peso.
-// No apagão, para no andar mais perto, abre a porta e só volta com a luz.
+// The lift: it takes several people at once, but it is slow, noisy and complains about the weight.
+// In a blackout it stops at the nearest level, opens its door and only works again with the lights on.
 
 const (
-	liftDoor  = 0.9 // segundos para fechar a porta
-	liftFloor = 3.0 // segundos por andar
-	liftMax   = 4   // pessoas
-	liftWait  = 4.0 // quanto ele espera parado antes de atender outra chamada
-	doorway   = 0.4 // meia largura do vão em que ninguém pode estar quando a porta fecha
-	kindGate  = "porta-elevador"
+	liftDoor  = 0.9 // seconds to close the door
+	liftFloor = 3.0 // seconds per level
+	liftMax   = 4   // people
+	liftWait  = 4.0 // how long it stays still before it answers another call
+	doorway   = 0.4 // half the width of the opening where nobody can be when the door closes
+	kindGate  = "elevator-door"
 )
 
-// Shaft é o poço: a cabine ocupa o mesmo retângulo em todos os andares.
+// Shaft is the well: the car takes up the same rectangle at every level.
 type Shaft struct {
 	X1, Z1, X2, Z2 float64
-	Needs          map[int]string // a porta da escada que precisa estar aberta para ele ir a um andar
+	Needs          map[int]string // the stairs door that has to be open for it to go to a level
 }
 
 func (s Shaft) holds(p Vec) bool { return p.X > s.X1 && p.X < s.X2 && p.Z > s.Z1 && p.Z < s.Z2 }
@@ -29,8 +29,8 @@ type Lift struct {
 	At     int
 	To     int
 	Moving bool
-	Left   float64 // até o próximo andar
-	Rest   float64 // há quanto tempo está parado
+	Left   float64 // until the next level
+	Rest   float64 // how long it has been still
 	Calls  []int
 }
 
@@ -42,7 +42,7 @@ func (g *Game) useLift(p *player, floor int) {
 	t := &g.toys.Lift
 	switch {
 	case g.killer.state != resting:
-		g.note(p, "elevador-apagao", "")
+		g.note(p, "elevator-blackout", "")
 	case g.aboard(p.pos) && !t.Moving:
 		names := make([]string, 0, len(g.house.Floors))
 		for _, f := range g.floors() {
@@ -50,16 +50,16 @@ func (g *Game) useLift(p *player, floor int) {
 		}
 		g.to(p.id, Open{Kind: kindLift, Names: names, Size: g.floors()[0].F})
 	case !t.Moving && t.At == floor:
-		g.note(p, "elevador-aqui", "")
+		g.note(p, "elevator-here", "")
 	case slices.Contains(t.Calls, floor) || t.Moving && t.To == floor:
-		g.note(p, "elevador-vem", "")
+		g.note(p, "elevator-coming", "")
 	default:
 		t.Calls = append(t.Calls, floor)
 		g.all(Event{Kind: "call", Who: p.id, F: floor})
 	}
 }
 
-// floors são os andares, de baixo para cima.
+// floors are the levels, from the bottom up.
 func (g *Game) floors() []Floor {
 	list := slices.Clone(g.house.Floors)
 	slices.SortFunc(list, func(a, b Floor) int { return a.F - b.F })
@@ -72,11 +72,11 @@ func (g *Game) ride(p *player, floor int) {
 		return
 	}
 	if g.killer.state != resting {
-		g.note(p, "elevador-apagao", "")
+		g.note(p, "elevator-blackout", "")
 		return
 	}
 	if need := g.scenario.lift.Needs[floor]; need != "" && !g.done.open[need] {
-		g.note(p, "elevador-trancado", "")
+		g.note(p, "elevator-locked", "")
 		return
 	}
 	if len(g.riders()) > liftMax {
@@ -90,7 +90,7 @@ func (g *Game) ride(p *player, floor int) {
 	g.sendLift(floor)
 }
 
-// doorstop é quem está bem no meio da porta, que não fecha em cima de ninguém.
+// doorstop is whoever stands right in the doorway, because the door does not close on anybody.
 func (g *Game) doorstop() *player {
 	s := g.scenario.lift
 	for _, p := range g.players {
@@ -164,7 +164,7 @@ func (g *Game) runLift(dt float64) {
 	g.all(Event{Kind: "ding", F: t.At})
 }
 
-// cutLift faz o elevador parar no próximo andar quando a luz cai.
+// cutLift stops the lift at the next level when the lights fail.
 func (g *Game) cutLift() {
 	t := &g.toys.Lift
 	if g.scenario.lift == nil {
@@ -181,7 +181,7 @@ func (g *Game) cutLift() {
 	}
 }
 
-// refit abre a porta do elevador só no andar em que ele está parado.
+// refit opens the lift door only at the level where it is standing.
 func (g *Game) refit() {
 	g.house = g.base
 	if g.scenario.lift == nil {

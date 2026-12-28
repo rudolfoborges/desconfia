@@ -1,4 +1,4 @@
-// Servidor do (Des)Confia. Aqui só se lê a configuração e se montam as peças.
+// The (Des)Confia server. This file only reads the settings and puts the pieces together.
 package main
 
 import (
@@ -22,16 +22,16 @@ import (
 )
 
 func main() {
-	addr := flag.String("addr", envOr("ADDR", ":"+envOr("PORT", "8080")), "endereço para escutar")
-	web := flag.String("web", envOr("WEB_DIR", "../web/dist"), "pasta com o jogo compilado")
-	minutes := flag.Float64("minutos", game.Default.Duration/60, "duração da partida")
-	first := flag.Float64("primeira", game.Default.FirstPass, "segundos até o assassino aparecer pela primeira vez")
-	ice := flag.String("ice", envOr("ICE", ""), "servidores STUN e TURN da voz, separados por vírgula; vazio basta na mesma rede")
-	origins := flag.String("origens", envOr("ORIGINS", ""), "endereços de onde a página chama a API, separados por vírgula; vazio basta quando este servidor entrega a página")
+	addr := flag.String("addr", envOr("ADDR", ":"+envOr("PORT", "8080")), "address to listen on")
+	web := flag.String("web", envOr("WEB_DIR", "../web/dist"), "folder with the built game")
+	minutes := flag.Float64("minutes", game.Default.Duration/60, "length of a match")
+	first := flag.Float64("first", game.Default.FirstPass, "seconds until the killer shows up for the first time")
+	ice := flag.String("ice", envOr("ICE", ""), "STUN and TURN servers for the voice, separated by commas; empty is enough on the same network")
+	origins := flag.String("origins", envOr("ORIGINS", ""), "addresses from which the page calls the API, separated by commas; empty is enough when this server delivers the page")
 	flag.Parse()
 	stopMonitor := monitor.Start(os.Getenv("SENTRY_DSN"))
 	fail := func(what string, err error) {
-		slog.Error(what, "erro", err)
+		slog.Error(what, "error", err)
 		stopMonitor()
 		os.Exit(1)
 	}
@@ -51,14 +51,14 @@ func main() {
 	quit, stop := signal.NotifyContext(context.Background(), os.Interrupt, syscall.SIGTERM)
 	defer stop()
 	go func() {
-		slog.Info("(Des)Confia no ar", "endereco", *addr)
+		slog.Info("(Des)Confia is up", "address", *addr)
 		if err := server.ListenAndServe(); !errors.Is(err, http.ErrServerClosed) {
 			fail("the server did not stay up", err)
 		}
 	}()
 	<-quit.Done()
 
-	// Outro servidor vai assumir: grava as partidas antes de soltar as pessoas.
+	// Another server is taking over: save the matches before letting go of the people.
 	ctx, cancel := context.WithTimeout(context.Background(), 8*time.Second)
 	defer cancel()
 	hub.Close(ctx)
@@ -66,11 +66,11 @@ func main() {
 	stopMonitor()
 }
 
-// openStore liga no banco de DATABASE_URL. Sem ela, as salas vivem só na memória.
+// openStore connects to the database in DATABASE_URL. Without it, the rooms only live in memory.
 func openStore() (rooms.Store, error) {
 	url := os.Getenv("DATABASE_URL")
 	if url == "" {
-		slog.Warn("sem DATABASE_URL: as partidas somem se o servidor reiniciar")
+		slog.Warn("no DATABASE_URL: the matches are lost if the server restarts")
 		return nil, nil
 	}
 	ctx, cancel := context.WithTimeout(context.Background(), 10*time.Second)

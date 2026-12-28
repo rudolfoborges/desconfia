@@ -7,25 +7,25 @@ import (
 	"strings"
 )
 
-// A dança: só quem lê o livro vê os passos, e outra pessoa para em cima de cada desenho do tapete, na ordem.
+// The dance: only whoever reads the book sees the steps, and another person stands on each drawing of the rug, in order.
 
 const (
-	puzzleDance = "danca"
+	puzzleDance = "dance"
 	tileHalf    = 0.47
 	tileGap     = 0.95
-	danceStay   = 0.55 // segundos parado em cima para valer, senão atravessar o tapete já erraria
+	danceStay   = 0.55 // seconds standing on it before it counts, or crossing the rug would already be a mistake
 )
 
 type Dance struct {
 	Steps []int
 	Step  int
 	Who   int
-	Tile  int // onde a pessoa está pisando, ou -1
+	Tile  int // where the person is standing, or -1
 	For   float64
-	Told  []int // quem espiou e já foi avisado
+	Told  []int // who peeked and has already been told
 }
 
-// dance põe os oito desenhos em volta de at, com o meio livre.
+// dance puts the eight drawings around at, with the middle free.
 func (d *draw) dance(at Object) {
 	order, n := d.r.Perm(symbolCount), 0
 	for i := range 9 {
@@ -72,7 +72,7 @@ func (g *Game) stopDance() {
 	g.redrawn(kindSteps)
 }
 
-// scold avisa quem espiou o livro e foi dançar: os passos dessa pessoa não contam.
+// scold tells off whoever peeked at the book and went to dance: that person's steps do not count.
 func (g *Game) scold() {
 	t := &g.toys.Dance
 	for _, p := range g.players {
@@ -83,7 +83,7 @@ func (g *Game) scold() {
 	}
 }
 
-// tileUnder é o desenho debaixo dos pés, ou -1.
+// tileUnder is the drawing under somebody's feet, or -1.
 func (g *Game) tileUnder(p Vec) int {
 	for _, o := range g.finds {
 		if o.Kind == kindTile && o.F == p.F && math.Abs(o.X-p.X) <= tileHalf && math.Abs(o.Z-p.Z) <= tileHalf {

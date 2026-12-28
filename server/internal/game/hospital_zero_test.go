@@ -43,7 +43,7 @@ func tasteThemAll(t *testing.T, g *Game) {
 	}
 	g.Handle(2, Action{Kind: "check"})
 	if !g.done.done[puzzleGuinea] {
-		t.Fatalf("os rótulos não bateram: %v, e era %v", known, g.toys.Guinea.Vials)
+		t.Fatalf("the labels did not match: %v, and it was %v", known, g.toys.Guinea.Vials)
 	}
 }
 
@@ -60,16 +60,16 @@ func TestVialsChangeTheBodyUntilTheOpposite(t *testing.T) {
 	}
 	for _, c := range []struct{ sip, want string }{{"big-head", "+00"}, {"big-head", "+00"}, {"placebo", "+00"}, {"short", "+-0"}, {"small-head", "0-0"}, {"small-head", "--0"}, {"tall", "-00"}, {"big-head", ""}} {
 		if sip(c.sip); g.State().Players[0].Build != c.want {
-			t.Fatalf("depois de %s, o corpo ficou %q", c.sip, g.State().Players[0].Build)
+			t.Fatalf("after %s, the body was %q", c.sip, g.State().Players[0].Build)
 		}
 	}
 	sip("wide")
 	g.Drain()
 	if use(g, 1, kindVialChart); p.panel == kindVialChart {
-		t.Fatal("quem está mudado preencheu a ficha")
+		t.Fatal("whoever is changed filled in the form")
 	}
 	if !has(g, func(to int, n Note) bool { return to == 1 && n.ID == "vials-dizzy" }) {
-		t.Fatal("ninguém explicou por quê")
+		t.Fatal("nobody explained why")
 	}
 }
 
@@ -79,7 +79,7 @@ func TestWrongLabelsSpill(t *testing.T) {
 	use(g, 2, kindVialChart)
 	g.Handle(2, Action{Kind: "check"})
 	if !has(g, func(to int, n Note) bool { return to == 2 && n.ID == "vials-blank" }) {
-		t.Fatal("conferiu uma ficha em branco")
+		t.Fatal("checked a blank form")
 	}
 	for vial, what := range g.toys.Guinea.Vials {
 		g.Handle(2, Action{Kind: "label", Turn: vial*10 + (what+1)%len(brews)})
@@ -89,10 +89,10 @@ func TestWrongLabelsSpill(t *testing.T) {
 	g.Drain()
 	g.Handle(2, Action{Kind: "check"})
 	if e := happened(g, "vials-checked"); len(e) != 1 || e[0].Turn != 0 {
-		t.Fatalf("a conta de rótulos certos saiu errada: %v", e)
+		t.Fatalf("the count of right labels came out wrong: %v", e)
 	}
 	if g.player(2).build.normal() || g.player(3).build.normal() || !g.player(1).build.normal() || g.player(2).panel != "" {
-		t.Fatal("o frasco devia respingar em quem está perto, e só neles")
+		t.Fatal("the vial should splash whoever is close, and only them")
 	}
 	// The same label is never on two vials, and touching it again takes it off.
 	g.player(2).build = Build{}
@@ -100,11 +100,11 @@ func TestWrongLabelsSpill(t *testing.T) {
 	g.Handle(2, Action{Kind: "label", Turn: 3})
 	g.Handle(2, Action{Kind: "label", Turn: 13})
 	if l := g.toys.Guinea.Labels; l[0] == 3 || l[1] != 3 {
-		t.Fatalf("rótulo em dois frascos: %v", l)
+		t.Fatalf("label on two vials: %v", l)
 	}
 	g.Handle(2, Action{Kind: "label", Turn: 13})
 	if g.toys.Guinea.Labels[1] != noLabel {
-		t.Fatal("não dá para apagar um rótulo")
+		t.Fatal("a label cannot be erased")
 	}
 }
 
@@ -137,7 +137,7 @@ func scareThemAll(t *testing.T, g *Game) {
 		g.Handle(p.id, Action{Kind: "use", ID: kindHiccups})
 	}
 	if !h.Cured {
-		t.Fatalf("o soluço não passou: %+v", h)
+		t.Fatalf("the hiccups did not go away: %+v", h)
 	}
 	use(g, 2, kindScanDesk)
 }
@@ -148,7 +148,7 @@ func hiccuping(t *testing.T, people int, seed uint64) (g *Game, q, p *player) {
 	g.killer.timer, g.outbreak.Left = 500, 500
 	ticks(g, hiccupFirst+0.2)
 	if q = g.patient(); q == nil || len(happened(g, "hic-on")) != 1 {
-		t.Fatal("ninguém ficou com soluço")
+		t.Fatal("nobody got the hiccups")
 	}
 	return g, q, g.players[q.id%len(g.players)]
 }
@@ -160,13 +160,13 @@ func TestScareNeedsSurprise(t *testing.T) {
 	ticks(g, 4)
 	g.Handle(p.id, Action{Kind: "use", ID: kindHiccups})
 	if g.toys.Hiccups.Count != 0 || g.patient() != q {
-		t.Fatal("assustou pelas costas")
+		t.Fatal("frightened him from behind")
 	}
 	q.yaw = heading(q.pos, p.pos)
 	ticks(g, scareWindow+0.3)
 	g.Handle(p.id, Action{Kind: "use", ID: kindHiccups})
 	if g.patient() != p || len(happened(g, "hic-caught")) != 1 {
-		t.Fatal("quem foi visto chegando devia pegar o soluço")
+		t.Fatal("whoever was seen coming should catch the hiccups")
 	}
 	// Now the other way around, and it works. The same corner does not work again.
 	facing(g, p, q, at)
@@ -175,7 +175,7 @@ func TestScareNeedsSurprise(t *testing.T) {
 	ticks(g, 0.4)
 	g.Handle(q.id, Action{Kind: "use", ID: kindHiccups})
 	if g.toys.Hiccups.Count != 1 || g.patient() != p {
-		t.Fatalf("o susto não valeu: %+v", g.toys.Hiccups)
+		t.Fatalf("the scare did not count: %+v", g.toys.Hiccups)
 	}
 	facing(g, p, q, at)
 	ticks(g, 4)
@@ -184,12 +184,12 @@ func TestScareNeedsSurprise(t *testing.T) {
 	g.Drain()
 	g.Handle(q.id, Action{Kind: "use", ID: kindHiccups})
 	if g.toys.Hiccups.Count != 1 || g.patient() != p || !has(g, func(_ int, n Note) bool { return n.ID == "hiccups-here" }) {
-		t.Fatal("o mesmo canto valeu duas vezes")
+		t.Fatal("the same corner counted twice")
 	}
 	// The machine does not work yet.
 	use(g, 1, kindScanDesk)
 	if g.done.done[puzzleHiccups] {
-		t.Fatal("a foto saiu com alguém pulando")
+		t.Fatal("the picture was taken with somebody jumping")
 	}
 }
 
@@ -200,26 +200,26 @@ func TestHiccupsMoveOn(t *testing.T) {
 		p.pos, q.pos, q.yaw = Vec{2, 9, 0}, Vec{2, 10.5, 0}, 0
 		ticks(g, 4)
 		if g.Handle(p.id, Action{Kind: "use", ID: kindHiccups}); g.patient() != p {
-			t.Fatal("não pegou")
+			t.Fatal("did not catch it")
 		}
 		g.catchHiccups(q)
 	}
 	ticks(g, 4)
 	g.Drain()
 	if g.Handle(p.id, Action{Kind: "use", ID: kindHiccups}); g.patient() != q || !has(g, func(_ int, n Note) bool { return n.ID == "hiccups-tired" }) {
-		t.Fatal("quem errou de propósito continua atrapalhando")
+		t.Fatal("whoever failed on purpose keeps getting in the way")
 	}
 	for _, r := range g.players {
 		r.pos = Vec{2, 9 + float64(r.id)/2, 0}
 	}
 	ticks(g, hiccupBored+1)
 	if g.patient() == q {
-		t.Fatal("o soluço não cansou")
+		t.Fatal("the hiccups did not wear off")
 	}
 	g.Leave(g.patient().id)
 	ticks(g, hiccupFirst+1)
 	if r := g.patient(); r == nil || !r.connected {
-		t.Fatal("o soluço foi embora com quem saiu")
+		t.Fatal("the hiccups left with whoever went away")
 	}
 }
 
@@ -257,7 +257,7 @@ func mixGerms(t *testing.T, g *Game) {
 		}
 		was := b.At
 		if use(g, a.id, kindMicro); b.At == was && !g.done.done[puzzleBlend] {
-			t.Fatalf("o microscópio não quis %q, e pedia %d", a.ail.Kind, b.Want[was])
+			t.Fatalf("the microscope did not want %q, and asked for %d", a.ail.Kind, b.Want[was])
 		}
 	}
 }
@@ -270,29 +270,29 @@ func TestWrongBlendGoesToEverybody(t *testing.T) {
 	a, b := g.player(1), g.player(2)
 	use(g, 1, "dish-0")
 	if a.ail.Kind != illJelly {
-		t.Fatalf("o prato vermelho deu %q", a.ail.Kind)
+		t.Fatalf("the red dish gave %q", a.ail.Kind)
 	}
 	if use(g, 1, "dish-2"); a.ail.Kind != illJelly {
-		t.Fatal("o pratinho funcionou em quem já estava doente")
+		t.Fatal("the dish worked on somebody already ill")
 	}
 	use(g, 2, "dish-2")
 	bump(g, a, b, Vec{22, 12, -1})
 	if e := happened(g, "blend-wrong"); len(e) != 1 {
-		t.Fatalf("a mistura errada passou batida: %v", e)
+		t.Fatalf("the wrong mixture went unnoticed: %v", e)
 	}
 	for _, p := range g.players {
 		if germsOf(p.ail.Kind) != germRed|germBlue || !p.ail.Bad {
-			t.Fatalf("%d ficou com %+v", p.id, p.ail)
+			t.Fatalf("%d ended up with %+v", p.id, p.ail)
 		}
 	}
 	use(g, 1, kindMicro)
 	if g.toys.Blend.At != 0 {
-		t.Fatal("o exame aceitou a mistura errada")
+		t.Fatal("the test accepted the wrong mixture")
 	}
 	ticks(g, blendBurst+0.2)
 	for _, p := range g.players {
 		if p.ail.ill() {
-			t.Fatal("a mistura errada não passou")
+			t.Fatal("the wrong mixture did not wear off")
 		}
 	}
 	// After a few of these, only who makes it catches it.
@@ -301,17 +301,17 @@ func TestWrongBlendGoesToEverybody(t *testing.T) {
 	use(g, 1, "dish-0")
 	use(g, 2, "dish-2")
 	if bump(g, a, b, Vec{22, 12, -1}); !a.ail.Bad || !b.ail.Bad || g.player(3).ail.ill() {
-		t.Fatal("a mistura errada devia ter ficado só com os dois")
+		t.Fatal("the wrong mixture should have stayed with the two of them only")
 	}
 }
 
 func TestTheBlendHasBothSymptoms(t *testing.T) {
 	if diseaseOf(germRed|germYellow) != illJelly+blendJoin+illSneeze || germsOf(illDrowsy) != 0 || germsOf(diseaseOf(germAllThree)) != germAllThree {
-		t.Fatal("os nomes das misturas não batem com as cores")
+		t.Fatal("the names of the mixtures do not match the colours")
 	}
 	k := killer{ail: Illness{Kind: diseaseOf(germAllThree)}}
 	if k.speed() >= killerSpeed {
-		t.Fatal("a perna dele devia ficar mole também na mistura")
+		t.Fatal("his leg should go soft with the mixture too")
 	}
 }
 
@@ -324,7 +324,7 @@ func crossOver(t *testing.T, g *Game) {
 	g.killer.timer = max(g.killer.timer, 5)
 	use(g, 1, kindAirlock)
 	if !a.Run {
-		t.Fatal("a travessia não começou")
+		t.Fatal("the crossing did not start")
 	}
 	var pairs []int
 	people := 0
@@ -359,15 +359,15 @@ func crossOver(t *testing.T, g *Game) {
 		}
 		g.Handle(a.Crew[bits.TrailingZeros(uint(in))].Who, Action{Kind: "use", ID: kindAirlockLever})
 		if a.Busy == 0 {
-			t.Fatalf("a câmara não girou com %b", in)
+			t.Fatalf("the chamber did not turn with %b", in)
 		}
 		ticks(g, airlockTurn+0.1)
 	}
 	if !g.done.done[puzzleAirlock] {
-		t.Fatalf("ninguém terminou a travessia: %+v", a)
+		t.Fatalf("nobody finished the crossing: %+v", a)
 	}
 	if !g.done.open[airlockSouth] || !g.done.open[airlockWest] || !g.done.open[airlockEast] {
-		t.Fatal("alguma porta continuou fechada")
+		t.Fatal("some door stayed closed")
 	}
 }
 
@@ -382,18 +382,18 @@ func TestThereIsAlwaysAWayAcross(t *testing.T) {
 		for range 60 {
 			pairs, trips := bracelets(r, people, total, room)
 			if trips == 0 || len(crossing(people, pairs, room)) != trips {
-				t.Fatalf("%d pessoas ficaram sem saída, com %v", people, pairs)
+				t.Fatalf("%d people had no way out, with %v", people, pairs)
 			}
 			most = max(most, trips)
 			counts[trips]++
 			if !slices.Contains(pairs, 1) {
-				t.Fatal("ninguém tem pulseira")
+				t.Fatal("nobody has a wristband")
 			}
 		}
 		if most > airlockLong+2 {
-			t.Errorf("%d pessoas precisam de até %d travessias", people, most)
+			t.Errorf("%d people need up to %d crossings", people, most)
 		}
-		t.Logf("%d pessoas: %v", people, counts)
+		t.Logf("%d people: %v", people, counts)
 	}
 }
 
@@ -411,7 +411,7 @@ func startQuarantine(t *testing.T, people int, seed uint64) *Game {
 	}
 	use(g, 1, kindAirlock)
 	if !g.toys.Airlock.Run {
-		t.Fatal("a travessia não começou")
+		t.Fatal("the crossing did not start")
 	}
 	return g
 }
@@ -421,11 +421,11 @@ func TestLonelyPairSoundsTheAlarm(t *testing.T) {
 	a := &g.toys.Airlock
 	was := g.killer.timer
 	if g.done.open[airlockSouth] || !g.done.open[airlockWest] || g.done.open[airlockEast] {
-		t.Fatal("as portas não fecharam")
+		t.Fatal("the doors did not close")
 	}
 	ticks(g, 3)
 	if g.killer.timer != was {
-		t.Fatal("o assassino não respeitou a quarentena")
+		t.Fatal("the killer did not respect the quarantine")
 	}
 	first := slices.IndexFunc(a.Crew, func(c Passenger) bool { return c.Pair == 1 })
 	for i, c := range a.Crew {
@@ -436,32 +436,32 @@ func TestLonelyPairSoundsTheAlarm(t *testing.T) {
 	g.Drain()
 	g.Handle(a.Crew[first].Who, Action{Kind: "use", ID: kindAirlockLever})
 	if e := happened(g, "airlock-alarm"); len(e) != 1 || e[0].ID != "pair" || e[0].Turn != 1 {
-		t.Fatalf("o alarme não tocou: %v", e)
+		t.Fatalf("the alarm did not go off: %v", e)
 	}
 	for _, p := range g.players {
 		if chamber.holds(p.pos) || cleanRoom.holds(p.pos) || g.house.blocked(p.pos, bodyRadius) {
-			t.Fatalf("%d ficou em %v", p.id, p.pos)
+			t.Fatalf("%d ended up at %v", p.id, p.pos)
 		}
 	}
 	for _, id := range airlockDoors {
 		if !g.done.open[id] {
-			t.Fatalf("a porta %s ficou fechada", id)
+			t.Fatalf("door %s stayed closed", id)
 		}
 	}
 	// Too soon, and then it starts again.
 	if use(g, 1, kindAirlock); a.Run {
-		t.Fatal("recomeçou na hora")
+		t.Fatal("started again at once")
 	}
 	ticks(g, airlockRest+0.1)
 	for i, p := range g.players {
 		p.pos = Vec{16 + float64(i%3), 6.2 + 0.7*float64(i/3), 2}
 	}
 	if use(g, 1, kindAirlock); !a.Run {
-		t.Fatal("não deixou tentar de novo")
+		t.Fatal("did not allow another try")
 	}
 	ticks(g, a.Left+0.2)
 	if e := happened(g, "airlock-alarm"); a.Run || len(e) != 1 || e[0].ID != "time" {
-		t.Fatalf("o tempo não acabou: %v", e)
+		t.Fatalf("the time did not run out: %v", e)
 	}
 }
 
@@ -470,7 +470,7 @@ func TestQuarantineDoesNotStopForOne(t *testing.T) {
 	a := &g.toys.Airlock
 	g.Leave(5)
 	if e := happened(g, "airlock-alarm"); a.Run || len(e) != 1 || e[0].ID != "gone" {
-		t.Fatal("quem caiu deixou a travessia no ar")
+		t.Fatal("whoever dropped out left the crossing hanging")
 	}
 	// Whoever keeps setting it off gives the place to a skeleton.
 	a.Blame[2], a.Rest = airlockBanned, 0
@@ -488,14 +488,14 @@ func TestQuarantineDoesNotStopForOne(t *testing.T) {
 	}
 	a.Crew[0].Side = 0
 	if !g.landed() || !g.done.done[puzzleAirlock] {
-		t.Fatal("um só travou o grupo")
+		t.Fatal("a single one blocked the group")
 	}
 	// The bell takes everybody out of there.
 	g = startQuarantine(t, 4, 8)
 	g.player(1).pos = Vec{25, 3.5, 2}
 	g.stopCrossing()
 	if g.toys.Airlock.Run || chamber.holds(g.player(1).pos) {
-		t.Fatal("o sino deixou alguém na câmara")
+		t.Fatal("the bell left somebody in the chamber")
 	}
 }
 
@@ -503,7 +503,7 @@ func TestPairCrossesWithSkeletons(t *testing.T) {
 	for seed := range uint64(12) {
 		g := startQuarantine(t, 2, seed)
 		if a := g.toys.Airlock; len(a.Crew) != 4 || a.Crew[2].Chair != 0 || a.Crew[3].Chair != 1 {
-			t.Fatalf("faltaram esqueletos: %+v", a.Crew)
+			t.Fatalf("skeletons missing: %+v", a.Crew)
 		}
 		g.stopCrossing()
 		crossOver(t, g)
@@ -514,12 +514,12 @@ func TestPairCrossesWithSkeletons(t *testing.T) {
 	p.pos, p.yaw = Vec{18, 5.6, 2}, 0
 	ticks(g, 0.1)
 	if o := g.objects["chair-0"]; o.X != 18 || o.Z > 5 {
-		t.Fatalf("a cadeira não acompanhou: %+v", o)
+		t.Fatalf("the chair did not come along: %+v", o)
 	}
 	g.Handle(1, Action{Kind: "use", ID: "chair-0"})
 	p.pos = Vec{16, 6, 2}
 	if ticks(g, 0.1); g.objects["chair-0"].X != 18 {
-		t.Fatal("a cadeira foi atrás de quem largou")
+		t.Fatal("the chair went after whoever let go of it")
 	}
 }
 
@@ -537,7 +537,7 @@ func TestKillerFitsInTheAirlock(t *testing.T) {
 				d := flat(pos, goal)
 				pos = h.settle(Vec{pos.X + (goal.X-pos.X)/d*0.05, pos.Z + (goal.Z-pos.Z)/d*0.05, pos.F})
 				if h.blocked(pos, 0.25) {
-					t.Fatalf("rota %s raspa em %.2f, %.2f, andar %d", r.ID, pos.X, pos.Z, pos.F)
+					t.Fatalf("route %s scrapes at %.2f, %.2f, level %d", r.ID, pos.X, pos.Z, pos.F)
 				}
 			}
 			pos = goal
@@ -545,12 +545,12 @@ func TestKillerFitsInTheAirlock(t *testing.T) {
 	}
 	for _, at := range outSpots {
 		if h.blocked(at, bodyWidth) || chamber.holds(at) {
-			t.Errorf("o alarme joga alguém em %v", at)
+			t.Errorf("the alarm throws somebody to %v", at)
 		}
 	}
 	for _, at := range chairSpots {
 		if h.blocked(at, 0.3) {
-			t.Errorf("a cadeira de rodas começa dentro de algo, em %v", at)
+			t.Errorf("the wheelchair starts inside something, at %v", at)
 		}
 	}
 }
@@ -566,7 +566,7 @@ func TestZeroKeepsItsSecrets(t *testing.T) {
 		public, _ := json.Marshal([]any{g.State(), g.progress(), g.plot, g.finds})
 		for _, o := range g.Drain() {
 			if s, ok := o.Msg.(Show); ok && o.To == 0 {
-				t.Fatalf("%s foi para a casa toda", s.Kind)
+				t.Fatalf("%s went to the whole house", s.Kind)
 			} else if !ok {
 				b, _ := json.Marshal(o.Msg)
 				public = append(public, b...)
@@ -574,7 +574,7 @@ func TestZeroKeepsItsSecrets(t *testing.T) {
 		}
 		for _, field := range []string{"Vials", "Want", "Flops", "Blame"} {
 			if strings.Contains(string(public), `"`+field+`"`) {
-				t.Fatalf("vazou o campo %s", field)
+				t.Fatalf("field %s leaked", field)
 			}
 		}
 	}

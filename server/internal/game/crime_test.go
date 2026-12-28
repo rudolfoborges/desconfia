@@ -7,7 +7,7 @@ import (
 	"testing"
 )
 
-// openCase resolve todos os enigmas de uma vez, para testar só o crime.
+// openCase solves every puzzle at once, to test only the crime.
 func openCase(t *testing.T, players int) *Game {
 	t.Helper()
 	g := newTestGame(t, players)
@@ -29,7 +29,7 @@ func (n Notebook) clue(id string) ClueState {
 	return n.Clues[slices.IndexFunc(n.Clues, func(c ClueState) bool { return c.ID == id })]
 }
 
-// Lendo só o texto das pistas, sobra uma resposta para cada pergunta, e ela é a certa.
+// From the text of the clues alone, one answer is left for each question, and it is the right one.
 func TestCluesLeaveOneAnswer(t *testing.T) {
 	eachPlot(t, func(t *testing.T, _ Scenario, s Plot) {
 		seen := map[string]bool{}
@@ -55,7 +55,7 @@ func TestCluesLeaveOneAnswer(t *testing.T) {
 						alive[o] = alive[o] && named != clue.clears
 					}
 					if cited != 3 {
-						t.Fatalf("%s cita %d opções: %s", clue.ID, cited, c.pages[clue.ID].Text)
+						t.Fatalf("%s names %d options: %s", clue.ID, cited, c.pages[clue.ID].Text)
 					}
 				}
 				left := 0
@@ -65,7 +65,7 @@ func TestCluesLeaveOneAnswer(t *testing.T) {
 					}
 				}
 				if count != 2 || left != 1 || !alive[c.truth[i]] {
-					t.Fatalf("semente %d, %s: %d pistas deixam %v, e a certa é %d", seed, q.ID, count, alive, c.truth[i])
+					t.Fatalf("seed %d, %s: %d clues leave %v, and the right one is %d", seed, q.ID, count, alive, c.truth[i])
 				}
 				seen[q.Options[c.truth[i]]] = true
 			}
@@ -73,26 +73,26 @@ func TestCluesLeaveOneAnswer(t *testing.T) {
 		for _, q := range s.Questions {
 			for _, o := range q.Options {
 				if !seen[o] {
-					t.Errorf("%q nunca é a resposta", o)
+					t.Errorf("%q is never the answer", o)
 				}
 			}
 		}
 	})
 }
 
-// Cada enigma, menos o último, solta duas pistas de perguntas diferentes, e cada uma tem o seu objeto.
+// Each puzzle, except the last, releases two clues to different questions, and each one has its object.
 func TestCluesFollowPuzzles(t *testing.T) {
 	eachPlot(t, func(t *testing.T, _ Scenario, s Plot) {
 		asks := map[string][]string{}
 		for _, c := range s.Clues {
 			asks[c.Puzzle] = append(asks[c.Puzzle], c.Question)
 			if !slices.ContainsFunc(s.Objects, func(o Object) bool { return o.ID == c.ID && o.Kind == kindClue }) {
-				t.Errorf("a pista %q não tem objeto no enredo", c.ID)
+				t.Errorf("clue %q has no object in the plot", c.ID)
 			}
 		}
 		for _, z := range s.Puzzles[:len(s.Puzzles)-1] {
 			if q := asks[z.ID]; len(q) != 2 || q[0] == q[1] {
-				t.Errorf("%s solta %v", z.ID, q)
+				t.Errorf("%s releases %v", z.ID, q)
 			}
 		}
 	})
@@ -100,91 +100,91 @@ func TestCluesFollowPuzzles(t *testing.T) {
 
 func TestOnlyTheOwnerReadsAClue(t *testing.T) {
 	g := newTestGame(t, 3)
-	take(g, 1, "retrato")
-	if g.file.owner["retrato"] != 0 {
-		t.Fatal("a pista apareceu antes do enigma")
+	take(g, 1, "portrait")
+	if g.file.owner["portrait"] != 0 {
+		t.Fatal("the clue showed up before the puzzle")
 	}
 	g.solve(puzzleClock, g.players[0])
 	g.Drain()
-	take(g, 1, "retrato")
-	text := g.file.pages["retrato"].Text
+	take(g, 1, "portrait")
+	text := g.file.pages["portrait"].Text
 	read := 0
 	for _, o := range g.Drain() {
 		switch m := o.Msg.(type) {
 		case Read:
 			read++
 			if o.To != 1 || m.Text != text {
-				t.Errorf("a pessoa %d leu %q", o.To, m.Text)
+				t.Errorf("person %d read %q", o.To, m.Text)
 			}
 		case Notebook:
-			c := m.clue("retrato")
+			c := m.clue("portrait")
 			if c.Owner != 1 || c.Open || (c.Text != "") != (o.To == 1) {
-				t.Errorf("caderno da pessoa %d: %+v", o.To, c)
+				t.Errorf("notebook of person %d: %+v", o.To, c)
 			}
 		}
 	}
 	if read != 1 {
-		t.Fatalf("a pista foi lida %d vezes", read)
+		t.Fatalf("the clue was read %d times", read)
 	}
 
-	// Uma por pessoa em cada enigma, e ninguém toma a do outro.
-	take(g, 1, "bilhete")
-	if g.file.owner["bilhete"] != 0 || !has(g, func(to int, n Note) bool { return to == 1 && n.ID == "uma-pista-so" }) {
-		t.Fatal("a mesma pessoa levou as duas pistas")
+	// One per person in each puzzle, and nobody takes somebody else's.
+	take(g, 1, "note")
+	if g.file.owner["note"] != 0 || !has(g, func(to int, n Note) bool { return to == 1 && n.ID == "one-clue-only" }) {
+		t.Fatal("the same person took both clues")
 	}
-	take(g, 2, "retrato")
-	take(g, 2, "bilhete")
-	if g.file.owner["retrato"] != 1 || g.file.owner["bilhete"] != 2 {
-		t.Fatalf("donos errados: %v", g.file.owner)
+	take(g, 2, "portrait")
+	take(g, 2, "note")
+	if g.file.owner["portrait"] != 1 || g.file.owner["note"] != 2 {
+		t.Fatalf("wrong owners: %v", g.file.owner)
 	}
 
-	// Quem volta pelo mesmo link reencontra o que já leu, e só isso.
+	// Whoever comes back through the same link finds what they had read, and only that.
 	g.Leave(1)
 	g.Drain()
 	g.Join("Ana", strings.Repeat("a", 16))
 	if !has(g, func(to int, n Notebook) bool {
-		return to == 1 && n.clue("retrato").Text == text && n.clue("bilhete").Text == ""
+		return to == 1 && n.clue("portrait").Text == text && n.clue("note").Text == ""
 	}) {
-		t.Fatal("o caderno não voltou com a pessoa")
+		t.Fatal("the notebook did not come back with the person")
 	}
 }
 
 func TestAbandonedCluesOpenToAll(t *testing.T) {
 	g := openCase(t, 3)
-	take(g, 3, "planta")
+	take(g, 3, "plant")
 	g.Leave(3)
 	g.Tick(seatTimeout - 1)
-	if book(g, 1).clue("planta").Text != "" {
-		t.Fatal("a pista abriu cedo demais")
+	if book(g, 1).clue("plant").Text != "" {
+		t.Fatal("the clue opened too early")
 	}
 	g.Tick(2)
-	if book(g, 1).clue("planta").Text == "" || book(g, 2).clue("planta").Text == "" {
-		t.Fatal("a pista de quem sumiu deveria abrir para todos")
+	if book(g, 1).clue("plant").Text == "" || book(g, 2).clue("plant").Text == "" {
+		t.Fatal("the clue of whoever vanished should open for everybody")
 	}
 }
 
 func TestLetterShowsOneClue(t *testing.T) {
 	g := openCase(t, 3)
-	take(g, 1, "diario")
-	take(g, 2, "arvore")
+	take(g, 1, "diary")
+	take(g, 2, "tree")
 	letter := func(id int, clue string) { g.Handle(id, Action{Kind: "letter", ID: clue}) }
-	letter(3, "diario")
+	letter(3, "diary")
 	if g.file.letter {
-		t.Fatal("leu a carta de longe")
+		t.Fatal("read the letter from far away")
 	}
-	put(g, 3, "arca")
-	letter(3, "planta")
-	letter(3, "nada")
+	put(g, 3, "chest")
+	letter(3, "plant")
+	letter(3, "nothing")
 	if g.file.letter {
-		t.Fatal("a carta mostrou uma pista que ninguém pegou")
+		t.Fatal("the letter showed a clue that nobody took")
 	}
-	letter(3, "diario")
-	if book(g, 2).clue("diario").Text == "" || book(g, 3).clue("diario").Text == "" {
-		t.Fatal("a carta deveria mostrar a pista a todos")
+	letter(3, "diary")
+	if book(g, 2).clue("diary").Text == "" || book(g, 3).clue("diary").Text == "" {
+		t.Fatal("the letter should show the clue to everybody")
 	}
-	letter(3, "arvore")
-	if book(g, 3).clue("arvore").Text != "" {
-		t.Fatal("a carta valeu duas vezes")
+	letter(3, "tree")
+	if book(g, 3).clue("tree").Text != "" {
+		t.Fatal("the letter counted twice")
 	}
 }
 
@@ -194,12 +194,12 @@ func TestVoteNeedsTheChest(t *testing.T) {
 	g.Handle(2, Action{Kind: "vote", Code: truth(g)})
 	g.Tick(dt)
 	if g.Phase() != Playing || len(g.file.marks) != 0 {
-		t.Fatal("deu para responder antes de abrir a arca")
+		t.Fatal("the answer could be given before opening the chest")
 	}
 }
 
 func TestMajorityDecides(t *testing.T) {
-	// wrong troca a resposta de uma pergunta.
+	// wrong changes the answer to one question.
 	wrong := func(g *Game, question int) string {
 		code := []byte(truth(g))
 		code[question] = '0' + (code[question]-'0'+1)%6
@@ -217,39 +217,39 @@ func TestMajorityDecides(t *testing.T) {
 		cast(g, bad)
 	}
 	if len(g.file.marks) != 0 {
-		t.Fatalf("aceitou voto torto: %v", g.file.marks)
+		t.Fatalf("accepted a bad vote: %v", g.file.marks)
 	}
 	cast(g, truth(g), truth(g))
 	if g.Phase() != Playing {
-		t.Fatal("contou sem o voto de todos")
+		t.Fatal("counted without everybody's vote")
 	}
 	if n := book(g, 3); len(n.Voted) != 2 || n.Mine != nil {
-		t.Fatalf("caderno durante a votação: %+v", n)
+		t.Fatalf("notebook during the vote: %+v", n)
 	}
 	g.Handle(3, Action{Kind: "vote", Code: wrong(g, 0)})
 	g.Tick(dt)
 	if g.Phase() != Over || !g.result.Won || !g.player(1).right || g.player(3).right {
-		t.Fatalf("a maioria acertou e o grupo perdeu: %+v", g.result)
+		t.Fatalf("the majority was right and the group lost: %+v", g.result)
 	}
 
 	g = openCase(t, 3)
 	cast(g, truth(g), wrong(g, 2), wrong(g, 2))
 	if v := g.result.Crime; g.Phase() != Over || g.result.Won || v[0].Said != v[0].Truth || v[2].Said == v[2].Truth || v[2].Said == "" {
-		t.Fatalf("a maioria errou: %+v", g.result)
+		t.Fatalf("the majority was wrong: %+v", g.result)
 	}
 
-	// Empate zera os votos e diz só em que pergunta.
+	// A tie clears the votes and only says which question tied.
 	g = openCase(t, 2)
 	cast(g, truth(g), wrong(g, 1))
-	if n := book(g, 1); g.Phase() != Playing || !slices.Equal(n.Tied, []string{"onde"}) || len(n.Voted) != 0 || n.Mine != nil {
-		t.Fatalf("empate: %+v", n)
+	if n := book(g, 1); g.Phase() != Playing || !slices.Equal(n.Tied, []string{"where"}) || len(n.Voted) != 0 || n.Mine != nil {
+		t.Fatalf("tie: %+v", n)
 	}
 	if !has(g, func(_ int, e Event) bool { return e.Kind == "tie" }) {
-		t.Fatal("ninguém soube do empate")
+		t.Fatal("nobody was told about the tie")
 	}
 	cast(g, truth(g), truth(g))
 	if !g.result.Won {
-		t.Fatal("deveria dar para votar de novo depois do empate")
+		t.Fatal("it should be possible to vote again after the tie")
 	}
 }
 
@@ -261,10 +261,10 @@ func TestVoteWaitsForWhoJustFell(t *testing.T) {
 	}
 	g.Tick(idleTimeout - 1)
 	if g.Phase() != Playing {
-		t.Fatal("não esperou quem caiu")
+		t.Fatal("did not wait for whoever dropped out")
 	}
 	g.Tick(2)
 	if g.Phase() != Over || !g.result.Won {
-		t.Fatal("quem sumiu travou a votação")
+		t.Fatal("whoever vanished blocked the vote")
 	}
 }

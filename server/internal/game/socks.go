@@ -2,22 +2,22 @@ package game
 
 import "fmt"
 
-// As meias: cada máquina esconde uma, e só quem abre a porta vê qual. Um par precisa de duas pessoas com máquinas
-// abertas ao mesmo tempo, e de alguém dizer que é par. Errou, a máquina cospe água e as que sobraram trocam de lugar.
+// The socks: each machine hides one, and only whoever opens its door sees which. A pair takes two people with machines
+// open at the same time, and somebody to say that it is a pair. If wrong, the machine spits water and the ones left swap places.
 
 const (
-	puzzleSocks = "meias"
+	puzzleSocks = "socks"
 	sockKinds   = 6
 )
 
 type Socks struct {
-	In     map[string]int // a meia de cada máquina
+	In     map[string]int // the sock of each machine
 	Paired map[string]bool
 }
 
-func washerID(n int) string { return fmt.Sprintf("lavadora-%d", n) }
+func washerID(n int) string { return fmt.Sprintf("washer-%d", n) }
 
-// socks distribui os pares por todas as máquinas do enredo.
+// socks spreads the pairs over all the machines of the plot.
 func (d *draw) socks(machines int) {
 	kinds, order := d.r.Perm(sockKinds), d.r.Perm(machines)
 	for i, m := range order {
@@ -31,11 +31,11 @@ func (g *Game) useWasher(p *player, id string) {
 		return
 	}
 	if _, works := t.In[id]; !works {
-		g.note(p, "lavadora-quebrada", "")
+		g.note(p, "washer-broken", "")
 		return
 	}
 	if t.Paired[id] {
-		g.note(p, "lavadora-vazia", "")
+		g.note(p, "washer-empty", "")
 		return
 	}
 	g.open(p, id, Open{})
@@ -59,7 +59,7 @@ func (g *Game) pair(p *player) {
 		}
 	}
 	if len(others) == 0 {
-		g.note(p, "meia-sozinha", "")
+		g.note(p, "sock-alone", "")
 		return
 	}
 	if match == nil {

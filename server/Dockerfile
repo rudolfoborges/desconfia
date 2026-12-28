@@ -1,4 +1,4 @@
-# O servidor e as migrations na mesma imagem: o Railway roda "flyway migrate" antes de pôr cada versão no ar.
+# The server and the migrations in the same image: Railway runs "flyway migrate" before each version goes live.
 FROM golang:1.26-alpine AS build
 WORKDIR /src
 COPY go.mod go.sum ./

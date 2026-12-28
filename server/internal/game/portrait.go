@@ -2,17 +2,17 @@ package game
 
 import "fmt"
 
-// O retrato falado: só quem segura o medalhão vê o rosto, e outra pessoa monta igual no cavalete, em outro cômodo.
-// Quem larga o medalhão troca o rosto, então ninguém faz os dois papéis.
+// The police sketch: only whoever holds the locket sees the face, and somebody else builds the same one on the easel, in another
+// room. Letting go of the locket changes the face, so nobody can do both.
 
 const (
-	puzzleFace  = "retrato"
-	faceOptions = 5 // variações de cada parte; o desenho delas fica no navegador
+	puzzleFace  = "portrait"
+	faceOptions = 5 // versions of each part; their drawings are in the browser
 )
 
 type Portrait struct {
-	Size int   // quantas partes mudam; cresce com o grupo
-	Face []int // o rosto da vez, uma variação por parte
+	Size int   // how many parts change; it grows with the group
+	Face []int // the current face, one version per part
 }
 
 func (d *draw) portrait() { d.toys.Portrait.Size = chestSize(d.people) }
@@ -36,7 +36,7 @@ func (g *Game) useEasel(p *player) {
 	g.open(p, kindEasel, Open{Size: g.toys.Portrait.Size})
 }
 
-// tryFace recebe um algarismo por parte, na ordem do navegador.
+// tryFace gets one digit per part, in the browser's order.
 func (g *Game) tryFace(p *player, code string) {
 	face := g.toys.Portrait.Face
 	if g.done.done[puzzleFace] || !g.handling(p, kindEasel) || len(code) != g.toys.Portrait.Size {
@@ -44,7 +44,7 @@ func (g *Game) tryFace(p *player, code string) {
 	}
 	viewer := g.at(kindLocket)
 	if viewer == nil || viewer == p {
-		g.note(p, "medalhao-fechado", "")
+		g.note(p, "locket-closed", "")
 		return
 	}
 	if g.spoiled(p, kindLocket) {

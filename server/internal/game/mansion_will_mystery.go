@@ -2,7 +2,7 @@ package game
 
 import "slices"
 
-// O que muda a cada partida no Testamento da condessa: o rosto, o caminho do poodle, os carimbos e onde os avisos aparecem.
+// What changes in each match of O testamento da condessa: the face, the poodle's path, the stamps and where the notices show up.
 
 var petStops = spots(0, 9.4, 5.4, 1.6, 11.4, 9.4, 16.2, 18.4, 17.6, 19.4, 8.6, 22.6, 11.2, 2, 14.4, 13.6, 5)
 var stampNoticeSlots = []Object{
@@ -13,8 +13,8 @@ var stampNoticeSlots = []Object{
 func willSlots() []Object { return slices.Concat(petStops, stampNoticeSlots) }
 
 var willStations = []station{
-	{"carimbo-general", "o general", false}, {"carimbo-condessa", "a condessa", false}, {"carimbo-encanador", "o encanador", false},
-	{"carimbo-cozinheira", "a cozinheira", false}, {"carimbo-morcego", "o morcego", true}, {"carimbo-rato", "o rato", true},
+	{"stamp-general", "o general", false}, {"stamp-countess", "a condessa", false}, {"stamp-plumber", "o encanador", false},
+	{"stamp-cook", "a cozinheira", false}, {"stamp-bat", "o morcego", true}, {"stamp-rat", "o rato", true},
 }
 
 var stampTitles = []string{"Aviso do cartório", "Regra número sete", "Norma interna", "Ata da última briga", "Comunicado colado com chiclete", "Artigo 12, parágrafo torto"}

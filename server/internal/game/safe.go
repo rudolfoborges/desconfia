@@ -1,8 +1,8 @@
 package game
 
-// O cofre da biblioteca: abre com o código espalhado pelos livros.
+// The safe in the library: it opens with the code spread among the books.
 
-const puzzleSafe = "cofre"
+const puzzleSafe = "safe"
 
 func (g *Game) useSafe(p *player) {
 	if g.done.done[puzzleSafe] {

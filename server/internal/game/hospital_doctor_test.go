@@ -43,12 +43,12 @@ func actItOut(t *testing.T, g *Game) {
 			seen = append(seen, e.Turn)
 		}
 		if len(seen) != 2 {
-			t.Fatalf("os gestos não chegaram: %v", seen)
+			t.Fatalf("the gestures did not arrive: %v", seen)
 		}
 		was := c.Got
 		g.Handle(1, Action{Kind: "diagnose", Turn: guess(cards, seen)})
 		if c.Got != was+1 {
-			t.Fatalf("o doutor não entendeu %v em %v", seen, cards)
+			t.Fatalf("the doctor did not understand %v in %v", seen, cards)
 		}
 		use(g, 2, kindFile)
 		ticks(g, consultRest+0.1)
@@ -59,13 +59,13 @@ func actItOut(t *testing.T, g *Game) {
 func TestComplaintsLookAlike(t *testing.T) {
 	r := rand.New(rand.NewPCG(1, 1))
 	if len(complaints) != 15 {
-		t.Fatalf("são %d queixas", len(complaints))
+		t.Fatalf("there are %d complaints", len(complaints))
 	}
 	for range 300 {
 		cards := dealCase(r.Perm, 3)
 		slices.Sort(cards)
 		if len(slices.Compact(slices.Clone(cards))) != deskCards || slices.Contains(cards, 3) {
-			t.Fatalf("mesa ruim: %v", cards)
+			t.Fatalf("bad table: %v", cards)
 		}
 	}
 	alone := 0
@@ -84,7 +84,7 @@ func TestComplaintsLookAlike(t *testing.T) {
 		}
 	}
 	if alone > 40 { // of 400
-		t.Errorf("em %d casos, um gesto só já bastava", alone)
+		t.Errorf("in %d cases, a single gesture was enough", alone)
 	}
 }
 
@@ -97,40 +97,40 @@ func TestWrongDiagnosisIsADiet(t *testing.T) {
 	// Whoever read the file does not get to be the patient of that case.
 	use(g, 2, kindConsult)
 	if c.complaint() == was || !has(g, func(to int, n Note) bool { return to == 2 && n.ID == "consult-swap" }) {
-		t.Fatal("quem leu a ficha continuou com o mesmo caso")
+		t.Fatal("whoever read the file kept the same case")
 	}
 	if g.player(2).pos != patientSeat {
-		t.Fatal("o paciente não sentou")
+		t.Fatal("the patient did not sit down")
 	}
 	if use(g, 1, kindConsult); g.player(1).panel != "" || g.player(1).watch != "" {
-		t.Fatal("duas pessoas na mesma cadeira")
+		t.Fatal("two people on the same chair")
 	}
 	was = c.complaint()
 	g.Drain()
 	g.Handle(2, Action{Kind: "diagnose", Turn: (c.Right + 1) % deskCards})
 	p := g.player(2)
 	if p.taste != soupThin || c.Got != 0 || p.panel != "" || c.complaint() == was || len(happened(g, "consult-wrong")) != 1 {
-		t.Fatalf("a dieta não veio: %+v", c)
+		t.Fatalf("the diet did not come: %+v", c)
 	}
 	if use(g, 2, kindConsult); p.panel != "" {
-		t.Fatal("sentou de novo logo depois de errar")
+		t.Fatal("sat down again right after a mistake")
 	}
 	use(g, 1, kindConsult)
 	g.Handle(1, Action{Kind: "diagnose", Turn: c.Right})
 	if c.Got != 0 {
-		t.Fatal("o doutor respondeu antes de acabar de escrever")
+		t.Fatal("the doctor answered before he finished writing")
 	}
 	ticks(g, consultRest+0.1)
 	g.Handle(1, Action{Kind: "diagnose", Turn: c.Right})
 	if c.Got != 1 || g.player(1).panel != kindConsult {
-		t.Fatal("o acerto não valeu, ou tirou o paciente da cadeira")
+		t.Fatal("the right answer did not count, or took the patient off the chair")
 	}
 	// With two people, the same one may try again: there is nobody else to act.
 	g.Leave(3)
 	ticks(g, consultRest+0.1)
 	g.Handle(1, Action{Kind: "diagnose", Turn: (c.Right + 1) % deskCards})
 	if use(g, 1, kindConsult); g.player(1).panel != kindConsult {
-		t.Fatal("a dupla ficou sem paciente")
+		t.Fatal("the pair ran out of patients")
 	}
 }
 
@@ -147,7 +147,7 @@ func TestGesturesNeedAnAudience(t *testing.T) {
 		return len(happened(g, "mime"))
 	}
 	if mimes(Vec{13, 4, 0}, 1) != 0 {
-		t.Fatal("gesto para a cadeira vazia")
+		t.Fatal("gesture for the empty chair")
 	}
 	use(g, 1, kindConsult)
 	for _, c := range []struct {
@@ -156,7 +156,7 @@ func TestGesturesNeedAnAudience(t *testing.T) {
 		want int
 	}{{Vec{13, 4, 0}, 1, 1}, {Vec{13, 6.5, 0}, 5, 1}, {Vec{3, 5, 0}, 1, 0}, {Vec{13, 4, 1}, 1, 0}, {Vec{13, 4, 0}, 6, 0}, {Vec{13, 4, 0}, -1, 0}} {
 		if n := mimes(c.at, c.n); n != c.want {
-			t.Errorf("%d gestos em %v, e não %d", n, c.at, c.want)
+			t.Errorf("%d gestures in %v, and not %d", n, c.at, c.want)
 		}
 	}
 }
@@ -166,7 +166,7 @@ func sortTheMail(t *testing.T, g *Game) {
 	m := &g.toys.Tube
 	for sent := 0; !g.done.done[puzzleTube]; {
 		if sent++; sent > 400*15 {
-			t.Fatalf("o correio não chegou: %+v", m)
+			t.Fatalf("the mail did not arrive: %+v", m)
 		}
 		if len(m.Out) == 0 && m.Wait == 0 && g.killer.state == resting {
 			use(g, 1, kindTubeStation)
@@ -181,7 +181,7 @@ func sortTheMail(t *testing.T, g *Game) {
 		g.Tick(dt)
 	}
 	if len(happened(g, "tube-pop")) > 0 {
-		t.Fatal("uma cápsula caiu no caminho")
+		t.Fatal("a capsule fell on the way")
 	}
 }
 
@@ -196,7 +196,7 @@ func TestEveryColorTurnsTwice(t *testing.T) {
 				}
 			}
 			if n != 2 {
-				t.Fatalf("a cor %d vira em %d desvios", c, n)
+				t.Fatalf("colour %d turns at %d junctions", c, n)
 			}
 		}
 	}
@@ -206,13 +206,13 @@ func TestEveryColorTurnsTwice(t *testing.T) {
 		time := (junctionAt(b) - junctionAt(a)) / tubeSpeed
 		g := newPlay(t, hospital, "doctor", 2, 1)
 		walk := to(g.walks.from(g.objects[switchID(a)].pos()), g.objects[switchID(b)].pos())
-		t.Logf("do desvio %d ao %d: %.1f s de cano e %.1f m a pé", a, b, time, walk)
+		t.Logf("from junction %d to %d: %.1f s of tube and %.1f m on foot", a, b, time, walk)
 		if walk/2.5 > time-1 {
-			t.Errorf("não dá tempo de andar do desvio %d ao %d", a, b)
+			t.Errorf("there is no time to walk from junction %d to %d", a, b)
 		}
 	}
 	if walk := to(newPlay(t, hospital, "doctor", 2, 1).walks.from(Vec{7.3, 1, 0}), Vec{14.6, 6, 0}); walk/2.5 > junctionAt(0)/tubeSpeed+tubeDelay-1 {
-		t.Errorf("quem manda a cápsula não chega ao primeiro desvio: %.1f m", walk)
+		t.Errorf("whoever sends the capsule does not reach the first junction: %.1f m", walk)
 	}
 }
 
@@ -237,7 +237,7 @@ func TestCapsulesFallAtTheWrongJunction(t *testing.T) {
 	until(0)
 	ticks(g, 1)
 	if e := happened(g, "tube-pop"); len(e) != 1 || e[0].ID != switchID(0) || e[0].Who != 3 || len(m.Out) != 0 {
-		t.Fatalf("a cápsula não caiu no desvio: %v", e)
+		t.Fatalf("the capsule did not fall at the junction: %v", e)
 	}
 	// Turned for a colour that goes straight on, and that is somebody's fault.
 	for n := range tubeJammed {
@@ -246,24 +246,24 @@ func TestCapsulesFallAtTheWrongJunction(t *testing.T) {
 		use(g, 2, switchID(0))
 		ticks(g, 1)
 		if len(m.Out) != 0 || m.Blame[2] != n+1 {
-			t.Fatalf("a chave virada na hora errada não derrubou: %+v", m)
+			t.Fatalf("the switch turned at the wrong time did not drop it: %+v", m)
 		}
 	}
 	send(0)
 	until(0)
 	if use(g, 2, switchID(0)); m.Flip[0] > 0 || !has(g, func(to int, n Note) bool { return to == 2 && n.ID == "tube-jammed" }) {
-		t.Fatal("quem errou de propósito ainda mexe no desvio")
+		t.Fatal("whoever failed on purpose still works the junction")
 	}
 	use(g, 3, switchID(0))
 	if ticks(g, 1); len(m.Out) != 1 {
-		t.Fatal("a chave certa não segurou a cápsula")
+		t.Fatal("the right switch did not hold the capsule")
 	}
 	// It stops while he is around.
 	g.killer.timer = 0
 	ticks(g, 0.3)
 	at := m.Out[0].At
 	if ticks(g, 2); m.Out[0].At != at {
-		t.Fatal("a cápsula andou com o assassino na casa")
+		t.Fatal("the capsule moved with the killer in the house")
 	}
 }
 
@@ -321,7 +321,7 @@ func putToBed(t *testing.T, g *Game) {
 		g.player(1).pos = away
 		g.Tick(dt)
 	}
-	t.Fatalf("o sonâmbulo não chegou à cama: %+v", s)
+	t.Fatalf("the sleepwalker did not reach the bed: %+v", s)
 }
 
 func asleep(t *testing.T, people int, seed uint64) (*Game, *Sleeper) {
@@ -337,19 +337,19 @@ func TestSleepwalkerTurnsRight(t *testing.T) {
 	g, s := asleep(t, 3, 5)
 	ticks(g, 3)
 	if s.At != sleeperStart {
-		t.Fatal("levantou sem plateia")
+		t.Fatal("got up without an audience")
 	}
 	g.player(1).pos = Vec{12, 13, -1}
 	ticks(g, 3)
 	if s.Way != 2 || s.At.X < 8 {
-		t.Fatalf("devia ter batido na parede e virado: %+v", s)
+		t.Fatalf("should have hit the wall and turned: %+v", s)
 	}
 	// Somebody standing still is a wall.
 	at := Vec{s.At.X, s.At.Z + 1.5, -1}
 	standStill(g, 2, at)
 	ticks(g, 2.4)
 	if s.Way != 3 || s.Awake > 0 || !s.Crew[2] {
-		t.Fatalf("a pessoa parada não virou parede: %+v", s)
+		t.Fatalf("the person standing there did not become a wall: %+v", s)
 	}
 	// And somebody moving wakes him up.
 	p := g.player(2)
@@ -358,20 +358,20 @@ func TestSleepwalkerTurnsRight(t *testing.T) {
 		g.Tick(dt)
 	}
 	if s.Awake == 0 || s.Wakes != 1 || p.mess != 1 || len(happened(g, "sleeper-awake")) != 1 {
-		t.Fatalf("não acordou com o esbarrão: %+v", s)
+		t.Fatalf("did not wake up when bumped: %+v", s)
 	}
 	p.pos = Vec{12, 13, -1}
 	for s.Awake > 0 {
 		g.Tick(dt)
 	}
 	if s.Bump > 0 || dist(s.At, sleeperStart) > 0.2 {
-		t.Fatalf("depois do café, não voltou para a cadeira: %+v", s)
+		t.Fatalf("after the coffee, did not go back to the chair: %+v", s)
 	}
 	// Up the stairs, he leaves the building.
 	s.At, s.Way = Vec{8.95, 11, -1}, 1
 	ticks(g, 2)
 	if s.Awake == 0 || len(happened(g, "sleeper-out")) != 1 {
-		t.Fatalf("não saiu do prédio: %+v", s)
+		t.Fatalf("did not leave the building: %+v", s)
 	}
 	// After waking up a few times, only somebody running wakes him.
 	s.Awake, s.Wakes, s.At, s.Way, s.Bump = 0, sleeperLight, Vec{12, 13, -1}, 1, 0
@@ -381,7 +381,7 @@ func TestSleepwalkerTurnsRight(t *testing.T) {
 		g.Tick(dt)
 	}
 	if s.Awake > 0 {
-		t.Fatal("quem acorda de propósito continua atrapalhando")
+		t.Fatal("whoever wakes him on purpose keeps getting in the way")
 	}
 }
 
@@ -390,22 +390,22 @@ func TestSpringDoors(t *testing.T) {
 	id := nightDoorID(5)
 	inside, outside := Vec{8, 12.95, -1}, Vec{9, 12.95, -1}
 	if !g.house.crosses(inside, outside, Box.wall) {
-		t.Fatal("a porta não fecha a passagem")
+		t.Fatal("the door does not close the way")
 	}
 	for _, at := range []Vec{inside, outside} {
 		p := g.player(1)
 		p.pos = at
 		if g.Handle(1, Action{Kind: "use", ID: id}); s.Doors[5] == 0 || g.house.crosses(inside, outside, Box.wall) {
-			t.Fatalf("não abriu de %v", at)
+			t.Fatalf("did not open from %v", at)
 		}
 		// It waits for whoever is in the way.
 		p.pos = Vec{8.5, 12.95, -1}
 		if ticks(g, doorHeld+2); g.house.blocked(p.pos, bodyRadius) {
-			t.Fatal("a porta fechou em cima de alguém")
+			t.Fatal("the door closed on somebody")
 		}
 		p.pos = Vec{12, 13, -1}
 		if ticks(g, 1); !g.house.crosses(inside, outside, Box.wall) {
-			t.Fatal("a porta não fechou sozinha")
+			t.Fatal("the door did not close by itself")
 		}
 	}
 	// With the killer around, all of them are open, and he does not move.
@@ -413,12 +413,12 @@ func TestSpringDoors(t *testing.T) {
 	ticks(g, 0.3)
 	at := s.At
 	if ticks(g, 1); slices.ContainsFunc(g.house.Boxes, func(b Box) bool { return b.Kind == kindNightDoor }) || s.At != at {
-		t.Fatal("as portas ficaram fechadas no apagão")
+		t.Fatal("the doors stayed closed in the blackout")
 	}
 	// The other plots do not have them.
 	for _, plot := range []string{"discharge", "patient-zero"} {
 		if g := newPlay(t, hospital, plot, 2, 1); slices.ContainsFunc(g.house.Boxes, func(b Box) bool { return b.Kind == kindNightDoor || b.Kind == kindPillar }) {
-			t.Fatalf("%s ficou com porta ou coluna de outro enredo", plot)
+			t.Fatalf("%s got a door or a column from another plot", plot)
 		}
 	}
 }
@@ -441,13 +441,13 @@ func TestSleepwalkerNeverGetsStuck(t *testing.T) {
 				break
 			}
 			if g.house.blocked(s.At, sleeperWide-0.02) {
-				t.Fatalf("semente %d: preso em %v", seed, s.At)
+				t.Fatalf("seed %d: stuck at %v", seed, s.At)
 			}
 			if since += dt; dist(s.At, last) > 1 || s.Awake > 0 {
 				last, since = s.At, 0
 			}
 			if since > 12 {
-				t.Fatalf("semente %d: parou em %v, virado para %d", seed, s.At, s.Way)
+				t.Fatalf("seed %d: stopped at %v, facing %d", seed, s.At, s.Way)
 			}
 		}
 	}
@@ -474,7 +474,7 @@ func unwrap(t *testing.T, g *Game) {
 	}
 	for n := 0; !g.done.done[puzzleMummy]; n++ {
 		if n > 60 {
-			t.Fatalf("sobrou atadura: %+v", m)
+			t.Fatalf("bandage left over: %+v", m)
 		}
 		w := m.Wraps[len(m.Wraps)-1]
 		for i, b := range m.Ends {
@@ -492,7 +492,7 @@ func unwrap(t *testing.T, g *Game) {
 				}
 			}
 			if use(g, who, bandageID(w.End)); m.Ends[w.End].By != who {
-				t.Fatalf("não pegou a ponta %d: %+v", w.End, m)
+				t.Fatalf("did not take end %d: %+v", w.End, m)
 			}
 		}
 		was := len(m.Wraps)
@@ -502,7 +502,7 @@ func unwrap(t *testing.T, g *Game) {
 		g.player(who).pos = Vec{at.X + 0.8, at.Z, 2}
 		circleAround(g, who, w.Pillar, -w.Way)
 		if len(m.Wraps) >= was {
-			t.Fatalf("a volta %+v não saiu: %+v, assassino %v", w, m, g.killer.state)
+			t.Fatalf("turn %+v did not come out: %+v, killer %v", w, m, g.killer.state)
 		}
 	}
 }
@@ -531,7 +531,7 @@ func TestBandagesCrossEachOther(t *testing.T) {
 			ends = 3
 		}
 		if len(m.Ends) != ends || len(m.Wraps) != ends*bandageTurns || m.crossed() < ends {
-			t.Fatalf("%d pessoas: %+v", people, m)
+			t.Fatalf("%d people: %+v", people, m)
 		}
 	}
 }
@@ -548,48 +548,48 @@ func TestWrongWayTiesTheHolder(t *testing.T) {
 	}
 	around(2, 1) // the way it was wound
 	if len(m.Wraps) != 5 || m.Tied[1] == 0 || m.Blame[1] != 1 || p.mess != 1 || len(happened(g, "bandage-tight")) != 1 {
-		t.Fatalf("não apertou: %+v", m)
+		t.Fatalf("did not tighten: %+v", m)
 	}
 	ticks(g, bandageTied)
 	around(2, -1)
 	if m.count(0) != 2 {
-		t.Fatalf("não desfez: %+v", m)
+		t.Fatalf("did not undo: %+v", m)
 	}
 	around(2, -1)
 	if m.count(0) != 1 {
-		t.Fatalf("a segunda volta não saiu: %+v", m)
+		t.Fatalf("the second turn did not come out: %+v", m)
 	}
 	// The one underneath waits for the other colour.
 	g.Drain()
 	around(1, -1)
 	if m.count(0) != 1 || len(m.Wraps) != 3 {
-		t.Fatalf("saiu por baixo da outra: %+v", m)
+		t.Fatalf("came out from under the other one: %+v", m)
 	}
 	if e := happened(g, "bandage-under"); len(e) == 0 || e[0].Turn != 1 {
-		t.Fatalf("não disse qual cor está por cima: %v", e)
+		t.Fatalf("did not say which colour is on top: %v", e)
 	}
 	// Left on the floor, it winds back.
 	use(g, 1, bandageID(0))
 	if m.Ends[0].By != 0 {
-		t.Fatal("não soltou a ponta")
+		t.Fatal("did not let go of the end")
 	}
 	ticks(g, bandageLoose+0.2)
 	if m.count(0) != 2 || m.last(0) != (Wrap{0, 2, 1}) {
-		t.Fatalf("não enrolou de volta: %+v", m)
+		t.Fatalf("did not wrap it back: %+v", m)
 	}
 	// Whoever tightens it too often leaves it to the others.
 	m.Blame[1] = bandageBan
 	if use(g, 1, bandageID(0)); m.Ends[0].By != 0 || !has(g, func(to int, n Note) bool { return to == 1 && n.ID == "mummy-banned" }) {
-		t.Fatal("quem apertou de propósito pegou a ponta de novo")
+		t.Fatal("whoever tightened it on purpose took the end again")
 	}
 	g.Leave(4)
 	if use(g, 1, bandageID(0)); m.Ends[0].By != 1 {
-		t.Fatal("sem gente bastante, a ponta ficou sem ninguém")
+		t.Fatal("without enough people, nobody had the end")
 	}
 	// Nobody keeps one without doing anything with it.
 	p.pos = Vec{21.8, 5.5, 2}
 	if ticks(g, bandageIdle+0.5); m.Ends[0].By != 0 {
-		t.Fatal("dá para segurar a ponta para sempre")
+		t.Fatal("the end can be held forever")
 	}
 }
 
@@ -602,7 +602,7 @@ func TestKillerFitsBetweenTheColumns(t *testing.T) {
 			for n := range 40 {
 				at := Vec{a.X + (b.X-a.X)*float64(n)/40, a.Z + (b.Z-a.Z)*float64(n)/40, a.F}
 				if a.F == 2 && b.F == 2 && g.house.blocked(at, 0.25) {
-					t.Fatalf("rota %s raspa em %v", r.ID, at)
+					t.Fatalf("route %s scrapes at %v", r.ID, at)
 				}
 			}
 		}
@@ -611,12 +611,12 @@ func TestKillerFitsBetweenTheColumns(t *testing.T) {
 		for n := range 24 {
 			turn := float64(n) * math.Pi / 12
 			if v := (Vec{at.X + math.Cos(turn)*0.7, at.Z + math.Sin(turn)*0.7, 2}); g.house.blocked(v, 0.32) {
-				t.Errorf("não dá para dar a volta na coluna %d: %v", i, v)
+				t.Errorf("there is no way around column %d: %v", i, v)
 			}
 		}
 		for j, other := range pillars {
 			if i != j && dist(at, other) < 2 {
-				t.Errorf("colunas %d e %d coladas", i, j)
+				t.Errorf("columns %d and %d touch each other", i, j)
 			}
 		}
 	}
@@ -629,19 +629,19 @@ func TestDoctorKeepsItsSecrets(t *testing.T) {
 	use(g, 1, kindConsult)
 	for _, o := range g.Drain() {
 		if s, ok := o.Msg.(Show); ok && s.Kind == kindFile && o.To == 1 {
-			t.Fatal("o paciente leu a ficha")
+			t.Fatal("the patient read the file")
 		}
 	}
 	ticks(g, 0.5)
 	public, _ := json.Marshal(g.State())
 	for _, w := range []string{"Cards", "Right", "complaint"} {
 		if strings.Contains(string(public), w) {
-			t.Errorf("o estado conta %q", w)
+			t.Errorf("the state tells %q", w)
 		}
 	}
 	for _, o := range g.Drain() {
 		if e, ok := o.Msg.(Event); ok && strings.HasPrefix(e.Kind, "consult") && e.ID != "" {
-			t.Errorf("a queixa vazou em %+v", e)
+			t.Errorf("the complaint leaked in %+v", e)
 		}
 	}
 }

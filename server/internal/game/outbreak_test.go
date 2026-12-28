@@ -32,13 +32,13 @@ func patients(g *Game) []*player {
 func TestOnlyTheHospitalHasOutbreaks(t *testing.T) {
 	for _, s := range Scenarios {
 		if s.catches != (s.ID == "hospital") {
-			t.Errorf("%s: contágio %v", s.ID, s.catches)
+			t.Errorf("%s: contagion %v", s.ID, s.catches)
 		}
 	}
 	g := newTestGame(t, 3)
 	for range int(600 / dt) {
 		if g.Tick(dt); len(patients(g)) > 0 {
-			t.Fatal("alguém ficou doente na mansão")
+			t.Fatal("somebody got ill in the mansion")
 		}
 	}
 }
@@ -53,10 +53,10 @@ func TestOutbreakComesAndGoes(t *testing.T) {
 		runUntil(t, g, 2*outbreakEvery+outbreakFirst, func() bool { scatter(g); return len(patients(g)) > 0 })
 		p := patients(g)[0]
 		if p.id == last {
-			t.Fatalf("a mesma pessoa duas vezes seguidas, na vez %d", times)
+			t.Fatalf("the same person twice in a row, on turn %d", times)
 		}
 		if !has(g, func(_ int, e Event) bool { return e.Kind == "outbreak" && e.Who == p.id && e.ID == p.ail.Kind }) {
-			t.Fatal("ninguém ficou sabendo do surto")
+			t.Fatal("nobody was told about the outbreak")
 		}
 		last, times = p.id, times+1
 		kinds[p.ail.Kind] = true
@@ -67,11 +67,11 @@ func TestOutbreakComesAndGoes(t *testing.T) {
 			ill += dt
 		}
 		if ill < illnessLasts-1 || ill > illnessLasts+1 {
-			t.Fatalf("ficou doente por %.0f s", ill)
+			t.Fatalf("was ill for %.0f s", ill)
 		}
 	}
 	if len(kinds) != len(illnesses) {
-		t.Errorf("só apareceram %v", kinds)
+		t.Errorf("only %v showed up", kinds)
 	}
 }
 
@@ -85,7 +85,7 @@ func TestNoOutbreakInTheDark(t *testing.T) {
 		was := g.killer
 		g.Tick(dt)
 		if has(g, event("outbreak")) && (was.state != resting || was.timer < outbreakCalm-0.2) {
-			t.Fatalf("surto com ele em %v, a %.0f s do apagão", was.state, was.timer)
+			t.Fatalf("outbreak with him at %v, %.0f s from the blackout", was.state, was.timer)
 		}
 		for _, p := range g.players {
 			g.unlock(p)
@@ -101,18 +101,18 @@ func TestTouchingPassesItOn(t *testing.T) {
 	b.pos = Vec{a.pos.X + 0.7, a.pos.Z, 0}
 	g.Tick(dt)
 	if b.ail.ill() {
-		t.Fatal("passou antes de a pessoa saber que estava doente")
+		t.Fatal("wore off before the person knew they were ill")
 	}
 	runUntil(t, g, 2, func() bool { return b.ail.ill() })
 	if a.ail.ill() || b.ail.Kind != illEcho || b.ail.Left > 40 {
-		t.Fatalf("ficou %+v e %+v", a.ail, b.ail)
+		t.Fatalf("ended up %+v and %+v", a.ail, b.ail)
 	}
 	if !has(g, func(_ int, e Event) bool { return e.Kind == "infected" && e.Who == b.id && e.Turn == a.id }) {
-		t.Error("ninguém soube quem passou para quem")
+		t.Error("nobody was told who passed it to whom")
 	}
 	for s := 0.0; s < immunity-3; s += dt { // still side by side
 		if g.Tick(dt); a.ail.ill() {
-			t.Fatalf("voltou depois de %.0f s", s)
+			t.Fatalf("came back after %.0f s", s)
 		}
 	}
 }
@@ -124,13 +124,13 @@ func TestWallsAndHidingPlacesProtect(t *testing.T) {
 	a.pos, b.pos = Vec{11, 5.05, 0}, Vec{11, 5.75, 0} // triage and corridor
 	for range int(5 / dt) {
 		if g.Tick(dt); b.ail.ill() {
-			t.Fatal("passou pela parede")
+			t.Fatal("went through the wall")
 		}
 	}
 	b.pos, b.hide = a.pos, "gurney"
 	for range int(5 / dt) {
 		if g.Tick(dt); b.ail.ill() {
-			t.Fatal("passou para quem está escondido")
+			t.Fatal("passed to somebody who is hiding")
 		}
 	}
 }
@@ -146,14 +146,14 @@ func TestSneezeThrowsWhoIsInFront(t *testing.T) {
 	a.budget, front.budget, back.budget = 0, 0, 0
 	g.sneeze(a)
 	if !has(g, func(_ int, e Event) bool { return e.Kind == "blown" && e.Who == front.id && e.X > 0 }) {
-		t.Error("quem estava na frente não voou")
+		t.Error("whoever was in front did not fly")
 	}
 	g.sneeze(a)
 	if has(g, func(_ int, e Event) bool { return e.Kind == "blown" && e.Who == back.id }) {
-		t.Error("quem estava atrás voou")
+		t.Error("whoever was behind flew")
 	}
 	if a.budget < sneezePush || front.budget < sneezePush || back.budget != 0 {
-		t.Errorf("sobrou %.1f, %.1f e %.1f de passo", a.budget, front.budget, back.budget)
+		t.Errorf("%.1f, %.1f and %.1f of step were left", a.budget, front.budget, back.budget)
 	}
 }
 
@@ -183,10 +183,10 @@ func TestKillerCatchesItToo(t *testing.T) {
 		p.pos, p.grace = Vec{k.pos.X, k.pos.Z - 2, 0}, 0
 		runUntil(t, g, 3, func() bool { return p.closet != "" })
 		if k.ail.Kind != kind || p.ail.ill() {
-			t.Fatalf("%s: ele ficou com %q, e a pessoa com %q", kind, k.ail.Kind, p.ail.Kind)
+			t.Fatalf("%s: he got %q, and the person got %q", kind, k.ail.Kind, p.ail.Kind)
 		}
 		if kind == illJelly && k.speed() >= killerSpeed {
-			t.Error("a perna de gelatina não atrapalha")
+			t.Error("the jelly leg does not get in the way")
 		}
 		blind := false
 		for s := 0.0; s < 200 && k.state == walking; s += dt {
@@ -194,10 +194,10 @@ func TestKillerCatchesItToo(t *testing.T) {
 			blind = blind || k.nap > 0 && k.blind()
 		}
 		if k.state == walking || k.ail.ill() {
-			t.Errorf("%s: ele não foi embora, ou levou a doença junto", kind)
+			t.Errorf("%s: he did not go away, or took the disease with him", kind)
 		}
 		if want := kind == illSneeze || kind == illDrowsy; blind != want {
-			t.Errorf("%s: fechou os olhos? %v", kind, blind)
+			t.Errorf("%s: closed his eyes? %v", kind, blind)
 		}
 	}
 }
@@ -224,17 +224,17 @@ func TestOneDiseaseAtATime(t *testing.T) {
 				n++
 			}
 			if n > 1 {
-				t.Fatalf("semente %d: %d doentes ao mesmo tempo", seed, n)
+				t.Fatalf("seed %d: %d people ill at the same time", seed, n)
 			}
 			if ill += dt; n == 0 {
 				ill = 0
 			}
 			if ill > 2.5*illnessLasts { // his visit in the middle counts too
-				t.Fatalf("semente %d: um surto que não acaba", seed)
+				t.Fatalf("seed %d: an outbreak that never ends", seed)
 			}
 		}
 		if passed < 5 {
-			t.Errorf("semente %d: só passou %d vezes", seed, passed)
+			t.Errorf("seed %d: only passed on %d times", seed, passed)
 		}
 	}
 }

@@ -1,39 +1,39 @@
 package game
 
-// A sopa do caldeirão: quem bebe ganha um efeito que todos veem e ouvem, por meio minuto.
+// The soup in the cauldron: whoever drinks it gets an effect that everybody sees and hears, for half a minute.
 
 const (
 	soupLasts = 30.0
-	hicMin    = 3.0 // segundos entre um soluço e outro
+	hicMin    = 3.0 // seconds between one hiccup and the next
 	hicMax    = 5.5
 )
 
-// Os efeitos. O navegador desenha cada um, e a fala do mordomo é "dica-sopa-<efeito>".
+// The effects. The browser draws each one, and the butler's line is "hint-soup-<effect>".
 const (
-	soupThin = "fina"   // corpo e voz fininhos
-	soupHead = "cabeca" // cabeça gigante
-	soupHic  = "soluco" // soluça e pula
+	soupThin = "thin"   // thin body and voice
+	soupHead = "head"   // giant head
+	soupHic  = "hiccup" // hiccups and jumps
 )
 
 var soups = []string{soupThin, soupHead, soupHic}
 
 type soup struct {
-	taste string // o efeito de agora, ou vazio
-	last  string // o de antes, para não repetir
+	taste string // the current effect, or empty
+	last  string // the previous one, so as not to repeat it
 	left  float64
-	hic   float64 // quanto falta para o próximo soluço
+	hic   float64 // time left until the next hiccup
 }
 
 func (g *Game) drink(p *player) {
 	if p.taste != "" {
-		g.note(p, "sopa-calma", "")
+		g.note(p, "soup-calm", "")
 		return
 	}
 	p.sips++
 	g.pour(p)
 }
 
-// pour serve um gole, por vontade própria ou não.
+// pour serves a sip, whether the person wanted it or not.
 func (g *Game) pour(p *player) {
 	var menu []string
 	for _, s := range soups {
@@ -44,10 +44,10 @@ func (g *Game) pour(p *player) {
 	taste := menu[g.rng.IntN(len(menu))]
 	p.soup = soup{taste: taste, last: taste, left: soupLasts, hic: hicMin}
 	g.all(Event{Kind: "soup", Who: p.id, ID: taste})
-	g.note(p, "sopa-"+taste, "")
+	g.note(p, "soup-"+taste, "")
 }
 
-// digest gasta o efeito. O soluço também é barulho, e no esconderijo o assassino ouve.
+// digest wears the effect off. A hiccup is a noise too, and in a hiding place the killer hears it.
 func (g *Game) digest(dt float64) {
 	for _, p := range g.players {
 		if p.taste == "" {

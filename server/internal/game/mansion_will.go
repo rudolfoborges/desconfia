@@ -1,10 +1,10 @@
 package game
 
-// O terceiro enredo da mansão, O testamento da condessa: ela morreu de tédio, e a família veio ver se sobrou algo.
-// O que é sorteado fica em mansion_will_mystery.go.
+// The mansion's third plot, O testamento da condessa: she died of boredom, and the family came to see what was left.
+// What is drawn is in mansion_will_mystery.go.
 
 var willPlot = Plot{
-	ID:   "testamento",
+	ID:   "will",
 	Name: "O testamento da condessa",
 	Puzzles: []Puzzle{
 		{ID: puzzleFace, Label: "Retrato",
@@ -17,26 +17,26 @@ var willPlot = Plot{
 			Goal: "Levem o testamento da escrivaninha a cada carimbo, na ordem dos avisos, e registrem na mesa do hall. Quem carimba uma vez passa o papel."},
 	},
 	doors: map[string][]string{
-		"porta-porao": {puzzleFace},
-		"porta-sotao": {puzzlePet},
+		"door-cellar": {puzzleFace},
+		"door-attic":  {puzzlePet},
 	},
 	Questions: []Question{
-		{ID: "quem", Label: "Quem", Options: []string{"a sobrinha", "o cunhado", "a governanta", "o tabelião", "o primo distante", "a noiva do primo"}},
-		{ID: "onde", Label: "Onde", Options: []string{"no hall", "na cozinha", "no banheiro", "na adega", "no sótão", "no quarto do general"}},
-		{ID: "como", Label: "Como", Options: []string{"com um selo envenenado", "com um carimbo de ferro", "com um chá de cadeira", "com um abraço de tia", "com uma estátua de bronze", "com um boleto vencido"}},
+		{ID: "who", Label: "Quem", Options: []string{"a sobrinha", "o cunhado", "a governanta", "o tabelião", "o primo distante", "a noiva do primo"}},
+		{ID: "where", Label: "Onde", Options: []string{"no hall", "na cozinha", "no banheiro", "na adega", "no sótão", "no quarto do general"}},
+		{ID: "how", Label: "Como", Options: []string{"com um selo envenenado", "com um carimbo de ferro", "com um chá de cadeira", "com um abraço de tia", "com uma estátua de bronze", "com um boleto vencido"}},
 	},
 	Clues: []Clue{
-		{ID: "moldura", Label: "Verso da moldura", Puzzle: puzzleFace, Question: "quem", clears: true,
+		{ID: "frame", Label: "Verso da moldura", Puzzle: puzzleFace, Question: "who", clears: true,
 			text: "Atrás da moldura, a letra do assassino: \"Já herdei bastante %s.\n\nDesses três, só sobrou dívida\"."},
-		{ID: "espelho", Label: "Bilhete no espelho", Puzzle: puzzleFace, Question: "onde",
+		{ID: "mirror", Label: "Bilhete no espelho", Puzzle: puzzleFace, Question: "where",
 			text: "\"Lembrete: hoje alguém recebe a herança mais cedo, em um destes lugares: %s.\n\nLevar lenço. Para limpar a cena, não para chorar.\""},
-		{ID: "coleira", Label: "Coleira do poodle", Puzzle: puzzlePet, Question: "quem",
+		{ID: "collar", Label: "Coleira do poodle", Puzzle: puzzlePet, Question: "who",
 			text: "Gravado na plaquinha: \"Se me encontrar, devolva a um destes: %s.\n\nUm deles não vai estar em condições de assinar o recibo\"."},
-		{ID: "osso", Label: "Osso com um recado", Puzzle: puzzlePet, Question: "como", clears: true,
+		{ID: "bone", Label: "Osso com um recado", Puzzle: puzzlePet, Question: "how", clears: true,
 			text: "O osso está enrolado em um papel: \"Descartado por falta de verba: matar %s.\n\nO inventário já saiu caro\"."},
-		{ID: "alca", Label: "Etiqueta do caixão", Puzzle: puzzleLoad, Question: "onde", clears: true,
+		{ID: "strap", Label: "Etiqueta do caixão", Puzzle: puzzleLoad, Question: "where", clears: true,
 			text: "\"Reserva para dois. O segundo hóspede não vem de nenhum destes lugares: %s.\n\nPrefere cama perto da janela.\""},
-		{ID: "coroa-flores", Label: "Coroa de flores", Puzzle: puzzleLoad, Question: "como",
+		{ID: "funeral-wreath", Label: "Coroa de flores", Puzzle: puzzleLoad, Question: "how",
 			text: "Na faixa da coroa: \"Com saudade antecipada. Você vai partir de um destes jeitos: %s.\n\nDa família, que não quis rachar as flores\"."},
 	},
 	Letter:  kindNotary,
@@ -48,18 +48,18 @@ var willPlot = Plot{
 		place(0, kindStand, kindStand, "o lugar do caixão", 21.6, 0.5, 8.6),
 		place(0, kindNotary, kindNotary, "a mesa do tabelião", 4.5, 0.86, 4.8),
 
-		place(1, "carimbo-general", kindStamp, "o carimbo do general", 17.25, 0.9, 8.7),
-		place(1, "carimbo-condessa", kindStamp, "o carimbo da condessa", 0.6, 0.7, 10.4),
-		place(1, "carimbo-encanador", kindStamp, "o carimbo do encanador", 8.45, 1, 8.4),
-		place(0, "carimbo-cozinheira", kindStamp, "o carimbo da cozinheira", 15.4, 1, 16.1),
-		place(2, "carimbo-morcego", kindStamp, "o carimbo do morcego", 15.5, 0.9, 4.9),
-		place(-1, "carimbo-rato", kindStamp, "o carimbo do rato", 7, 0.9, 15),
+		place(1, "stamp-general", kindStamp, "o carimbo do general", 17.25, 0.9, 8.7),
+		place(1, "stamp-countess", kindStamp, "o carimbo da condessa", 0.6, 0.7, 10.4),
+		place(1, "stamp-plumber", kindStamp, "o carimbo do encanador", 8.45, 1, 8.4),
+		place(0, "stamp-cook", kindStamp, "o carimbo da cozinheira", 15.4, 1, 16.1),
+		place(2, "stamp-bat", kindStamp, "o carimbo do morcego", 15.5, 0.9, 4.9),
+		place(-1, "stamp-rat", kindStamp, "o carimbo do rato", 7, 0.9, 15),
 
-		place(0, "moldura", kindClue, "o verso da moldura", 12.2, 1.5, 3.4),
-		place(1, "espelho", kindClue, "o bilhete no espelho", 7.82, 1.5, 10.8),
-		place(0, "coleira", kindClue, "a coleira do poodle", 14.4, 0.95, 10.45),
-		place(0, "osso", kindClue, "o osso", 1.1, 0.1, 7.5),
-		place(-1, "alca", kindClue, "a etiqueta do caixão", 23.82, 1.5, 13),
-		place(0, "coroa-flores", kindClue, "a coroa de flores", 23.82, 1.5, 8.7),
+		place(0, "frame", kindClue, "o verso da moldura", 12.2, 1.5, 3.4),
+		place(1, "mirror", kindClue, "o bilhete no espelho", 7.82, 1.5, 10.8),
+		place(0, "collar", kindClue, "a coleira do poodle", 14.4, 0.95, 10.45),
+		place(0, "bone", kindClue, "o osso", 1.1, 0.1, 7.5),
+		place(-1, "strap", kindClue, "a etiqueta do caixão", 23.82, 1.5, 13),
+		place(0, "funeral-wreath", kindClue, "a coroa de flores", 23.82, 1.5, 8.7),
 	},
 }

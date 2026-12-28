@@ -5,10 +5,10 @@ import (
 	"strings"
 )
 
-// A conta do frigobar: cada quarto deixou um recibo do que consumiu, e a tabela de preços está em outro lugar.
-// O grupo soma tudo e digita o total no caixa.
+// The minibar bill: each bedroom left a receipt of what it had, and the price list is somewhere else.
+// The group adds everything up and types the total into the till.
 
-const puzzleBill = "conta"
+const puzzleBill = "bill"
 
 var minibar = []struct{ one, many string }{
 	{"amendoim", "amendoins"}, {"água sem água", "águas sem água"}, {"chocolate de 1998", "chocolates de 1998"},
@@ -20,7 +20,7 @@ var billJokes = []string{
 	"Se tiver taxa, eu choro.", "Favor cobrar do assassino.", "O travesseiro já veio mordido.",
 }
 
-// bill sorteia preços e recibos, com o total sempre em três algarismos.
+// bill draws prices and receipts whose total always has three digits.
 func (d *draw) bill(tables, rooms func() Object) {
 	receipts := min(5, 2+d.people/2)
 	prices := make([]int, len(minibar))

@@ -101,7 +101,7 @@ func (g *Game) useRam(p *player) {
 	case g.killer.state != resting:
 		g.note(p, "ram-dark", "")
 	case p.busy():
-		g.note(p, "maos-cheias", "")
+		g.note(p, "hands-full", "")
 	default:
 		t.Rider = p.id
 		p.pos, p.run, p.fall = Vec{t.X, ramLane, 0}, false, false

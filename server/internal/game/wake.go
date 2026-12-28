@@ -5,17 +5,17 @@ import (
 	"slices"
 )
 
-// O despertar: só quem está no quadro de chaves vê qual padrinho precisa acordar agora. Os outros correm para bater
-// na porta certa antes de ele virar para o lado e dormir de novo.
+// The wake-up call: only whoever is at the key board sees which godparent has to wake up now. The others run to knock
+// on the right door before they turn over and go back to sleep.
 
 const (
-	puzzleWake = "despertar"
-	wakePace   = 2.6 // metros por segundo que o tempo de cada chamada espera de quem corre
-	wakeExtra  = 7.0 // segundos para ouvir, entender e sair do lugar
+	puzzleWake = "wake-up"
+	wakePace   = 2.6 // metres per second that the time of each call expects from a runner
+	wakeExtra  = 7.0 // seconds to hear it, understand it and get going
 )
 
 type Wake struct {
-	Room  string // a porta da vez, ou vazio
+	Room  string // the current door, or empty
 	Left  float64
 	Count int
 	Need  int
@@ -79,7 +79,7 @@ func (g *Game) wakeUp(p *player, id string) {
 	switch {
 	case g.at(kindKeys) == nil:
 		g.all(Event{Kind: "knock", Who: p.id, ID: id})
-		g.note(p, "despertar-sem-quadro", "")
+		g.note(p, "wake-up-no-board", "")
 		return
 	case id != t.Room:
 		p.mess++

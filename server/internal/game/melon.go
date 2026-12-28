@@ -175,7 +175,7 @@ func (g *Game) topple(by *player) {
 		by.toppled++
 	}
 	g.all(Event{Kind: "trip"})
-	g.say("tombo", tripLines)
+	g.say("tumble", tripLines)
 }
 
 func (g *Game) melonThings() []ThingState {

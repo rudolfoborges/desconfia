@@ -5,26 +5,26 @@ import "testing"
 func TestSoup(t *testing.T) {
 	g := newTestGame(t, 2)
 	ana := g.player(1)
-	put(g, 1, "caldeirao")
-	sip := func() { g.Handle(1, Action{Kind: "use", ID: "caldeirao"}) }
+	put(g, 1, "cauldron")
+	sip := func() { g.Handle(1, Action{Kind: "use", ID: "cauldron"}) }
 	last := ""
 	for range 12 {
 		sip()
 		taste := ana.taste
 		if taste == "" || taste == last || g.State().Players[0].Soup != taste {
-			t.Fatalf("depois de %q veio %q", last, taste)
+			t.Fatalf("after %q came %q", last, taste)
 		}
-		if !has(g, func(_ int, n Note) bool { return n.ID == "sopa-"+taste }) {
-			t.Fatal("o mordomo deveria comentar")
+		if !has(g, func(_ int, n Note) bool { return n.ID == "soup-"+taste }) {
+			t.Fatal("the butler should comment")
 		}
-		if sip(); ana.taste != taste || !has(g, func(_ int, n Note) bool { return n.ID == "sopa-calma" }) {
-			t.Fatal("bebeu outra antes de a primeira passar")
+		if sip(); ana.taste != taste || !has(g, func(_ int, n Note) bool { return n.ID == "soup-calm" }) {
+			t.Fatal("drank another before the first one wore off")
 		}
 		for range int(soupLasts/dt) + 2 {
 			g.digest(dt)
 		}
 		if ana.taste != "" {
-			t.Fatal("o efeito não passou")
+			t.Fatal("the effect did not wear off")
 		}
 		last = taste
 	}
@@ -45,6 +45,6 @@ func TestHiccupGivesTheHideAway(t *testing.T) {
 		}
 	}
 	if !seen["hic"] || !seen["heard"] {
-		t.Fatalf("o soluço deveria entregar o esconderijo: %v", seen)
+		t.Fatalf("the hiccup should give the hiding place away: %v", seen)
 	}
 }

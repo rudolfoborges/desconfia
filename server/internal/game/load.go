@@ -2,25 +2,25 @@ package game
 
 import "math"
 
-// O caixão: pesado demais para uma pessoa. Duas seguram uma alça cada e andam juntas, sem se afastar,
-// sem parede no meio e sem correr, até o lugar dele.
+// The coffin: too heavy for one person. Two hold a handle each and walk together to its place, without drifting apart,
+// without a wall between them and without running.
 
 const (
-	puzzleLoad = "caixao"
+	puzzleLoad = "coffin"
 
-	loadGap    = 3.3 // o máximo entre as duas pessoas
-	loadLeash  = 2.8 // quanto quem segura sozinho pode se afastar
+	loadGap    = 3.3 // the most between the two people
+	loadLeash  = 2.8 // how far somebody holding it alone can walk away
 	loadArrive = 1.7
-	loadRun    = 0.6 // quanto treme por segundo, para cada pessoa correndo; com 1, cai
+	loadRun    = 0.6 // how much it shakes per second, for each person running; at 1, it falls
 	loadCalm   = 0.5
 )
 
 type Load struct {
-	On    bool // a partida tem um
+	On    bool // the match has one
 	At    Vec
 	Yaw   float64
 	Shake float64
-	Last  [2]int // as últimas duas pessoas que carregaram juntas
+	Last  [2]int // the last two people who carried it together
 }
 
 func (d *draw) load(at Object, label string) {
@@ -52,21 +52,21 @@ func (g *Game) grab(p *player) {
 		g.letGo("")
 	case g.solvedNote(p, puzzleLoad):
 	case p.busy():
-		g.note(p, "maos-cheias", "")
+		g.note(p, "hands-full", "")
 	case len(hands) == 2:
-		g.note(p, "caixao-cheio", "")
+		g.note(p, "coffin-full", "")
 	case len(hands) == 1 && dist(hands[0].pos, p.pos) > loadGap:
-		g.note(p, "caixao-longe", "")
+		g.note(p, "coffin-far", "")
 	default:
 		p.load = true
 		g.all(Event{Kind: "grab", Who: p.id, Turn: len(hands) + 1})
 		if len(hands) == 0 {
-			g.note(p, "caixao-falta-um", "")
+			g.note(p, "coffin-missing-one", "")
 		}
 	}
 }
 
-// letGo larga o caixão onde ele está. why é o que deu errado, ou vazio quando foi por vontade.
+// letGo drops the coffin where it is. why is what went wrong, or empty when they meant to.
 func (g *Game) letGo(why string) {
 	hands := g.haulers()
 	if len(hands) == 0 {
@@ -93,7 +93,7 @@ func (g *Game) haul(dt float64) {
 	t := &g.toys.Load
 	for _, p := range hands {
 		if !p.free() || p.fall {
-			g.letGo("tombo")
+			g.letGo("tumble")
 			return
 		}
 	}
@@ -106,7 +106,7 @@ func (g *Game) haul(dt float64) {
 	}
 	b := hands[1]
 	if apart(a.pos, b.pos) > loadGap || a.pos.F == b.pos.F && g.house.crosses(a.pos, b.pos, Box.wall) {
-		g.letGo("longe")
+		g.letGo("far")
 		return
 	}
 	shake := -loadCalm
@@ -119,11 +119,11 @@ func (g *Game) haul(dt float64) {
 		}
 	}
 	if t.Shake = math.Max(0, t.Shake+shake*dt); t.Shake >= 1 {
-		g.letGo("corrida")
+		g.letGo("rush")
 		return
 	}
 	mid := g.house.settle(Vec{(a.pos.X + b.pos.X) / 2, (a.pos.Z + b.pos.Z) / 2, a.pos.F})
-	pull := math.Min(1, dt*8) // escorrega até o meio dos dois, em vez de pular
+	pull := math.Min(1, dt*8) // it slides to the middle of the two, instead of jumping there
 	t.At = Vec{t.At.X + (mid.X-t.At.X)*pull, t.At.Z + (mid.Z-t.At.Z)*pull, mid.F}
 	if flat(a.pos, b.pos) > 0.4 {
 		t.Yaw = heading(a.pos, b.pos)
@@ -140,7 +140,7 @@ func (g *Game) haul(dt float64) {
 	g.layLoad()
 }
 
-// apart mede dois pontos perto um do outro mesmo quando a escada põe cada um em um andar.
+// apart measures two points close to each other even when the stairs put each one on a different level.
 func apart(a, b Vec) float64 {
 	if d := a.F - b.F; d > 1 || d < -1 {
 		return math.Inf(1)

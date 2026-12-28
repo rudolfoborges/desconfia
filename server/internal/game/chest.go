@@ -1,13 +1,13 @@
 package game
 
-// A arca do sótão: abre com os símbolos rabiscados pela casa, na ordem certa.
+// The chest in the attic: it opens with the symbols scribbled around the house, in the right order.
 
 const (
-	puzzleChest = "arca"
-	symbolCount = 8 // os símbolos que existem; o desenho de cada um fica no navegador
+	puzzleChest = "chest"
+	symbolCount = 8 // the symbols that exist; the drawing of each one is in the browser
 )
 
-// chestSize cresce com o grupo, para sobrar o que procurar.
+// chestSize grows with the group, so that there is enough to look for.
 func chestSize(people int) int {
 	switch {
 	case people <= 3:
@@ -21,7 +21,7 @@ func chestSize(people int) int {
 func (g *Game) useChest(p *player) {
 	switch {
 	case g.file.letter:
-		g.note(p, "arca-vazia", "")
+		g.note(p, "chest-empty", "")
 		return
 	}
 	g.open(p, kindChest, Open{Size: len(g.mystery.symbols)})

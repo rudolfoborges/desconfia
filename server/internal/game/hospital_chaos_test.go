@@ -59,7 +59,7 @@ func TestHospitalSurvivesChaos(t *testing.T) {
 					}
 					for _, q := range g.players {
 						if q.hide == "" && q.closet == "" && !g.toys.Ram.Diving && g.house.blocked(q.pos, bodyRadius-0.02) {
-							t.Fatalf("semente %d: %d ficou preso em %v\n%v", seed, q.id, q.pos, log[max(0, len(log)-12):])
+							t.Fatalf("seed %d: %d got stuck at %v\n%v", seed, q.id, q.pos, log[max(0, len(log)-12):])
 						}
 					}
 					if step%90 == 0 {
@@ -70,7 +70,7 @@ func TestHospitalSurvivesChaos(t *testing.T) {
 						}
 						for id, o := range g.objects {
 							if back.objects[id] != o {
-								t.Fatalf("semente %d: %s voltou em %+v, e não em %+v", seed, id, back.objects[id], o)
+								t.Fatalf("seed %d: %s came back at %+v, and not at %+v", seed, id, back.objects[id], o)
 							}
 						}
 					}

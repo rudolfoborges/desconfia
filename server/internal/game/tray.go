@@ -2,26 +2,26 @@ package game
 
 import "math"
 
-// O brinde: levar uma bandeja de taças da adega até a mesa. Ela balança a cada passo, na escada e na curva;
-// parar acalma, e ter alguém do lado segura metade. Correr, cair, ser pego ou se esconder quebra tudo.
+// The toast: take a tray of glasses from the wine cellar to the table. It wobbles at every step, on stairs and in turns;
+// stopping calms it, and somebody alongside holds half of it. Running, falling, being caught or hiding breaks it all.
 
 const (
-	puzzleToast = "brinde"
+	puzzleToast = "toast"
 
-	swayStep   = 0.11 // por metro andado; com 1, as taças caem
-	swayRun    = 4.0  // correndo, tantas vezes mais
-	swayStairs = 1.4  // na escada também
-	swayTurn   = 0.08 // por radiano virado
-	swayHelp   = 0.5  // com alguém do lado
-	swayCalm   = 0.45 // por segundo parado
-	helpReach  = 2.6  // metros até quem ajuda
-	restAfter  = 0.2  // segundos sem andar até contar como parado
+	swayStep   = 0.11 // per metre walked; at 1, the glasses fall
+	swayRun    = 4.0  // running, this many times more
+	swayStairs = 1.4  // on stairs too
+	swayTurn   = 0.08 // per radian turned
+	swayHelp   = 0.5  // with somebody alongside
+	swayCalm   = 0.45 // per second standing still
+	helpReach  = 2.6  // metres to whoever helps
+	restAfter  = 0.2  // seconds without walking before it counts as standing still
 )
 
 type tray struct {
 	holding bool
-	sway    float64 // de 0 a 1
-	rest    float64 // há quanto tempo a pessoa não anda
+	sway    float64 // from 0 to 1
+	rest    float64 // how long the person has not walked
 }
 
 func (g *Game) takeTray(p *player) {
@@ -30,23 +30,23 @@ func (g *Game) takeTray(p *player) {
 	}
 	for _, other := range g.players {
 		if other.holding {
-			g.note(p, "bandeja-fora", other.name)
+			g.note(p, "tray-outside", other.name)
 			return
 		}
 	}
 	if p.busy() {
-		g.note(p, "maos-cheias", "")
+		g.note(p, "hands-full", "")
 		return
 	}
 	p.tray = tray{holding: true}
 	g.all(Event{Kind: "tray", Who: p.id})
-	g.note(p, "bandeja", "")
+	g.note(p, "tray", "")
 }
 
-// busy diz se a pessoa já tem algo nas mãos. Cabe uma coisa por vez.
+// busy says whether the person has something in their hands. They hold one thing at a time.
 func (p *player) busy() bool { return p.holding || p.item != "" || p.peel || p.load }
 
-// helper é quem está mais perto da bandeja, ao alcance do braço.
+// helper is whoever is nearest to the tray, within reach.
 func (g *Game) helper(p *player) *player {
 	var best *player
 	near := helpReach
@@ -61,7 +61,7 @@ func (g *Game) helper(p *player) *player {
 	return best
 }
 
-// wobble balança a bandeja de quem andou d metros e virou turn radianos.
+// wobble shakes the tray of somebody who walked d metres and turned turn radians.
 func (g *Game) wobble(p *player, d, turn float64) {
 	if !p.holding {
 		return
@@ -88,7 +88,7 @@ func (g *Game) wobble(p *player, d, turn float64) {
 	}
 }
 
-// steady acalma a bandeja de quem parou.
+// steady calms the tray of whoever stopped.
 func (g *Game) steady(dt float64) {
 	for _, p := range g.players {
 		if !p.holding {
@@ -100,7 +100,7 @@ func (g *Game) steady(dt float64) {
 	}
 }
 
-// spill quebra as taças, e outra bandeja aparece na adega.
+// spill breaks the glasses, and another tray shows up in the wine cellar.
 func (g *Game) spill(p *player) {
 	if !p.holding {
 		return

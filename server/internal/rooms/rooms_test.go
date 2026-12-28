@@ -9,7 +9,7 @@ import (
 	"desconfia/server/internal/game"
 )
 
-// fake é uma pessoa sem rede: guarda o que recebeu.
+// fake is a person without a network: it keeps what it got.
 type fake struct {
 	got    chan any
 	closed chan struct{}
@@ -38,7 +38,7 @@ func receive[T any](t *testing.T, f *fake) T {
 				return v
 			}
 		case <-limit:
-			t.Fatalf("não chegou %T", *new(T))
+			t.Fatalf("%T did not arrive", *new(T))
 		}
 	}
 }
@@ -68,13 +68,13 @@ func TestOtherTabTakesTheSeat(t *testing.T) {
 	}
 	receive[Moved](t, first)
 	if got := receive[game.Welcome](t, second).You; got != you {
-		t.Fatalf("voltou como %d, era %d", got, you)
+		t.Fatalf("came back as %d, was %d", got, you)
 	}
-	// A aba antiga sair não pode derrubar a nova.
+	// The old tab leaving cannot take down the new one.
 	seat.Leave()
 	for range 3 {
 		if s := receive[game.State](t, second); !s.Players[0].On {
-			t.Fatal("a aba nova perdeu o lugar")
+			t.Fatal("the new tab lost its seat")
 		}
 	}
 }
@@ -88,7 +88,7 @@ func TestSlowPersonIsDropped(t *testing.T) {
 	select {
 	case <-slow.closed:
 	case <-time.After(3 * time.Second):
-		t.Fatal("quem não acompanha deveria ser desconectado")
+		t.Fatal("whoever cannot keep up should be disconnected")
 	}
 }
 
@@ -104,15 +104,15 @@ func TestWhoCannotEnter(t *testing.T) {
 		}
 	}
 	if err := enter(code, visitor("z")); !errors.Is(err, ErrFull) {
-		t.Errorf("sala cheia: %v", err)
+		t.Errorf("full room: %v", err)
 	}
 	if err := enter("ZZZZZ", visitor("y")); !errors.Is(err, ErrGone) {
-		t.Errorf("sala que não existe: %v", err)
+		t.Errorf("room that does not exist: %v", err)
 	}
 	if err := enter(code, Visitor{Name: "x", Token: "curto"}); !errors.Is(err, ErrToken) {
 		t.Errorf("token curto: %v", err)
 	}
 	if _, err := h.Create("lua"); !errors.Is(err, ErrScenario) {
-		t.Errorf("cenário que não existe: %v", err)
+		t.Errorf("scenario that does not exist: %v", err)
 	}
 }

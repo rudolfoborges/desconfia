@@ -2,32 +2,32 @@ package game
 
 import "math"
 
-// State é o retrato da partida que todos recebem várias vezes por segundo. Nada aqui pode ser segredo.
+// State is the picture of the match that everybody gets several times per second. Nothing here can be a secret.
 type State struct {
 	Phase   Phase
 	Left    float64
 	Total   float64
 	Paused  bool
 	Dark    bool
-	Coming  float64  // segundos até o assassino entrar; 0 fora da contagem
-	Hides   []string // esconderijos que valem neste apagão
+	Coming  float64  // seconds until the killer comes in; 0 outside the countdown
+	Hides   []string // the hiding places that count in this blackout
 	Lever   int
 	Hands   int
-	Disc    int // quem gira o gramofone, 0 se ninguém
+	Disc    int // who turns the gramophone, 0 if nobody
 	Host    int // who picks the place and starts the match, 0 during one
 	Players []PlayerState
-	Peels   []PeelState   // cascas de banana no chão
-	Killer  *KillerState  // nil quando ele não está na casa
-	Meeting *MeetingState // nil fora da reunião do sino
+	Peels   []PeelState
+	Killer  *KillerState  // nil when he is not in the house
+	Meeting *MeetingState // nil outside the bell meeting
 	Sea     *SeaState     // nil while the sea is calm
-	Things  []ThingState  // as peças dos enigmas que se mexem ou mudam de cara
+	Things  []ThingState  // the puzzle pieces that move or change their looks
 }
 
 type PlayerState struct {
 	ID        int
 	Name      string
 	Character string
-	Chose     bool // o personagem já tem dono
+	Chose     bool // the character was chosen, not drawn
 	On        bool
 	F         int
 	X, Z      float64
@@ -36,13 +36,13 @@ type PlayerState struct {
 	Fall      bool
 	Hide      string
 	Closet    string
-	Peel      bool   // com uma casca de banana na mão
-	Soup      string // o efeito da sopa, ou vazio
-	Bell      bool   // anda com o sino
-	Item      string // o ingrediente que leva, ou vazio
-	Tray      bool   // leva a bandeja
+	Peel      bool   // with a banana peel in their hand
+	Soup      string // the effect of the soup, or empty
+	Bell      bool   // wears the bell
+	Item      string // the ingredient they carry, or empty
+	Tray      bool   // carries the tray
 	Sway      float64
-	Load      bool   // segura o caixão
+	Load      bool   // holds the coffin
 	Score     int    // only what everybody can see; the rest waits for the end
 	Crown     bool   // won the last match
 	Sheet     bool   // goes around under the ghost sheet
@@ -53,13 +53,13 @@ type PlayerState struct {
 	Gown      bool   // wears the gown of the hospital, since the last wardrobe
 }
 
-// MeetingState diz quanto falta da reunião e quem já votou, sem dizer em quem.
+// MeetingState is how long the meeting still has and who has voted, without saying for whom.
 type MeetingState struct {
 	Left  float64
 	Voted []int
 }
 
-// PeelState é uma casca no chão. Who é quem largou: cada pessoa tem uma só.
+// PeelState is a peel on the floor. Who is the person that dropped it: each one has only one.
 type PeelState struct {
 	Who, F int
 	X, Z   float64
@@ -70,8 +70,8 @@ type KillerState struct {
 	X, Z  float64
 	Yaw   float64
 	Fall  bool
-	Blind bool // caído ou ocupado com quem acabou de pegar: não enxerga ninguém
-	Sniff bool // farejando um esconderijo
+	Blind bool // down, or busy with whoever he has just caught: he sees nobody
+	Sniff bool // sniffing at a hiding place
 	Sick  bool // running to a bucket, or bent over it
 	Crown bool // nobody deserved it in the last match
 	Ill   string
@@ -100,7 +100,7 @@ func (g *Game) State() State {
 		s.Hides = append(s.Hides, g.hides...)
 	}
 	if g.phase == Playing && g.killer.state == warning {
-		s.Coming = math.Max(0.01, round2(g.killer.timer)) // zero quer dizer que não há contagem
+		s.Coming = math.Max(0.01, round2(g.killer.timer)) // zero means that there is no countdown
 	}
 	if g.phase == Playing && g.killer.state == walking {
 		k := g.killer

@@ -7,24 +7,24 @@ import (
 	"strings"
 )
 
-// A sopa do general: achar as páginas da receita, decifrar cada ingrediente e jogar no caldeirão, na ordem.
-// Cada pessoa carrega um por vez e pode largar em qualquer lugar. Ao ir embora, o assassino devolve tudo.
+// The general's soup: find the recipe pages, work out each ingredient and throw it in the cauldron, in order.
+// Each person carries one at a time and can leave it anywhere. When the killer goes, he puts everything back.
 
-const puzzleStew = "sopa"
+const puzzleStew = "soup"
 
 type stew struct {
-	pot    []string       // o que já está no caldeirão, na ordem
-	strewn map[string]Vec // o que largaram fora do lugar
+	pot    []string       // what is in the cauldron, in order
+	strewn map[string]Vec // what was left out of its place
 }
 
 func newStew() stew { return stew{strewn: map[string]Vec{}} }
 
 func (g *Game) takeItem(p *player, id string) {
 	if p.holding || p.peel || p.load {
-		g.note(p, "maos-cheias", "")
+		g.note(p, "hands-full", "")
 		return
 	}
-	g.dropItem(p) // quem já levava um deixa ali e fica com o outro
+	g.dropItem(p) // whoever was already carrying one leaves it there and takes the other
 	delete(g.objects, id)
 	delete(g.stew.strewn, id)
 	p.item = id
@@ -32,7 +32,7 @@ func (g *Game) takeItem(p *player, id string) {
 	g.all(g.progress())
 }
 
-// dropItem larga o ingrediente nos pés da pessoa.
+// dropItem leaves the ingredient at the person's feet.
 func (g *Game) dropItem(p *player) {
 	if p.item == "" {
 		return
@@ -43,7 +43,7 @@ func (g *Game) dropItem(p *player) {
 	g.all(g.progress())
 }
 
-// lay põe o ingrediente na casa: no lugar dele, ou onde o largaram.
+// lay puts the ingredient in the house: in its place, or where it was left.
 func (g *Game) lay(id string) {
 	i := slices.IndexFunc(g.finds, func(o Object) bool { return o.ID == id })
 	if i < 0 {
@@ -56,7 +56,7 @@ func (g *Game) lay(id string) {
 	g.objects[id] = o
 }
 
-// layAll refaz o lugar de todos, depois que a casa foi montada de novo.
+// layAll places all of them again, after the house was rebuilt.
 func (g *Game) layAll() {
 	for id := range g.stew.strewn {
 		g.lay(id)
@@ -69,7 +69,7 @@ func (g *Game) layAll() {
 	}
 }
 
-// tidy devolve ao lugar o que ficou pelo chão. O assassino é organizado.
+// tidy puts back what was left on the floor. The killer is an orderly man.
 func (g *Game) tidy() {
 	if len(g.stew.strewn) == 0 {
 		return
@@ -83,7 +83,7 @@ func (g *Game) tidy() {
 	g.all(Event{Kind: "tidy"})
 }
 
-// useSoup joga o que a pessoa leva, mostra a carta do fundo ou serve um gole.
+// useSoup throws in what the person carries, shows the letter at the bottom or serves a sip.
 func (g *Game) useSoup(p *player) {
 	switch {
 	case p.item != "" && len(g.stew.pot) < len(g.mystery.recipe):
@@ -96,7 +96,7 @@ func (g *Game) useSoup(p *player) {
 func (g *Game) throwIn(p *player) {
 	for _, z := range g.plot.Puzzles {
 		if z.ID == puzzleStew && !g.ready(z) {
-			g.note(p, "sopa-cedo", "")
+			g.note(p, "soup-early", "")
 			return
 		}
 	}
@@ -114,7 +114,7 @@ func (g *Game) throwIn(p *player) {
 	}
 	g.stew.pot = append(g.stew.pot, id)
 	g.all(Event{Kind: "plop", Who: p.id, ID: id})
-	p.knows[puzzleStew] = true // quem trouxe ajudou, mesmo sem ter lido a receita
+	p.knows[puzzleStew] = true // whoever brought it helped, even without having read the recipe
 	g.news()
 	if len(g.stew.pot) == len(g.mystery.recipe) {
 		g.solve(puzzleStew, p)
@@ -123,7 +123,7 @@ func (g *Game) throwIn(p *player) {
 
 type ingredient struct{ id, label, riddle string }
 
-// recipe sorteia o que vai na panela e espalha uma página para cada ingrediente, com uma charada.
+// recipe draws what goes in the pot and leaves one page for each ingredient, with a riddle.
 func (d *draw) recipe(title string, all []ingredient, at func() Object, cellar, attic, rest []Object) {
 	size := chestSize(d.people)
 	pantry := make([]Object, len(all))
@@ -144,8 +144,8 @@ func (d *draw) recipe(title string, all []ingredient, at func() Object, cellar, 
 	d.m.answers[puzzleStew] = "A panela pedia, nesta ordem, " + listed(order) + "."
 }
 
-// drawRecipe escolhe o que vai na sopa e onde cada ingrediente começa. Dos que valem, um fica no porão e outro no sótão,
-// para as duas portas fazerem falta. Os que não valem também se espalham, para o lugar não entregar nada.
+// drawRecipe picks what goes in the soup and where each ingredient starts. Of the right ones, one is in the cellar and another in
+// the attic, so that both doors are needed. The wrong ones are spread too, so that the place gives nothing away.
 func drawRecipe(r *rand.Rand, all []Object, size int, cellar, attic, rest []Object) (recipe []string, objects []Object) {
 	order := r.Perm(len(all))
 	below, above, around := deal(r, cellar), deal(r, attic), deal(r, rest)
@@ -169,7 +169,7 @@ func drawRecipe(r *rand.Rand, all []Object, size int, cellar, attic, rest []Obje
 		spot.ID, spot.Kind, spot.Label = all[n].ID, kindItem, all[n].Label
 		objects = append(objects, spot)
 	}
-	// Na ordem da lista, senão os primeiros da mensagem seriam a receita.
+	// In the order of the list, or the first ones in the message would be the recipe.
 	slices.SortFunc(objects, func(a, b Object) int { return strings.Compare(a.ID, b.ID) })
 	return recipe, objects
 }

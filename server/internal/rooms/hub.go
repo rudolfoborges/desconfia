@@ -1,5 +1,5 @@
-// Package rooms são os casos de uso: abrir sala, entrar, agir, sair e fazer o tempo passar.
-// Não conhece rede nem banco: fala com cada pessoa pela interface Conn e guarda as salas pela interface Store.
+// Package rooms has the use cases: open a room, come in, act, leave and make time pass.
+// It knows no network and no database: it talks to each person through Conn and keeps the rooms through Store.
 package rooms
 
 import (
@@ -16,23 +16,22 @@ import (
 
 const (
 	maxRooms = 200
-	alphabet = "ABCDEFGHJKMNPQRSTUVWXYZ" // sem I, L e O, que confundem quem dita o código
+	alphabet = "ABCDEFGHJKMNPQRSTUVWXYZ" // without I, L and O, which are confusing when somebody dictates the code
 	codeSize = 5
 )
 
 var (
-	ErrBusy     = errors.New("servidor lotado")
-	ErrScenario = errors.New("cenário desconhecido")
-	ErrGone     = errors.New("a sala não existe mais")
-	ErrFull     = errors.New("a sala está cheia")
-	ErrToken    = errors.New("token inválido")
-	ErrRetry    = errors.New("a sala está mudando de servidor, tente de novo")
+	ErrBusy     = errors.New("the server is full")
+	ErrScenario = errors.New("unknown scenario")
+	ErrGone     = errors.New("the room no longer exists")
+	ErrFull     = errors.New("the room is full")
+	ErrToken    = errors.New("invalid token")
+	ErrRetry    = errors.New("the room is changing servers, try again")
 )
 
-// Hub guarda as salas abertas.
 type Hub struct {
 	cfg   game.Config
-	store Store // nil guarda só na memória
+	store Store // nil keeps them in memory only
 
 	mu      sync.Mutex
 	rooms   map[string]*room
@@ -43,7 +42,7 @@ func NewHub(cfg game.Config, store Store) *Hub {
 	return &Hub{cfg: cfg, store: store, rooms: map[string]*room{}}
 }
 
-// Create abre uma sala e devolve o código dela. Sem cenário, o grupo escolhe lá dentro.
+// Create opens a room and returns its code. Without a scenario, the group picks one inside.
 func (h *Hub) Create(scenario string) (string, error) {
 	s, ok := game.FindScenario(scenario)
 	if !ok && scenario != "" {
@@ -62,7 +61,7 @@ func (h *Hub) Create(scenario string) (string, error) {
 	return code, nil
 }
 
-// open põe a sala para andar. Quem chama segura h.mu.
+// open sets the room going. The caller holds h.mu.
 func (h *Hub) open(code string, g *game.Game) *room {
 	r := newRoom(code)
 	h.rooms[code] = r
@@ -76,7 +75,7 @@ func (h *Hub) open(code string, g *game.Game) *room {
 	return r
 }
 
-// find acha a sala na memória ou, depois de uma troca de servidor, na Store.
+// find looks for the room in memory or, after a change of server, in the Store.
 func (h *Hub) find(ctx context.Context, code string) (*room, error) {
 	code = strings.ToUpper(code)
 	if r, closing := h.known(code); r != nil || closing {
@@ -87,7 +86,7 @@ func (h *Hub) find(ctx context.Context, code string) (*room, error) {
 	}
 	saved, found, err := h.store.Take(ctx, code)
 	if err != nil {
-		slog.Error("não leu a sala", "sala", code, "erro", err)
+		slog.Error("could not read the room", "room", code, "error", err)
 		return nil, ErrRetry
 	}
 	if !found {
@@ -95,15 +94,15 @@ func (h *Hub) find(ctx context.Context, code string) (*room, error) {
 	}
 	g, err := game.Restore(h.cfg, saved, newRand())
 	if err != nil {
-		slog.Warn("sala guardada não serve mais", "sala", code, "erro", err)
+		slog.Warn("the saved room is no longer valid", "room", code, "error", err)
 		return nil, ErrGone
 	}
 	h.mu.Lock()
 	defer h.mu.Unlock()
 	if r := h.rooms[code]; r != nil || h.closing {
-		return r, nil // outra pessoa chegou junto e já trouxe a sala
+		return r, nil // somebody else arrived at the same time and has already brought the room
 	}
-	slog.Info("sala retomada", "sala", code, "partidas", g.Round())
+	slog.Info("room resumed", "room", code, "matches", g.Round())
 	return h.open(code, g), nil
 }
 
@@ -113,7 +112,7 @@ func (h *Hub) known(code string) (r *room, closing bool) {
 	return h.rooms[code], h.closing
 }
 
-// Close grava todas as salas e solta as pessoas, que voltam sozinhas pelo servidor novo.
+// Close saves every room and lets go of the people, who come back by themselves through the new server.
 func (h *Hub) Close(ctx context.Context) {
 	h.mu.Lock()
 	h.closing = true

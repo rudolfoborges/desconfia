@@ -4,7 +4,7 @@
     {
       "name": "jogo",
       "runtimeExecutable": "sh",
-      "runtimeArgs": ["-c", "docker compose up -d --wait banco && cd web && npm run build && cd ../server && DATABASE_URL=postgres://desconfia:desconfia@127.0.0.1:5433/desconfia go run ."],
+      "runtimeArgs": ["-c", "docker compose run --rm -T --remove-orphans migrations && cd web && npm run build && cd ../server && DATABASE_URL=postgres://desconfia:desconfia@127.0.0.1:5433/desconfia go run ."],
       "port": 8080
     }
   ]

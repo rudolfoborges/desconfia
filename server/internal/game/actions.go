@@ -2,7 +2,7 @@ package game
 
 import "math"
 
-// Action é algo que uma pessoa quer fazer. Kind diz o quê, e cada ação usa só os campos dela.
+// Action is something a person wants to do. Kind says what, and each action uses only its own fields.
 type Action struct {
 	Kind    string
 	X, Y, Z float64
@@ -15,7 +15,7 @@ type Action struct {
 	Label   string
 }
 
-// Handle executa uma ação. Pedido inválido é ignorado ou respondido com um aviso.
+// Handle runs an action. An invalid request is ignored or answered with a note.
 func (g *Game) Handle(id int, a Action) {
 	p := g.player(id)
 	if p == nil || !p.connected {
@@ -128,7 +128,7 @@ func (g *Game) move(p *player, a Action) {
 		g.slip(p)
 	}
 	g.wobble(p, d, turn)
-	if p.bell && int(p.walked) != int(p.walked-d) { // de metro em metro, porque medir a casa custa
+	if p.bell && int(p.walked) != int(p.walked-d) { // metre by metre, because measuring the house is expensive
 		g.chime(p)
 	}
 }
@@ -162,15 +162,15 @@ func (g *Game) use(p *player, id string) {
 		g.leavePanel(p)
 	}
 	if p.holding && o.Kind != kindTable && o.Kind != kindGuest && o.Kind != kindDoor && o.Kind != kindHide && o.Kind != kindLift {
-		g.note(p, "maos-cheias", "")
+		g.note(p, "hands-full", "")
 		return
 	}
 	if p.load && o.Kind != kindLoad && o.Kind != kindDoor && o.Kind != kindHide && o.Kind != kindLift {
-		g.note(p, "maos-cheias", "")
+		g.note(p, "hands-full", "")
 		return
 	}
 	if id == g.plot.Letter && g.file.voting && !g.file.letter {
-		g.to(p.id, Open{Kind: "carta"})
+		g.to(p.id, Open{Kind: "letter"})
 		return
 	}
 	switch o.Kind {
@@ -221,7 +221,7 @@ func (g *Game) use(p *player, id string) {
 	}
 }
 
-// near diz se a pessoa alcança o objeto, sem parede nem porta no meio.
+// near says whether the person can reach the object, with no wall or door in the way.
 func (g *Game) near(p *player, id string) bool {
 	o, ok := g.objects[id]
 	at := o.pos()

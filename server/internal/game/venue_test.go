@@ -56,7 +56,7 @@ func TestTheRoomIsBornWithoutAPlace(t *testing.T) {
 	if g.Handle(1, Action{Kind: "choose", ID: "moon"}); g.pick != "" {
 		t.Fatal("picked a place that does not exist")
 	}
-	g.Handle(1, Action{Kind: "choose", ID: "mansao"})
+	g.Handle(1, Action{Kind: "choose", ID: "mansion"})
 	g.Handle(1, Action{Kind: "choose", ID: "hotel"}) // changes their mind
 	if v := lastVenues(t, g); v.Pick != "hotel" {
 		t.Fatalf("%+v", v)
@@ -67,7 +67,7 @@ func TestTheRoomIsBornWithoutAPlace(t *testing.T) {
 	if !has(g, func(to int, s Start) bool { return to == 0 && s.Scenario == "hotel" && len(s.House.Boxes) > 0 }) {
 		t.Fatal("the page was not told about the house")
 	}
-	if g.Handle(1, Action{Kind: "choose", ID: "mansao"}); g.pick != "hotel" {
+	if g.Handle(1, Action{Kind: "choose", ID: "mansion"}); g.pick != "hotel" {
 		t.Fatal("picked in the middle of the match")
 	}
 }
@@ -101,7 +101,7 @@ func TestNobodyLosesTheRanking(t *testing.T) {
 	g.Handle(1, Action{Kind: "back"})
 	g.Handle(1, Action{Kind: "choose", ID: "hotel"})
 	g.Tick(dt)
-	if g.Phase() != Over || g.scenario.ID != "mansao" || g.pick != "hotel" {
+	if g.Phase() != Over || g.scenario.ID != "mansion" || g.pick != "hotel" {
 		t.Fatalf("%v in %q, next %q", g.Phase(), g.scenario.ID, g.pick)
 	}
 	if s := g.State(); s.Players[0].Reading || !s.Players[1].Reading || s.Host != 1 {
@@ -178,7 +178,7 @@ func TestPlayedStories(t *testing.T) {
 	}
 	g.Join("Ana", tokenOf("Ana"))
 	g.Remember(1, map[string]int{})
-	g.Handle(1, Action{Kind: "choose", ID: "mansao"})
+	g.Handle(1, Action{Kind: "choose", ID: "mansion"})
 	g.Handle(1, Action{Kind: "start"})
 	g.Drain()
 	if g.finish(false); !slices.Equal(played(), []int{3, 0}) { // the new one was the third

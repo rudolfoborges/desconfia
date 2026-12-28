@@ -60,11 +60,11 @@ Vão depois de `go run .`, dentro de `server`:
 
 | Opção | O que muda | Padrão |
 | --- | --- | --- |
-| `-minutos 3` | Duração da partida | 35 |
-| `-primeira 20` | Segundos até o primeiro apagão | 120 |
+| `-minutes 3` | Duração da partida | 35 |
+| `-first 20` | Segundos até o primeiro apagão | 120 |
 | `-addr :9000` | Porta | 8080 |
 | `-ice stun:endereco:3478` | Servidores de apoio da voz, separados por vírgula | nenhum |
-| `-origens jogo.exemplo.com` | Endereços de página que podem usar esta API, separados por vírgula | só o próprio |
+| `-origins jogo.exemplo.com` | Endereços de página que podem usar esta API, separados por vírgula | só o próprio |
 
 ## Ver o FPS
 

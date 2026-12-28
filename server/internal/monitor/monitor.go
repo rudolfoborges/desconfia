@@ -26,7 +26,7 @@ func Start(dsn string) (stop func()) {
 	err := sentry.Init(options(dsn))
 	slog.SetDefault(slog.New(&handler{Handler: text, sent: &sent{at: map[string]time.Time{}}}))
 	if err != nil {
-		slog.Warn("no Sentry", "erro", err)
+		slog.Warn("no Sentry", "error", err)
 	}
 	return func() { sentry.Flush(2 * time.Second) }
 }
@@ -49,7 +49,7 @@ func Guard(next http.Handler) http.Handler {
 				return
 			}
 			if err != http.ErrAbortHandler {
-				slog.Error("a route broke", "route", r.Pattern, "erro", err)
+				slog.Error("a route broke", "route", r.Pattern, "error", err)
 			}
 			panic(http.ErrAbortHandler)
 		}()
@@ -81,18 +81,16 @@ func (h *handler) Handle(ctx context.Context, r slog.Record) error {
 	return h.Handler.Handle(ctx, r)
 }
 
-// event turns a line of the log into an error of Sentry: "erro" is the text, "pilha" gives way to the real stack, and the rest becomes tags.
+// event turns a line of the log into an error of Sentry: "error" is the text, "stack" gives way to the real stack, and the rest becomes tags. "room" has the same name as in web/src/main.ts, to find both sides of a match.
 func event(attrs []slog.Attr, r slog.Record) *sentry.Event {
 	e := sentry.NewEvent()
 	e.Level = sentry.LevelError
 	what := r.Message
 	add := func(a slog.Attr) bool {
 		switch a.Key {
-		case "erro":
+		case "error":
 			what = a.Value.String()
-		case "sala":
-			e.Tags["room"] = a.Value.String() // the same name as in web/src/main.ts, to find both sides of a match
-		case "pilha":
+		case "stack":
 		default:
 			e.Tags[a.Key] = a.Value.String()
 		}

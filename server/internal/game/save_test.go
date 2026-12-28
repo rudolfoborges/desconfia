@@ -7,7 +7,7 @@ import (
 	"unsafe"
 )
 
-// fill põe um valor diferente de zero em cada campo, até nos que não são exportados.
+// fill puts a value other than zero in each field, even the unexported ones.
 func fill(v reflect.Value, n *int) {
 	*n++
 	switch v.Kind() {
@@ -39,11 +39,11 @@ func fill(v reflect.Value, n *int) {
 	case reflect.Bool:
 		v.SetBool(true)
 	default:
-		panic("fill não conhece " + v.Kind().String())
+		panic("fill does not know " + v.Kind().String())
 	}
 }
 
-// Um campo novo que Save ou Restore esquecer quebra este teste.
+// A new field that Save or Restore forgets breaks this test.
 func TestSaveKeepsEverything(t *testing.T) {
 	g, n := newTestGame(t, 2), 0
 	for _, part := range []any{&g.round, &g.left, &g.nextID, &g.creator, &g.host, &g.lever, &g.hands, &g.hides, &g.peels, &g.finds, &g.mystery, &g.file, &g.done, &g.wires, &g.band, &g.stew, &g.toys, &g.killer, &g.wave, &g.outbreak, &g.result, &g.telling, &g.saboteur, &g.meeting, &g.crowns, &g.sheet, g.players[0], g.players[1]} {
@@ -58,7 +58,7 @@ func TestSaveKeepsEverything(t *testing.T) {
 	for i := range was.NumField() {
 		name := was.Type().Field(i).Name
 		switch name {
-		case "rng", "scenario", "plot", "house", "base", "objects", "walks", "toHide", "out": // refeitos a partir do resto
+		case "rng", "scenario", "plot", "house", "base", "objects", "walks", "toHide", "out": // made again from the rest
 			continue
 		}
 		read := func(v reflect.Value) any {
@@ -66,7 +66,7 @@ func TestSaveKeepsEverything(t *testing.T) {
 			return reflect.NewAt(f.Type(), unsafe.Pointer(f.UnsafeAddr())).Elem().Interface()
 		}
 		if a, b := read(was), read(is); !reflect.DeepEqual(a, b) {
-			t.Errorf("%s mudou:\n%+v\n%+v", name, a, b)
+			t.Errorf("%s changed:\n%+v\n%+v", name, a, b)
 		}
 	}
 }
@@ -83,7 +83,7 @@ func TestRestoredGameGoesOn(t *testing.T) {
 	saved := g.Save()
 	left, doors := g.left, len(g.progress().Doors)
 	for range 50 {
-		g.Tick(dt) // a partida velha andar não pode mexer no retrato
+		g.Tick(dt) // the old match moving on cannot touch the picture
 	}
 
 	r, err := Restore(g.cfg, saved, rand.New(rand.NewPCG(9, 9)))
@@ -92,35 +92,35 @@ func TestRestoredGameGoesOn(t *testing.T) {
 	}
 	r.Tick(dt)
 	if !r.paused() || r.left != left {
-		t.Fatal("o tempo devia esperar as pessoas voltarem")
+		t.Fatal("time should wait for the people to come back")
 	}
 	for i, p := range g.players {
 		if id, ok := r.Join(p.name, p.token); !ok || id != g.players[i].id {
-			t.Fatalf("%s voltou como %d", p.name, id)
+			t.Fatalf("%s came back as %d", p.name, id)
 		}
 	}
 	if len(r.notebook(r.player(1)).Memos) != 1 || len(r.progress().Doors) != doors || r.State().Killer == nil {
-		t.Fatal("voltou sem as anotações, as portas ou o assassino")
+		t.Fatal("came back without the notes, the doors or the killer")
 	}
 	for r.killer.state != resting {
 		r.Tick(dt)
 	}
 	if r.left >= left {
-		t.Fatal("a partida não andou")
+		t.Fatal("the match did not move")
 	}
 }
 
-// As salas guardadas antes dos enredos continuam no Crime à meia-noite.
+// Rooms saved before the plots existed go on with Crime à meia-noite.
 func TestSavesWithoutAPlotGoOn(t *testing.T) {
 	s := newTestGame(t, 2).Save()
 	s.Plot, s.Strewn, s.Players[0].Plays = "", nil, nil
 	r, err := Restore(Default, s, rand.New(rand.NewPCG(1, 2)))
-	if err != nil || r.plot.ID != "crime" || r.objects["relogio"].ID == "" {
-		t.Fatal("a sala antiga não voltou", err)
+	if err != nil || r.plot.ID != "crime" || r.objects["clock"].ID == "" {
+		t.Fatal("the old room did not come back", err)
 	}
 	s.Plot = "lua"
 	if _, err := Restore(Default, s, nil); err != ErrSaved {
-		t.Fatalf("aceitou um enredo que não existe: %v", err)
+		t.Fatalf("accepted a plot that does not exist: %v", err)
 	}
 }
 
@@ -128,6 +128,6 @@ func TestOldSavesAreRefused(t *testing.T) {
 	s := newTestGame(t, 2).Save()
 	s.Version--
 	if _, err := Restore(Default, s, nil); err != ErrSaved {
-		t.Fatalf("aceitou uma versão velha: %v", err)
+		t.Fatalf("accepted an old version: %v", err)
 	}
 }

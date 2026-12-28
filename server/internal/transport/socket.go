@@ -1,6 +1,7 @@
 package transport
 
 import (
+	"cmp"
 	"context"
 	"encoding/json"
 	"errors"
@@ -15,7 +16,7 @@ import (
 
 const writeTimeout = 5 * time.Second
 
-// socket liga um navegador à sala. Cumpre rooms.Conn.
+// socket connects a browser to the room. It implements rooms.Conn.
 type socket struct {
 	conn  *websocket.Conn
 	send  chan any
@@ -36,10 +37,10 @@ func (s *socket) Close() { s.close() }
 func (a *api) connect(w http.ResponseWriter, req *http.Request) {
 	conn, err := websocket.Accept(w, req, &websocket.AcceptOptions{OriginPatterns: a.Origins})
 	if err != nil {
-		return // Accept já respondeu
+		return // Accept has already answered
 	}
 	defer conn.CloseNow()
-	conn.SetReadLimit(16 << 10) // cabe a descrição de uma chamada de voz
+	conn.SetReadLimit(16 << 10) // fits the description of a voice call
 
 	ctx, cancel := context.WithCancel(req.Context())
 	defer cancel()
@@ -47,10 +48,12 @@ func (a *api) connect(w http.ResponseWriter, req *http.Request) {
 
 	var hi hello
 	if data, ok := s.read(ctx); !ok || json.Unmarshal(data, &hi) != nil || hi.T != "hello" {
-		conn.Close(websocket.StatusPolicyViolation, "apresentação inválida")
+		conn.Close(websocket.StatusPolicyViolation, "invalid greeting")
 		return
 	}
-	seat, err := a.hub.Enter(ctx, req.URL.Query().Get("sala"), rooms.Visitor{Name: hi.Name, Token: hi.Token, Plays: hi.Plays}, s)
+	query := req.URL.Query()
+	code := cmp.Or(query.Get("room"), query.Get("sala")) // the second one comes from pages opened before the change of names
+	seat, err := a.hub.Enter(ctx, code, rooms.Visitor{Name: hi.Name, Token: hi.Token, Plays: current(hi.Plays)}, s)
 	switch {
 	case errors.Is(err, rooms.ErrGone):
 		s.refuse(ctx, `{"t":"gone"}`)
@@ -59,10 +62,10 @@ func (a *api) connect(w http.ResponseWriter, req *http.Request) {
 		s.refuse(ctx, `{"t":"full"}`)
 		return
 	case errors.Is(err, rooms.ErrRetry):
-		conn.Close(websocket.StatusTryAgainLater, "tente de novo")
+		conn.Close(websocket.StatusTryAgainLater, "try again")
 		return
 	case err != nil:
-		conn.Close(websocket.StatusPolicyViolation, "apresentação inválida")
+		conn.Close(websocket.StatusPolicyViolation, "invalid greeting")
 		return
 	}
 	defer seat.Leave()
@@ -92,7 +95,7 @@ func (s *socket) read(ctx context.Context) ([]byte, bool) {
 	return data, err == nil
 }
 
-// refuse explica por que a pessoa não entrou e espera ela mesma fechar.
+// refuse explains why the person did not get in and waits for them to close.
 func (s *socket) refuse(ctx context.Context, text string) {
 	ctx, cancel := context.WithTimeout(ctx, writeTimeout)
 	defer cancel()
@@ -101,7 +104,7 @@ func (s *socket) refuse(ctx context.Context, text string) {
 	}
 }
 
-// write envia as mensagens e verifica se a pessoa ainda está lá, porque celular some sem avisar.
+// write sends the messages and checks that the person is still there, because phones vanish without warning.
 func (s *socket) write(ctx context.Context) {
 	defer s.close()
 	ping := time.NewTicker(5 * time.Second)
@@ -113,7 +116,7 @@ func (s *socket) write(ctx context.Context) {
 		case msg := <-s.send:
 			data, err := encode(msg)
 			if err != nil {
-				slog.Error("mensagem inválida", "erro", err)
+				slog.Error("invalid message", "error", err)
 				continue
 			}
 			if s.within(ctx, func(ctx context.Context) error { return s.conn.Write(ctx, websocket.MessageText, data) }) != nil {

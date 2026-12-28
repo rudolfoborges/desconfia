@@ -6,7 +6,7 @@ import (
 	"testing"
 )
 
-// opened é a casa com todas as portas abertas, do jeito que fica no fim.
+// opened is the house with every door open, as it is at the end.
 func opened(s Scenario) House {
 	open := map[string]bool{}
 	for _, b := range s.house.Boxes {
@@ -23,20 +23,20 @@ func TestEveryoneHasAPlace(t *testing.T) {
 		for _, o := range s.house.Objects {
 			count[o.Kind]++
 		}
-		// Um a menos do que pessoas, e outros tantos para revezar.
+		// One fewer than the people, and as many again to take turns.
 		if need := 2 * (MaxPlayers - 1); count[kindHide] < need {
-			t.Errorf("%d esconderijos, mas revezar pede %d", count[kindHide], need)
+			t.Errorf("%d hiding places, but taking turns needs %d", count[kindHide], need)
 		}
 		if count[kindCloset] < MaxPlayers {
-			t.Errorf("%d armários para %d pessoas", count[kindCloset], MaxPlayers)
+			t.Errorf("%d closets for %d people", count[kindCloset], MaxPlayers)
 		}
 		if len(s.spawns) < MaxPlayers {
-			t.Errorf("%d inícios para %d pessoas", len(s.spawns), MaxPlayers)
+			t.Errorf("%d starts for %d people", len(s.spawns), MaxPlayers)
 		}
 		for i, a := range s.spawns {
 			for _, b := range s.spawns[:i] {
 				if dist(a, b) < 0.6 {
-					t.Errorf("inícios colados: %v e %v", a, b)
+					t.Errorf("starts too close: %v and %v", a, b)
 				}
 			}
 		}
@@ -48,7 +48,7 @@ func TestEverythingIsReachable(t *testing.T) {
 		h := opened(s)
 		w := newWalks(h)
 		far := w.from(s.spawns[0])
-		// near confere se existe um ponto livre e alcançável de onde dá para usar o objeto.
+		// near checks that there is a free point within reach from which the object can be used.
 		near := func(h House, far map[square]float64, o Object) bool {
 			for sq := range far {
 				if p := sq.pos(); dist(p, o.pos()) <= reach-0.6 && !h.crosses(p, o.pos(), Box.wall) {
@@ -60,7 +60,7 @@ func TestEverythingIsReachable(t *testing.T) {
 		check := func(h House, far map[square]float64, places []Object) {
 			for _, o := range places {
 				if !near(h, far, o) {
-					t.Errorf("ninguém alcança %s %q (andar %d, %.1f, %.1f)", o.Kind, o.ID, o.F, o.X, o.Z)
+					t.Errorf("nobody reaches %s %q (level %d, %.1f, %.1f)", o.Kind, o.ID, o.F, o.X, o.Z)
 				}
 			}
 		}
@@ -79,24 +79,24 @@ func TestEverythingIsReachable(t *testing.T) {
 		}
 		for _, v := range s.spawns {
 			if h.blocked(v, bodyWidth) || math.IsInf(to(far, v), 1) {
-				t.Errorf("início preso em %v", v)
+				t.Errorf("start stuck at %v", v)
 			}
 		}
 		for _, o := range s.house.Objects {
 			front, ok := s.closetFronts[o.ID]
 			if o.Kind == kindCloset && (!ok || h.blocked(front, bodyWidth) || math.IsInf(to(far, front), 1)) {
-				t.Errorf("saída do %s bloqueada", o.ID)
+				t.Errorf("the way out of %s is blocked", o.ID)
 			}
 		}
 	})
 }
 
-// O que está atrás de uma porta só pode ser alcançado depois que ela abre.
+// What is behind a door can only be reached after it opens.
 func TestLockedDoorsHoldTheirFloor(t *testing.T) {
 	g := newTestGame(t, 2)
-	for _, id := range []string{"arca", "quadro-adega"} {
+	for _, id := range []string{"chest", "panel-wine-cellar"} {
 		if d := to(g.walks.from(g.player(1).pos), g.objects[id].pos()); !math.IsInf(d, 1) {
-			t.Errorf("chegou em %s com as portas trancadas, a %.0f m", id, d)
+			t.Errorf("reached %s with the doors locked, at %.0f m", id, d)
 		}
 	}
 }
@@ -107,7 +107,7 @@ func TestKillerPathIsClear(t *testing.T) {
 		h := opened(s)
 		for _, r := range s.routes {
 			if len(r.Path) < 6 {
-				t.Errorf("rota %s curta demais", r.ID)
+				t.Errorf("route %s is too short", r.ID)
 			}
 			pos := r.Path[0]
 			for i, goal := range r.Path[1:] {
@@ -115,12 +115,12 @@ func TestKillerPathIsClear(t *testing.T) {
 					d := flat(pos, goal)
 					pos = h.settle(Vec{pos.X + (goal.X-pos.X)/d*0.05, pos.Z + (goal.Z-pos.Z)/d*0.05, pos.F})
 					if h.blocked(pos, shoulders) {
-						t.Errorf("rota %s: trecho %d raspa em algo em %.2f, %.2f, andar %d", r.ID, i+1, pos.X, pos.Z, pos.F)
+						t.Errorf("route %s: leg %d scrapes something at %.2f, %.2f, level %d", r.ID, i+1, pos.X, pos.Z, pos.F)
 						break
 					}
 				}
 				if pos.F != goal.F {
-					t.Errorf("rota %s: trecho %d deveria chegar ao andar %d, e está no %d", r.ID, i+1, goal.F, pos.F)
+					t.Errorf("route %s: leg %d should reach level %d, and is at %d", r.ID, i+1, goal.F, pos.F)
 				}
 				pos = goal
 			}
@@ -128,24 +128,24 @@ func TestKillerPathIsClear(t *testing.T) {
 	})
 }
 
-// Quem ficou sem esconderijo precisa ter para onde fugir, de qualquer lugar da casa e em qualquer rota.
+// Whoever has no hiding place needs somewhere to run, from any point of the house and on any route.
 func TestEveryRouteLeavesAnEscape(t *testing.T) {
 	if testing.Short() {
 		t.Skip("demora alguns segundos")
 	}
-	const slice = pace / 4.0 // o tempo de correr um quadradinho, a 4 m/s
+	const slice = pace / 4.0 // the time to run one square, at 4 m/s
 	eachScenario(t, func(t *testing.T, s Scenario) {
 		for _, r := range s.routes {
 			t.Run(r.ID, func(t *testing.T) {
 				t.Parallel()
-				open := map[string]bool{r.Needs: true} // o pior caso: só a porta por onde ele vem
+				open := map[string]bool{r.Needs: true} // the worst case: only the door he comes through
 				for _, id := range nightDoorsAway() {
 					open[id] = true // these open by themselves when he comes
 				}
 				h := s.house.without(open)
 				reachable := newWalks(h).from(s.spawns[0])
 
-				// Refaz a passagem dele, instante por instante.
+				// Replays his pass, moment by moment.
 				var trail []killer
 				g := &Game{scenario: s, house: h}
 				k := killer{pos: r.Path[0], next: 1, yaw: heading(r.Path[0], r.Path[1])}
@@ -162,7 +162,7 @@ func TestEveryRouteLeavesAnEscape(t *testing.T) {
 					}
 				}
 
-				// De trás para a frente: de onde ainda dá para terminar a passagem sem ser visto?
+				// Backwards: from where can the pass still end without being seen?
 				safe := map[square]bool{}
 				for sq := range reachable {
 					safe[sq] = true
@@ -183,7 +183,7 @@ func TestEveryRouteLeavesAnEscape(t *testing.T) {
 					}
 					safe = before
 				}
-				// Na contagem dá para correr até um lugar seguro.
+				// During the countdown there is time to run to a safe place.
 				run := 4.0 * Default.Warning * 0.6
 				far := map[square]float64{}
 				var queue []square
@@ -204,11 +204,11 @@ func TestEveryRouteLeavesAnEscape(t *testing.T) {
 				}
 				for sq := range reachable {
 					if d, ok := far[sq]; !ok || d > run {
-						t.Errorf("de %v não dá para fugir: o lugar seguro mais perto fica a %.0f m", sq.pos(), d)
+						t.Errorf("from %v there is no escape: the nearest safe place is %.0f m away", sq.pos(), d)
 					}
 				}
 				if len(safe) == len(reachable) {
-					t.Error("a rota não ameaça ninguém")
+					t.Error("the route threatens nobody")
 				}
 			})
 		}

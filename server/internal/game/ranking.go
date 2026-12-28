@@ -2,7 +2,7 @@ package game
 
 import "sort"
 
-// Rank é a linha de uma pessoa no fim da partida.
+// Rank is a person's row at the end of the match.
 type Rank struct {
 	ID        int
 	Name      string
@@ -20,19 +20,19 @@ type Kept struct {
 	Points int
 }
 
-// stats é o que cada pessoa fez na partida. Durante o jogo, só sai o que open conta.
+// stats is what each person did in the match. During the game, only what open counts gets out.
 type stats struct {
 	solved, freed, hid, escaped, caught, cuckoo int
 	informed                                    int // puzzles this person only read a clue of
 	pages, falls, bangs, shocks                 int
-	tricks, toppled                             int // tombos que as cascas dela causaram, e quantos foram do assassino
-	giggles, sips                               int // vezes em que o assassino a ouviu, e goles de sopa
-	broken, burps                               int // bandejas que derrubou, e ingredientes que o caldeirão cuspiu
-	mess                                        int // trapalhadas nos outros enigmas
+	tricks, toppled                             int // falls that their peels caused, and how many were the killer's
+	giggles, sips                               int // times the killer heard them, and sips of soup
+	broken, burps                               int // trays they dropped, and ingredients that the cauldron spat out
+	mess                                        int // blunders in the other puzzles
 	spread                                      int // diseases passed on
 	walked                                      float64
-	right                                       bool // votou na resposta certa
-	sharp                                       bool // acusou o sabotador na reunião
+	right                                       bool // voted for the right answer
+	sharp                                       bool // accused the saboteur at the meeting
 }
 
 // open are the points for what everybody can see, so they show up during the match. The same deed is worth the same
@@ -42,7 +42,7 @@ func (s stats) open() int {
 }
 
 // kept are the points that wait for the end, because they would give away the saboteur or who lied about what they read.
-// O sabotador não ganha por saber a resposta: ganha se a vítima não for salva.
+// The saboteur does not score for knowing the answer: they score if the victim is not saved.
 func (g *Game) kept(p *player, won bool) []Kept {
 	guilty := p.id == g.saboteur
 	var out []Kept

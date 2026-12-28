@@ -2,33 +2,33 @@ package game
 
 import "math"
 
-// Scenario é um lugar para jogar: a casa e o que não muda entre um enredo e outro.
-// As regras da partida são as mesmas em todos.
+// Scenario is a place to play: the house and what does not change from one plot to another.
+// The rules of the match are the same in all of them.
 type Scenario struct {
 	ID    string
 	Name  string
-	Plots []Plot // o primeiro é o de quem nunca jogou
+	Plots []Plot // the first one is for whoever has never played
 
 	house        House
-	spawns       []Vec          // onde cada pessoa começa
-	routes       []Route        // os caminhos do assassino
-	closetFronts map[string]Vec // o ponto livre na frente da porta de cada armário
-	bells        []Object       // os móveis em que o sino pode aparecer
-	circle       Circle         // onde todos ficam na reunião do sino
-	lift         *Shaft         // nil onde não há elevador
+	spawns       []Vec          // where each person starts
+	routes       []Route        // the killer's routes
+	closetFronts map[string]Vec // the free point in front of each closet door
+	bells        []Object       // the furniture where the bell may show up
+	circle       Circle         // where everybody stands at the bell meeting
+	lift         *Shaft         // nil where there is no lift
 	sails        bool           // the floor tilts with the waves, as in wave.go
 	catches      bool           // a silly disease goes from one to another, as in outbreak.go
 	retired      []Plot         // out of the draw, but a room saved with one of them still gets to the end
 }
 
-// Route é um caminho do assassino. O ID dá nome ao barulho e à fala do mordomo que avisam a chegada.
+// Route is a path of the killer. Its ID names the noise and the butler's line that announce him.
 type Route struct {
 	ID    string
-	Needs string // a porta que precisa estar aberta
+	Needs string // the door that has to be open
 	Path  []Vec
 }
 
-// Circle é a roda da reunião: todos em volta de At, olhando para o meio.
+// Circle is the ring of the meeting: everybody around At, facing the middle.
 type Circle struct {
 	At     Vec
 	Radius float64
@@ -39,7 +39,7 @@ func (c Circle) seat(i, of int) Vec {
 	return Vec{c.At.X + c.Radius*math.Sin(turn), c.At.Z + c.Radius*math.Cos(turn), c.At.F}
 }
 
-// Scenarios são os cenários que dá para jogar, na ordem em que o saguão mostra.
+// Scenarios are the ones people can play, in the order the lobby shows them.
 var Scenarios = []Scenario{mansion, hotel, cruise, hospital}
 
 func FindScenario(id string) (Scenario, bool) {

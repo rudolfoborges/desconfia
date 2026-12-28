@@ -1,5 +1,5 @@
-// Package game tem as regras de uma partida. Não conhece rede nem relógio de parede:
-// quem chama entrega mensagens em Handle, avança o tempo em Tick e envia o que Drain devolver.
+// Package game has the rules of a match. It knows no network and no wall clock:
+// the caller hands messages to Handle, moves time with Tick and sends what Drain returns.
 package game
 
 import (
@@ -12,11 +12,11 @@ const (
 	MinPlayers = 2
 	MaxPlayers = 6
 
-	reach       = 2.2 // distância para interagir
+	reach       = 2.2 // how far a person can use something from
 	runSpeed    = 4.4
-	bodyRadius  = 0.2 // o navegador usa um raio maior, então isto só pega quem trapaceia
-	seatTimeout = 120 // segundos fora até a vaga poder ir para outra pessoa
-	idleTimeout = 20  // o mesmo, fora de partida
+	bodyRadius  = 0.2 // the browser uses a bigger radius, so this only catches cheaters
+	seatTimeout = 120 // seconds away until the seat can go to somebody else
+	idleTimeout = 20  // the same, outside a match
 )
 
 type Phase string
@@ -28,10 +28,10 @@ const (
 )
 
 type Config struct {
-	Duration  float64 // segundos até a meia-noite
-	FirstPass float64 // quando as luzes caem pela primeira vez
-	PassEvery float64 // intervalo entre uma passagem e outra
-	Warning   float64 // tempo entre as luzes caírem e o assassino entrar
+	Duration  float64 // seconds until midnight
+	FirstPass float64 // when the lights fail for the first time
+	PassEvery float64 // time between one pass and the next
+	Warning   float64 // time between the lights failing and the killer coming in
 }
 
 var Default = Config{Duration: 2100, FirstPass: 120, PassEvery: 130, Warning: 10}
@@ -40,11 +40,11 @@ type Game struct {
 	cfg      Config
 	rng      *rand.Rand
 	scenario Scenario
-	plot     Plot  // o enredo da partida de agora, ou o da última
-	house    House // a planta de agora, com as portas que já abriram e o elevador no andar dele
-	base     House // a mesma, com o elevador fechado em todos os andares
+	plot     Plot  // the plot of the current match, or of the last one
+	house    House // the current plan, with the doors that have opened and the lift at its floor
+	base     House // the same, with the lift closed at every floor
 	objects  map[string]Object
-	finds    []Object // livros, cartas e rabiscos desta partida
+	finds    []Object // books, letters and scribbles of this match
 	walks    *walks
 	toHide   map[string]map[square]float64
 
@@ -60,21 +60,21 @@ type Game struct {
 	mystery  Mystery
 	file     caseFile
 	done     progress
-	lever    int // id de quem segura, 0 se ninguém
+	lever    int // id of whoever is holding it, 0 if nobody
 	hands    int
 	wires    wires
 	band     band
 	stew     stew
 	toys     Toys
-	hides    []string // os esconderijos que valem neste apagão
-	peels    []Peel   // cascas de banana no chão
+	hides    []string // the hiding places that count in this blackout
+	peels    []Peel
 	killer   killer
 	wave     Wave
 	outbreak Outbreak
-	result   End     // da última partida
+	result   End     // from the last match
 	telling  float64 // seconds until the last secret of the ranking is told
 
-	saboteur int // 0 se não há
+	saboteur int // 0 if there is none
 	meeting  meeting
 	crowns   Crowns
 	sheet    Sheet
@@ -145,7 +145,7 @@ func (g *Game) start() {
 	}
 }
 
-// setHouse põe o enredo e os achados na casa e abre as portas que já destrancaram.
+// setHouse puts the plot and the finds in the house and opens the doors already unlocked.
 func (g *Game) setHouse() {
 	g.rebuild()
 	g.objects = map[string]Object{}
@@ -175,7 +175,7 @@ func (g *Game) finish(won bool) {
 	g.tellVenues()
 }
 
-// Tick avança a partida em dt segundos.
+// Tick moves the match forward by dt seconds.
 func (g *Game) Tick(dt float64) {
 	for _, p := range g.players {
 		speed := runSpeed * 1.3
@@ -208,7 +208,7 @@ func (g *Game) Tick(dt float64) {
 		g.finish(false)
 		return
 	}
-	if p := g.player(g.lever); g.lever != 0 && (p == nil || !p.free() || !g.near(p, "alavanca")) {
+	if p := g.player(g.lever); g.lever != 0 && (p == nil || !p.free() || !g.near(p, "lever")) {
 		g.dropLever()
 	}
 	g.help(dt)
@@ -219,11 +219,11 @@ func (g *Game) Tick(dt float64) {
 	g.tickShapes(dt)
 	g.tickToys(dt)
 	g.moveKiller(dt)
-	g.watchPanels(dt) // depois do assassino, para quem foi preso soltar o painel na hora
+	g.watchPanels(dt) // after the killer, so that whoever was caught lets go of the panel at once
 	g.countVotes()
 }
 
-// Running diz se o tempo da partida está andando.
+// Running says whether the match clock is moving.
 func (g *Game) Running() bool { return g.phase == Playing && !g.paused() }
 
 func (g *Game) paused() bool { return g.phase == Playing && g.Connected() < MinPlayers }

@@ -2,29 +2,29 @@ package game
 
 import "slices"
 
-// O sino: quem acha pode chamar todos ao hall, uma vez por partida. Cada pessoa acusa alguém, e a mais votada
-// passa a andar com o sino. A cada passo ele toca, todos sabem onde ela está, e o assassino vai atrás.
+// The bell: whoever finds it can call everybody to the hall, once per match. Each person accuses somebody, and the most
+// voted one has to wear the bell. It rings at every step, everybody knows where they are, and the killer goes after them.
 
 const (
-	talkTime   = 45.0 // segundos de conversa
-	lastWords  = 3.0  // depois que todos votaram, para dar tempo de mudar de ideia
-	afterTalk  = 15.0 // o apagão espera pelo menos isso depois da reunião
-	chimeReach = 12.0 // metros a pé em que o assassino ouve o sino
-	listening  = 2.8  // segundos parado, de orelha em pé, depois do primeiro toque
-	reaction   = 1.0  // o começo deles, para a pessoa conseguir congelar
-	chaseTime  = 20.0 // segundos atrás do sino em cada passagem; depois ele cansa, senão a luz não volta
+	talkTime   = 45.0 // seconds of talking
+	lastWords  = 3.0  // after everybody has voted, to leave time for a change of heart
+	afterTalk  = 15.0 // the blackout waits at least this long after the meeting
+	chimeReach = 12.0 // metres on foot within which the killer hears the bell
+	listening  = 2.8  // seconds standing still, listening, after the first ring
+	reaction   = 1.0  // the start of them, so that the person has time to freeze
+	chaseTime  = 20.0 // seconds chasing the bell on each pass; then he gets tired, or the lights would never come back
 )
 
-const bellLines = 3 // falas guizo-<n>, em web/src/lines.json
+const bellLines = 3 // lines jingle-<n>, in web/src/lines.json
 
 type meeting struct {
 	left  float64
-	votes map[int]int // quem acusou → quem foi acusado
+	votes map[int]int // who accused → who was accused
 }
 
 func (m meeting) active() bool { return m.left > 0 }
 
-// placeBell escolhe um móvel em que nada mais desta partida ficou.
+// placeBell picks a piece of furniture that nothing else in this match is using.
 func (g *Game) placeBell() Object {
 	free := slices.DeleteFunc(slices.Clone(g.scenario.bells), func(o Object) bool {
 		return slices.ContainsFunc(slices.Concat(g.finds, g.plot.Objects), func(f Object) bool { return dist(f.pos(), o.pos()) < 0.4 })
@@ -34,22 +34,22 @@ func (g *Game) placeBell() Object {
 	return o
 }
 
-// useBell pergunta se a pessoa quer mesmo tocar. Quem desiste deixa o sino no lugar.
+// useBell asks whether the person really wants to ring it. Giving up leaves the bell in place.
 func (g *Game) useBell(p *player) {
 	if g.killer.state != resting {
-		g.note(p, "sino-apagao", "")
+		g.note(p, "bell-blackout", "")
 		return
 	}
 	g.to(p.id, Open{Kind: kindBell})
 }
 
-// gather leva todo mundo ao hall para a reunião. O sino some do lugar.
+// gather takes everybody to the hall for the meeting. The bell leaves its place.
 func (g *Game) gather(p *player) {
 	if !p.free() || !g.near(p, kindBell) {
 		return
 	}
 	if g.killer.state != resting {
-		g.note(p, "sino-apagao", "")
+		g.note(p, "bell-blackout", "")
 		return
 	}
 	g.finds = slices.DeleteFunc(g.finds, func(o Object) bool { return o.ID == kindBell })
@@ -63,7 +63,7 @@ func (g *Game) gather(p *player) {
 	g.stopCrossing()
 	circle := g.scenario.circle
 	for _, q := range g.players {
-		q.watch = "" // ninguém herda a vez
+		q.watch = "" // nobody inherits the turn
 	}
 	for i, q := range g.players {
 		g.leavePanel(q)
@@ -76,7 +76,7 @@ func (g *Game) gather(p *player) {
 	g.all(Event{Kind: "meet", Who: p.id, F: circle.At.F, X: circle.At.X, Z: circle.At.Z})
 }
 
-// inMeeting trata o que dá para fazer durante a reunião: virar a cabeça, apontar e acusar.
+// inMeeting handles what can be done during the meeting: turning the head, pointing and accusing.
 func (g *Game) inMeeting(p *player, a Action) {
 	switch a.Kind {
 	case "move":
@@ -103,7 +103,7 @@ func (g *Game) talk(dt float64) {
 	}
 }
 
-// hangBell conta os votos e põe o sino na pessoa mais votada. Com empate, ou sem voto nenhum, ninguém fica com ele.
+// hangBell counts the votes and puts the bell on the most voted person. On a tie, or with no votes, nobody gets it.
 func (g *Game) hangBell() {
 	t := Tally{Votes: []Accusation{}}
 	count := map[int]int{}
@@ -134,8 +134,8 @@ func (g *Game) hangBell() {
 	g.all(t)
 }
 
-// chime é um passo de quem está com o sino. No primeiro que ouve, o assassino para e escuta. Se tocar de novo,
-// ele vai atrás e muda de direção a cada passo. Culpado ou inocente, para ele é a mesma coisa.
+// chime is one step of whoever wears the bell. At the first one he hears, the killer stops to listen. If it rings again,
+// he goes after it and changes direction at every step. Guilty or innocent, it is all the same to him.
 func (g *Game) chime(p *player) {
 	k := &g.killer
 	if k.state != walking || k.blind() || k.pos.F != p.pos.F || flat(k.pos, p.pos) > chimeReach || k.chased >= chaseTime {
@@ -156,6 +156,6 @@ func (g *Game) chime(p *player) {
 	}
 	k.visits++
 	k.listen = listening
-	g.note(p, "sino-ouviu", "")
-	g.say("guizo", bellLines)
+	g.note(p, "bell-heard-it", "")
+	g.say("jingle", bellLines)
 }

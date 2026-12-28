@@ -12,7 +12,7 @@ func TestSaboteurNeedsFourPeople(t *testing.T) {
 		g := newTestGame(t, people)
 		_, bell := g.objects[kindBell]
 		if want := people >= saboteurFrom; (g.saboteur != 0) != want || bell != want {
-			t.Errorf("com %d pessoas: sabotador %d, sino %v", people, g.saboteur, bell)
+			t.Errorf("with %d people: saboteur %d, bell %v", people, g.saboteur, bell)
 		}
 	}
 }
@@ -26,11 +26,11 @@ func TestSaboteurChanges(t *testing.T) {
 		replay(g)
 	}
 	if len(seen) != 4 {
-		t.Fatalf("o sorteio só passou por %v", seen)
+		t.Fatalf("the draw only went through %v", seen)
 	}
 }
 
-// solveFor resolve um enigma e devolve as duas pistas dele.
+// solveFor solves a puzzle and returns its two clues.
 func solveFor(g *Game, puzzle string) []Clue {
 	g.solve(puzzle, g.players[0])
 	return slices.DeleteFunc(slices.Clone(g.plot.Clues), func(c Clue) bool { return c.Puzzle != puzzle })
@@ -63,19 +63,19 @@ func TestOnlyTheSaboteurGetsALie(t *testing.T) {
 			continue
 		}
 		if lies++; o.To != g.saboteur || lie != g.file.lies[clues[0].ID] {
-			t.Fatalf("a mentira foi para %d: %q", o.To, lie)
+			t.Fatalf("the lie went to %d: %q", o.To, lie)
 		}
 	}
 	if lies < 2 {
-		t.Fatal("o sabotador deveria receber a mentira na hora e no caderno")
+		t.Fatal("the saboteur should get the lie at once and in the notebook")
 	}
 	g.share(clues[0].ID, honest.id)
 	if n := g.notebook(g.player(g.saboteur)); slices.ContainsFunc(n.Clues, func(c ClueState) bool { return c.Lie != "" }) {
-		t.Fatal("com o original aberto a todos, a mentira não serve mais")
+		t.Fatal("with the original open to everybody, the lie is no use any more")
 	}
 }
 
-// A mentira nunca cita a verdade, e cruzada com a outra pista deixa uma resposta só, a errada.
+// The lie never names the truth and, crossed with the other clue, leaves a single answer, a wrong one.
 func TestLiesPointToOneWrongAnswer(t *testing.T) {
 	eachPlot(t, func(t *testing.T, _ Scenario, s Plot) {
 		r := rand.New(rand.NewPCG(5, 6))
@@ -92,13 +92,13 @@ func TestLiesPointToOneWrongAnswer(t *testing.T) {
 					other := pair[1-n]
 					var left []int
 					for o, name := range q.Options {
-						// Um nome citado está de pé, menos nas pistas que citam quem está fora de perigo.
+						// A named one is standing, except in the clues that name who is in the clear.
 						if strings.Contains(c.lies[clue.ID], name) != clue.clears && strings.Contains(c.pages[other.ID].Text, name) != other.clears {
 							left = append(left, o)
 						}
 					}
 					if len(left) != 1 || left[0] == c.truth[i] {
-						t.Fatalf("mentindo em %s, sobra %v; a verdade é %d", clue.ID, left, c.truth[i])
+						t.Fatalf("lying about %s leaves %v; the truth is %d", clue.ID, left, c.truth[i])
 					}
 				}
 			}
@@ -121,7 +121,7 @@ func TestNobodyHoldsBothCluesOfAQuestion(t *testing.T) {
 			g.Handle(1, Action{Kind: "use", ID: c.ID})
 		}
 		if both := g.file.owner[pair[1].ID] == 1; both != (people < saboteurFrom) {
-			t.Errorf("com %d pessoas, pegou as duas: %v", people, both)
+			t.Errorf("with %d people, got both: %v", people, both)
 		}
 	}
 }
@@ -131,10 +131,10 @@ func TestSaboteurRanksByTheCrime(t *testing.T) {
 	s := g.player(g.saboteur)
 	s.right = true
 	if lost, won := g.score(s, false), g.score(s, true); lost != 150 || won != 0 {
-		t.Fatalf("perdendo a vítima %d, salvando %d", lost, won)
+		t.Fatalf("losing the victim %d, saving them %d", lost, won)
 	}
 	g.finish(false)
 	if g.result.Saboteur != g.saboteur || g.result.Ranking[0].ID != g.saboteur || g.result.Ranking[0].Title != "Cúmplice do ano" {
-		t.Fatalf("o fim deveria contar quem era: %+v", g.result)
+		t.Fatalf("the end should tell who it was: %+v", g.result)
 	}
 }

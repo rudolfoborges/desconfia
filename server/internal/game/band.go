@@ -2,26 +2,26 @@ package game
 
 import "slices"
 
-// A orquestra: o disco toca bichos, e só quem gira a manivela escuta. Essa pessoa imita, e a outra procura
-// o mesmo som no piano, do outro lado da casa. Quem solta a manivela troca a música, então ninguém faz os dois papéis.
+// The orchestra: the record plays animals, and only whoever turns the crank can hear it. They imitate it, and somebody else
+// looks for the same sound on the piano, across the house. Letting go of the crank changes the tune, so nobody can do both.
 
-const puzzleBand = "orquestra"
+const puzzleBand = "orchestra"
 
-// beasts são os sons das teclas. Em qual tecla cada um fica é sorteado, e só apertando se descobre.
-var beasts = []string{"vaca", "galo", "porco", "pato", "gato", "burro"}
+// beasts are the sounds of the keys. Which key plays each one is drawn, and only pressing them tells.
+var beasts = []string{"cow", "rooster", "pig", "duck", "cat", "donkey"}
 
 type band struct {
-	crank  int   // quem está girando a manivela, ou 0
-	tune   []int // a música da vez, em números de beasts
-	played []int // as últimas teclas apertadas
+	crank  int   // who is turning the crank, or 0
+	tune   []int // the current tune, as indexes into beasts
+	played []int // the last keys pressed
 }
 
-// tuneSize cresce com o grupo: com mais gente, sobra quem ajude a lembrar.
+// tuneSize grows with the group: more people means more help to remember it.
 func tuneSize(people int) int { return min(6, max(4, people)) }
 
 func (g *Game) useDisc(p *player) {
 	if g.done.done[puzzleBand] {
-		g.note(p, "disco-parado", "")
+		g.note(p, "record-stopped", "")
 		return
 	}
 	g.open(p, kindDisc, Open{})
@@ -35,14 +35,14 @@ func (g *Game) useDisc(p *player) {
 	for i, n := range b.tune {
 		notes[i] = beasts[n]
 	}
-	if fresh { // a plateia que ficou também precisa da música nova
+	if fresh { // the audience that stayed needs the new tune too
 		g.show(kindDisc, Tune{notes})
 		return
 	}
 	g.to(p.id, Tune{notes})
 }
 
-// drawTune sorteia outra música, sem o mesmo bicho duas vezes seguidas.
+// drawTune draws another tune, without the same animal twice in a row.
 func (g *Game) drawTune() {
 	b := &g.band
 	b.played, b.tune = nil, nil
@@ -54,7 +54,7 @@ func (g *Game) drawTune() {
 	}
 }
 
-// stopDisc solta a manivela, e a música se perde.
+// stopDisc lets go of the crank, and the tune is lost.
 func (g *Game) stopDisc() {
 	g.band = band{}
 	g.redrawn(kindDisc)
@@ -62,7 +62,7 @@ func (g *Game) stopDisc() {
 
 func (g *Game) usePiano(p *player) {
 	if g.done.done[puzzleBand] {
-		g.note(p, "piano-cansado", "")
+		g.note(p, "piano-tired", "")
 		return
 	}
 	if g.vacant(p, kindPiano) && g.spoiled(p, kindDisc) {
@@ -71,7 +71,7 @@ func (g *Game) usePiano(p *player) {
 	g.open(p, kindPiano, Open{Size: len(g.mystery.keys)})
 }
 
-// play aperta uma tecla. A casa ouve, e vale assim que as últimas teclas repetem a música.
+// play presses a key. The house hears it, and it counts as soon as the last keys repeat the tune.
 func (g *Game) play(p *player, key int) {
 	if g.done.done[puzzleBand] || !g.handling(p, kindPiano) || key < 0 || key >= len(g.mystery.keys) {
 		return

@@ -7,21 +7,21 @@ import (
 	"unicode/utf8"
 )
 
-// O plano da mesa: sentar os convidados todos do mesmo lado, seguindo as fofocas espalhadas pela casa.
-// As fofocas deixam uma ordem só, e nenhuma sobra.
+// The seating plan: sit all the guests on the same side, following the gossip spread around the house.
+// The gossip leaves a single order, and none of it is idle.
 
-const puzzleSeats = "mesa"
+const puzzleSeats = "table"
 
-// Os tipos de fofoca. O texto de cada uma fica no enredo.
+// The kinds of gossip. The text of each one is in the plot.
 const (
-	gossipNext  = "colado" // a logo ao lado de b, com a mais perto da porta
-	gossipApart = "longe"  // a e b nunca lado a lado
-	gossipGap   = "entre"  // exatamente uma pessoa entre a e b
-	gossipFirst = "porta"  // a na ponta da porta
-	gossipLast  = "piano"  // a na ponta do piano
-	gossipInner = "meio"   // a longe das pontas
-	gossipSide  = "lado"   // a mais perto da porta que b
-	perGossip   = 2        // quantas fofocas do mesmo tipo podem sair, para não repetir a piada
+	gossipNext  = "beside"  // a right next to b, with a nearer the door
+	gossipApart = "far"     // a and b never side by side
+	gossipGap   = "between" // exactly one person between a and b
+	gossipFirst = "door"    // a at the door end
+	gossipLast  = "piano"   // a at the piano end
+	gossipInner = "middle"  // a away from the ends
+	gossipSide  = "side"    // a nearer the door than b
+	perGossip   = 2         // how many of the same kind there can be, so as not to repeat the joke
 )
 
 type gossip struct {
@@ -29,7 +29,7 @@ type gossip struct {
 	a, b int
 }
 
-// holds diz se a fofoca vale com cada convidado na cadeira at[convidado]. A cadeira 0 é a da porta.
+// holds says whether the gossip is true with each guest at chair at[guest]. Chair 0 is the one by the door.
 func (f gossip) holds(at []int) bool {
 	a, b, last := at[f.a], at[f.b], len(at)-1
 	switch f.kind {
@@ -51,7 +51,7 @@ func (f gossip) holds(at []int) bool {
 	return false
 }
 
-// orders são todas as formas de sentar n convidados.
+// orders are all the ways to seat n guests.
 func orders(n int) [][]int {
 	if n == 0 {
 		return [][]int{{}}
@@ -71,7 +71,7 @@ func agree(all [][]int, list []gossip) [][]int {
 	})
 }
 
-// drawSeats sorteia quem senta em cada cadeira e as fofocas que levam a essa ordem, e só a ela.
+// drawSeats draws who sits on each chair and the gossip that leads to that order, and to no other.
 func drawSeats(r *rand.Rand, n int) (seats []int, list []gossip) {
 	all := orders(n)
 	for {
@@ -98,7 +98,7 @@ func drawSeats(r *rand.Rand, n int) (seats []int, list []gossip) {
 		left, used, ends := all, map[string]int{}, 0
 		for _, f := range truths {
 			end := f.kind == gossipFirst || f.kind == gossipLast
-			if used[f.kind] == perGossip || end && ends > 0 { // com as duas pontas de graça, sobra pouco para pensar
+			if used[f.kind] == perGossip || end && ends > 0 { // with both ends for free, there is little left to think about
 				continue
 			}
 			rest := agree(left, []gossip{f})
@@ -113,7 +113,7 @@ func drawSeats(r *rand.Rand, n int) (seats []int, list []gossip) {
 				break
 			}
 		}
-		for i := len(list) - 1; i >= 0; i-- { // uma fofoca que já não faz falta só daria mais uma volta pela casa
+		for i := len(list) - 1; i >= 0; i-- { // gossip that is no longer needed would only be one more walk around the house
 			if without := slices.Delete(slices.Clone(list), i, i+1); len(agree(all, without)) == 1 {
 				list = without
 			}
@@ -131,13 +131,13 @@ func drawSeats(r *rand.Rand, n int) (seats []int, list []gossip) {
 
 func (g *Game) useSeats(p *player) {
 	if g.done.done[puzzleSeats] {
-		g.note(p, "mesa-pronta", "")
+		g.note(p, "table-done", "")
 		return
 	}
 	g.open(p, kindSeats, Open{Size: len(g.mystery.seats), Names: g.mystery.guests})
 }
 
-// trySeats recebe um algarismo por cadeira, da porta para o piano: o número do convidado em guests.
+// trySeats gets one digit per chair, from the door to the piano: the number of the guest in guests.
 func (g *Game) trySeats(p *player, code string) {
 	seats := g.mystery.seats
 	if len(seats) == 0 || g.done.done[puzzleSeats] || !g.handling(p, kindSeats) || len(code) != len(seats) {
@@ -152,7 +152,7 @@ func (g *Game) trySeats(p *player, code string) {
 	g.solve(puzzleSeats, p)
 }
 
-// seating é a ordem certa por extenso, para o fim da partida.
+// seating is the right order in words, for the end of the match.
 func (m Mystery) seating() string {
 	names := make([]string, len(m.seats))
 	for i, guest := range m.seats {
@@ -161,11 +161,11 @@ func (m Mystery) seating() string {
 	return listed(names)
 }
 
-// capital põe a primeira letra em maiúscula: "o bispo" no começo da frase.
+// capital makes the first letter a capital: "o bispo" at the start of a sentence.
 func capital(s string) string {
 	_, n := utf8.DecodeRuneInString(s)
 	return strings.ToUpper(s[:n]) + s[n:]
 }
 
-// of junta a preposição ao artigo: "do bispo", "da soprano".
+// of joins the preposition to the article: "do bispo", "da soprano".
 func of(name string) string { return "d" + name }

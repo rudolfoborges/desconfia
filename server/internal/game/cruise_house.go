@@ -70,12 +70,12 @@ func cabins(closets map[int]string, bunks []int) ([]Box, []Object) {
 	}
 	for n := 1; n <= 8; n++ {
 		boxes = append(boxes, cabinItem(n, "bunk", 2.2, t, 4.2, 1.1, 1.75))
-		objects = append(objects, cabinThing(n, fmt.Sprintf("hospede-%d", n), kindGuest, fmt.Sprintf("a porta da cabine %d", n), 3.2, 0.9, 1.15))
+		objects = append(objects, cabinThing(n, fmt.Sprintf("lodger-%d", n), kindGuest, fmt.Sprintf("a porta da cabine %d", n), 3.2, 0.9, 1.15))
 		if id := closets[n]; id != "" {
-			boxes = append(boxes, cabinItem(n, "armario", t, 1.1, 1.05, 2.2, 2.3))
+			boxes = append(boxes, cabinItem(n, "wardrobe", t, 1.1, 1.05, 2.2, 2.3))
 			objects = append(objects, cabinThing(n, id, kindCloset, fmt.Sprintf("o armário da cabine %d", n), 1.1, 1.3, 1.65))
 		} else {
-			boxes = append(boxes, cabinItem(n, "comoda", t, 1.1, 0.65, 2.4, 0.8))
+			boxes = append(boxes, cabinItem(n, "dresser", t, 1.1, 0.65, 2.4, 0.8))
 		}
 		// Neighbors share a wall. The middle ones also share a doorway, so the corridor is never the only way out.
 		switch {
@@ -134,43 +134,43 @@ func cruiseHouse() House {
 		wall(20.5-t, 7.3+t, 20.5+t, 8.3), wall(20.5-t, 10, 20.5+t, hullWide-t), lintel(20.5-t, 8.3, 20.5+t, 10),
 
 		// Dressing room
-		item("penteadeira", 1.15, t, 2.95, 0.8, 0.8),
-		item("casacos", 3.15, t, 5.75, 0.75, 1.9),
-		item("armario", t, 2.6, 1.05, 3.7, 2.3),
+		item("vanity", 1.15, t, 2.95, 0.8, 0.8),
+		item("coats", 3.15, t, 5.75, 0.75, 1.9),
+		item("wardrobe", t, 2.6, 1.05, 3.7, 2.3),
 
 		// Stage and salon
-		item("mesa", 12, 1, 13.8, 2.2, 0.8),
-		item("mesa", 16.8, 1, 18.6, 2.2, 0.8),
+		item("table", 12, 1, 13.8, 2.2, 0.8),
+		item("table", 16.8, 1, 18.6, 2.2, 0.8),
 		item("sofa", 14, 6.25, 16, 7.15, 0.85),
 
 		// Reception
-		item("lado-escada", 23.6, 1.9, 28.25, 2, 2.4), item("lado-escada", 28.15, t, 28.25, 1.9, 3.2),
-		item("balcao", 22, 5.2, 26.6, 5.9, 1.1),
-		item("armario", 20.65, 0.4, 21.55, 1.5, 2.3),
+		item("stair-side", 23.6, 1.9, 28.25, 2, 2.4), item("stair-side", 28.15, t, 28.25, 1.9, 3.2),
+		item("front-counter", 22, 5.2, 26.6, 5.9, 1.1),
+		item("wardrobe", 20.65, 0.4, 21.55, 1.5, 2.3),
 
 		// Kitchen
-		item("fogao", 5, 7.45, 6.6, 8.15, 0.95),
-		item("bancada", 3, 10.2, 5.6, 11.2, 0.9),
-		item("despensa", t, 11.7, 1.4, hullWide-t, 2.3),
+		item("stove", 5, 7.45, 6.6, 8.15, 0.95),
+		item("worktop", 3, 10.2, 5.6, 11.2, 0.9),
+		item("larder", t, 11.7, 1.4, hullWide-t, 2.3),
 		item("freezer", 3.4, 12.0, 5.25, hullWide-t, 0.95),
 		item("dumbwaiter", 7.1, 12.45, 8.3, hullWide-t, 1.7),
-		item("armario", t, 8.3, 1.05, 9.4, 2.3),
+		item("wardrobe", t, 8.3, 1.05, 9.4, 2.3),
 
 		// Buffet
 		item("buffet", 12.4, 10.2, 17, 11.4, 0.9),
-		item("cristaleira", 9.8, 12.2, 12.8, hullWide-t, 2.2),
-		item("mesa", 17.6, 11.7, 19.4, 12.85, 0.8),
+		item("china-cabinet", 9.8, 12.2, 12.8, hullWide-t, 2.2),
+		item("table", 17.6, 11.7, 19.4, 12.85, 0.8),
 
 		// Infirmary, with the way down to the engine room behind a door
 		item("stretcher", 24, 7.45, 26, 8.35, 0.75),
-		item("armario", 28.95, 9.2, 29.85, 10.3, 2.3),
+		item("wardrobe", 28.95, 9.2, 29.85, 10.3, 2.3),
 		wall(23.35, 11.05, 28.2, 11.2), wall(28.05, 11.2, 28.2, hullWide-t),
 		door("door-engine", 23.35, 11.2, 23.5, hullWide-t), lintel(23.35, 11.2, 23.5, hullWide-t),
 	}, []Object{
 		thing("door-engine", kindDoor, "a porta da casa de máquinas", 23.3, 1.1, 12),
 		thing("fruit-salon", kindFruit, "a fruteira", 13.3, 0.8, 1.4),
 		thing("fruit-buffet", kindFruit, "a fruteira", 16.4, 0.9, 10.6),
-		thing("caldeirao", kindSoup, "a panela", 5.44, 1.2, 8.2),
+		thing("cauldron", kindSoup, "a panela", 5.44, 1.2, 8.2),
 
 		thing("curtain", kindHide, "atrás da cortina do palco", 6.35, 1.4, 2.4),
 		thing("costumes", kindHide, "entre as fantasias", 4.4, 1.3, 0.8),
@@ -193,16 +193,16 @@ func cruiseHouse() House {
 		// Captain's cabin, with a private door to cabin 1
 		wall(cabinsFrom-t, t, cabinsFrom+t, 2.6), wall(cabinsFrom-t, 4.1, cabinsFrom+t, 5.2), wall(cabinsFrom-t, 6.8, cabinsFrom+t, upperWide-t),
 		lintel(cabinsFrom-t, 2.6, cabinsFrom+t, 4.1), lintel(cabinsFrom-t, 5.2, cabinsFrom+t, 6.8),
-		item("cama-hotel", t, 9.2, 2.45, 10.85, 0.7),
-		item("criado-hotel", t, 11.2, 0.7, 11.75, 0.6),
-		item("mesa", 1, 2.2, 2.8, 3.4, 0.8),
-		item("estante", 0.6, t, 3.4, 0.55, 2.4),
+		item("hotel-bed", t, 9.2, 2.45, 10.85, 0.7),
+		item("hotel-nightstand", t, 11.2, 0.7, 11.75, 0.6),
+		item("table", 1, 2.2, 2.8, 3.4, 0.8),
+		item("bookcase", 0.6, t, 3.4, 0.55, 2.4),
 		// Hall at the stern
 		wall(cabinsTo-t, t, cabinsTo+t, 5.2), wall(cabinsTo-t, 6.8, cabinsTo+t, upperWide-t), lintel(cabinsTo-t, 5.2, cabinsTo+t, 6.8),
 		rail(23.5, 1.9, 28.15, 2), rail(23.5, t, 23.6, 1.9),
-		item("lado-escada", 23.6, 10, 28.25, 10.1, 2.4), item("lado-escada", 28.15, 10.1, 28.25, upperWide-t, 3.2),
+		item("stair-side", 23.6, 10, 28.25, 10.1, 2.4), item("stair-side", 28.15, 10.1, 28.25, upperWide-t, 3.2),
 		item("sofa", 24.6, 3, 26.6, 3.9, 0.85),
-		item("aparador", 29.35, 5.5, 29.85, 6.7, 0.9),
+		item("sideboard", 29.35, 5.5, 29.85, 6.7, 0.9),
 	), append(objects,
 		thing("captain-bed", kindHide, "embaixo da cama do capitão", 1.9, 0.3, 9.15),
 		bucket(8, 5.5), bucket(17, 6.5), bucket(23.05, 7.6),
@@ -239,17 +239,17 @@ func cruiseHouse() House {
 		// Cold room
 		wall(23-t, t, 23+t, 1.8), wall(23-t, 3.4, 23+t, 5.2+t), lintel(23-t, 1.8, 23+t, 3.4),
 		wall(23+t, 5.2-t, 26.6, 5.2+t), wall(28.2, 5.2-t, shipLong-t, 5.2+t), lintel(26.6, 5.2-t, 28.2, 5.2+t),
-		item("lado-escada", 23.4, 11.1, 28.05, 11.2, 2.4), item("lado-escada", 23.4, 11.2, 23.5, hullWide-t, 3.2),
+		item("stair-side", 23.4, 11.1, 28.05, 11.2, 2.4), item("stair-side", 23.4, 11.2, 23.5, hullWide-t, 3.2),
 
 		item("engine", 7.6, 4.6, 12.8, 8, 2.4),
-		item("prateleira", 9, t, 13, 0.75, 2.2),
-		item("barris", 4.4, 11.6, 5.8, 12.7, 1.1),
+		item("shelf", 9, t, 13, 0.75, 2.2),
+		item("barrels", 4.4, 11.6, 5.8, 12.7, 1.1),
 		item("crate", 18.6, 6.2, 20.2, 7.8, 1.6),
 		item("crate", 20.6, 9.6, 21.8, 10.8, 1.2),
-		item("malas", 25.4, 7.4, 27.4, 8.9, 1.6),
-		item("barris", 18.2, 11.6, 19.6, 12.7, 1.1),
+		item("suitcases", 25.4, 7.4, 27.4, 8.9, 1.6),
+		item("barrels", 18.2, 11.6, 19.6, 12.7, 1.1),
 		item("freezer", 24.2, t, 26.05, 1, 0.95),
-		item("prateleira", 26.8, 0.15, 29.6, 0.75, 2.2),
+		item("shelf", 26.8, 0.15, 29.6, 0.75, 2.2),
 	}, []Object{
 		bucket(17.5, 5.4), bucket(4.6, 8), bucket(22.5, 4.4),
 		thing("barrel", kindHide, "dentro do barril do porão", 18.9, 0.8, 11.55),

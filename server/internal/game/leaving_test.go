@@ -22,7 +22,7 @@ func TestTwoPeopleCanFinishWhatManyStarted(t *testing.T) {
 			g.players = g.players[:2] // the robots count on everybody who is on the list
 			g.Drain()
 			if solvers[z.ID](t, g); !g.done.done[z.ID] {
-				t.Errorf("%s ficou sem saída para duas pessoas", z.ID)
+				t.Errorf("%s has no way out for two people", z.ID)
 			}
 		}
 	})

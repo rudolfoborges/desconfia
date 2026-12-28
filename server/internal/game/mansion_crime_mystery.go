@@ -6,9 +6,9 @@ import (
 	"strings"
 )
 
-// O que muda a cada partida no Crime à meia-noite: respostas, textos e onde cada achado aparece.
+// What changes in each match of Crime à meia-noite: answers, texts and where each find shows up.
 
-// Livros: a maior parte na biblioteca, e alguns esquecidos pela casa.
+// Books: most of them in the library, and some left around the house.
 var shelfSlots = []Object{
 	slot(0, 13.8, 1.35, 0.68), slot(0, 15.6, 1.35, 0.68), slot(0, 17.4, 1.35, 0.68),
 	slot(0, 19.2, 1.35, 0.68), slot(0, 21.0, 1.35, 0.68), slot(0, 22.6, 1.35, 0.68),
@@ -21,11 +21,11 @@ var strayBookSlots = []Object{
 	slot(0, 5.5, 0.86, 16.7), slot(0, 16, 0.96, 16.1),
 }
 
-// Cartas: as da condessa ficam no quarto dela; as do general, no dele ou no banheiro.
+// Letters: the countess's are in her bedroom; the general's, in his or in the bathroom.
 var countessSlots = []Object{slot(1, 6.1, 0.86, 12.4), slot(1, 0.6, 0.66, 10.4), slot(1, 2, 0.76, 9.1)}
 var generalSlots = []Object{slot(1, 17.4, 0.86, 8.8), slot(1, 23.4, 0.66, 10.4), slot(1, 8.45, 0.96, 7.72), slot(1, 18.2, 1.35, 12.32)}
 
-// Rabiscos na parede. Um sempre fica no porão, para ninguém abrir a arca antes de descer.
+// Scribbles on the wall. One is always in the cellar, so that nobody opens the chest before going down there.
 var cellarMarkSlots = []Object{slot(-1, 12.3, 1.5, 8.18), slot(-1, 6.18, 1.5, 17), slot(-1, 23.82, 1.5, 16.5)}
 var markSlots = []Object{
 	slot(0, 0.18, 1.5, 7.55), slot(0, 8, 1.5, 9.82), slot(0, 16.2, 1.5, 9.82), slot(0, 23.82, 1.5, 8.6), slot(0, 2, 1.5, 12.82),
@@ -48,7 +48,7 @@ var verses = []struct{ name, verse string }{
 	{"rosa", "a rosa murcha"},
 }
 
-// symbolNames segue a ordem dos desenhos de web/public/img/simbolo-*.jpg.
+// symbolNames follows the order of the drawings in web/public/img/symbol-*.jpg.
 var symbolNames = [symbolCount]string{"uma dentadura", "um abacaxi", "um pato", "uma meia furada", "um bigode", "uma coroa", "uma caveira", "um guarda-chuva"}
 
 var ordinals = []string{"primeiro", "segundo", "terceiro", "quarto", "quinto", "sexto"}
@@ -78,7 +78,7 @@ func crimeMystery(d *draw) {
 type placer func(o Object, kind, label string, p page)
 type clueMaker func(puzzle, title, text string) page
 
-// safeMystery espalha os quatro números do cofre. Um deles fica sempre fora da biblioteca.
+// safeMystery spreads the four numbers of the safe. One of them is always outside the library.
 func safeMystery(r *rand.Rand, m *Mystery, put placer, clue clueMaker) {
 	shelf, stray := deal(r, shelfSlots), deal(r, strayBookSlots)
 	order, away := r.Perm(len(verses)), r.IntN(len(verses))
@@ -109,9 +109,9 @@ func safeMystery(r *rand.Rand, m *Mystery, put placer, clue clueMaker) {
 	m.answers[puzzleSafe] = "O código do cofre era " + m.code + "."
 }
 
-// clockMystery divide a hora em duas cartas: a condessa viu o ponteiro pequeno, e o general viu o grande.
+// clockMystery splits the time in two letters: the countess saw the short hand, and the general saw the long one.
 func clockMystery(r *rand.Rand, m *Mystery, put placer, clue clueMaker) {
-	hour, five := r.IntN(12), 1+r.IntN(11) // nunca em ponto, para o ponteiro pequeno ficar entre dois números
+	hour, five := r.IntN(12), 1+r.IntN(11) // never on the hour, so that the short hand is between two numbers
 	m.hands = 60*hour + 5*five
 	number := func(n int) string { return hourNames[n%12] }
 	lady, sir := deal(r, countessSlots), deal(r, generalSlots)
@@ -127,7 +127,7 @@ func clockMystery(r *rand.Rand, m *Mystery, put placer, clue clueMaker) {
 	m.answers[puzzleClock] = "O relógio parou quando " + spokenTime(m.hands) + "."
 }
 
-// masculine troca a hora pelo número do mostrador: "duas horas", mas "o ponteiro no dois".
+// masculine turns the hour into the number on the dial: "duas horas", but "o ponteiro no dois".
 func masculine(n string) string {
 	switch n {
 	case "uma":

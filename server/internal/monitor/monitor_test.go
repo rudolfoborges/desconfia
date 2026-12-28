@@ -39,17 +39,17 @@ func last(e *sentry.Event) sentry.Frame {
 
 func TestOnlyErrorsGoToSentry(t *testing.T) {
 	events := listen(t)
-	slog.Info("sala retomada", "sala", "ABCDE")
-	slog.Warn("sala guardada não serve mais", "sala", "ABCDE")
+	slog.Info("room resumed", "room", "ABCDE")
+	slog.Warn("the saved room is no longer valid", "room", "ABCDE")
 	if len(*events) != 0 {
 		t.Fatalf("%d events, and none of them was an error", len(*events))
 	}
-	slog.With("sala", "ABCDE").Error("não gravou a sala", "erro", errors.New("sem banco"))
+	slog.With("room", "ABCDE").Error("could not save the room", "error", errors.New("no database"))
 	if len(*events) != 1 {
 		t.Fatalf("%d events, want 1", len(*events))
 	}
 	e := (*events)[0]
-	if x := e.Exception[0]; x.Type != "não gravou a sala" || x.Value != "sem banco" || e.Tags["room"] != "ABCDE" {
+	if x := e.Exception[0]; x.Type != "could not save the room" || x.Value != "no database" || e.Tags["room"] != "ABCDE" {
 		t.Errorf("event %q: %q, room %q", x.Type, x.Value, e.Tags["room"])
 	}
 	if f := last(e); f.Function != "TestOnlyErrorsGoToSentry" {
@@ -63,9 +63,9 @@ func TestOnlyErrorsGoToSentry(t *testing.T) {
 func TestSameFailureWaits(t *testing.T) {
 	events := listen(t)
 	for range 50 {
-		slog.Error("não gravou a sala", "sala", "ABCDE", "erro", "sem banco")
+		slog.Error("could not save the room", "room", "ABCDE", "error", "no database")
 	}
-	slog.Error("não gravou a sala", "sala", "FGHIJ", "erro", "sem banco")
+	slog.Error("could not save the room", "room", "FGHIJ", "error", "no database")
 	if len(*events) != 2 {
 		t.Errorf("%d events, want one per room", len(*events))
 	}

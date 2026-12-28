@@ -1,4 +1,4 @@
-// Package transport é a borda com o navegador: rotas HTTP, WebSocket e o formato das mensagens.
+// Package transport is the edge that faces the browser: HTTP routes, WebSocket and the format of the messages.
 package transport
 
 import (
@@ -12,11 +12,11 @@ import (
 	"desconfia/server/internal/rooms"
 )
 
-// Options é o que muda de um lugar para outro.
+// Options is what changes from one place to another.
 type Options struct {
-	WebDir  string   // o jogo compilado; quando a página fica em outro lugar, pode não existir
-	ICE     []string // servidores que ajudam as vozes de duas casas diferentes a se encontrarem
-	Origins []string // outros endereços de onde a página pode chamar a API, como desconfia.exemplo.com
+	WebDir  string   // the built game; when the page lives somewhere else, it may not exist
+	ICE     []string // servers that help the voices of two different homes to find each other
+	Origins []string // other addresses from which the page can call the API, such as desconfia.example.com
 }
 
 type api struct {
@@ -24,29 +24,30 @@ type api struct {
 	Options
 }
 
-// NewHandler monta as rotas da API e entrega o jogo compilado.
+// NewHandler sets up the API routes and serves the built game.
 func NewHandler(hub *rooms.Hub, o Options) http.Handler {
 	a, webDir := &api{hub, o}, o.WebDir
 	mux := http.NewServeMux()
 	mux.HandleFunc("POST /api/rooms", a.createRoom)
-	mux.HandleFunc("GET /api/voz", a.voice)
+	mux.HandleFunc("GET /api/voice", a.voice)
+	mux.HandleFunc("GET /api/voz", a.voice) // pages opened before the change of names
 	mux.HandleFunc("GET /ws", a.connect)
 	mux.HandleFunc("GET /healthz", func(w http.ResponseWriter, _ *http.Request) { w.Write([]byte("ok")) })
-	// O link da sala abre a mesma página; o código é lido no navegador.
+	// The room's link opens the same page; the browser reads the code.
 	mux.HandleFunc("GET /s/{code}", func(w http.ResponseWriter, r *http.Request) {
 		w.Header().Set("Cache-Control", "no-cache")
 		http.ServeFile(w, r, filepath.Join(webDir, "index.html"))
 	})
 	files := http.FileServer(http.Dir(webDir))
 	mux.HandleFunc("GET /", func(w http.ResponseWriter, r *http.Request) {
-		// Imagem e som mantêm o nome quando são refeitos: o navegador confere antes de usar a cópia dele.
+		// Images and sounds keep their names when they are redone: the browser checks before using its copy.
 		w.Header().Set("Cache-Control", "no-cache")
 		files.ServeHTTP(w, r)
 	})
 	return a.allow(mux)
 }
 
-// allow deixa a página que está em outro endereço ler as respostas da API.
+// allow lets a page at another address read the answers of the API.
 func (a *api) allow(next http.Handler) http.Handler {
 	return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		w.Header().Add("Vary", "Origin")
@@ -59,7 +60,7 @@ func (a *api) allow(next http.Handler) http.Handler {
 }
 
 func (a *api) createRoom(w http.ResponseWriter, req *http.Request) {
-	code, err := a.hub.Create(req.URL.Query().Get("cenario"))
+	code, err := a.hub.Create(req.URL.Query().Get("scenario"))
 	switch {
 	case errors.Is(err, rooms.ErrScenario):
 		http.Error(w, err.Error(), http.StatusBadRequest)

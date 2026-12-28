@@ -2,11 +2,11 @@ package game
 
 import "math"
 
-// Distâncias a pé dentro da casa, contando escada e porta trancada.
+// Walking distances inside the house, with stairs and locked doors.
 
 const (
-	pace      = 0.25 // lado de cada quadradinho, em metros
-	bodyWidth = 0.32 // raio de uma pessoa no navegador
+	pace      = 0.25 // side of each square, in metres
+	bodyWidth = 0.32 // radius of a person in the browser
 )
 
 type square struct{ x, z, f int }
@@ -17,7 +17,7 @@ func squareAt(p Vec) square {
 
 func (s square) pos() Vec { return Vec{float64(s.x) * pace, float64(s.z) * pace, s.f} }
 
-// around são os quadradinhos vizinhos, já com o andar certo quando o passo é em uma escada.
+// around are the neighbouring squares, at the right level when the step is on a staircase.
 func (h House) around(s square) [4]square {
 	out := [4]square{{s.x + 1, s.z, s.f}, {s.x - 1, s.z, s.f}, {s.x, s.z + 1, s.f}, {s.x, s.z - 1, s.f}}
 	for i, n := range out {
@@ -26,7 +26,7 @@ func (h House) around(s square) [4]square {
 	return out
 }
 
-// walks guarda quais quadradinhos já se sabe que estão livres.
+// walks remembers which squares are known to be free.
 type walks struct {
 	house House
 	free  map[square]bool
@@ -43,11 +43,11 @@ func (w *walks) open(s square) bool {
 	return free
 }
 
-// from mede quantos metros há entre p e cada quadradinho alcançável.
+// from is how many metres there are between p and each square within reach.
 func (w *walks) from(p Vec) map[square]float64 {
 	far := map[square]float64{}
 	var queue []square
-	const ring = 6 // o ponto pode estar dentro de um móvel, então começa em volta dele
+	const ring = 6 // the point may be inside a piece of furniture, so it starts around it
 	c := squareAt(p)
 	for r := 0; r <= ring && len(queue) == 0; r++ {
 		for dx := -r; dx <= r; dx++ {
@@ -72,7 +72,7 @@ func (w *walks) from(p Vec) map[square]float64 {
 	return far
 }
 
-// to olha a tabela de from para um ponto qualquer, aceitando o quadradinho livre mais perto.
+// to looks up any point in the table of from, accepting the nearest free square.
 func to(far map[square]float64, p Vec) float64 {
 	best, c := math.Inf(1), squareAt(p)
 	for dx := -2; dx <= 2; dx++ {
@@ -85,10 +85,10 @@ func to(far map[square]float64, p Vec) float64 {
 	return best
 }
 
-const shoulders = 0.3 // o assassino é mais magro do que parece
+const shoulders = 0.3 // the killer is thinner than he looks
 
-// path desce a tabela de from até o fim, a partir de p, e devolve o caminho com o mínimo de curvas.
-// Fica em um andar só: se for preciso escada, não há caminho.
+// path goes down the table of from to its end, starting at p, and returns the way with the fewest turns.
+// It stays on one level: if it needs stairs, there is no path.
 func (w *walks) path(far map[square]float64, p Vec) []Vec {
 	at, best, c := square{}, math.Inf(1), squareAt(p)
 	for dx := -2; dx <= 2; dx++ {
@@ -119,7 +119,7 @@ func (w *walks) path(far map[square]float64, p Vec) []Vec {
 		at = next
 		steps = append(steps, at.pos())
 	}
-	// Corta as quinas: de cada ponto, segue reto até o mais longe que der.
+	// Cuts the corners: from each point, goes straight to the farthest one it can.
 	var out []Vec
 	for from, i := p, 0; i < len(steps); {
 		j := len(steps) - 1
@@ -133,7 +133,7 @@ func (w *walks) path(far map[square]float64, p Vec) []Vec {
 	return out
 }
 
-// straight diz se o assassino anda em linha reta de a até b sem raspar em nada.
+// straight says whether the killer can walk in a straight line from a to b without touching anything.
 func (h House) straight(a, b Vec) bool {
 	d := flat(a, b)
 	for t := 0.0; t < d; t += 0.1 {

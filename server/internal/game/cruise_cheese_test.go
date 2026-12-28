@@ -33,7 +33,7 @@ func pickBags(t *testing.T, g *Game) {
 				continue
 			}
 			if o.To != 1 {
-				t.Fatalf("a tela do raio X apareceu para %d", o.To)
+				t.Fatalf("the X-ray screen showed up for %d", o.To)
 			}
 			for i := 3; i < len(s.Nums); i += 3 {
 				inside[s.Nums[i]] = s.Nums[i+1]
@@ -104,7 +104,7 @@ func answerTheInspector(t *testing.T, g *Game) {
 			call := show(t, g, kindHotline)
 			said, ok := agreed[call.Text]
 			if again := call.Nums[3] == 1; again != ok {
-				t.Fatalf("a pergunta %q veio como repetida=%v, e o grupo já sabia=%v", call.Text, again, ok)
+				t.Fatalf("question %q came as repeated=%v, and the group already knew=%v", call.Text, again, ok)
 			}
 			if !ok {
 				said = call.Names[2]
@@ -128,7 +128,7 @@ func TestTheClothespinIsAwayFromTheFirstCheese(t *testing.T) {
 				continue
 			}
 			if far := g.walkTo(g.toys.Scent.At, o.pos()); far <= scentSteps[len(scentSteps)-1] {
-				t.Fatalf("semente %d: o queijo está a %.1f m do prendedor", seed, far)
+				t.Fatalf("seed %d: the cheese is %.1f m from the clothes peg", seed, far)
 			}
 		}
 	}
@@ -156,7 +156,7 @@ func TestOnlyTheClearNoseSmells(t *testing.T) {
 		switch m := o.Msg.(type) {
 		case Smell:
 			if o.To == 0 {
-				t.Fatal("o cheiro foi para a casa toda")
+				t.Fatal("the smell went to the whole house")
 			}
 			levels[o.To] = m.Level
 		case Event:
@@ -166,33 +166,33 @@ func TestOnlyTheClearNoseSmells(t *testing.T) {
 		}
 	}
 	if levels[1] >= levels[2] || levels[2] >= levels[3] || levels[3] != 4 || gagged != 3 {
-		t.Fatalf("os cheiros são %v, e quem passou mal foi %d", levels, gagged)
+		t.Fatalf("the smells are %v, and the sick one was %d", levels, gagged)
 	}
 	if use(g, 1, s.At); s.Found != 0 {
-		t.Fatal("abriu a caixa sem prendedor")
+		t.Fatal("opened the crate without the peg")
 	}
 	use(g, 1, pegID)
 	put(g, 1, s.At)
 	g.Drain()
 	ticks(g, 0.3)
 	if level, _ := smellOf(g, 1); level != noseShut {
-		t.Fatalf("com o prendedor, sentiu %d", level)
+		t.Fatalf("with the peg on, %d could smell it", level)
 	}
 	g.Drain()
 	use(g, 1, "stash-1")
 	if h := events(g); h["stash"] != 1 || s.At == "stash-2" || s.At == "stash-1" || g.player(1).mess != 1 {
-		t.Fatalf("abriu a errada, e aconteceu %v; o queijo está em %s", h, s.At)
+		t.Fatalf("opened the wrong one, and %v happened; the cheese is in %s", h, s.At)
 	}
 	put(g, 1, s.At)
 	ticks(g, pegHold+1)
 	if g.player(1).item != "" || events(g)["peg"] != 1 {
-		t.Fatal("o prendedor deveria ter pulado")
+		t.Fatal("the peg should have popped off")
 	}
 	use(g, 2, pegID)
 	first := s.At
 	use(g, 2, s.At)
 	if s.Found != 1 || s.At == first || g.done.done[puzzleScent] {
-		t.Fatalf("era para ter um queijo e procurar outro: %+v", s)
+		t.Fatalf("there should be one cheese in hand and another to look for: %+v", s)
 	}
 }
 
@@ -206,18 +206,18 @@ func TestContrabandStaysHidden(t *testing.T) {
 	}
 	for _, o := range g.things() {
 		if isStash(o.ID) {
-			t.Errorf("a caixa %s se entregou", o.ID)
+			t.Errorf("crate %s gave itself away", o.ID)
 		}
 		if strings.HasPrefix(o.ID, "bag-") && (o.Z != 0 || o.Yaw != 0) {
-			t.Errorf("a mala leva mais do que a cor: %+v", o)
+			t.Errorf("the bag tells more than the colour: %+v", o)
 		}
 	}
 	for _, o := range g.Drain() {
 		if e, ok := o.Msg.(Event); ok && (e.Kind != "smuggled" || e.Turn != 0) {
-			t.Errorf("ninguém mexeu em nada, e veio %+v", e)
+			t.Errorf("nobody touched anything, and %+v came", e)
 		}
 		if s, ok := o.Msg.(Show); ok && o.To != 1 {
-			t.Errorf("a tela foi para %d: %+v", o.To, s)
+			t.Errorf("the screen went to %d: %+v", o.To, s)
 		}
 	}
 }
@@ -227,7 +227,7 @@ func TestBeltStopsForTheOwner(t *testing.T) {
 	x := &g.toys.XRay
 	put(g, 2, kindBelt)
 	if ticks(g, 6); len(x.Bags) != 0 {
-		t.Fatal("a esteira andou sem ninguém na tela")
+		t.Fatal("the belt moved with nobody at the screen")
 	}
 	use(g, 1, kindScanner)
 	g.Tick(dt)
@@ -237,18 +237,18 @@ func TestBeltStopsForTheOwner(t *testing.T) {
 	g.Drain()
 	g.Handle(2, Action{Kind: "bag", Turn: 90})
 	if x.Caught != 1 || events(g)["seized"] != 1 {
-		t.Fatalf("a mala era proibida: %+v", x)
+		t.Fatalf("the bag was forbidden: %+v", x)
 	}
 	g.Handle(2, Action{Kind: "bag", Turn: 91})
 	if x.Caught != 0 || events(g)["outrage"] != 1 || g.player(2).mess != 1 {
-		t.Fatalf("a mala era de alguém: %+v", x)
+		t.Fatalf("the bag belonged to somebody: %+v", x)
 	}
 	x.Bags = []Bag{{N: 92, What: rule[0], Color: rule[1], X: at}}
 	if g.Handle(2, Action{Kind: "bag", Turn: 92}); x.Caught != 0 {
-		t.Fatal("pegou outra mala com o dono reclamando")
+		t.Fatal("took another bag with the owner complaining")
 	}
 	if ticks(g, 1); x.Bags[0].X != at {
-		t.Fatal("a esteira andou com o dono reclamando")
+		t.Fatal("the belt moved with the owner complaining")
 	}
 }
 
@@ -266,14 +266,14 @@ func TestBagsAreTricky(t *testing.T) {
 				continue
 			}
 			if dry++; dry > 3 {
-				t.Fatal("quatro malas permitidas seguidas")
+				t.Fatal("four allowed bags in a row")
 			}
 			if slices.ContainsFunc(x.Rules, func(r [2]int) bool { return r[1] == b.Color }) {
 				sameColor++
 			}
 		}
 		if bad < 70 || bad > 125 || sameColor < 30 {
-			t.Fatalf("semente %d: %d proibidas e %d com a cor de uma proibida", seed, bad, sameColor)
+			t.Fatalf("seed %d: %d forbidden ones and %d with the colour of a forbidden one", seed, bad, sameColor)
 		}
 	}
 }
@@ -288,25 +288,25 @@ func TestCraneNeedsCare(t *testing.T) {
 	use(g, 2, "crane-s")
 	ticks(g, 1)
 	if c.V.X >= 0 || c.V.Z >= 0 {
-		t.Fatalf("o gancho deveria ir para a proa e para boreste: %+v", c.V)
+		t.Fatalf("the hook should go to the bow and to starboard: %+v", c.V)
 	}
 	if use(g, 1, "crane-e"); c.Hold["crane-w"] != 0 {
-		t.Fatal("uma pessoa segura duas alavancas")
+		t.Fatal("one person holds two levers")
 	}
 	if use(g, 3, "crane-s"); c.Hold["crane-s"] != 2 {
-		t.Fatal("a alavanca trocou de mão sem ninguém soltar")
+		t.Fatal("the lever changed hands without anybody letting go")
 	}
 	g.Handle(1, Action{Kind: "release"})
 	g.Handle(2, Action{Kind: "release"})
 	ticks(g, 12)
 	if math.Hypot(c.V.X, c.V.Z) > 0.01 || math.Hypot(c.Off.X, c.Off.Z) > 0.05 {
-		t.Fatalf("sem ninguém nas alavancas, o gancho deveria parar: %+v", c)
+		t.Fatalf("with nobody at the levers, the hook should stop: %+v", c)
 	}
 	c.At = Vec{X: c.Wheels[0].X, Z: c.Wheels[0].Z, F: -1}
 	c.Off, c.W = Vec{}, Vec{}
 	use(g, 3, craneGrab)
 	if c.Carry != 0 {
-		t.Fatal("a garra não pegou o queijo")
+		t.Fatal("the claw did not grab the cheese")
 	}
 	g.player(4).pos = Vec{c.At.X, c.At.Z, -1}
 	ticks(g, clawRest+0.1)
@@ -314,7 +314,7 @@ func TestCraneNeedsCare(t *testing.T) {
 	c.Off.X = hookSlip + 0.1 // a good shove
 	g.Tick(dt)
 	if h := events(g); c.Carry != -1 || h["slip-wheel"] != 1 || h["squash"] != 1 || !slices.Contains(wheelSpots, c.Wheels[0]) {
-		t.Fatalf("o queijo deveria escapar e achatar alguém: %v, %+v", h, c)
+		t.Fatalf("the cheese should get loose and squash somebody: %v, %+v", h, c)
 	}
 }
 
@@ -329,7 +329,7 @@ func TestWaveShakesTheHook(t *testing.T) {
 		most = math.Max(most, c.Off.Z)
 	}
 	if most < 0.2 || most > hookSlip {
-		t.Fatalf("a onda balançou o gancho em %.2f m", most)
+		t.Fatalf("the wave swung the hook by %.2f m", most)
 	}
 }
 
@@ -343,7 +343,7 @@ func TestInspectorWantsOneStory(t *testing.T) {
 		}
 		c := &g.toys.Customs
 		if use(g, 1, "hotline-1"); g.at("hotline-1") != nil {
-			t.Fatal("o telefone atendeu antes do pedido no rádio")
+			t.Fatal("the telephone answered before the request on the radio")
 		}
 		use(g, 1, kindRadio)
 		answer := func(same bool) int {
@@ -354,13 +354,13 @@ func TestInspectorWantsOneStory(t *testing.T) {
 			who, phone := c.Who, c.Phone
 			other := 1 + who%4
 			if use(g, other, phone); g.at(phone) != nil {
-				t.Fatal("outra pessoa atendeu")
+				t.Fatal("somebody else answered")
 			}
 			use(g, who, phone)
 			turn := 0
 			if c.checking() {
 				if c.By[customsScript[c.Step]] == who {
-					t.Fatal("ele confere com quem já tinha respondido")
+					t.Fatal("he checks with whoever had already answered")
 				}
 				turn = slices.Index(c.Order, c.Said[customsScript[c.Step]])
 				if !same {
@@ -375,23 +375,23 @@ func TestInspectorWantsOneStory(t *testing.T) {
 		called[answer(false)] = true
 		h := events(g)
 		if h["busted"] != 1 {
-			t.Fatalf("a contradição passou: %v", h)
+			t.Fatalf("the contradiction got through: %v", h)
 		}
 		if traitor != (c.Step == 3) {
-			t.Fatalf("com sabotador=%v, foi para a chamada %d", traitor, c.Step)
+			t.Fatalf("with saboteur=%v, it went to call %d", traitor, c.Step)
 		}
 		if !traitor {
 			for range 6 {
 				called[answer(true)] = true
 			}
 			if !g.done.done[puzzleCustoms] || len(called) != 4 {
-				t.Fatalf("todos disseram o mesmo, e só %d pessoas foram chamadas", len(called))
+				t.Fatalf("everybody said the same, and only %d people were called", len(called))
 			}
 			continue
 		}
 		called[answer(true)] = true
 		if answer(false); c.Step != 0 || c.Slips != 0 {
-			t.Fatal("duas contradições deveriam fazer tudo recomeçar")
+			t.Fatal("two contradictions should start it all over")
 		}
 	}
 }
@@ -404,17 +404,17 @@ func TestPhoneRingsForSomebodyElse(t *testing.T) {
 	ticks(g, callGap+0.2)
 	first := c.Who
 	if first == 0 {
-		t.Fatal("ninguém foi chamado")
+		t.Fatal("nobody was called")
 	}
 	ticks(g, callRing+callGap+0.4)
 	if c.Who == first || c.Who == 0 || c.Step != 0 {
-		t.Fatalf("a chamada perdida deveria ir para outra pessoa: %+v", c)
+		t.Fatalf("the missed call should go to somebody else: %+v", c)
 	}
 	// With the killer coming, the inspector waits.
 	g.killer.timer = 0.1
 	ticks(g, 0.5)
 	if c.Phone != "" {
-		t.Fatal("o telefone toca durante o apagão")
+		t.Fatal("the telephone rings during the blackout")
 	}
 }
 
@@ -422,12 +422,12 @@ func TestInquiriesHaveNoTwins(t *testing.T) {
 	seen := map[string]bool{}
 	for _, q := range inquiries {
 		if seen[q.text] || len([]rune(q.text)) > 48 {
-			t.Errorf("%q se repete ou é comprida demais", q.text)
+			t.Errorf("%q is repeated or too long", q.text)
 		}
 		seen[q.text] = true
 		for i, o := range q.options {
 			if o == "" || len([]rune(o)) > 26 || slices.Contains(q.options[:i], o) || strings.Contains(o, "|") {
-				t.Errorf("%q tem uma opção ruim: %q", q.text, o)
+				t.Errorf("%q has a bad option: %q", q.text, o)
 			}
 		}
 	}
@@ -443,7 +443,7 @@ func TestTheCheeseAlwaysHasWhereToRoll(t *testing.T) {
 				c.Wheels, c.Carry, c.At, c.Off = []Vec{other, {}}, 1, Vec{x, z, -1}, Vec{}
 				g.dropWheel(g.player(1))
 				if c.Carry != -1 || c.Wheels[1] == other || !slices.Contains(wheelSpots, c.Wheels[1]) {
-					t.Fatalf("solto em %.1f, %.1f, com outro em %v, o queijo foi para %v", x, z, other, c.Wheels[1])
+					t.Fatalf("let go at %.1f, %.1f, with another at %v, the cheese went to %v", x, z, other, c.Wheels[1])
 				}
 			}
 		}
@@ -463,6 +463,6 @@ func TestTheNextBagIsNotToBlame(t *testing.T) {
 	g.Handle(2, Action{Kind: "bag", Turn: 90})
 	g.Handle(3, Action{Kind: "bag", Turn: 90})
 	if h := events(g); h["seized"] != 1 || h["outrage"] != 0 || len(x.Bags) != 1 {
-		t.Fatalf("duas mãos na mesma mala abriram a de trás: %v", h)
+		t.Fatalf("two hands on the same bag opened the one behind: %v", h)
 	}
 }

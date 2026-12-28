@@ -5,13 +5,13 @@ import (
 	"slices"
 )
 
-// A caldeira: cada aquecedor pesa diferente na pressão, e só quem está na frente do ponteiro vê quanto.
-// Os outros abrem e fecham até acertar o alvo. Passou do limite, tudo se fecha.
+// The boiler: each radiator weighs differently on the pressure, and only whoever stands at the gauge sees how much.
+// The others open and close them until they hit the target. Go over the limit and all of them close.
 
 const (
-	puzzleBoiler = "caldeira"
-	boilerHold   = 3.0 // segundos no alvo
-	boilerSlack  = 5   // quanto dá para passar do alvo antes do apito
+	puzzleBoiler = "boiler"
+	boilerHold   = 3.0 // seconds on the target
+	boilerSlack  = 5   // how far past the target it can go before the whistle
 )
 
 type Boiler struct {
@@ -22,7 +22,7 @@ type Boiler struct {
 	Hold    float64
 }
 
-// boiler escolhe pesos em que só uma combinação de aquecedores dá o alvo.
+// boiler picks weights for which only one combination of radiators hits the target.
 func (d *draw) boiler(heaters []string) {
 	t := &d.toys.Boiler
 	n := len(heaters)
@@ -75,7 +75,7 @@ func (g *Game) useBoiler(p *player) {
 	switch {
 	case g.solvedNote(p, puzzleBoiler):
 	case !g.canSolve(puzzleBoiler):
-		g.note(p, "caldeira-cedo", "")
+		g.note(p, "boiler-early", "")
 	default:
 		p.panel = kindBoiler
 		g.to(p.id, Open{Kind: kindBoiler})
@@ -98,10 +98,10 @@ func (g *Game) useHeater(p *player, id string) {
 	case g.solvedNote(p, puzzleBoiler):
 		return
 	case t.Weights[id] == 0:
-		g.note(p, "aquecedor-enfeite", "")
+		g.note(p, "heater-ornament", "")
 		return
 	case !g.canSolve(puzzleBoiler):
-		g.note(p, "aquecedor-frio", "")
+		g.note(p, "heater-cold", "")
 		return
 	}
 	if t.Open[id] {

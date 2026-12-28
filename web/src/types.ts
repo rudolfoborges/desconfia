@@ -1,4 +1,4 @@
-// The same messages as server/internal/transport/format.go, after the translation of wire.ts.
+// The same messages as server/internal/transport/format.go.
 
 export type Kind =
   | 'book' | 'letter' | 'mark' | 'picture' | 'safe' | 'lever' | 'clock' | 'fuse-box' | 'chest' | 'door' | 'hideout' | 'wardrobe' | 'clue'

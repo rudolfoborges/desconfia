@@ -8,8 +8,8 @@ import (
 	"testing"
 )
 
-// Joga todos os enredos de todos os cenários do começo ao fim, só com ações que uma pessoa conseguiria fazer.
-// Cada enigma tem um jeito de ser resolvido aqui: enigma novo precisa do dele.
+// Plays every plot of every scenario from start to finish, only with actions that a person could do.
+// Each puzzle has its own way of being solved here: a new puzzle needs one.
 
 func newPlay(t *testing.T, s Scenario, plot string, people int, seed uint64) *Game {
 	t.Helper()
@@ -26,7 +26,7 @@ func newPlay(t *testing.T, s Scenario, plot string, people int, seed uint64) *Ga
 	}
 	g.Handle(1, Action{Kind: "start"})
 	if g.plot.ID != plot {
-		t.Fatalf("começou %q, e não %q", g.plot.ID, plot)
+		t.Fatalf("started %q, and not %q", g.plot.ID, plot)
 	}
 	g.Drain()
 	return g
@@ -38,20 +38,20 @@ func ticks(g *Game, seconds float64) {
 	}
 }
 
-// show devolve o último painel deste tipo que alguém recebeu, e confere que não foi para a casa toda.
+// show returns the last panel of this kind that somebody got, and checks that it did not go to the whole house.
 func show(t *testing.T, g *Game, kind string) Show {
 	t.Helper()
 	var last *Show
 	for _, o := range g.Drain() {
 		if s, ok := o.Msg.(Show); ok && s.Kind == kind {
 			if o.To == 0 {
-				t.Fatalf("o painel %s foi para todo mundo", kind)
+				t.Fatalf("panel %s went to everybody", kind)
 			}
 			last = &s
 		}
 	}
 	if last == nil {
-		t.Fatalf("ninguém recebeu o painel %s", kind)
+		t.Fatalf("nobody got panel %s", kind)
 	}
 	return *last
 }
@@ -64,13 +64,13 @@ func digits(nums []int) string {
 	return code
 }
 
-// carry leva duas pessoas até a carga e dali até o destino, um metro por vez, por onde dá para andar.
+// carry takes two people to the load and from there to its place, one metre at a time, where they can walk.
 func carry(t *testing.T, g *Game) {
 	load, stand := kindLoad, g.objects[kindStand].pos()
 	use(g, 1, load)
 	use(g, 2, load)
 	if len(g.haulers()) != 2 {
-		t.Fatal("duas pessoas não conseguiram pegar a carga")
+		t.Fatal("two people could not take the load")
 	}
 	far := g.walks.from(stand)
 	at := g.toys.Load.At
@@ -86,16 +86,16 @@ func carry(t *testing.T, g *Game) {
 	}
 	for i, p := range path {
 		g.player(1).pos = p
-		g.player(2).pos = path[max(0, i-4)] // um metro atrás
+		g.player(2).pos = path[max(0, i-4)] // one metre behind
 		ticks(g, 3*dt)
 		if g.done.done[puzzleLoad] {
 			return
 		}
 		if len(g.haulers()) != 2 {
-			t.Fatalf("a carga caiu no caminho, em %v", p)
+			t.Fatalf("the load fell on the way, at %v", p)
 		}
 	}
-	t.Fatalf("a carga não chegou: parou em %v, longe de %v", g.toys.Load.At, stand)
+	t.Fatalf("the load did not arrive: it stopped at %v, far from %v", g.toys.Load.At, stand)
 }
 
 func nearest(far map[square]float64, p Vec) square {
@@ -151,7 +151,7 @@ var solvers = map[string]func(*testing.T, *Game){
 	puzzleStew: func(t *testing.T, g *Game) {
 		for i, id := range g.mystery.recipe {
 			use(g, 1+i%2, id)
-			use(g, 1+i%2, "caldeirao")
+			use(g, 1+i%2, "cauldron")
 		}
 	},
 	puzzleFace: func(t *testing.T, g *Game) {
@@ -171,11 +171,11 @@ var solvers = map[string]func(*testing.T, *Game){
 			g.player(1).pos = Vec{pet.Pos.X + 0.5, pet.Pos.Z, pet.Pos.F}
 			for i := 0; i < 300 && pet.Stuck <= 0; i++ {
 				g.Tick(dt)
-				g.player(1).pos.F = 1 // quem espantou some de perto
+				g.player(1).pos.F = 1 // whoever scared it gets out of the way
 			}
 		}
 		if pet.Stuck <= 0 {
-			t.Fatal("o bicho não ficou encurralado")
+			t.Fatal("the pet was not cornered")
 		}
 		use(g, 2, kindPet)
 	},
@@ -203,9 +203,9 @@ var solvers = map[string]func(*testing.T, *Game){
 			g.Handle(1, Action{Kind: "ask", Turn: q})
 			var answer, crossed int
 			for _, o := range g.Drain() {
-				if s, ok := o.Msg.(Show); ok && s.Kind == "resposta" {
+				if s, ok := o.Msg.(Show); ok && s.Kind == "answer" {
 					answer = s.Nums[1]
-				} else if ok && s.Kind == "humor" {
+				} else if ok && s.Kind == "mood" {
 					crossed = s.Nums[1]
 				}
 			}
@@ -219,7 +219,7 @@ var solvers = map[string]func(*testing.T, *Game){
 		for _, n := range steps {
 			put(g, 2, kindTile+"-"+fmt.Sprint(n))
 			ticks(g, danceStay+0.1)
-			g.player(2).pos.X += 40 // sai de cima entre um passo e outro
+			g.player(2).pos.X += 40 // steps off between one step and the next
 			g.Tick(dt)
 		}
 	},
@@ -249,7 +249,7 @@ var solvers = map[string]func(*testing.T, *Game){
 		order := show(t, g, kindPhone).Nums
 		use(g, 2, kindCounter)
 		g.Handle(2, Action{Kind: "dish", Code: digits(order[1:])})
-		use(g, 2, fmt.Sprintf("hospede-%d", order[0]))
+		use(g, 2, fmt.Sprintf("lodger-%d", order[0]))
 	},
 	puzzleTwins: func(t *testing.T, g *Game) {
 		for id := range g.toys.Twins.Odd {
@@ -286,7 +286,7 @@ var solvers = map[string]func(*testing.T, *Game){
 			}
 			if total == b.Target {
 				if right != nil {
-					t.Fatal("duas combinações dão a mesma pressão")
+					t.Fatal("two combinations give the same pressure")
 				}
 				right = open
 			}
@@ -299,7 +299,7 @@ var solvers = map[string]func(*testing.T, *Game){
 	puzzleWake: func(t *testing.T, g *Game) {
 		use(g, 1, kindKeys)
 		for !g.done.done[puzzleWake] {
-			use(g, 2, fmt.Sprintf("hospede-%d", show(t, g, kindKeys).Nums[0]))
+			use(g, 2, fmt.Sprintf("lodger-%d", show(t, g, kindKeys).Nums[0]))
 		}
 	},
 	puzzlePhoto: func(t *testing.T, g *Game) {
@@ -308,7 +308,7 @@ var solvers = map[string]func(*testing.T, *Game){
 			pose := show(t, g, kindCamera).Nums[2:]
 			for i := 0; i < len(pose); i += 2 {
 				p := g.player(2 + i/2)
-				put(g, p.id, fmt.Sprintf("posicao-%d", pose[i]))
+				put(g, p.id, fmt.Sprintf("pose-%d", pose[i]))
 				p.yaw = heading(p.pos, g.objects[kindCamera].pos()) + []float64{0, 3.14, 1.57, -1.57}[pose[i+1]]
 			}
 			g.Handle(1, Action{Kind: "snap"})
@@ -341,27 +341,27 @@ func TestEveryPlotIsWinnable(t *testing.T) {
 			g := newPlay(t, s, p.ID, people, seed)
 			for door := range p.doors {
 				if use(g, 1, door); g.done.open[door] {
-					t.Fatalf("a %s abriu sem enigma", door)
+					t.Fatalf("%s opened without a puzzle", door)
 				}
 			}
 			readAll(g)
 			for _, z := range p.Puzzles {
-				g.killer.timer = 500 // sem apagão no meio da conta
+				g.killer.timer = 500 // no blackout in the middle of the sum
 				state := g.progress().Puzzles[slices.IndexFunc(p.Puzzles, func(o Puzzle) bool { return o.ID == z.ID })]
 				if !state.Open {
-					t.Fatalf("semente %d: %s ainda está fechado", seed, z.ID)
+					t.Fatalf("seed %d: %s is still closed", seed, z.ID)
 				}
 				if counted := z.Clues != ""; counted != (state.Total > 0) {
-					t.Fatalf("semente %d: %s conta %q e tem %d pistas", seed, z.ID, z.Clues, state.Total)
+					t.Fatalf("seed %d: %s counts %q and has %d clues", seed, z.ID, z.Clues, state.Total)
 				}
 				g.Drain()
 				solvers[z.ID](t, g)
 				if !g.done.done[z.ID] {
-					t.Fatalf("semente %d, %d pessoas: %s não foi resolvido", seed, people, z.ID)
+					t.Fatalf("seed %d, %d people: %s was not solved", seed, people, z.ID)
 				}
 				for _, person := range g.players {
 					if person.panel != "" && z.ID != puzzleClock && z.ID != puzzleWires {
-						t.Fatalf("%s: %d ficou preso no painel %s", z.ID, person.id, person.panel)
+						t.Fatalf("%s: %d was left stuck at panel %s", z.ID, person.id, person.panel)
 					}
 				}
 				for door := range p.doors {
@@ -370,18 +370,18 @@ func TestEveryPlotIsWinnable(t *testing.T) {
 			}
 			doors := slices.DeleteFunc(g.progress().Doors, func(id string) bool { return isNightDoor(id) && !slices.Contains(p.cleared, id) })
 			if len(doors) != len(p.doors)+len(p.cleared) || !g.file.voting {
-				t.Fatalf("semente %d: portas %v, resposta %v", seed, g.progress().Doors, g.file.voting)
+				t.Fatalf("seed %d: doors %v, answer %v", seed, g.progress().Doors, g.file.voting)
 			}
 			g.Drain()
-			if use(g, 2, p.Letter); !has(g, func(to int, o Open) bool { return to == 2 && o.Kind == "carta" }) {
-				t.Fatalf("a carta deveria estar em %s", p.Letter)
+			if use(g, 2, p.Letter); !has(g, func(to int, o Open) bool { return to == 2 && o.Kind == "letter" }) {
+				t.Fatalf("the letter should be in %s", p.Letter)
 			}
 			for i := range people {
 				g.Handle(1+i, Action{Kind: "vote", Code: truth(g)})
 			}
 			g.Tick(dt)
 			if g.Phase() != Over || !g.result.Won || g.result.Solved != len(p.Puzzles) {
-				t.Fatalf("semente %d: a resposta certa não salvou a vítima: %+v", seed, g.result)
+				t.Fatalf("seed %d: the right answer did not save the victim: %+v", seed, g.result)
 			}
 		}
 	})

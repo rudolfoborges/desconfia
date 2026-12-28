@@ -20,7 +20,7 @@ func TestOnlyShipsHaveWaves(t *testing.T) {
 	g := newTestGame(t, 2)
 	for range int(600 / dt) {
 		if g.Tick(dt); g.State().Sea != nil {
-			t.Fatal("a mansão balançou")
+			t.Fatal("the mansion rocked")
 		}
 	}
 }
@@ -37,7 +37,7 @@ func TestWaveWarnsBefore(t *testing.T) {
 		case s == nil:
 			if tilted > 0 {
 				if math.Abs(warned-waveWarning) > 0.11 || math.Abs(tilted-waveTilt) > 0.11 {
-					t.Fatalf("avisou por %.2f s e inclinou por %.2f s", warned, tilted)
+					t.Fatalf("warned for %.2f s and leaned for %.2f s", warned, tilted)
 				}
 				waves++
 				calmFor, warned, tilted = 0, 0, 0
@@ -45,7 +45,7 @@ func TestWaveWarnsBefore(t *testing.T) {
 			calmFor += dt
 		case !s.Tilting:
 			if warned == 0 && waves > 0 && (calmFor < waveEvery-1 || calmFor > 2*waveEvery+1) {
-				t.Fatalf("a onda voltou depois de %.0f s", calmFor)
+				t.Fatalf("the wave came back after %.0f s", calmFor)
 			}
 			warned += dt
 		default:
@@ -54,7 +54,7 @@ func TestWaveWarnsBefore(t *testing.T) {
 		}
 	}
 	if waves < 10 || len(sides) != 2 {
-		t.Fatalf("%d ondas, lados %v", waves, sides)
+		t.Fatalf("%d waves, sides %v", waves, sides)
 	}
 }
 
@@ -83,20 +83,20 @@ func TestWaveNeverDecidesTheMatch(t *testing.T) {
 				visits++
 			}
 			if k.state == warning && g.wave.Phase != calm {
-				t.Fatalf("semente %d: onda na contagem do apagão", seed)
+				t.Fatalf("seed %d: wave during the blackout countdown", seed)
 			}
 			if k.state == walking {
 				if was == calm && g.wave.Phase == rising {
 					waves++
 				}
 				if waves > 1 {
-					t.Fatalf("semente %d: %d ondas na mesma passagem", seed, waves)
+					t.Fatalf("seed %d: %d waves in the same pass", seed, waves)
 				}
 				if g.house.blocked(k.pos, 0.2) {
-					t.Fatalf("semente %d: o assassino foi parar dentro de algo em %v, %+v", seed, k.pos, k.sea)
+					t.Fatalf("seed %d: the killer ended up inside something at %v, %+v", seed, k.pos, k.sea)
 				}
 				if before.state == walking && flat(before.pos, k.pos) > seasickSpeed*dt+0.01 {
-					t.Fatalf("semente %d: ele pulou de %v para %v", seed, before.pos, k.pos)
+					t.Fatalf("seed %d: he jumped from %v to %v", seed, before.pos, k.pos)
 				}
 			}
 			if has(g, event("bucket")) {
@@ -106,7 +106,7 @@ func TestWaveNeverDecidesTheMatch(t *testing.T) {
 		}
 	}
 	if buckets < 5 || buckets > visits/2 {
-		t.Fatalf("ele chegou ao balde %d vezes em %d passagens", buckets, visits)
+		t.Fatalf("he reached the bucket %d times in %d passes", buckets, visits)
 	}
 }
 
@@ -117,7 +117,7 @@ func TestSeasickKillerSeesNobody(t *testing.T) {
 	ana := g.player(1)
 	ana.pos = Vec{16.4, 4.2, 0}
 	if !g.seekBucket() || !g.State().Killer.Sick || !g.State().Killer.Blind {
-		t.Fatal("deveria correr para o balde, sem enxergar ninguém")
+		t.Fatal("should run to the bucket, without seeing anybody")
 	}
 	arrived := false
 	for range int(20 / dt) {
@@ -127,11 +127,11 @@ func TestSeasickKillerSeesNobody(t *testing.T) {
 		g.Tick(dt)
 		arrived = arrived || has(g, event("bucket"))
 		if ana.closet != "" {
-			t.Fatal("prendeu alguém enquanto passava mal")
+			t.Fatal("caught somebody while he was sick")
 		}
 	}
 	if !arrived || k.state != resting || k.sea.busy() {
-		t.Fatalf("depois do balde, ele desiste da noite: chegou %v, %+v", arrived, k)
+		t.Fatalf("after the bucket, he gives up on the night: arrived %v, %+v", arrived, k)
 	}
 }
 
@@ -147,11 +147,11 @@ func TestBucketsAreWithinReach(t *testing.T) {
 		b := o.pos()
 		floors[b.F] = true
 		if h.blocked(b, bodyWidth) || math.IsInf(to(far, b), 1) {
-			t.Errorf("o balde em %v está preso", b)
+			t.Errorf("the bucket at %v is stuck", b)
 		}
 	}
 	if len(floors) != len(cruise.house.Floors) {
-		t.Errorf("baldes só nos andares %v", floors)
+		t.Errorf("buckets only on levels %v", floors)
 	}
 }
 
@@ -161,13 +161,13 @@ func TestWaveMovesPeels(t *testing.T) {
 	tilt(g, 1)
 	ticks(g, waveTilt)
 	if moved := g.peels[0].At.Z - 4; moved < 2 || moved > 3 {
-		t.Errorf("a casca andou %.2f m", moved)
+		t.Errorf("the peel moved %.2f m", moved)
 	}
 	tilt(g, -1)
 	ticks(g, waveTilt)
 	for _, c := range g.peels {
 		if g.house.blocked(c.At, bodyRadius-0.02) {
-			t.Errorf("a casca entrou em um móvel: %v", c.At)
+			t.Errorf("the peel went into a piece of furniture: %v", c.At)
 		}
 	}
 }
@@ -180,18 +180,18 @@ func TestWaveShakesWhatIsCarried(t *testing.T) {
 	ticks(g, waveTilt-0.1)
 	alone := ana.sway
 	if !ana.holding || alone < 0.3 || alone > 0.6 {
-		t.Fatalf("parada, a bandeja balançou %.2f", alone)
+		t.Fatalf("standing still, the tray wobbled %.2f", alone)
 	}
 	ana.sway, bia.pos = 0, Vec{13.6, 4, 0}
 	tilt(g, 1)
 	ticks(g, waveTilt-0.1)
 	if ana.sway > alone*0.6 {
-		t.Errorf("com ajuda, balançou %.2f; sozinha, %.2f", ana.sway, alone)
+		t.Errorf("with help, wobbled %.2f; alone, %.2f", ana.sway, alone)
 	}
 	ana.sway = 0.9
 	tilt(g, 1)
 	if ticks(g, waveTilt); ana.holding {
-		t.Error("quem já vinha balançando deveria derrubar tudo")
+		t.Error("whoever was already wobbling should drop everything")
 	}
 }
 
@@ -206,7 +206,7 @@ func TestSlopeSpeedIsAccepted(t *testing.T) {
 		g.Handle(1, Action{Kind: "move", X: p.pos.X, Z: p.pos.Z + (4+waveDrift)*dt, Run: true})
 	}
 	if want := 2.4 + 0.6*(4+waveDrift); math.Abs(p.pos.Z-want) > 0.01 {
-		t.Errorf("parou em %.2f, e deveria estar em %.2f", p.pos.Z, want)
+		t.Errorf("stopped at %.2f, and should be at %.2f", p.pos.Z, want)
 	}
 }
 
@@ -215,6 +215,6 @@ func TestMeetingCalmsTheSea(t *testing.T) {
 	tilt(g, 1)
 	put(g, 1, kindBell)
 	if g.Handle(1, Action{Kind: "gather"}); !g.meeting.active() || g.State().Sea != nil {
-		t.Fatalf("reunião %v, mar %+v", g.meeting.active(), g.State().Sea)
+		t.Fatalf("meeting %v, sea %+v", g.meeting.active(), g.State().Sea)
 	}
 }

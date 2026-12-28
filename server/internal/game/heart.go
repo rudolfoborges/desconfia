@@ -88,7 +88,7 @@ func (g *Game) useHeart(p *player) {
 	case t.By != 0 || t.To != 0:
 		return
 	case p.busy():
-		g.note(p, "maos-cheias", "")
+		g.note(p, "hands-full", "")
 		return
 	case t.Rest[p.id] > 0:
 		g.note(p, "heart-tired", "")

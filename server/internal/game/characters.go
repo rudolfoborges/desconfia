@@ -2,22 +2,21 @@ package game
 
 import "slices"
 
-// Characters são os personagens de quem joga. Visual, cor e jeito ficam em web/src/characters.ts, com o mesmo id.
-// Precisa haver um para cada vaga, porque ninguém repete.
-var Characters = []string{"turista", "atriz", "detetive", "chef", "magico", "fortao"}
+// Characters are the ones people can play. Their looks, colour and manner are in web/src/characters.ts, under the same id.
+// There has to be one for each seat, because nobody repeats.
+var Characters = []string{"tourist", "actress", "detective", "chef", "magician", "strongman"}
 
 func (g *Game) characterTaken(id string) bool {
 	return slices.ContainsFunc(g.players, func(p *player) bool { return p.character == id })
 }
 
-// drawCharacter sorteia um personagem livre para quem acaba de chegar.
 func (g *Game) drawCharacter() string {
 	free := slices.DeleteFunc(slices.Clone(Characters), g.characterTaken)
 	return free[g.rng.IntN(len(free))]
 }
 
-// pickCharacter troca o personagem fora da partida. Quem escolheu primeiro fica com ele;
-// quem só recebeu no sorteio troca com quem pediu, senão ninguém escolheria em uma sala cheia.
+// pickCharacter changes the character outside a match. Whoever chose it first keeps it;
+// whoever only got it in the draw swaps with the one who asked, or nobody could choose in a full room.
 func (g *Game) pickCharacter(p *player, id string) {
 	if g.phase == Playing || !slices.Contains(Characters, id) {
 		return

@@ -2,16 +2,16 @@ package game
 
 import "slices"
 
-// A resposta final: cada pessoa marca quem, onde e como, e vale a maioria. Só há uma chance.
+// The final answer: each person marks who, where and how, and the majority counts. There is only one chance.
 
 type vote struct {
-	voting bool          // a arca abriu, e o grupo já pode responder
-	marks  map[int][]int // pessoa → a opção marcada em cada pergunta
-	tied   []string      // perguntas que empataram na última contagem
-	said   []int         // o que o grupo respondeu
+	voting bool          // the chest is open, and the group can answer
+	marks  map[int][]int // person → the option marked in each question
+	tied   []string      // questions that tied in the last count
+	said   []int         // what the group answered
 }
 
-// castVote guarda a resposta de uma pessoa, um algarismo por pergunta. Dá para mudar até o último votar.
+// castVote keeps a person's answer, one digit per question. It can change until the last person votes.
 func (g *Game) castVote(p *player, code string) {
 	if !g.file.voting || len(code) != len(g.plot.Questions) {
 		return
@@ -28,7 +28,7 @@ func (g *Game) castVote(p *player, code string) {
 	g.tellCase()
 }
 
-// countVotes conta quando todos votaram. Espera um pouco por quem acabou de cair.
+// countVotes counts when everybody has voted. It waits a little for whoever has just dropped out.
 func (g *Game) countVotes() {
 	f := &g.file
 	if !f.voting {
@@ -69,7 +69,7 @@ func (g *Game) countVotes() {
 	g.finish(slices.Equal(f.said, f.truth))
 }
 
-// verdicts conta o crime de verdade ao lado do que o grupo respondeu.
+// verdicts puts the real crime next to what the group answered.
 func (g *Game) verdicts() []Verdict {
 	var out []Verdict
 	for i, q := range g.plot.Questions {

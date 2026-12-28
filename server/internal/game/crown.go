@@ -53,5 +53,5 @@ func (g *Game) mutter() {
 		g.say("king", kingLines)
 		return
 	}
-	g.say("resmungo", mutterLines)
+	g.say("mumble", mutterLines)
 }

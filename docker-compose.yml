@@ -1,14 +1,14 @@
-# Banco de desenvolvimento: docker compose up -d
-# O Flyway aplica as migrations de server/migrations e sai.
+# Database for development: docker compose up -d
+# Flyway runs server/migrations and leaves.
 services:
-  banco:
+  db:
     image: postgres:18-alpine
     environment:
       POSTGRES_USER: desconfia
       POSTGRES_PASSWORD: desconfia
       POSTGRES_DB: desconfia
     ports: ["127.0.0.1:5433:5432"]
-    volumes: ["banco:/var/lib/postgresql"]
+    volumes: ["db:/var/lib/postgresql"]
     healthcheck:
       test: pg_isready -U desconfia
       interval: 2s
@@ -18,13 +18,13 @@ services:
     image: flyway/flyway:13.15-alpine
     command: migrate
     environment:
-      FLYWAY_URL: jdbc:postgresql://banco:5432/desconfia
+      FLYWAY_URL: jdbc:postgresql://db:5432/desconfia
       FLYWAY_USER: desconfia
       FLYWAY_PASSWORD: desconfia
       FLYWAY_CONNECT_RETRIES: 30
     volumes: ["./server/migrations:/flyway/sql:ro"]
     depends_on:
-      banco: { condition: service_healthy }
+      db: { condition: service_healthy }
 
 volumes:
-  banco:
+  db:

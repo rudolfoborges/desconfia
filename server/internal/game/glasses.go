@@ -49,7 +49,7 @@ func (g *Game) stack(p *player, shown float64) {
 		return
 	}
 	if p.busy() {
-		g.note(p, "maos-cheias", "")
+		g.note(p, "hands-full", "")
 		return
 	}
 	if t.Last == p.id && g.Connected() > 1 {

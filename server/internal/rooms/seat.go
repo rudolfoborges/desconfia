@@ -7,21 +7,20 @@ import (
 	"desconfia/server/internal/game"
 )
 
-// Conn é quem está do outro lado, do jeito que a sala enxerga: rede, robô ou teste.
+// Conn is whoever is on the other side, the way the room sees them: network, robot or test.
 type Conn interface {
-	// Deliver entrega uma mensagem de game, ou Moved, sem esperar. Devolve false quando a pessoa não acompanha.
+	// Deliver hands over a message from game, or Moved, without waiting. It returns false when the person cannot keep up.
 	Deliver(msg any) bool
-	// Close encerra a ligação.
 	Close()
 }
 
-// Moved avisa que a pessoa abriu o jogo em outra aba ou aparelho, e esta ligação perdeu a vez.
+// Moved says that the person opened the game in another tab or device, and this connection lost its turn.
 type Moved struct{}
 
-// Visitor é quem pede para entrar. O token devolve a pessoa ao mesmo lugar.
+// Visitor is somebody asking to come in. The token gives the person their place back.
 type Visitor struct {
 	Name, Token string
-	Plays       map[string]int // quantas vezes o aparelho já jogou cada enredo
+	Plays       map[string]int // how many times the device has played each plot
 }
 
 func (v Visitor) valid() bool {
@@ -29,13 +28,13 @@ func (v Visitor) valid() bool {
 	return len(v.Token) >= 16 && len(v.Token) <= 64 && !strings.ContainsFunc(v.Token, other)
 }
 
-// Seat é o lugar de uma pessoa em uma sala, por uma ligação.
+// Seat is a person's place in a room, through one connection.
 type Seat struct {
 	room *room
 	conn Conn
 }
 
-// Enter põe alguém na sala. ErrRetry pede para tentar de novo: a sala está fechando ou mudando de servidor.
+// Enter puts somebody in the room. ErrRetry asks to try again: the room is closing or changing servers.
 func (h *Hub) Enter(ctx context.Context, code string, v Visitor, conn Conn) (*Seat, error) {
 	if !v.valid() {
 		return nil, ErrToken
@@ -63,12 +62,12 @@ func (h *Hub) Enter(ctx context.Context, code string, v Visitor, conn Conn) (*Se
 	}
 }
 
-// Do executa uma ação. Devolve false quando a sala já fechou.
+// Do runs an action. It returns false when the room has closed.
 func (s *Seat) Do(ctx context.Context, a game.Action) bool {
 	return s.room.post(ctx, func(t *table) { t.act(s, a) })
 }
 
-// Leave libera o lugar. Precisa chegar à sala mesmo depois que a ligação caiu.
+// Leave frees the place. It has to reach the room even after the connection is gone.
 func (s *Seat) Leave() {
 	s.room.post(context.Background(), func(t *table) { t.drop(s) })
 }

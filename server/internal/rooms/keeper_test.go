@@ -9,7 +9,7 @@ import (
 	"desconfia/server/internal/game"
 )
 
-// shelf é um banco de mentira, dividido por dois servidores.
+// shelf is a make-believe database, shared by two servers.
 type shelf struct {
 	mu    sync.Mutex
 	saved map[string]game.Saved
@@ -41,7 +41,7 @@ func (s server) Take(_ context.Context, code string) (game.Saved, bool, error) {
 	return g, ok, nil
 }
 
-// wait espera a primeira gravação da sala, que acontece logo depois de ela abrir.
+// wait waits for the first save of the room, which happens right after it opens.
 func (s *shelf) wait(t *testing.T, code string) {
 	t.Helper()
 	for range 500 {
@@ -53,7 +53,7 @@ func (s *shelf) wait(t *testing.T, code string) {
 		}
 		time.Sleep(2 * time.Millisecond)
 	}
-	t.Fatal("a sala nova não foi gravada")
+	t.Fatal("the new room was not saved")
 }
 
 func (s server) Delete(_ context.Context, code string) error {
@@ -78,14 +78,14 @@ func closed(t *testing.T, f *fake) {
 	select {
 	case <-f.closed:
 	case <-time.After(6 * time.Second):
-		t.Fatal("continuou ligada no servidor velho")
+		t.Fatal("still connected to the old server")
 	}
 }
 
 func TestMatchSurvivesANewServer(t *testing.T) {
 	s := &shelf{saved: map[string]game.Saved{}, owner: map[string]string{}}
-	old, fresh := NewHub(game.Default, server{s, "velho"}), NewHub(game.Default, server{s, "novo"})
-	code, err := old.Create("mansao")
+	old, fresh := NewHub(game.Default, server{s, "old"}), NewHub(game.Default, server{s, "new"})
+	code, err := old.Create("mansion")
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -99,29 +99,29 @@ func TestMatchSurvivesANewServer(t *testing.T) {
 	closed(t, anaConn)
 	closed(t, biaConn)
 	if _, err := old.Enter(t.Context(), code, visitor("Ana"), newFake(10)); err != ErrRetry {
-		t.Fatalf("o servidor que está saindo devia pedir para tentar de novo: %v", err)
+		t.Fatalf("the server going down should ask to try again: %v", err)
 	}
 
 	_, anaConn, is := enter(t, fresh, code, "Ana")
 	enter(t, fresh, code, "Bia")
 	if is.You != was.You || len(is.Finds) != len(finds) || is.Finds[0] != finds[0] {
-		t.Fatal("a partida voltou diferente")
+		t.Fatal("the match came back different")
 	}
 	for {
 		if st := receive[game.State](t, anaConn); !st.Paused {
 			if st.Phase != game.Playing || st.Left >= game.Default.Duration || st.Left < game.Default.Duration-5 {
-				t.Fatalf("voltou errada: %+v", st)
+				t.Fatalf("came back wrong: %+v", st)
 			}
 			break
 		}
 	}
 }
 
-// Na troca de versão os dois servidores ficam no ar por um instante. Quem pegou a sala por último fica com ela.
+// During a new release both servers are up for a moment. The last one to take the room keeps it.
 func TestOldServerLetsGoOfARoomThatMoved(t *testing.T) {
 	s := &shelf{saved: map[string]game.Saved{}, owner: map[string]string{}}
-	old, fresh := NewHub(game.Default, server{s, "velho"}), NewHub(game.Default, server{s, "novo"})
-	code, _ := old.Create("mansao")
+	old, fresh := NewHub(game.Default, server{s, "old"}), NewHub(game.Default, server{s, "new"})
+	code, _ := old.Create("mansion")
 	_, anaConn, _ := enter(t, old, code, "Ana")
 	s.wait(t, code)
 	enter(t, fresh, code, "Bia")

@@ -10,12 +10,13 @@ import (
 	"testing"
 )
 
-// Cada camada só conhece a de dentro. Aqui fica o que cada uma não pode importar.
+// Each layer only knows the one inside it. This is what each of them cannot import.
 var forbidden = map[string][]string{
-	"game":      {"encoding/json", "net", "time", "database", "log", "os", "github.com", "desconfia/server/internal/monitor", "desconfia/server/internal/rooms", "desconfia/server/internal/storage", "desconfia/server/internal/transport"},
-	"rooms":     {"encoding/json", "net", "database", "github.com", "desconfia/server/internal/monitor", "desconfia/server/internal/storage", "desconfia/server/internal/transport"},
+	"game":      {"encoding/json", "net", "time", "database", "log", "os", "github.com", "desconfia/server/internal"},
+	"rooms":     {"encoding/json", "net", "database", "github.com", "desconfia/server/internal/legacy", "desconfia/server/internal/monitor", "desconfia/server/internal/storage", "desconfia/server/internal/transport"},
 	"storage":   {"net", "desconfia/server/internal/monitor", "desconfia/server/internal/transport"},
 	"transport": {"database", "github.com/jackc", "desconfia/server/internal/monitor", "desconfia/server/internal/storage"},
+	"legacy":    {"net", "time", "database", "log", "os", "github.com", "desconfia/server"},
 	"monitor":   {"database", "github.com/jackc", "desconfia/server/internal/game", "desconfia/server/internal/rooms", "desconfia/server/internal/storage", "desconfia/server/internal/transport"},
 }
 
@@ -23,7 +24,7 @@ func TestLayersOnlyLookInward(t *testing.T) {
 	for layer, banned := range forbidden {
 		files, _ := filepath.Glob(filepath.Join(layer, "*.go"))
 		if len(files) == 0 {
-			t.Errorf("%s: nenhum arquivo", layer)
+			t.Errorf("%s: no files", layer)
 		}
 		for _, file := range files {
 			if strings.HasSuffix(file, "_test.go") {
@@ -36,7 +37,7 @@ func TestLayersOnlyLookInward(t *testing.T) {
 			for _, i := range code.Imports {
 				path, _ := strconv.Unquote(i.Path.Value)
 				if slices.ContainsFunc(banned, func(b string) bool { return path == b || strings.HasPrefix(path, b+"/") }) {
-					t.Errorf("%s não pode importar %s", file, path)
+					t.Errorf("%s cannot import %s", file, path)
 				}
 			}
 		}

@@ -1,13 +1,13 @@
 package game
 
-// As velas: cada uma dura pouco, e todas precisam estar acesas ao mesmo tempo. O grupo tem que se dividir.
+// The candles: each one lasts a short while, and all have to be lit at the same time. The group has to split up.
 
-const puzzleCandles = "velas"
+const puzzleCandles = "candles"
 
 type Candles struct {
-	Burn float64            // segundos que cada uma dura
-	Left map[string]float64 // as acesas, e quanto falta
-	By   map[string]int     // quem acendeu cada uma por último
+	Burn float64            // seconds each one lasts
+	Left map[string]float64 // the lit ones, and how long they have left
+	By   map[string]int     // who last lit each one
 	Want int
 }
 
@@ -16,7 +16,7 @@ func (g *Game) light(p *player, id string) {
 		return
 	}
 	if g.killer.state != resting {
-		g.note(p, "vela-vento", "")
+		g.note(p, "candle-wind", "")
 		return
 	}
 	t := &g.toys.Candles
@@ -53,7 +53,7 @@ func (g *Game) burn(dt float64) {
 	}
 }
 
-// blowOut apaga tudo quando as luzes caem.
+// blowOut puts everything out when the lights fail.
 func (g *Game) blowOut() {
 	if t := &g.toys.Candles; len(t.Left) > 0 && !g.done.done[puzzleCandles] {
 		t.Left = map[string]float64{}

@@ -2,15 +2,15 @@ package rooms
 
 import "context"
 
-// A voz vai direto de um navegador para o outro. A sala só entrega os recados que ligam as duas pontas, sem ler.
+// The voice goes straight from one browser to the other. The room only delivers the messages that connect both ends, unread.
 
-// Signal é um recado de From para quem recebe.
+// Signal is a message from From to whoever gets it.
 type Signal struct {
 	From int
 	Data string
 }
 
-// Signal manda um recado para outra pessoa da mesma sala. Devolve false quando a sala já fechou.
+// Signal sends a message to another person in the same room. It returns false when the room has closed.
 func (s *Seat) Signal(ctx context.Context, to int, data string) bool {
 	return s.room.post(ctx, func(t *table) {
 		from, ok := t.seats[s]

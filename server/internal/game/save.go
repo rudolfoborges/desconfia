@@ -7,19 +7,19 @@ import (
 	"slices"
 )
 
-// savedVersion muda quando uma partida guardada pela versão anterior deixaria de fazer sentido.
-const savedVersion = 1
+// savedVersion changes when a match saved by the previous version would no longer make sense.
+const savedVersion = 2
 
-// ErrSaved diz que a partida guardada é de outra versão das regras, ou de um cenário que não existe mais.
-var ErrSaved = errors.New("partida guardada em um formato que não dá para continuar")
+// ErrSaved says that the saved match is from another version of the rules, or from a scenario that no longer exists.
+var ErrSaved = errors.New("the match was saved in a format that cannot go on")
 
-// Saved é uma partida inteira em dados simples, para guardar fora da memória e continuar depois.
-// Leva todos os segredos: nunca vai para o navegador. TestSaveKeepsEverything avisa se faltar um campo.
+// Saved is a whole match as plain data, to keep outside memory and go on later.
+// It has every secret: it never goes to the browser. TestSaveKeepsEverything tells when a field is missing.
 type Saved struct {
 	Version  int
 	Scenario string // empty until the first match, when nobody picked a place
 	Pick     string // empty in rooms saved before the lobby, which go on in the same place
-	Plot     string // vazio nas salas guardadas antes dos enredos
+	Plot     string // empty in the rooms saved before plots existed
 	Phase    Phase
 	Round    int
 	Left     float64
@@ -30,7 +30,7 @@ type Saved struct {
 	Result   End
 	Telling  float64
 
-	// O que foi sorteado
+	// What was drawn
 	Finds     []Object
 	Pages     map[string]SavedPage
 	Code      string
@@ -46,7 +46,7 @@ type Saved struct {
 	Lies      map[string]string
 	Saboteur  int
 
-	// Até onde o grupo chegou
+	// How far the group got
 	Done, Doors map[string]bool
 	Found       map[string]map[string]bool
 	Idle        float64
@@ -134,7 +134,7 @@ type SavedKiller struct {
 	Pos              Vec
 	Yaw, Fall, Gloat float64
 	Next, Trip       int
-	Path             []Vec // o desvio até quem fez barulho
+	Path             []Vec // the detour to whoever made a noise
 	PathNext, Nose   int
 	Sniff            float64
 	Prey, Visits     int
@@ -144,7 +144,7 @@ type SavedKiller struct {
 	Nap              float64
 }
 
-// Save tira um retrato da partida. Nada nele é dividido com a partida, que continua andando.
+// Save takes a picture of the match. It shares nothing with the match, which goes on.
 func (g *Game) Save() Saved {
 	f, k := g.file, g.killer
 	s := Saved{
@@ -186,7 +186,7 @@ func (g *Game) Save() Saved {
 	return s
 }
 
-// Restore continua uma partida guardada. Todos voltam desconectados, cada um no seu lugar, e o tempo só anda quando houver gente.
+// Restore continues a saved match. Everybody comes back disconnected, each in their place, and time only moves with people in.
 func Restore(cfg Config, s Saved, rng *rand.Rand) (*Game, error) {
 	g, err := load(cfg, s, rng)
 	if err != nil {
@@ -197,7 +197,7 @@ func Restore(cfg Config, s Saved, rng *rand.Rand) (*Game, error) {
 			g.Leave(p.id)
 		}
 	}
-	g.out = nil // ninguém está ouvindo ainda
+	g.out = nil // nobody is listening yet
 	return g, nil
 }
 
@@ -234,7 +234,7 @@ func load(cfg Config, s Saved, rng *rand.Rand) (*Game, error) {
 	if i := slices.IndexFunc(scenario.routes, func(r Route) bool { return r.ID == k.Route }); i >= 0 {
 		g.killer.route = scenario.routes[i]
 	} else if g.killer.state != resting {
-		return nil, ErrSaved // o caminho em que ele estava não existe mais
+		return nil, ErrSaved // the route he was on no longer exists
 	}
 	for _, p := range s.Players {
 		g.players = append(g.players, &player{
@@ -253,7 +253,7 @@ func load(cfg Config, s Saved, rng *rand.Rand) (*Game, error) {
 	return g, nil
 }
 
-// filled troca um mapa que veio vazio por um em que dá para escrever.
+// filled replaces a map that came empty with one that can be written to.
 func filled[K comparable, V any](m map[K]V) map[K]V {
 	if m == nil {
 		return map[K]V{}

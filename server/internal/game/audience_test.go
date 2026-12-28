@@ -7,38 +7,38 @@ import (
 
 func leave(g *Game, id int) { g.Handle(id, Action{Kind: "leave"}) }
 
-// Quem chega primeiro mexe. Todos os outros assistem, sem limite.
+// Whoever arrives first operates it. All the others watch, without a limit.
 func TestEveryoneCanWatch(t *testing.T) {
-	g := newPlay(t, mansion, "sessao", 6, 1)
+	g := newPlay(t, mansion, "seance", 6, 1)
 	use(g, 1, kindBall)
 	for id := 2; id <= 5; id++ {
 		use(g, id, kindBall)
 		if !has(g, func(to int, o Open) bool { return to == id && o.By == 1 && len(o.Names) == ghostCount }) {
-			t.Fatalf("%d não abriu a bola para assistir", id)
+			t.Fatalf("%d did not open the ball to watch", id)
 		}
 	}
 	use(g, 6, kindAlbum)
 	g.Drain()
 	g.Handle(3, Action{Kind: "ask", Turn: 1})
 	if len(g.Drain()) != 0 {
-		t.Fatal("quem assiste fez uma pergunta")
+		t.Fatal("a watcher asked a question")
 	}
 	g.Handle(1, Action{Kind: "ask", Turn: 1})
 	var answers, moods []int
 	for _, o := range g.Drain() {
-		if s, ok := o.Msg.(Show); ok && s.Kind == "resposta" {
+		if s, ok := o.Msg.(Show); ok && s.Kind == "answer" {
 			answers = append(answers, o.To)
 		} else if ok {
 			moods = append(moods, o.To)
 		}
 	}
 	if !slices.Equal(answers, []int{1, 2, 3, 4, 5}) || !slices.Equal(moods, []int{6}) {
-		t.Fatalf("a resposta foi para %v, e o álbum falou com %v", answers, moods)
+		t.Fatalf("the answer went to %v, and the album spoke to %v", answers, moods)
 	}
 	g.Handle(1, Action{Kind: "accuse-ghost", Turn: g.toys.Ghost.Who})
 	for _, p := range g.players {
 		if p.panel != "" || p.watch != "" {
-			t.Fatalf("%d ficou preso no painel", p.id)
+			t.Fatalf("%d was left stuck at the panel", p.id)
 		}
 	}
 }
@@ -51,12 +51,12 @@ func TestAudienceSeesTheDraft(t *testing.T) {
 	g.Handle(1, Action{Kind: "draft", Code: "12"})
 	for _, o := range g.Drain() {
 		if d, ok := o.Msg.(Draft); !ok || o.To != 2 || d.Code != "12" {
-			t.Fatalf("o rascunho saiu errado: %+v", o)
+			t.Fatalf("the draft came out wrong: %+v", o)
 		}
 	}
 	use(g, 3, kindSafe)
 	if !has(g, func(to int, d Draft) bool { return to == 3 && d.Code == "12" }) {
-		t.Fatal("quem chegou depois não viu o que já estava digitado")
+		t.Fatal("whoever came later did not see what was already typed")
 	}
 	for _, bad := range []string{"<b>oi</b>", "123456789012345678901234567890123456789012"} {
 		g.Handle(1, Action{Kind: "draft", Code: bad})
@@ -64,7 +64,7 @@ func TestAudienceSeesTheDraft(t *testing.T) {
 	g.Handle(2, Action{Kind: "draft", Code: "9"})
 	g.Handle(4, Action{Kind: "draft", Code: "9"})
 	if g.player(1).draft != "12" || len(g.Drain()) != 0 {
-		t.Fatal("passou um rascunho que não podia")
+		t.Fatal("a draft got through that should not")
 	}
 }
 
@@ -86,92 +86,92 @@ func TestTurnGoesToTheAudience(t *testing.T) {
 		}
 	}
 	if !next || !told || g.player(2).panel != kindSafe || g.player(2).draft != "12" || g.player(3).watch != kindSafe {
-		t.Fatal("a vez deveria passar para a plateia, com o que já estava digitado")
+		t.Fatal("the turn should go to the audience, with what was already typed")
 	}
 	g.player(3).pos = g.scenario.spawns[0]
 	if g.Tick(dt); g.player(3).watch != "" || !has(g, func(to int, a Audience) bool { return to == 3 && a.By == 0 }) {
-		t.Fatal("quem se afasta deveria parar de assistir")
+		t.Fatal("whoever walks away should stop watching")
 	}
 	use(g, 3, kindSafe)
 	g.Leave(2)
 	if g.player(3).panel != kindSafe {
-		t.Fatal("a vez deveria passar quando a pessoa cai")
+		t.Fatal("the turn should pass on when the person drops out")
 	}
 	use(g, 1, kindSafe)
 	put(g, 4, kindBell)
 	g.Handle(4, Action{Kind: "gather"})
 	for _, p := range g.players {
 		if p.panel != "" || p.watch != "" {
-			t.Fatal("a reunião deveria tirar todo mundo dos painéis")
+			t.Fatal("the meeting should take everybody away from the panels")
 		}
 	}
 }
 
-// Quem para de mexer não trava o enigma, seja distraído ou sabotador.
+// Whoever stops does not block the puzzle, whether distracted or a saboteur.
 func TestIdleSeatCanBeTaken(t *testing.T) {
 	g := newTestGame(t, 3)
 	use(g, 1, kindSafe)
 	use(g, 2, kindSafe)
 	if g.Handle(2, Action{Kind: "take"}); g.player(1).panel != kindSafe {
-		t.Fatal("tomou a vez de quem estava mexendo")
+		t.Fatal("took the turn from somebody who was operating")
 	}
 	ticks(g, idleSeat+1)
 	if !has(g, func(to int, a Audience) bool { return to == 2 && a.Idle }) {
-		t.Fatal("a plateia não soube que dava para pegar a vez")
+		t.Fatal("the audience was not told that the turn could be taken")
 	}
 	if g.Handle(2, Action{Kind: "take"}); g.player(2).panel != kindSafe || g.player(1).watch != kindSafe {
-		t.Fatal("a vez não trocou")
+		t.Fatal("the turn did not change")
 	}
 	if !has(g, func(to int, o Open) bool { return to == 1 && o.By == 2 }) {
-		t.Fatal("quem perdeu a vez deveria continuar assistindo")
+		t.Fatal("whoever lost the turn should keep watching")
 	}
 
-	// Onde a resposta aparece, ler sem mexer é o normal: ninguém perde a vez.
-	g = newPlay(t, mansion, "testamento", 3, 1)
+	// Where the answer shows up, reading without touching is normal: nobody loses their turn.
+	g = newPlay(t, mansion, "will", 3, 1)
 	use(g, 1, kindLocket)
 	use(g, 2, kindLocket)
 	ticks(g, idleSeat+1)
 	if g.Handle(2, Action{Kind: "take"}); g.player(1).panel != kindLocket {
-		t.Fatal("tomou o medalhão de quem estava descrevendo")
+		t.Fatal("took the locket from whoever was describing it")
 	}
 }
 
-// Quem viu a resposta não pode executar, até ela mudar.
+// Whoever saw the answer cannot carry it out until it changes.
 func TestPeekingDoesNotSolve(t *testing.T) {
-	g := newPlay(t, mansion, "testamento", 3, 1)
+	g := newPlay(t, mansion, "will", 3, 1)
 	use(g, 1, kindLocket)
 	use(g, 2, kindLocket)
 	face := show(t, g, kindLocket).Nums
 	leave(g, 2)
 	use(g, 2, kindEasel)
-	if g.player(2).panel != "" || !has(g, note("espiou")) {
-		t.Fatal("quem espiou o medalhão abriu o cavalete")
+	if g.player(2).panel != "" || !has(g, note("peeked")) {
+		t.Fatal("whoever peeked at the locket opened the easel")
 	}
 	if g.Handle(2, Action{Kind: "face", Code: digits(face)}); g.done.done[puzzleFace] {
-		t.Fatal("quem espiou montou o retrato")
+		t.Fatal("whoever peeked built the portrait")
 	}
 	use(g, 3, kindEasel)
 	if use(g, 2, kindEasel); g.player(2).watch != kindEasel {
-		t.Fatal("quem espiou ainda pode olhar o cavalete de outra pessoa")
+		t.Fatal("whoever peeked can still watch somebody else's easel")
 	}
 	leave(g, 3)
 	if g.player(2).panel != "" || g.player(2).watch != "" {
-		t.Fatal("a vez do cavalete não pode cair com quem espiou")
+		t.Fatal("the turn at the easel cannot go to whoever peeked")
 	}
 	leave(g, 1)
 	use(g, 1, kindLocket)
 	if use(g, 2, kindEasel); g.player(2).panel != kindEasel {
-		t.Fatal("com outro rosto, quem espiou deveria poder montar")
+		t.Fatal("with another face, whoever peeked should be able to build it")
 	}
 	g.Drain()
 	g.Handle(2, Action{Kind: "face", Code: digits(g.toys.Portrait.Face)})
 	if !g.done.done[puzzleFace] {
-		t.Fatal("o retrato certo não valeu")
+		t.Fatal("the right portrait did not count")
 	}
 }
 
 func TestPeekingDoesNotDance(t *testing.T) {
-	g := newPlay(t, mansion, "sessao", 2, 1)
+	g := newPlay(t, mansion, "seance", 2, 1)
 	use(g, 1, kindSteps)
 	use(g, 2, kindSteps)
 	leave(g, 2)
@@ -180,17 +180,17 @@ func TestPeekingDoesNotDance(t *testing.T) {
 		put(g, 2, kindTile+"-"+digits(g.toys.Dance.Steps[g.toys.Dance.Step:][:1]))
 		ticks(g, danceStay+0.3)
 	}
-	if dance(); g.toys.Dance.Step != 0 || !has(g, note("espiou")) {
-		t.Fatal("quem espiou o livro dançou")
+	if dance(); g.toys.Dance.Step != 0 || !has(g, note("peeked")) {
+		t.Fatal("whoever peeked at the book danced")
 	}
 	leave(g, 1)
 	use(g, 1, kindSteps)
 	if dance(); g.toys.Dance.Step != 1 {
-		t.Fatal("com outros passos, a dança deveria valer")
+		t.Fatal("with other steps, the dance should count")
 	}
 }
 
-// O que aparece em um painel só vai para quem mexe e para a plateia dele.
+// What shows up on a panel only goes to its operator and its audience.
 func TestPanelsStayWithTheirAudience(t *testing.T) {
 	for _, c := range []struct {
 		scenario Scenario
@@ -198,8 +198,8 @@ func TestPanelsStayWithTheirAudience(t *testing.T) {
 		kinds    []string
 	}{
 		{mansion, "crime", []string{kindSafe, kindClock}},
-		{mansion, "testamento", []string{kindLocket, kindEasel}},
-		{mansion, "sessao", []string{kindBall, kindAlbum, kindSteps}},
+		{mansion, "will", []string{kindLocket, kindEasel}},
+		{mansion, "seance", []string{kindBall, kindAlbum, kindSteps}},
 	} {
 		for _, kind := range c.kinds {
 			g := newPlay(t, c.scenario, c.plot, 4, 1)
@@ -213,7 +213,7 @@ func TestPanelsStayWithTheirAudience(t *testing.T) {
 				switch o.Msg.(type) {
 				case Open, Show, Draft, Audience:
 					if o.To != 1 && o.To != 2 {
-						t.Fatalf("%s: quem não está no painel recebeu %T (para %d)", kind, o.Msg, o.To)
+						t.Fatalf("%s: somebody who is not at the panel got %T (for %d)", kind, o.Msg, o.To)
 					}
 				}
 			}
@@ -221,7 +221,7 @@ func TestPanelsStayWithTheirAudience(t *testing.T) {
 	}
 }
 
-// A resposta certa só vale na mão de quem está com a vez.
+// The right answer only counts in the hands of whoever has the turn.
 func TestOnlyTheOperatorAnswers(t *testing.T) {
 	g := newTestGame(t, 3)
 	use(g, 1, kindSafe)
@@ -229,10 +229,10 @@ func TestOnlyTheOperatorAnswers(t *testing.T) {
 	put(g, 3, kindSafe)
 	for _, id := range []int{2, 3} {
 		if g.Handle(id, Action{Kind: "code", Code: g.mystery.code}); g.done.done[puzzleSafe] {
-			t.Fatalf("%d abriu o cofre sem estar com a vez", id)
+			t.Fatalf("%d opened the safe without having the turn", id)
 		}
 	}
 	if g.Handle(1, Action{Kind: "code", Code: g.mystery.code}); !g.done.done[puzzleSafe] {
-		t.Fatal("quem estava com a vez não abriu o cofre")
+		t.Fatal("whoever had the turn did not open the safe")
 	}
 }

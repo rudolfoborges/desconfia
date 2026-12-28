@@ -1,14 +1,14 @@
 package game
 
-// As mensagens que a partida manda. O formato em que elas viajam fica na borda, em transport.
+// The messages that a match sends. The format in which they travel is at the edge, in transport.
 
-// Out é uma mensagem para uma pessoa, ou para todas quando To é 0.
+// Out is a message for one person, or for everybody when To is 0.
 type Out struct {
 	To  int
 	Msg any
 }
 
-// Welcome é tudo que alguém precisa para desenhar a casa ao entrar.
+// Welcome is everything somebody needs to draw the house when they come in.
 type Welcome struct {
 	You      int
 	Max      int
@@ -19,10 +19,10 @@ type Welcome struct {
 	Finds    []Object
 	At       Vec
 	Progress Progress
-	End      *End // só para quem ainda não leu o ranking
+	End      *End // only for whoever has not read the ranking yet
 }
 
-// Start abre uma partida. Finds são os livros, papéis e o mais que foi sorteado.
+// Start opens a match. Finds are the books, papers and everything else that was drawn.
 type Start struct {
 	Round    int
 	Scenario string // the group may have moved to another house
@@ -31,12 +31,12 @@ type Start struct {
 	Finds    []Object
 }
 
-// Progress é o andamento dos enigmas, que todos veem.
+// Progress is how the puzzles are going, which everybody sees.
 type Progress struct {
 	Puzzles []PuzzleState
-	Doors   []string // as que já abriram
-	Pot     []string // o que já está na sopa
-	Strewn  []Strewn // os ingredientes que largaram fora do lugar
+	Doors   []string // the ones that have opened
+	Pot     []string // what is already in the soup
+	Strewn  []Strewn // the ingredients left out of their place
 }
 
 type Strewn struct {
@@ -48,45 +48,45 @@ type Strewn struct {
 type PuzzleState struct {
 	ID    string
 	Done  bool
-	Open  bool // dá para resolver agora
-	Found int  // pistas que alguém já leu
+	Open  bool // it can be solved now
+	Found int  // clues that somebody has read
 	Total int
 }
 
-// Notebook é o caderno de uma pessoa: o que se sabe de cada pista e como anda a votação.
+// Notebook belongs to one person: what is known about each clue and how the vote is going.
 type Notebook struct {
 	Clues  []ClueState
-	Voting bool     // já dá para responder
-	Letter bool     // a carta da arca já foi usada
-	Voted  []int    // quem já votou, sem dizer em quê
-	Tied   []string // perguntas que empataram na última contagem
-	Mine   []int    // o voto desta pessoa
-	Memos  []Memo   // o que esta pessoa já leu pela casa, na ordem
+	Voting bool     // the answer can be given now
+	Letter bool     // the chest's letter has been used
+	Voted  []int    // who has voted, without saying for what
+	Tied   []string // questions that tied in the last count
+	Mine   []int    // this person's vote
+	Memos  []Memo   // what this person has read around the house, in order
 }
 
-// Memo é uma anotação que se faz sozinha: tudo que a pessoa lê fica no caderno dela, e só no dela.
-// Kind é o tipo do objeto. Se ajuda ou não em um enigma, ela que descubra.
+// Memo is a note that writes itself: everything a person reads goes into their notebook, and only theirs.
+// Kind is the kind of the object. Whether it helps with a puzzle is for them to find out.
 type Memo struct{ ID, Kind, Title, Text string }
 
 type ClueState struct {
 	ID    string
-	Out   bool   // já apareceu na casa
-	Owner int    // quem pegou; 0 se ninguém
-	Open  bool   // todos podem ler
-	Text  string // vazio para quem não pode ler
-	Lie   string // só o sabotador recebe, nas pistas que pegou
+	Out   bool   // it has shown up in the house
+	Owner int    // who took it; 0 if nobody
+	Open  bool   // everybody can read it
+	Text  string // empty for whoever cannot read it
+	Lie   string // only the saboteur gets it, on the clues they took
 }
 
-// Fix devolve a pessoa ao último lugar válido.
+// Fix sends the person back to their last valid place.
 type Fix struct{ At Vec }
 
-// Read é a página que só quem leu recebe. Lie é o que o sabotador pode dizer no lugar.
+// Read is the page that only its reader gets. Lie is what the saboteur can say instead.
 type Read struct{ Title, Text, Lie string }
 
-// Role é o papel secreto de uma pessoa. Só chega quando há sabotador na partida.
+// Role is a person's secret role. It is only sent when the match has a saboteur.
 type Role struct{ Saboteur bool }
 
-// Tally é o fim da reunião: quem ficou com o sino, ou 0, e quem acusou quem.
+// Tally is the end of the meeting: who got the bell, or 0, and who accused whom.
 type Tally struct {
 	Who   int
 	Votes []Accusation
@@ -94,8 +94,8 @@ type Tally struct {
 
 type Accusation struct{ From, To int }
 
-// Open abre o painel de um enigma. Size é quantas casas a resposta tem, e Names, as opções que mudam por partida.
-// By é quem está mexendo, quando a pessoa só assiste. Next diz que a vez passou da plateia para ela.
+// Open opens the panel of a puzzle. Size is how many places the answer has, and Names, the options that change per match.
+// By is the operator, when the person only watches. Next says that the turn went from the audience to them.
 type Open struct {
 	Kind  string
 	Size  int
@@ -104,10 +104,10 @@ type Open struct {
 	Next  bool
 }
 
-// Tune é a música do disco, que só vai para quem gira a manivela.
+// Tune is the music of the record, which only whoever turns the crank gets.
 type Tune struct{ Notes []string }
 
-// Wires é o que um quadro de luz mostra. Key é a chave que o outro quadro precisa puxar, ou -1.
+// Wires is what a fuse box shows. Key is the switch that the other box has to pull, or -1.
 type Wires struct {
 	Step  int
 	Total int
@@ -116,10 +116,10 @@ type Wires struct {
 	Key   int
 }
 
-// Note é um aviso curto só para quem agiu. O texto e a voz são a fala "dica-<id>" de web/src/lines.json.
+// Note is a short warning only for whoever acted. Its text and voice are the line "hint-<id>" of web/src/lines.json.
 type Note struct{ ID, Who string }
 
-// Event é algo que a casa inteira vê ou ouve.
+// Event is something that the whole house sees or hears.
 type Event struct {
 	Kind    string
 	Who     int
@@ -130,7 +130,7 @@ type Event struct {
 	Turn    int
 }
 
-// Verdict põe a verdade ao lado da resposta do grupo. Said fica vazio quando ninguém respondeu a tempo.
+// Verdict puts the truth next to the group's answer. Said is empty when nobody answered in time.
 type Verdict struct{ Label, Truth, Said string }
 
 type End struct {
@@ -138,10 +138,10 @@ type End struct {
 	Left     float64
 	Solved   int
 	Total    int
-	Answer   string // de um enigma que ficou por resolver
+	Answer   string // of a puzzle left unsolved
 	Crime    []Verdict
 	Ranking  []Rank
-	Saboteur int  // 0 se não havia
+	Saboteur int  // 0 if there was none
 	King     bool // the killer took the crown
 }
 
@@ -151,7 +151,7 @@ func (g *Game) all(msg any)        { g.to(0, msg) }
 func (g *Game) note(p *player, id, who string) { g.to(p.id, Note{id, who}) }
 func (g *Game) fix(p *player)                  { g.to(p.id, Fix{p.pos}) }
 
-// Drain entrega o que a partida tem a dizer desde a última chamada.
+// Drain hands over what the match has to say since the last call.
 func (g *Game) Drain() []Out {
 	out := g.out
 	g.out = nil

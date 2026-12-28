@@ -9,7 +9,7 @@ type player struct {
 	id        int
 	name      string
 	character string
-	chose     bool // escolheu o personagem, em vez de só receber no sorteio
+	chose     bool // chose the character, instead of only getting it in the draw
 	token     string
 	connected bool
 	gone      float64
@@ -17,27 +17,27 @@ type player struct {
 	pos       Vec
 	yaw       float64
 	run, fall bool
-	budget    float64 // quanto ainda pode andar sem parecer teletransporte
+	budget    float64 // how far they can still walk without it looking like teleporting
 
 	hide       string
 	back       Vec
 	closet     string
 	lockedPass int
-	grace      float64         // segundos em que o assassino ainda não a percebe
-	loose      bool            // estava solta quando ele entrou
-	hidNow     bool            // se escondeu nesta passagem
-	panel      string          // o painel em que está mexendo
-	watch      string          // o painel a que está assistindo
-	draft      string          // o que já escolheu no painel, sem confirmar
-	still      float64         // segundos sem mexer no painel
-	peeked     []string        // os painéis de resposta a que assistiu
-	knows      map[string]bool // enigmas dos quais já leu alguma pista
-	memos      []Memo          // o que já leu, para reler no caderno
-	peel       bool            // está com uma casca de banana na mão
-	bell       bool            // ficou com o sino
-	item       string          // o que está levando de um lugar para outro, como um ingrediente
-	load       bool            // segura uma das alças do caixão
-	plays      map[string]int  // quantas vezes o aparelho dela já jogou cada enredo; nil em página antiga
+	grace      float64         // seconds during which the killer does not notice them yet
+	loose      bool            // was free when he came in
+	hidNow     bool            // hid during this pass
+	panel      string          // the panel they are operating
+	watch      string          // the panel they are watching
+	draft      string          // what they picked on the panel, not confirmed
+	still      float64         // seconds without touching the panel
+	peeked     []string        // the answer panels they watched
+	knows      map[string]bool // puzzles of which they have read some clue
+	memos      []Memo          // what they have read, to read again in the notebook
+	peel       bool            // has a banana peel in their hand
+	bell       bool            // got the bell
+	item       string          // what they are taking somewhere, such as an ingredient
+	load       bool            // holds one of the coffin's handles
+	plays      map[string]int  // how many times their device has played each plot; nil on an old page
 	ail        Illness         // what this person has caught, where something is going around
 	gathered   bool            // is done with the ranking and waits in the lobby
 	shape      Shape           // what an accident did to this body, for a while
@@ -69,7 +69,7 @@ func (g *Game) player(id int) *player {
 	return nil
 }
 
-// Join coloca alguém na sala. Um token conhecido devolve a pessoa ao mesmo lugar.
+// Join puts somebody in the room. A known token gives the person their place back.
 func (g *Game) Join(name, token string) (id int, ok bool) {
 	for _, p := range g.players {
 		if token != "" && p.token == token {
@@ -102,7 +102,7 @@ func (g *Game) Leave(id int) {
 		g.leavePanel(p)
 		p.tray = tray{}
 		if p.load {
-			g.letGo("tombo")
+			g.letGo("tumble")
 		}
 		if g.riding(p) {
 			g.getOff()
@@ -165,7 +165,7 @@ func (g *Game) freeSpawn() Vec {
 func cleanName(s string) string {
 	s = strings.Map(func(r rune) rune {
 		if unicode.IsControl(r) && !unicode.IsSpace(r) {
-			return -1 // o banco não aceita, e ninguém veria
+			return -1 // the database does not accept it, and nobody would see it
 		}
 		return r
 	}, s)

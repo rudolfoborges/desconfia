@@ -2,16 +2,16 @@ package game
 
 import "slices"
 
-// O bicho fujão: corre de quem chega perto, sempre pelas mesmas paradas. Se alguém já espera na próxima, ele trava
-// no meio dos dois e dá para pegar.
+// The runaway pet: it runs from whoever gets close, always through the same stops. If somebody is already waiting at the
+// next one, it freezes between the two and can be caught.
 
 const (
-	puzzlePet = "bicho"
+	puzzlePet = "animal"
 
-	petSpeed  = 5.4 // mais rápido do que uma pessoa correndo
-	petFear   = 2.7 // a que distância ele se assusta
-	petCorner = 3.2 // a que distância quem espera fecha o caminho
-	petStuck  = 6.0 // segundos que ele fica travado
+	petSpeed  = 5.4 // faster than a person running
+	petFear   = 2.7 // how close somebody has to be to scare it
+	petCorner = 3.2 // how close somebody waiting blocks the way
+	petStuck  = 6.0 // seconds it stays frozen
 )
 
 type Pet struct {
@@ -22,10 +22,10 @@ type Pet struct {
 	Path  []Vec
 	Next  int
 	Stuck float64
-	From  int // quem o assustou por último
+	From  int // who last scared it
 }
 
-// mood é a cara dele: 0 parado, 1 correndo, 2 encurralado.
+// mood is its face: 0 still, 1 running, 2 cornered.
 func (p Pet) mood() int {
 	switch {
 	case p.Stuck > 0:
@@ -36,7 +36,7 @@ func (p Pet) mood() int {
 	return 0
 }
 
-// pet solta o bicho em algumas das paradas.
+// pet sets the animal loose at some of the stops.
 func (d *draw) pet(label string, stops []Object, n int) {
 	next := deal(d.r, stops)
 	for range n {
@@ -94,7 +94,7 @@ func (g *Game) runPet(dt float64) {
 	g.layPet()
 }
 
-// closest é a pessoa livre mais perto do bicho, sem parede no meio. except fica de fora.
+// closest is the free person nearest to the pet, with no wall between them. except is left out.
 func (g *Game) closest(within float64, except int) *player {
 	var best *player
 	for _, p := range g.players {
@@ -124,7 +124,7 @@ func (g *Game) flee(who int) {
 func (g *Game) catchPet(p *player) {
 	t := &g.toys.Pet
 	if t.Stuck <= 0 {
-		g.note(p, "bicho-foge", "")
+		g.note(p, "animal-flees", "")
 		return
 	}
 	actors := []*player{p}

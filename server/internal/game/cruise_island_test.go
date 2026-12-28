@@ -26,13 +26,13 @@ func layTheMap(t *testing.T, g *Game) {
 		for _, o := range g.Drain() {
 			if torn, ok := o.Msg.(Torn); ok {
 				if o.To != holder[id] {
-					t.Fatalf("o pedaço de %d apareceu para %d", holder[id], o.To)
+					t.Fatalf("the piece of %d showed up for %d", holder[id], o.To)
 				}
 				left[id], right[id] = torn.Left, torn.Right
 			}
 		}
 		if _, seen := left[id]; !seen {
-			t.Fatalf("ninguém consegue pegar %s", id)
+			t.Fatalf("nobody can take %s", id)
 		}
 	}
 	order := []string{}
@@ -154,10 +154,10 @@ func carryTheParts(t *testing.T, g *Game) {
 			}
 		}
 		if p.item != s.id {
-			t.Fatalf("a peça caiu no caminho, em %v", p.pos)
+			t.Fatalf("the part fell on the way, at %v", p.pos)
 		}
 		if g.Handle(2, Action{Kind: "use", ID: kindMotor}); p.item != "" {
-			t.Fatalf("a peça não entrou no motor, com a pessoa em %v", p.pos)
+			t.Fatalf("the part did not go into the engine, with the person at %v", p.pos)
 		}
 	}
 }
@@ -203,16 +203,16 @@ func TestNobodySeesTheWholeMap(t *testing.T) {
 		}
 		seen := g.toys.Map.Seen[1]
 		if len(seen) != g.tornShare() || len(seen) >= n || !has(g, note("map-enough")) {
-			t.Errorf("com %d pessoas, uma viu %d de %d pedaços", people, len(seen), n)
+			t.Errorf("with %d people, one saw %d of %d pieces", people, len(seen), n)
 		}
 		if g.tornShare()*people < n+people/2 {
-			t.Errorf("com %d pessoas, faltam olhos para %d pedaços", people, n)
+			t.Errorf("with %d people, there are not enough eyes for %d pieces", people, n)
 		}
 		if use(g, 1, seen[0]); g.player(1).item != seen[0] {
-			t.Error("um pedaço que a pessoa já viu deveria voltar para a mão dela")
+			t.Error("a piece the person has already seen should come back to their hand")
 		}
 		if len(g.player(1).memos) != len(seen) {
-			t.Errorf("o caderno tem %d anotações para %d pedaços", len(g.player(1).memos), len(seen))
+			t.Errorf("the notebook has %d notes for %d pieces", len(g.player(1).memos), len(seen))
 		}
 	}
 }
@@ -233,32 +233,32 @@ func TestWrongMapFliesAway(t *testing.T) {
 	use(g, 1, kindMapTable)
 	g.Handle(1, Action{Kind: "lay", Turn: 2})
 	if m.laid() != 1 || g.player(1).item != "" || g.objects[tornID(0)].ID != "" || !slices.Contains(g.progress().Pot, tornID(0)) {
-		t.Fatalf("o pedaço deveria estar na mesa: %+v", m)
+		t.Fatalf("the piece should be on the table: %+v", m)
 	}
 	g.setHouse() // as after a restart
 	if g.objects[tornID(0)].ID != "" {
-		t.Fatal("o pedaço da mesa voltou para o chão")
+		t.Fatal("the piece on the table went back to the floor")
 	}
 	g.Handle(1, Action{Kind: "lay", Turn: 2})
 	if m.laid() != 0 || g.player(1).item != tornID(0) || g.player(1).panel != "" {
-		t.Fatal("dava para pegar o pedaço de volta")
+		t.Fatal("the piece could be taken back")
 	}
 	g.dropItem(g.player(1))
 	g.Drain()
 	lay(1)
 	if h := events(g); h["wrong-map"] != 1 || m.laid() != 0 || g.done.done[puzzleMap] {
-		t.Fatalf("o mapa errado deveria voar da mesa: %v", h)
+		t.Fatalf("the wrong map should fly off the table: %v", h)
 	}
 	places := map[Vec]bool{}
 	for i := range n {
 		at := g.objects[tornID(i)].pos()
 		if places[at] || at.F != 0 || flat(at, g.objects[kindMapTable].pos()) > 12 {
-			t.Errorf("o pedaço %d caiu em %v", i, at)
+			t.Errorf("piece %d fell at %v", i, at)
 		}
 		places[at] = true
 	}
 	if lay(0); !g.done.done[puzzleMap] {
-		t.Fatal("o mapa certo não valeu")
+		t.Fatal("the right map did not count")
 	}
 }
 
@@ -268,11 +268,11 @@ func TestGullTakesFromWhoHoardsPieces(t *testing.T) {
 	use(g, 1, tornID(0))
 	ticks(g, tornHold-1)
 	if g.player(1).item == "" {
-		t.Fatal("a gaivota veio cedo demais")
+		t.Fatal("the gull came too early")
 	}
 	g.Drain()
 	if ticks(g, 2); g.player(1).item != "" || events(g)["gull"] != 1 || g.objects[tornID(0)].F != 0 {
-		t.Fatal("a gaivota deveria levar o pedaço e largar no salão")
+		t.Fatal("the gull should take the piece and drop it in the ballroom")
 	}
 }
 
@@ -291,25 +291,25 @@ func TestWhoStopsSinks(t *testing.T) {
 		g.Tick(dt)
 	}
 	if s.Marks != 0 {
-		t.Fatal("quem passa sem parar não deixa marca")
+		t.Fatal("whoever goes by without stopping leaves no mark")
 	}
 	stop := func(cell int) {
 		p.pos = cellMiddle(cell)
 		ticks(g, sandSink+0.2)
 	}
 	if stop(8); s.Marks != 1<<8 {
-		t.Fatalf("a marca ficou em %b", s.Marks)
+		t.Fatalf("the mark was left at %b", s.Marks)
 	}
 	if ticks(g, 5); s.Marks != 1<<8 {
-		t.Fatal("ficar parado não pode apagar a própria marca")
+		t.Fatal("standing still cannot erase one's own mark")
 	}
 	stop(9)
 	if stop(8); s.Marks != 1<<9 {
-		t.Fatalf("parar de novo deveria alisar: %b", s.Marks)
+		t.Fatalf("stopping again should smooth it out: %b", s.Marks)
 	}
 	g.Handle(1, Action{Kind: "leave"})
 	if stop(3); s.Marks != 1<<9 {
-		t.Fatal("sem ninguém no trampolim, o avião nem passa")
+		t.Fatal("with nobody on the springboard, the plane does not even go by")
 	}
 }
 
@@ -333,21 +333,21 @@ func TestPlaneMisreads(t *testing.T) {
 	mark(3, wrong[2])
 	g.Drain()
 	if mark(2, wrong[3]); s.Marks != 0 {
-		t.Fatalf("a areia deveria ficar lisa: %b", s.Marks)
+		t.Fatalf("the sand should be smooth: %b", s.Marks)
 	}
 	if h := events(g); h["misread"] != 1 || s.Crab != 2 && s.Crab != 3 {
-		t.Fatalf("o avião deveria ler outra coisa: %v, %+v", h, s)
+		t.Fatalf("the plane should read something else: %v, %+v", h, s)
 	}
 	crab := s.Crab
 	ticks(g, sandGrace)
 	if mark(crab, wrong[0]); s.Marks != 0 {
-		t.Fatal("com o caranguejo no pé, ninguém marca")
+		t.Fatal("with the crab on their foot, nobody marks")
 	}
 	if mark(5-crab, wrong[0]); s.Marks == 0 {
-		t.Fatal("os outros continuam marcando")
+		t.Fatal("the others keep marking")
 	}
 	if ticks(g, crabHold); s.Crab != 0 {
-		t.Fatal("o caranguejo não largou")
+		t.Fatal("the crab did not let go")
 	}
 	// One mark out of place does not get in the way of the right drawing.
 	for i := range sandCols * sandRows {
@@ -356,7 +356,7 @@ func TestPlaneMisreads(t *testing.T) {
 		}
 	}
 	if !g.done.done[puzzleSand] {
-		t.Fatal("o desenho estava pronto, com uma marca a mais")
+		t.Fatal("the drawing was ready, with one mark too many")
 	}
 }
 
@@ -365,21 +365,21 @@ func TestSignsFitTheGroup(t *testing.T) {
 	for i, s := range sandSigns {
 		for _, row := range s.rows {
 			if len(row) != sandCols || strings.Trim(row, "#.") != "" {
-				t.Fatalf("o desenho %d tem uma linha errada: %q", i, row)
+				t.Fatalf("drawing %d has a wrong line: %q", i, row)
 			}
 		}
 		n := bits.OnesCount(uint(s.cells()))
 		if low := []int{7, 8, 11}[s.size]; n < low || n > low+2 {
-			t.Errorf("o desenho %d tem %d marcas para o grupo %d", i, n, s.size)
+			t.Errorf("drawing %d has %d marks for group %d", i, n, s.size)
 		}
 		if seen[s.cells()] {
-			t.Errorf("o desenho %d se repete", i)
+			t.Errorf("drawing %d is repeated", i)
 		}
 		seen[s.cells()] = true
 		count[s.size]++
 	}
 	if count[0] != 4 || count[1] != 4 || count[2] != 4 {
-		t.Errorf("os desenhos por tamanho são %v", count)
+		t.Errorf("the drawings by size are %v", count)
 	}
 }
 
@@ -399,25 +399,25 @@ func TestDirectionsTurnOnlyByTheEngine(t *testing.T) {
 	m := &g.toys.Magnet
 	g.player(1).pos, g.player(2).pos, g.player(3).pos = Vec{18, 4, -1}, Vec{15, 4, -1}, Vec{15, 4, 0}
 	if ticks(g, 1); len(spins(g)) != 0 {
-		t.Fatal("o ímã só vale depois do mapa")
+		t.Fatal("the magnet only counts after the map")
 	}
 	after(g, puzzleMagnet)
 	ticks(g, 0.2)
 	if got := spins(g); len(got) != 1 || got[2] != m.Turn || m.Turn < 1 || m.Turn > 3 {
-		t.Fatalf("só quem está na casa de máquinas fica trocado: %v", got)
+		t.Fatalf("only whoever is in the engine room gets swapped controls: %v", got)
 	}
 	for range 20 {
 		was, next := m.Turn, m.Next
 		g.flip()
 		if m.Turn == was || m.Turn != next || m.Next == m.Turn || m.Next < 1 || m.Next > 3 {
-			t.Fatalf("de %d foi para %d, com %d anunciado", was, m.Turn, next)
+			t.Fatalf("went from %d to %d, with %d announced", was, m.Turn, next)
 		}
 	}
 	g.Drain()
 	g.killer.timer = 0.1
 	ticks(g, 0.5)
 	if got := spins(g); got[2] != 0 {
-		t.Fatal("no apagão, todo mundo corre direito")
+		t.Fatal("in a blackout, everybody runs straight")
 	}
 }
 
@@ -431,11 +431,11 @@ func TestDirectionsAreToldAgainAfterAReload(t *testing.T) {
 	ticks(g, 0.2)
 	g.Drain()
 	if _, ok := g.Join(p.name, p.token); !ok { // the new page got here before the old one was missed
-		t.Fatal("a pessoa não conseguiu voltar")
+		t.Fatal("the person could not come back")
 	}
 	ticks(g, 0.2)
 	if got := spins(g); got[2] != g.toys.Magnet.Turn || got[2] == 0 {
-		t.Fatalf("quem recarregou a página precisa saber que está trocado: %v", got)
+		t.Fatalf("whoever reloaded the page has to know that their controls are swapped: %v", got)
 	}
 }
 
@@ -455,7 +455,7 @@ func TestPipesKnockThePartOut(t *testing.T) {
 	p.pos = pipe
 	g.Drain()
 	if ticks(g, 0.2); events(g)["zap"] != 0 {
-		t.Fatal("sem peça na mão, o cano não faz nada")
+		t.Fatal("without a part in hand, the pipe does nothing")
 	}
 	use(g, 2, part)
 	p.pos = Vec{pipe.X + 1.2, pipe.Z, -1}
@@ -464,11 +464,11 @@ func TestPipesKnockThePartOut(t *testing.T) {
 	p.pos.X = pipe.X + 0.4
 	g.Tick(dt)
 	if h := events(g); h["zap"] != 1 || p.item != "" || m.Turn == was || p.mess != 1 {
-		t.Fatalf("encostou no cano, e aconteceu %v com %q na mão", h, p.item)
+		t.Fatalf("touched the pipe, and %v happened with %q in hand", h, p.item)
 	}
 	g.Handle(2, Action{Kind: "use", ID: part})
 	if ticks(g, 0.3); p.item != part {
-		t.Fatal("dava para pegar a peça de volta sem outro choque")
+		t.Fatal("the part could be taken back without another shock")
 	}
 }
 
@@ -480,15 +480,15 @@ func TestThereIsAWayThroughThePipes(t *testing.T) {
 	for _, from := range []Vec{{17.6, 4, -1}, {17.6, 10.4, -1}} {
 		way := aroundPipes(g, from, g.objects[kindMotor].pos())
 		if len(way) == 0 {
-			t.Errorf("de %v não dá para chegar ao motor sem encostar em um cano", from)
+			t.Errorf("from %v there is no way to the engine without touching a pipe", from)
 		}
 		if metres := float64(len(way)) / 5; metres > 22 {
-			t.Errorf("de %v, são %.0f metros até o motor", from, metres)
+			t.Errorf("from %v, it is %.0f metres to the engine", from, metres)
 		}
 	}
 	for _, o := range g.plot.Objects {
 		if o.Kind == kindPipe && g.house.blocked(o.pos(), 0.2) {
-			t.Errorf("o %s está dentro de um móvel", o.ID)
+			t.Errorf("%s is inside a piece of furniture", o.ID)
 		}
 	}
 }
@@ -500,13 +500,13 @@ func TestShipOnlyMovesTogether(t *testing.T) {
 		traitor bool
 		ok      bool
 	}{
-		{"todos no lugar", []float64{10, 10, 10}, false, true},
-		{"uma pessoa no meio", []float64{10, 10, 6}, false, false},
-		{"uma pessoa no meio, com sabotador", []float64{10, 10, 6}, true, true},
-		{"duas no meio, com sabotador", []float64{10, 6, 6}, true, false},
-		{"uma pessoa ficou lá embaixo", []float64{10, 10, -1}, false, true},
-		{"só uma correu", []float64{10, -1, -1}, false, false},
-		{"ninguém correu", []float64{-1, -1, -1}, true, false},
+		{"all in place", []float64{10, 10, 10}, false, true},
+		{"one person in the middle", []float64{10, 10, 6}, false, false},
+		{"one person in the middle, with a saboteur", []float64{10, 10, 6}, true, true},
+		{"two in the middle, with a saboteur", []float64{10, 6, 6}, true, false},
+		{"one person stayed downstairs", []float64{10, 10, -1}, false, true},
+		{"only one ran", []float64{10, -1, -1}, false, false},
+		{"nobody ran", []float64{-1, -1, -1}, true, false},
 	} {
 		g := aboard(t, "island", 4, 3)
 		g.killer.timer, g.saboteur = 1000, 0
@@ -527,7 +527,7 @@ func TestShipOnlyMovesTogether(t *testing.T) {
 		g.Tick(dt)
 		h := events(g)
 		if ok := h["heave"] == 1 && r.Count == 3; ok != c.ok || !ok && (h["aground"] != 1 || r.Count != 0) {
-			t.Errorf("%s: aconteceu %v, com %d na conta", c.why, h, r.Count)
+			t.Errorf("%s: %v happened, with %d on the count", c.why, h, r.Count)
 		}
 	}
 }
@@ -538,12 +538,12 @@ func TestTideWaitsForSomebodyOnTheBridge(t *testing.T) {
 	after(g, puzzleRefloat)
 	g.Drain()
 	if ticks(g, 10); events(g)["aground"] != 0 {
-		t.Fatal("a maré andou sem ninguém na ponte")
+		t.Fatal("the tide moved with nobody on the bridge")
 	}
 	use(g, 1, kindTide)
 	ticks(g, surgeRest+0.2)
 	if s := show(t, g, kindTide); s.Nums[2] == 0 || s.Nums[3] < 45 {
-		t.Fatalf("a maré deveria puxar para um lado: %v", s.Nums)
+		t.Fatalf("the tide should pull to one side: %v", s.Nums)
 	}
 }
 
@@ -559,17 +559,17 @@ func TestIslandKeepsItsSecrets(t *testing.T) {
 		switch m := o.Msg.(type) {
 		case Torn:
 			if o.To != 2 {
-				t.Errorf("o pedaço foi para %d", o.To)
+				t.Errorf("the piece went to %d", o.To)
 			}
 		case Show:
 			if m.Kind == kindSpringboard && o.To != 1 || m.Kind == kindMapTable && o.To != 2 {
-				t.Errorf("o painel %s foi para %d", m.Kind, o.To)
+				t.Errorf("panel %s went to %d", m.Kind, o.To)
 			}
 		}
 	}
 	for _, o := range g.things() {
 		if o.ID == kindSand && o.N != 0 {
-			t.Errorf("a areia já veio desenhada: %b", o.N)
+			t.Errorf("the sand came already drawn: %b", o.N)
 		}
 	}
 }
@@ -585,15 +585,15 @@ func TestSwappingPiecesLeavesNoneBehind(t *testing.T) {
 				}
 			}
 			if !slices.ContainsFunc(g.players, func(p *player) bool { return slices.Contains(g.toys.Map.Seen[p.id], tornID(i)) }) {
-				t.Fatalf("com %d pessoas, ninguém conseguiu pegar %s", people, tornID(i))
+				t.Fatalf("with %d people, nobody could take %s", people, tornID(i))
 			}
 		}
 		if g.toys.Map.Seen[1] = nil; !g.mayPeek(g.player(1), tornID(0)) {
-			t.Fatal("quem não viu nada pode pegar")
+			t.Fatal("whoever has seen nothing can take it")
 		}
 		solvers[puzzleMap](t, g)
 		if !g.done.done[puzzleMap] {
-			t.Fatalf("com %d pessoas, o mapa ficou sem saída", people)
+			t.Fatalf("with %d people, the map had no way out", people)
 		}
 	}
 }
@@ -613,9 +613,9 @@ func TestBlackoutDoesNotCostTheSurges(t *testing.T) {
 	}
 	g.killer.timer = 1e6
 	if ticks(g, surgeSettle-0.2); r.Count != 4 || r.Side != 0 {
-		t.Fatalf("a luz voltou com %d seguidos e o lado %d", r.Count, r.Side)
+		t.Fatalf("the lights came back with %d in a row and side %d", r.Count, r.Side)
 	}
 	if ticks(g, 0.5); r.Side == 0 && g.at(kindTide) != nil {
-		t.Fatal("depois do descanso, a maré volta")
+		t.Fatal("after the rest, the tide comes back")
 	}
 }

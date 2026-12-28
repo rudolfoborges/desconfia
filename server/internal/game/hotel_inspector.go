@@ -2,10 +2,10 @@ package game
 
 import "slices"
 
-// O quarto enredo do hotel, Hóspede secreto: um inspetor disfarçado avalia o hotel, e o assassino quer cinco estrelas.
+// The hotel's fourth plot, Hóspede secreto: an inspector in disguise is rating the hotel, and the killer wants five stars.
 
 var inspectorPlot = Plot{
-	ID:   "inspetor",
+	ID:   "inspector",
 	Name: "Hóspede secreto",
 	Puzzles: []Puzzle{
 		{ID: puzzleBill, Label: "Conta", Clues: "papéis",
@@ -18,26 +18,26 @@ var inspectorPlot = Plot{
 			Goal: "Achem as letras da nota do hotel. Na sala da caldeira, todos empurram o mesmo ímã para escrever no letreiro."},
 	},
 	doors: map[string][]string{
-		"porta-servico":  {puzzleBill},
-		"porta-caldeira": {puzzleGhost},
+		"door-service": {puzzleBill},
+		"door-boiler":  {puzzleGhost},
 	},
 	Questions: []Question{
-		{ID: "quem", Label: "Quem", Options: []string{"o gerente", "a inspetora", "o contador", "a crítica", "o encanador", "o papagaio"}},
-		{ID: "onde", Label: "Onde", Options: []string{"na copa", "no restaurante", "no elevador", "no quarto 206", "na lavanderia", "na recepção"}},
-		{ID: "como", Label: "Como", Options: []string{"com um travesseiro duro", "com um chuveiro gelado", "com café requentado", "com uma toalha em forma de cisne", "com um ar-condicionado assassino", "com uma pesquisa de satisfação"}},
+		{ID: "who", Label: "Quem", Options: []string{"o gerente", "a inspetora", "o contador", "a crítica", "o encanador", "o papagaio"}},
+		{ID: "where", Label: "Onde", Options: []string{"na copa", "no restaurante", "no elevador", "no quarto 206", "na lavanderia", "na recepção"}},
+		{ID: "how", Label: "Como", Options: []string{"com um travesseiro duro", "com um chuveiro gelado", "com café requentado", "com uma toalha em forma de cisne", "com um ar-condicionado assassino", "com uma pesquisa de satisfação"}},
 	},
 	Clues: []Clue{
-		{ID: "nota-fiscal", Label: "Nota fiscal", Puzzle: puzzleBill, Question: "quem", clears: true,
+		{ID: "receipt", Label: "Nota fiscal", Puzzle: puzzleBill, Question: "who", clears: true,
 			text: "No rodapé da nota: \"Isentos de taxa e de morte: %s.\n\nOs demais pagam no check-out\"."},
-		{ID: "cofrinho", Label: "Envelope do caixa", Puzzle: puzzleBill, Question: "onde",
+		{ID: "piggy-bank", Label: "Envelope do caixa", Puzzle: puzzleBill, Question: "where",
 			text: "\"Orçamento da limpeza pesada, para um destes lugares: %s.\n\nMandar a conta para a vítima, se ela atender.\""},
-		{ID: "pena", Label: "Pena do papagaio", Puzzle: puzzleGhost, Question: "quem",
+		{ID: "quill", Label: "Pena do papagaio", Puzzle: puzzleGhost, Question: "who",
 			text: "O papagaio repetiu a noite toda: \"adeus, %s, adeus!\".\n\nUm deles vai mesmo. Os outros dois ele só não suporta."},
-		{ID: "cracha", Label: "Crachá trocado", Puzzle: puzzleGhost, Question: "como", clears: true,
+		{ID: "badge", Label: "Crachá trocado", Puzzle: puzzleGhost, Question: "how", clears: true,
 			text: "Atrás do crachá: \"Itens reprovados na inspeção, por falta de emoção: matar %s.\n\nRefazer com capricho\"."},
-		{ID: "protocolo", Label: "Protocolo carimbado", Puzzle: puzzleStamps, Question: "onde", clears: true,
+		{ID: "protocol", Label: "Protocolo carimbado", Puzzle: puzzleStamps, Question: "where", clears: true,
 			text: "\"Pedido de crime indeferido %s, por falta de alvará.\n\nTentar em outro setor, com firma reconhecida.\""},
-		{ID: "formulario-azul", Label: "Formulário azul", Puzzle: puzzleStamps, Question: "como",
+		{ID: "blue-form", Label: "Formulário azul", Puzzle: puzzleStamps, Question: "how",
 			text: "\"Descreva o incidente. Marcado com um xis, a caneta: %s.\n\nObservação: só um deles vai acontecer. Hoje.\""},
 	},
 	Letter:  kindBoard,
@@ -50,19 +50,19 @@ var inspectorPlot = Plot{
 		place(-1, kindBoard, kindBoard, "o letreiro", 24.2, 1.1, 8.8),
 		place(0, kindNotary, kindNotary, "a mesa do gerente", 14.2, 0.86, 5.8),
 
-		place(0, "carimbo-cozinha", kindStamp, "o carimbo da cozinheira", 15.4, 0.95, 13.1),
-		place(0, "carimbo-esqui", kindStamp, "o carimbo do instrutor", 24.9, 0.5, 7.98),
-		place(1, "carimbo-camareira", kindStamp, "o carimbo da camareira", 9.07, 0.85, 8.2),
-		place(2, "carimbo-spa", kindStamp, "o carimbo da massagista", 17.7, 0.85, 8.2),
-		place(-1, "carimbo-lavanderia", kindStamp, "o carimbo do lavadeiro", 6.7, 1, 7.4),
-		place(-1, "carimbo-caldeira", kindStamp, "o carimbo do foguista", 19.6, 1, 6.6),
+		place(0, "stamp-kitchen", kindStamp, "o carimbo da cozinheira", 15.4, 0.95, 13.1),
+		place(0, "stamp-ski", kindStamp, "o carimbo do instrutor", 24.9, 0.5, 7.98),
+		place(1, "stamp-maid", kindStamp, "o carimbo da camareira", 9.07, 0.85, 8.2),
+		place(2, "stamp-spa", kindStamp, "o carimbo da massagista", 17.7, 0.85, 8.2),
+		place(-1, "stamp-laundry", kindStamp, "o carimbo do lavadeiro", 6.7, 1, 7.4),
+		place(-1, "stamp-boiler", kindStamp, "o carimbo do foguista", 19.6, 1, 6.6),
 
-		place(0, "nota-fiscal", kindClue, "a nota fiscal", 6.2, 1.15, 2.8),
-		place(0, "cofrinho", kindClue, "o envelope", 0.18, 1.5, 1.4),
-		place(0, "pena", kindClue, "a pena do papagaio", 1, 0.05, 13.4),
-		place(1, "cracha", kindClue, "o crachá", 25.82, 1.5, 1.6),
-		place(0, "protocolo", kindClue, "o protocolo", 15.2, 0.86, 6),
-		place(-1, "formulario-azul", kindClue, "o formulário azul", 14.6, 1.4, 15.82),
+		place(0, "receipt", kindClue, "a nota fiscal", 6.2, 1.15, 2.8),
+		place(0, "piggy-bank", kindClue, "o envelope", 0.18, 1.5, 1.4),
+		place(0, "quill", kindClue, "a pena do papagaio", 1, 0.05, 13.4),
+		place(1, "badge", kindClue, "o crachá", 25.82, 1.5, 1.6),
+		place(0, "protocol", kindClue, "o protocolo", 15.2, 0.86, 6),
+		place(-1, "blue-form", kindClue, "o formulário azul", 14.6, 1.4, 15.82),
 	},
 }
 
@@ -79,8 +79,8 @@ var serviceWordSlots = []Object{slot(-1, 6.18, 1.5, 2), slot(-1, 13.2, 1.5, 5.32
 var boilerWordSlots = []Object{slot(-1, 25.82, 1.5, 7.4), slot(-1, 17.4, 1.5, 11.82), slot(-1, 22, 1.5, 11.82)}
 
 var hotelStations = []station{
-	{"carimbo-cozinha", "a cozinheira", false}, {"carimbo-esqui", "o instrutor", false}, {"carimbo-camareira", "a camareira", false},
-	{"carimbo-spa", "a massagista", false}, {"carimbo-lavanderia", "o lavadeiro", true}, {"carimbo-caldeira", "o foguista", true},
+	{"stamp-kitchen", "a cozinheira", false}, {"stamp-ski", "o instrutor", false}, {"stamp-maid", "a camareira", false},
+	{"stamp-spa", "a massagista", false}, {"stamp-laundry", "o lavadeiro", true}, {"stamp-boiler", "o foguista", true},
 }
 var guestNames = []string{
 	"Senhor Bigorna", "Dona Etelvina", "Professor Pudim", "Madame Lurdes", "Capitão Gelo", "Seu Valdir", "Doutora Neide", "Conde Farofa",

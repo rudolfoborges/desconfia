@@ -5,19 +5,19 @@ import (
 	"slices"
 )
 
-// A casca de banana: sai de uma fruteira, vai na mão de quem pegou e derruba o primeiro que pisar, até o assassino.
-// Cada pessoa tem uma casca por vez: pegar outra faz sumir a que ela deixou no chão.
+// The banana peel: it comes from a fruit bowl, stays in the hand of whoever took it and trips the first one to step on it,
+// even the killer. Each person has one peel at a time: taking another removes the one they left on the floor.
 
 const (
-	peelReach = 0.45 // a que distância do meio a casca ainda derruba
-	peelAhead = 0.6  // quanto à frente de quem larga ela cai
-	peelLeave = 1.0  // quem largou só escorrega nela depois de se afastar isso
-	peelFall  = 3.2  // segundos que o assassino leva para se levantar
+	peelReach = 0.45 // how far from its centre the peel still trips somebody
+	peelAhead = 0.6  // how far ahead of the person it lands
+	peelLeave = 1.0  // whoever dropped it only slips after walking this far away
+	peelFall  = 3.2  // seconds the killer takes to get up
 )
 
-const peelLines = 3 // falas casca-<n>, em web/src/lines.json
+const peelLines = 3 // lines peel-<n>, in web/src/lines.json
 
-// Peel é uma casca no chão. Fresh vale até o dono se afastar, para ele não cair no próprio ato de largar.
+// Peel is a peel on the floor. Fresh lasts until its owner walks away, so that they do not slip while dropping it.
 type Peel struct {
 	Owner int
 	Fresh bool
@@ -26,20 +26,19 @@ type Peel struct {
 
 func (g *Game) takePeel(p *player) {
 	if p.peel {
-		g.note(p, "casca-na-mao", "")
+		g.note(p, "peel-in-hand", "")
 		return
 	}
 	if p.busy() {
-		g.note(p, "maos-cheias", "")
+		g.note(p, "hands-full", "")
 		return
 	}
 	p.peel = true
 	g.peels = slices.DeleteFunc(g.peels, func(c Peel) bool { return c.Owner == p.id })
 	g.all(Event{Kind: "peel", Who: p.id})
-	g.note(p, "casca", "")
+	g.note(p, "peel", "")
 }
 
-// drop larga o que a pessoa tem na mão.
 func (g *Game) drop(p *player) {
 	switch {
 	case !p.free():
@@ -66,7 +65,7 @@ func (g *Game) dropPeel(p *player) {
 
 func (c Peel) under(p Vec) bool { return c.At.F == p.F && flat(c.At, p) <= peelReach }
 
-// slip derruba quem acabou de andar para cima de uma casca. O tombo quem encena é o navegador da pessoa.
+// slip trips whoever has just walked onto a peel. The person's own browser acts out the fall.
 func (g *Game) slip(p *player) {
 	for i, c := range g.peels {
 		if c.Fresh && c.Owner == p.id {
@@ -86,7 +85,7 @@ func (g *Game) slip(p *player) {
 	}
 }
 
-// slipKiller diz se o assassino acabou de pisar em uma casca. No chão, ele não enxerga ninguém.
+// slipKiller says whether the killer has just stepped on a peel. On the floor, he sees nobody.
 func (g *Game) slipKiller() bool {
 	k := &g.killer
 	i := slices.IndexFunc(g.peels, func(c Peel) bool { return c.under(k.pos) })
@@ -101,6 +100,6 @@ func (g *Game) slipKiller() bool {
 	}
 	k.fall = peelFall
 	g.all(Event{Kind: "slip", F: c.At.F, X: c.At.X, Z: c.At.Z})
-	g.say("casca", peelLines)
+	g.say("peel", peelLines)
 	return true
 }

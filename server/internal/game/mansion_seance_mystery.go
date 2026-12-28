@@ -5,7 +5,7 @@ import (
 	"slices"
 )
 
-// O que muda a cada partida na Sessão espírita: as velas, o falecido, os passos e a palavra.
+// What changes in each match of A sessão espírita: the candles, the deceased, the steps and the word.
 
 var candleSlots = []Object{
 	slot(0, 9.6, 0.95, 10.45), slot(0, 21.5, 0.86, 6.7), slot(0, 16, 0.96, 16.1), slot(0, 7.1, 0.86, 16.7), slot(0, 4.5, 0.86, 4.8), slot(0, 21.4, 0.75, 12.4),
@@ -40,7 +40,7 @@ func seanceMystery(d *draw) {
 	c.Want, c.Burn = min(7, d.people+2), 42
 	spot := deal(d.r, candleSlots)
 	for i := range c.Want {
-		d.thing(spot(), fmt.Sprintf("vela-%d", i+1), kindCandle, "a vela")
+		d.thing(spot(), fmt.Sprintf("candle-%d", i+1), kindCandle, "a vela")
 	}
 	d.ghosts(ghostNames)
 	d.dance(slot(-1, 19.4, 0, 12))

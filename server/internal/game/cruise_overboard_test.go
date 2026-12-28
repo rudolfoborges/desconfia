@@ -204,7 +204,7 @@ func sailThrough(t *testing.T, g *Game) {
 				continue
 			}
 			if o.To == 1 {
-				t.Fatal("quem está no leme viu as pedras")
+				t.Fatal("whoever is at the helm saw the rocks")
 			}
 			if o.To == 2 {
 				shouted = append(shouted, shout(l))
@@ -261,7 +261,7 @@ func TestOnlyTheLightShowsWhoIsAfloat(t *testing.T) {
 	r := &g.toys.Rescue
 	ticks(g, 1)
 	if len(seen(g, afloatID)) > 0 {
-		t.Fatal("dá para ver quem está no mar com o holofote apagado")
+		t.Fatal("whoever is in the sea can be seen with the searchlight off")
 	}
 	use(g, 1, kindSearchlight)
 	p := g.player(1)
@@ -269,22 +269,22 @@ func TestOnlyTheLightShowsWhoIsAfloat(t *testing.T) {
 	g.Tick(dt)
 	lit := seen(g, afloatID)
 	if len(lit) == 0 || len(lit) == len(r.Afloat) {
-		t.Fatalf("o holofote mostra %d de %d", len(lit), len(r.Afloat))
+		t.Fatalf("the searchlight shows %d of %d", len(lit), len(r.Afloat))
 	}
 	p.yaw += math.Pi
 	ticks(g, afterglow+0.2)
 	if len(seen(g, afloatID)) > 0 {
-		t.Fatal("a luz saiu, e ainda dá para ver")
+		t.Fatal("the light went away, and they can still be seen")
 	}
 	// One person can't hold the light and throw at the same time.
 	p.pos = Vec{16.8, 0.6, 2}
 	g.Handle(1, Action{Kind: "use", ID: kindLauncher})
 	if r.Stage != tossCharging || r.Light != 0 {
-		t.Fatal("quem pega a boia precisa largar o holofote")
+		t.Fatal("whoever takes the lifebuoy has to let go of the searchlight")
 	}
 	g.Handle(1, Action{Kind: "use", ID: kindSearchlight})
 	if r.Light != 0 {
-		t.Fatal("uma pessoa sozinha faz as duas coisas")
+		t.Fatal("a single person does both things")
 	}
 }
 
@@ -313,18 +313,18 @@ func TestBuoyHitsWhoItShouldNot(t *testing.T) {
 	}
 	left := len(r.Afloat)
 	if h := throw(Vec{16, -7, 2}); h["gripe"] != 1 || r.Saved != 0 || len(r.Afloat) != left || g.player(2).mess != 1 {
-		t.Fatalf("a boia acertou quem não devia, e aconteceu %v", h)
+		t.Fatalf("the lifebuoy hit whoever it should not, and %v happened", h)
 	}
 	if h := throw(Vec{13, -7, 2}); h["rescued"] != 1 || r.Saved != 1 || len(r.Afloat) != left-1 {
-		t.Fatalf("a boia acertou o boneco, e aconteceu %v", h)
+		t.Fatalf("the lifebuoy hit the dummy, and %v happened", h)
 	}
 	if h := throw(Vec{13, -7, 2}); h["plunk"] != 1 || r.Saved != 1 {
-		t.Fatalf("a boia caiu na água, e aconteceu %v", h)
+		t.Fatalf("the lifebuoy fell in the water, and %v happened", h)
 	}
 	put(g, 3, kindLauncher)
 	g.player(3).pos.Z += 4
 	if h := throw(g.player(3).pos); h["bonk"] != 1 || g.player(2).tricks != 1 {
-		t.Fatalf("a boia caiu no convés, e aconteceu %v", h)
+		t.Fatalf("the lifebuoy fell on the deck, and %v happened", h)
 	}
 }
 
@@ -336,18 +336,18 @@ func TestMelonRunsPeopleOver(t *testing.T) {
 	m.At, m.VX = Vec{14, 4, 0}, 3
 	ticks(g, 1)
 	if h := events(g); h["squash"] != 1 || m.At != m.Start || p.mess != 1 {
-		t.Fatalf("a melancia passou por cima, e aconteceu %v, com ela em %v", h, m.At)
+		t.Fatalf("the melon rolled over them, and %v happened, with it at %v", h, m.At)
 	}
 	m.At, m.VX, m.Wait = Vec{14, 4, 0}, 3, 0
 	ticks(g, 1)
 	if h := events(g); h["squash"] != 0 {
-		t.Fatal("quem ainda está no chão foi atropelado de novo")
+		t.Fatal("whoever is still on the floor was run over again")
 	}
 	// With nobody in the salon, not even a lucky roll counts.
 	p.pos = Vec{5, 6, 2}
 	m.At, m.VX, m.VZ, m.LeanX, m.LeanZ = m.Drain, 0, 0, 0, 0
 	if ticks(g, 1); g.done.done[puzzleMelon] {
-		t.Fatal("a melancia entrou no ralo sem ninguém por perto")
+		t.Fatal("the melon went down the drain with nobody around")
 	}
 }
 
@@ -362,7 +362,7 @@ func TestOnePersonCannotHoldTheMelon(t *testing.T) {
 	}
 	g.player(1).pos.X = a.X1 + 0.5
 	if ticks(g, 2); m.LeanX < 0.3 {
-		t.Fatalf("três contra um, e o salão inclina %.2f", m.LeanX)
+		t.Fatalf("three against one, and the ballroom leans %.2f", m.LeanX)
 	}
 }
 
@@ -371,11 +371,11 @@ func TestLeakFollowsTheGroup(t *testing.T) {
 		g := overboard(t, people, 1)
 		ticks(g, 1)
 		if len(g.toys.Leak.Open) > 0 {
-			t.Fatal("o casco furou antes da hora")
+			t.Fatal("the hull sprang a leak too early")
 		}
 		g.done.done[puzzleRescue] = true
 		if g.Tick(dt); (g.saboteur != 0) != (people >= 4) || len(g.toys.Leak.Open) != want {
-			t.Errorf("%d pessoas e %d buracos, com sabotador %d", people, len(g.toys.Leak.Open), g.saboteur)
+			t.Errorf("%d people and %d leaks, with saboteur %d", people, len(g.toys.Leak.Open), g.saboteur)
 		}
 	}
 }
@@ -393,30 +393,30 @@ func TestLeavingTheHoleBringsTheWaterBack(t *testing.T) {
 	cover()
 	ticks(g, 2)
 	if l.Water != 1 {
-		t.Fatal("a água desceu sem ninguém na bomba")
+		t.Fatal("the water went down with nobody at the pump")
 	}
 	use(g, 1, kindPump)
 	ticks(g, 2)
 	low := l.Water
 	if low > 0.9 {
-		t.Fatalf("a bomba não tira água: %.2f", low)
+		t.Fatalf("the pump takes no water out: %.2f", low)
 	}
 	g.Drain()
 	g.player(2).pos = Vec{5, 6, 2}
 	g.Tick(dt)
 	if h := events(g); h["jet"] != 1 || l.Water < low+leakJet || g.player(2).mess != 1 {
-		t.Fatalf("a pessoa largou o buraco, e aconteceu %v, com %.2f de água", h, l.Water)
+		t.Fatalf("the person let go of the leak, and %v happened, with %.2f of water", h, l.Water)
 	}
 	low = l.Water
 	if ticks(g, 2); l.Water <= low {
-		t.Fatal("com buraco aberto, a água deveria subir")
+		t.Fatal("with an open leak, the water should rise")
 	}
 	cover()
 	g.Handle(1, Action{Kind: "release"})
 	ticks(g, 0.2)
 	low = l.Water
 	if ticks(g, 2); l.Pump != 0 || l.Water != low {
-		t.Fatal("largaram a bomba, e ela seguiu sozinha")
+		t.Fatal("they let go of the pump, and it went on by itself")
 	}
 	use(g, 1, kindPump)
 	bursts := 0
@@ -426,7 +426,7 @@ func TestLeavingTheHoleBringsTheWaterBack(t *testing.T) {
 		bursts += events(g)["burst"]
 	}
 	if !g.done.done[puzzleLeak] || bursts != len(leakBursts) {
-		t.Fatalf("%d buracos novos, resolvido: %v", bursts, g.done.done[puzzleLeak])
+		t.Fatalf("%d new holes, solved: %v", bursts, g.done.done[puzzleLeak])
 	}
 }
 
@@ -458,15 +458,15 @@ func TestRocksAreOnlyForTheDeck(t *testing.T) {
 				saw[o.To]++
 			}
 			if raw, _ := json.Marshal(o.Msg); !ok && strings.Contains(string(raw), "Rock") {
-				t.Fatalf("as pedras saíram em %s", raw)
+				t.Fatalf("the rocks got out in %s", raw)
 			}
 		}
 		if raw, _ := json.Marshal(g.State()); strings.Contains(string(raw), "Rock") {
-			t.Fatal("as pedras saíram no estado, que todos recebem")
+			t.Fatal("the rocks got out in the state, which everybody gets")
 		}
 	}
 	if saw[2] == 0 || len(saw) != 1 {
-		t.Fatalf("viram as pedras: %v, e só a pessoa 2 está na proa", saw)
+		t.Fatalf("saw the rocks: %v, and only person 2 is at the bow", saw)
 	}
 }
 
@@ -480,20 +480,20 @@ func TestCrashStartsTheStretchOver(t *testing.T) {
 	g.Drain()
 	ticks(g, 4)
 	if e := events(g); e["wreck"] != 1 || h.Passed != 2 || len(h.Rocks) != 0 || g.at(kindHelm) != nil || g.player(3).watch != "" {
-		t.Fatalf("bateu, e aconteceu %v: %+v", e, h)
+		t.Fatalf("crashed, and %v happened: %+v", e, h)
 	}
 	if use(g, 1, kindHelm); g.at(kindHelm) != nil {
-		t.Fatal("quem bateu deveria ficar tonto por um tempo")
+		t.Fatal("whoever crashed should be dizzy for a while")
 	}
 	if use(g, 3, kindHelm); g.at(kindHelm) != g.player(3) {
-		t.Fatal("outra pessoa deveria poder pegar o leme")
+		t.Fatal("somebody else should be able to take the helm")
 	}
 	if ticks(g, 1); len(h.Rocks) == 0 {
-		t.Fatal("o trecho não recomeçou")
+		t.Fatal("the stretch did not start again")
 	}
 	g.Handle(3, Action{Kind: "leave"})
 	if ticks(g, 1); len(h.Rocks) != 0 || h.Passed != 2 {
-		t.Fatal("sem ninguém no leme, o navio deveria esperar")
+		t.Fatal("with nobody at the helm, the ship should wait")
 	}
 }
 
@@ -512,12 +512,12 @@ func TestHelmNeedsTheLookout(t *testing.T) {
 		g = atTheHelm(t, 2)
 		g.rng = rand.New(rand.NewPCG(seed, 3))
 		if sailThrough(t, g); !g.done.done[puzzleHelm] {
-			t.Errorf("semente %d: com o vigia, bateu %d vezes e não chegou", seed, g.player(1).mess)
+			t.Errorf("seed %d: with the lookout, crashed %d times and did not arrive", seed, g.player(1).mess)
 		}
 		crashes += g.player(1).mess
 	}
 	if straight > 0 || crashes > 10 {
-		t.Fatalf("%d de 30 passaram sem virar o leme, e quem ouviu o vigia bateu %d vezes", straight, crashes)
+		t.Fatalf("%d of 30 got through without steering, and whoever listened to the lookout crashed %d times", straight, crashes)
 	}
 }
 
@@ -528,11 +528,11 @@ func TestRetiredPlotStillFinishes(t *testing.T) {
 	saved.Plot = rehearsalPlot.ID
 	g, err := Restore(g.cfg, saved, rand.New(rand.NewPCG(1, 1)))
 	if err != nil || g.plot.ID != rehearsalPlot.ID {
-		t.Fatalf("a sala do enredo antigo se perdeu: %v", err)
+		t.Fatalf("the room with the old plot was lost: %v", err)
 	}
 	for range 20 {
 		if g.pickPlot().ID == rehearsalPlot.ID {
-			t.Fatal("o enredo antigo ainda entra no sorteio")
+			t.Fatal("the old plot is still in the draw")
 		}
 	}
 }
@@ -542,6 +542,6 @@ func TestNobodyHoldsTheBuoyForever(t *testing.T) {
 	g := overboard(t, 4, 1)
 	use(g, 1, kindLauncher)
 	if ticks(g, tossTired+0.2); g.toys.Rescue.Stage == tossCharging {
-		t.Fatal("a boia ficou presa na mão de uma pessoa")
+		t.Fatal("the lifebuoy got stuck in somebody's hand")
 	}
 }

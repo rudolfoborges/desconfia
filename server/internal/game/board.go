@@ -6,25 +6,25 @@ import (
 	"strings"
 )
 
-// O tabuleiro: um ponteiro só, empurrado por todas as mãos ao mesmo tempo. Onde ele parar, a letra entra na palavra.
-// Uma mão puxando para o lado errado atrapalha todas, e ninguém sabe de quem é.
+// The board: a single pointer, pushed by every hand at once. Wherever it stops, that letter joins the word.
+// One hand pulling the wrong way gets in the way of all, and nobody knows whose it is.
 
 const (
-	puzzleBoard = "tabuleiro"
+	puzzleBoard = "board"
 
 	boardCols  = 7.0
 	boardRows  = 4.0
-	boardErase = 26  // a casa que apaga a última letra
-	boardSpeed = 2.1 // casas por segundo, com todos empurrando para o mesmo lado
-	boardStill = 0.3 // abaixo disso, o ponteiro conta como parado
+	boardErase = 26  // the cell that erases the last letter
+	boardSpeed = 2.1 // cells per second, with everybody pushing the same way
+	boardStill = 0.3 // below this, the pointer counts as stopped
 	boardStay  = 0.9
 	boardHands = 2
 )
 
 var letterOrdinals = []string{"primeira", "segunda", "terceira", "quarta", "quinta", "sexta"}
 
-// word escolhe a palavra pelo tamanho do grupo e espalha uma letra por papel. Letras seguidas nunca se repetem,
-// porque o ponteiro precisa sair de cima para valer de novo.
+// word picks the word by the size of the group and leaves one letter on each paper. A letter never repeats in a row,
+// because the pointer has to move away before it counts again.
 func (d *draw) word(words []string, at func(i int) Object, titles []string, line string) {
 	size := chestSize(d.people)
 	var fit []string
@@ -48,14 +48,13 @@ type Board struct {
 	Word  string
 	Typed string
 	X, Z  float64
-	Over  int // a casa em que ele parou por último, para não repetir a letra sem querer
+	Over  int // the cell where it last stopped, so as not to repeat the letter by accident
 	For   float64
 	Push  map[int]Push
 }
 
 func (b Board) cell() int { return int(b.Z)*int(boardCols) + int(b.X) }
 
-// touching é quanta gente está com a mão no ponteiro.
 func (g *Game) touching() int {
 	n := 0
 	for _, p := range g.players {
@@ -71,7 +70,7 @@ func (g *Game) useBoard(p *player) {
 	case g.done.done[puzzleBoard]:
 		g.solvedNote(p, puzzleBoard)
 	case !g.canSolve(puzzleBoard):
-		g.note(p, "tabuleiro-cedo", "")
+		g.note(p, "board-early", "")
 	default:
 		p.panel = kindBoard
 		g.to(p.id, Open{Kind: kindBoard, Size: len(g.toys.Board.Word)})
@@ -94,7 +93,7 @@ func (g *Game) slidePointer(dt float64) {
 	if g.done.done[puzzleBoard] || t.Word == "" {
 		return
 	}
-	if hands < boardHands { // a casa em que ele descansa não conta. No começo, é a que não tem letra
+	if hands < boardHands { // the cell where it rests does not count. At first, it is the one with no letter
 		t.Over, t.For = t.cell(), 0
 		return
 	}

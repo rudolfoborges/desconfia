@@ -26,25 +26,25 @@ var rehearsalPlot = Plot{
 		"door-bridge": {puzzleWake},
 	},
 	Questions: []Question{
-		{ID: "quem", Label: "Quem", Options: []string{"o capitão", "a salva-vidas", "o náufrago", "a sereia do show", "o pescador", "o fiscal de boia"}},
-		{ID: "onde", Label: "Onde", Options: []string{"na piscina", "no bote", "na casa de máquinas", "no buffet", "na cabine 7", "na ponte de comando"}},
-		{ID: "como", Label: "Como", Options: []string{"com uma âncora no pé", "com uma boia furada", "com um peixe vencido", "com uma prancha ensaboada", "com um apito no ouvido", "com uma gaivota treinada"}},
+		{ID: "who", Label: "Quem", Options: []string{"o capitão", "a salva-vidas", "o náufrago", "a sereia do show", "o pescador", "o fiscal de boia"}},
+		{ID: "where", Label: "Onde", Options: []string{"na piscina", "no bote", "na casa de máquinas", "no buffet", "na cabine 7", "na ponte de comando"}},
+		{ID: "how", Label: "Como", Options: []string{"com uma âncora no pé", "com uma boia furada", "com um peixe vencido", "com uma prancha ensaboada", "com um apito no ouvido", "com uma gaivota treinada"}},
 	},
 	Clues: []Clue{
-		{ID: "whistle", Label: "Apito", Puzzle: puzzleCandles, Question: "quem", clears: true,
+		{ID: "whistle", Label: "Apito", Puzzle: puzzleCandles, Question: "who", clears: true,
 			text: "Riscado no apito: \"já risquei da lista %s.\n\nSobrou gente demais para um bote só\"."},
-		{ID: "napkin", Label: "Guardanapo do buffet", Puzzle: puzzleCandles, Question: "onde",
+		{ID: "napkin", Label: "Guardanapo do buffet", Puzzle: puzzleCandles, Question: "where",
 			text: "Escrito com maionese: \"vai ser em um destes lugares: %s.\n\nLevar troca de roupa\"."},
-		{ID: "ticket", Label: "Bilhete da cabine", Puzzle: puzzleWake, Question: "como", clears: true,
+		{ID: "ticket", Label: "Bilhete da cabine", Puzzle: puzzleWake, Question: "how", clears: true,
 			text: "No verso da passagem: \"testei e não funciona %s.\n\nO manual do assassino mentiu\"."},
-		{ID: "buoy", Label: "Boia com recado", Puzzle: puzzleWake, Question: "quem",
+		{ID: "buoy", Label: "Boia com recado", Puzzle: puzzleWake, Question: "who",
 			text: "Na boia, com caneta: \"só um destes não sabe nadar: %s.\n\nQue coincidência boa\"."},
-		{ID: "label", Label: "Etiqueta da carga", Puzzle: puzzleLoad, Question: "onde", clears: true,
+		{ID: "label", Label: "Etiqueta da carga", Puzzle: puzzleLoad, Question: "where", clears: true,
 			text: "Colada na carga: \"não entregar %s.\n\nLá tem testemunha\"."},
-		{ID: "wrench", Label: "Chave inglesa", Puzzle: puzzleLoad, Question: "como",
+		{ID: "wrench", Label: "Chave inglesa", Puzzle: puzzleLoad, Question: "how",
 			text: "Um papel enrolado na chave: \"o plano é um destes: %s.\n\nQuem achar isto, devolva a chave\"."},
 	},
-	Letter:  "caldeirao",
+	Letter:  "cauldron",
 	slots:   shipCandles,
 	mystery: rehearsalMystery,
 	Objects: slices.Clone([]Object{
@@ -73,7 +73,7 @@ func rehearsalMystery(d *draw) {
 	c.Want, c.Burn = min(6, d.people+1), 46
 	spot := deal(d.r, shipCandles)
 	for i := range c.Want {
-		d.thing(spot(), fmt.Sprintf("vela-%d", i+1), kindCandle, "a vela")
+		d.thing(spot(), fmt.Sprintf("candle-%d", i+1), kindCandle, "a vela")
 	}
 	d.wake()
 	d.load(slot(-1, 21.4, 0, 8.4), "a carga misteriosa")

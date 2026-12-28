@@ -5,21 +5,21 @@ import (
 	"strings"
 )
 
-// O cartório: o papel precisa dos carimbos na ordem, e quem carimbou não pode carimbar o próximo.
-// Ele passa de mão em mão até a mesa em que tudo é registrado.
+// The notary: the paper needs the stamps in order, and whoever gave one cannot give the next.
+// It goes from hand to hand until the desk where everything is registered.
 
 const (
-	puzzleStamps = "cartorio"
-	paperID      = "papelada" // anda pela casa como os ingredientes da sopa
+	puzzleStamps = "registry"
+	paperID      = "paperwork" // it moves around the house like the soup ingredients
 )
 
 type Stamps struct {
-	Order []string // os guichês que valem, na ordem
+	Order []string // the counters that count, in order
 	Done  []string
-	Last  int // quem deu o último carimbo
+	Last  int // who gave the last stamp
 }
 
-// station é um guichê. Os que ficam atrás das portas trancadas valem sempre, para as duas fazerem falta.
+// station is a counter. The ones behind the locked doors always count, so that both doors are needed.
 type station struct {
 	id, name string
 	always   bool
@@ -50,7 +50,7 @@ var stampLines = map[string][]string{
 	},
 }
 
-// stamps sorteia os guichês que valem, a ordem deles e os avisos que levam a ela.
+// stamps draws the counters that count, their order and the notices that lead to it.
 func (d *draw) stamps(all []station, at func() Object, titles []string) {
 	size := chestSize(d.people)
 	var chosen, rest []station
@@ -96,16 +96,16 @@ func (g *Game) stamp(p *player, id string) {
 	case g.solvedNote(p, puzzleStamps):
 		return
 	case p.item != paperID:
-		g.note(p, "carimbo-sem-papel", "")
+		g.note(p, "stamp-no-paper", "")
 		return
 	case !slices.Contains(t.Order, id):
-		g.note(p, "carimbo-almoco", "")
+		g.note(p, "stamp-lunch", "")
 		return
 	case slices.Contains(t.Done, id):
-		g.note(p, "carimbo-ja", "")
+		g.note(p, "stamp-already", "")
 		return
 	case t.Last == p.id:
-		g.note(p, "carimbo-conflito", "")
+		g.note(p, "stamp-conflict", "")
 		return
 	}
 	if len(t.Done) < len(t.Order) && t.Order[len(t.Done)] != id {
@@ -129,9 +129,9 @@ func (g *Game) deliverPaper(p *player) {
 	switch {
 	case g.solvedNote(p, puzzleStamps):
 	case p.item != paperID:
-		g.note(p, "tabeliao-sem-papel", "")
+		g.note(p, "notary-no-paper", "")
 	case len(t.Done) < len(t.Order) || !g.canSolve(puzzleStamps):
-		g.note(p, "tabeliao-falta", "")
+		g.note(p, "notary-missing", "")
 	default:
 		p.item = ""
 		delete(g.stew.strewn, paperID)
@@ -139,7 +139,7 @@ func (g *Game) deliverPaper(p *player) {
 	}
 }
 
-// canSolve diz se os enigmas que vêm antes já caíram.
+// canSolve says whether the puzzles that come before it are solved.
 func (g *Game) canSolve(puzzle string) bool {
 	for _, z := range g.plot.Puzzles {
 		if z.ID == puzzle {

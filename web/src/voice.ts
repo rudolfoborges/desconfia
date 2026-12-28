@@ -11,6 +11,9 @@ type Signal =
   | { k: 'offer' | 'answer'; call: string; sdp: string }
   | { k: 'route'; call: string; ice: RTCIceCandidateInit }
 
+/** The other person may still be on the page from before the names were in English. */
+const before: Record<string, Signal['k']> = { oi: 'hi', chama: 'offer', atende: 'answer', rota: 'route' }
+
 interface Call {
   id: string
   pc: RTCPeerConnection
@@ -103,6 +106,7 @@ export class Voice {
 
   async receive(from: number, data: string) {
     const m = JSON.parse(data) as Signal
+    m.k = before[m.k] ?? m.k
     if (m.k === 'hi') {
       this.greeted.add(from)
       if (this.you < from) void this.call(from)

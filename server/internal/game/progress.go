@@ -5,19 +5,19 @@ import (
 	"slices"
 )
 
-// Quais enigmas existem, quais já caíram e quantas pistas o grupo achou de cada um.
+// Which puzzles there are, which ones are solved and how many clues to each one the group has found.
 
 const (
-	firstHelp = 150 // segundos sem novidade até o mordomo ajudar
+	firstHelp = 150 // seconds with nothing new until the butler helps
 	nextHelp  = 120
 )
 
 type progress struct {
-	done  map[string]bool            // enigmas resolvidos
-	open  map[string]bool            // portas abertas
-	found map[string]map[string]bool // enigma → objetos com pista que alguém já leu
-	idle  float64                    // há quanto tempo ninguém acha nada
-	turn  int                        // qual dica é a próxima, quando há mais de uma coisa a fazer
+	done  map[string]bool            // solved puzzles
+	open  map[string]bool            // open doors
+	found map[string]map[string]bool // puzzle → objects with a clue that somebody has read
+	idle  float64                    // how long nobody has found anything
+	turn  int                        // which hint comes next, when there is more than one thing to do
 }
 
 func newProgress() progress {
@@ -44,7 +44,7 @@ func (g *Game) progress() Progress {
 	return p
 }
 
-// tally é a conta que aparece ao lado do enigma: as pistas lidas ou, nos que não têm o que ler, o quanto já foi feito.
+// tally is the count shown next to the puzzle: the clues read or, where there is nothing to read, how much is done.
 func (g *Game) tally(puzzle string) (found, total int) {
 	t := g.toys
 	switch puzzle {
@@ -104,7 +104,7 @@ func (g *Game) tally(puzzle string) (found, total int) {
 	return len(g.done.found[puzzle]), g.mystery.clues(puzzle)
 }
 
-// ready diz se tudo que o enigma exige já foi resolvido.
+// ready says whether everything the puzzle needs has been solved.
 func (g *Game) ready(z Puzzle) bool { return g.missing(z.Needs) == "" }
 
 func (g *Game) missing(needs []string) string {
@@ -121,7 +121,7 @@ func (g *Game) news() {
 	g.all(g.progress())
 }
 
-// readPage entrega uma página a quem leu. A pista conta para o grupo, mas o texto só vai para a pessoa.
+// readPage hands a page to its reader. The clue counts for the group, but the text only goes to that person.
 func (g *Game) readPage(p *player, id string) bool {
 	page, ok := g.mystery.pages[id]
 	if !ok {
@@ -145,7 +145,7 @@ func (g *Game) readPage(p *player, id string) bool {
 	return true
 }
 
-// jot anota no caderno da pessoa o que ela leu, uma vez só.
+// jot writes what the person read in their notebook, only once.
 func (g *Game) jot(p *player, m Memo) {
 	if slices.ContainsFunc(p.memos, func(old Memo) bool { return old.ID == m.ID }) {
 		return
@@ -154,7 +154,7 @@ func (g *Game) jot(p *player, m Memo) {
 	g.to(p.id, g.notebook(p))
 }
 
-// solve marca um enigma como resolvido e premia quem agiu e quem tinha achado pista dele. Quem só leu descobre no fim.
+// solve marks a puzzle as solved and rewards whoever acted and whoever had found a clue to it. Mere readers find out at the end.
 func (g *Game) solve(id string, actors ...*player) {
 	if g.done.done[id] {
 		return
@@ -177,7 +177,7 @@ func (g *Game) solve(id string, actors ...*player) {
 	g.tellCase()
 }
 
-// answer é a resposta que faltou, para o grupo lamentar no fim.
+// answer is the one that was missing, for the group to regret at the end.
 func (g *Game) answer() string {
 	for _, z := range g.plot.Puzzles {
 		if !g.done.done[z.ID] && g.mystery.answers[z.ID] != "" {
@@ -187,7 +187,7 @@ func (g *Game) answer() string {
 	return ""
 }
 
-// help faz o mordomo dar uma dica mais direta quando ninguém acha nada novo há um tempo.
+// help makes the butler give a plainer hint when nobody has found anything new for a while.
 func (g *Game) help(dt float64) {
 	if g.done.idle += dt; g.done.idle < firstHelp || g.killer.state != resting {
 		return
@@ -195,7 +195,7 @@ func (g *Game) help(dt float64) {
 	g.done.idle = firstHelp - nextHelp
 	var tips []string
 	if slices.ContainsFunc(g.plot.Clues, g.loose) {
-		tips = append(tips, "ajuda-pista")
+		tips = append(tips, "help-clue")
 	}
 	for _, z := range g.plot.Puzzles {
 		if g.ready(z) && !g.done.done[z.ID] {
@@ -203,21 +203,21 @@ func (g *Game) help(dt float64) {
 		}
 	}
 	if g.file.voting {
-		tips = append(tips, "ajuda-voto")
+		tips = append(tips, "help-vote")
 	}
 	g.all(Event{Kind: "help", ID: tips[g.done.turn%len(tips)]})
 	g.done.turn++
 }
 
-// helpID é a fala "dica-<id>": uma para quem ainda procura pista, outra para quem já tem todas.
+// helpID is the line "hint-<id>": one for whoever is still looking for clues, another for whoever has them all.
 func helpID(puzzle string, searching bool) string {
 	if searching {
-		return "ajuda-" + puzzle + "-achar"
+		return "help-" + puzzle + "-find"
 	}
-	return "ajuda-" + puzzle + "-usar"
+	return "help-" + puzzle + "-use"
 }
 
-// useDoor abre uma porta se o grupo já tem o que ela pede. A chave é de todos.
+// useDoor opens a door if the group has what it asks for. The key belongs to everybody.
 func (g *Game) useDoor(p *player, id string) {
 	if g.done.open[id] {
 		return
@@ -232,18 +232,18 @@ func (g *Game) useDoor(p *player, id string) {
 	g.news()
 }
 
-// rebuild refaz a planta com as portas que já abriram.
+// rebuild makes the plan again with the doors that have opened.
 func (g *Game) rebuild() {
 	g.base = g.scenario.house.without(g.done.open)
 	g.refit()
-	// Para medir caminhos, a cabine conta como aberta: quem está nela também precisa de esconderijo.
+	// To measure paths, the lift counts as open: whoever is in it needs a hiding place too.
 	// The spring doors too, because all of them are open while the killer is around.
 	open := g.base
 	open.Boxes = slices.DeleteFunc(slices.Clone(open.Boxes), func(b Box) bool { return b.Kind == kindGate || b.Kind == kindNightDoor })
 	g.walks, g.toHide = newWalks(open), map[string]map[square]float64{}
 }
 
-// walkTo mede a distância a pé de p até um esconderijo.
+// walkTo is the walking distance from p to a hiding place.
 func (g *Game) walkTo(hide string, p Vec) float64 {
 	far, ok := g.toHide[hide]
 	if !ok {

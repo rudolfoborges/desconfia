@@ -7,30 +7,30 @@ import (
 	"strings"
 )
 
-// O crime da partida: quem, onde e como. Cada pergunta tem duas pistas, e só uma opção sobrevive às duas.
+// The crime of the match: who, where and how. Each question has two clues, and only one option survives both.
 
-// Question é uma parte do crime. As opções nunca mudam; a certa é sorteada.
+// Question is one part of the crime. The options never change; the right one is drawn.
 type Question struct {
 	ID      string
 	Label   string
 	Options []string
 }
 
-// Clue é uma pista do crime. Fica no objeto de mesmo ID e aparece quando o enigma dela é resolvido.
+// Clue is a clue to the crime. It is in the object with the same ID and shows up when its puzzle is solved.
 type Clue struct {
 	ID       string
 	Label    string
 	Puzzle   string
 	Question string
 
-	clears bool   // o texto cita quem está fora de perigo, em vez de quem ainda pode ser
-	text   string // com %s no lugar das três opções
+	clears bool   // the text names who is in the clear, instead of who it could still be
+	text   string // with %s in place of the three options
 }
 
 type crime struct {
-	truth []int             // a opção certa de cada pergunta
-	pages map[string]page   // o texto de cada pista
-	lies  map[string]string // o mesmo texto com uma mentira, para o sabotador
+	truth []int             // the right option of each question
+	pages map[string]page   // the text of each clue
+	lies  map[string]string // the same text with a lie in it, for the saboteur
 }
 
 func (p Plot) drawCrime(r *rand.Rand) crime {
@@ -38,9 +38,9 @@ func (p Plot) drawCrime(r *rand.Rand) crime {
 	for _, q := range p.Questions {
 		order := r.Perm(len(q.Options))
 		c.truth = append(c.truth, order[0])
-		// Cada pista deixa três opções de pé, e a única em comum é a certa.
+		// Each clue leaves three options standing, and the right one is the only one in both.
 		standing := [][]int{{order[0], order[1], order[2]}, {order[0], order[3], order[4]}}
-		// A mentira cruza com a outra pista em uma opção só, e é a errada.
+		// The lie shares a single option with the other clue, and it is a wrong one.
 		lie := []int{order[1], order[3], order[5]}
 		for _, clue := range p.Clues {
 			if clue.Question != q.ID {
@@ -54,9 +54,9 @@ func (p Plot) drawCrime(r *rand.Rand) crime {
 	return c
 }
 
-// tell escreve a pista que deixa estas opções de pé.
+// tell writes the clue that leaves these options standing.
 func (c Clue) tell(q Question, standing []int) string {
-	var cited []string // na ordem das opções, que não entrega nada
+	var cited []string // in the order of the options, which gives nothing away
 	for i, name := range q.Options {
 		if slices.Contains(standing, i) != c.clears {
 			cited = append(cited, name)
@@ -65,18 +65,18 @@ func (c Clue) tell(q Question, standing []int) string {
 	return fmt.Sprintf(c.text, listed(cited))
 }
 
-// listed junta nomes como na fala: "a, b e c".
+// listed joins names as in speech: "a, b e c".
 func listed(names []string) string {
 	last := len(names) - 1
 	return strings.Join(names[:last], ", ") + " e " + names[last]
 }
 
-// caseFile é o que o grupo já sabe do crime.
+// caseFile is what the group already knows about the crime.
 type caseFile struct {
 	crime
-	owner  map[string]int  // quem pegou cada pista
-	open   map[string]bool // pistas que todos podem ler
-	letter bool            // a carta do assassino já mostrou uma pista
+	owner  map[string]int  // who took each clue
+	open   map[string]bool // clues that everybody can read
+	letter bool            // the killer's letter has already shown a clue
 	vote
 }
 
@@ -88,12 +88,12 @@ func (p Plot) clue(id string) Clue {
 	return p.Clues[slices.IndexFunc(p.Clues, func(c Clue) bool { return c.ID == id })]
 }
 
-// loose diz se a pista já apareceu e ainda não tem dono.
+// loose says whether the clue has shown up and nobody has taken it yet.
 func (g *Game) loose(c Clue) bool {
 	return g.done.done[c.Puzzle] && g.file.owner[c.ID] == 0
 }
 
-// takeClue dá a pista a quem pegou. Cada pessoa leva no máximo uma de cada enigma.
+// takeClue gives the clue to whoever took it. Each person gets at most one from each puzzle.
 func (g *Game) takeClue(p *player, id string) {
 	clue := g.plot.clue(id)
 	if !g.loose(clue) {
@@ -101,12 +101,12 @@ func (g *Game) takeClue(p *player, id string) {
 	}
 	for _, other := range g.plot.Clues {
 		if other.Puzzle == clue.Puzzle && g.file.owner[other.ID] == p.id {
-			g.note(p, "uma-pista-so", "")
+			g.note(p, "one-clue-only", "")
 			return
 		}
 	}
 	if g.sameQuestion(p, clue) {
-		g.note(p, "pista-repetida", "")
+		g.note(p, "clue-repeated", "")
 		return
 	}
 	g.file.owner[id] = p.id
@@ -117,14 +117,13 @@ func (g *Game) takeClue(p *player, id string) {
 	g.tellCase()
 }
 
-// share abre uma pista para todos lerem.
 func (g *Game) share(id string, who int) {
 	g.file.open[id] = true
-	g.tellCase() // o texto chega antes do aviso
+	g.tellCase() // the text has to arrive before the event
 	g.all(Event{Kind: "shared", Who: who, ID: id})
 }
 
-// readLetter usa a carta do último enigma, uma vez por partida, para todos conferirem uma pista que alguém pegou.
+// readLetter uses the letter of the last puzzle, once per match, so that everybody can check a clue that somebody took.
 func (g *Game) readLetter(p *player, id string) {
 	if !g.file.voting || g.file.letter || !p.free() || !g.near(p, g.plot.Letter) || g.file.owner[id] == 0 || g.file.open[id] {
 		return
@@ -134,7 +133,7 @@ func (g *Game) readLetter(p *player, id string) {
 	g.share(id, p.id)
 }
 
-// openAbandoned abre as pistas de quem caiu e não voltou, para ninguém ficar sem elas.
+// openAbandoned opens the clues of whoever dropped out and did not come back, so that nobody goes without them.
 func (g *Game) openAbandoned() {
 	for _, c := range g.plot.Clues {
 		id := g.file.owner[c.ID]
@@ -147,7 +146,6 @@ func (g *Game) openAbandoned() {
 	}
 }
 
-// tellCase manda a cada pessoa o caderno dela.
 func (g *Game) tellCase() {
 	for _, p := range g.players {
 		if p.connected {

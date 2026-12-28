@@ -5,8 +5,8 @@ import (
 	"slices"
 )
 
-// Toys guarda o andamento dos enigmas que têm peças próprias. Cada um tem o seu arquivo.
-// Todos os campos são exportados, porque a partida guardada leva esta estrutura inteira.
+// Toys holds the progress of the puzzles that have pieces of their own. Each one has its own file.
+// Every field is exported, because a saved match takes this whole structure.
 type Toys struct {
 	Portrait Portrait
 	Pet      Pet
@@ -93,7 +93,7 @@ func newToys() Toys {
 	}
 }
 
-// filled troca os mapas que vieram vazios do banco por outros em que dá para escrever.
+// filled replaces the maps that came empty from the database with ones that can be written to.
 func (t Toys) filled() Toys {
 	t.Candles.Left, t.Candles.By, t.Board.Push = filled(t.Candles.Left), filled(t.Candles.By), filled(t.Board.Push)
 	t.Twins.Odd, t.Twins.Signs = filled(t.Twins.Odd), filled(t.Twins.Signs)
@@ -122,35 +122,35 @@ func (t Toys) filled() Toys {
 	return t
 }
 
-// Os objetos dos enigmas novos. O que é único tem o ID igual ao tipo.
+// The objects of the newer puzzles. One of a kind has its kind as ID.
 const (
-	kindLocket  = "medalhao"
-	kindEasel   = "cavalete"
-	kindPet     = "bicho"
-	kindLoad    = "caixao"
-	kindStand   = "velorio"
-	kindStamp   = "carimbo"
-	kindNotary  = "tabeliao"
-	kindCandle  = "vela"
-	kindBall    = "bola"
+	kindLocket  = "locket"
+	kindEasel   = "easel"
+	kindPet     = "animal"
+	kindLoad    = "coffin"
+	kindStand   = "bier"
+	kindStamp   = "stamp"
+	kindNotary  = "notary"
+	kindCandle  = "candle"
+	kindBall    = "ball"
 	kindAlbum   = "album"
-	kindSteps   = "grimorio"
-	kindTile    = "ladrilho"
-	kindBoard   = "tabuleiro"
-	kindPhone   = "telefone"
-	kindCounter = "montagem"
-	kindGuest   = "hospede"
-	kindSign    = "plaquinha"
-	kindBuzzer  = "campainha"
-	kindDecor   = "enfeite"
-	kindWasher  = "lavadora"
-	kindBoiler  = "caldeira"
-	kindHeater  = "aquecedor"
-	kindKeys    = "quadro-chaves"
+	kindSteps   = "grimoire"
+	kindTile    = "tile"
+	kindBoard   = "board"
+	kindPhone   = "telephone"
+	kindCounter = "plating"
+	kindGuest   = "lodger"
+	kindSign    = "sign"
+	kindBuzzer  = "buzzer"
+	kindDecor   = "ornament"
+	kindWasher  = "washer"
+	kindBoiler  = "boiler"
+	kindHeater  = "heater"
+	kindKeys    = "key-rack"
 	kindCamera  = "camera"
-	kindMark2   = "posicao"
-	kindTill    = "caixa"
-	kindLift    = "elevador"
+	kindMark2   = "pose"
+	kindTill    = "till"
+	kindLift    = "elevator"
 
 	kindSearchlight = "searchlight"
 	kindLauncher    = "launcher"
@@ -184,7 +184,7 @@ const (
 	kindTide        = "tide"
 )
 
-// Show é o que o painel aberto mostra agora, só para quem está nele. O sentido de cada campo depende do painel.
+// Show is what the open panel shows now, only for the people at it. What each field means depends on the panel.
 type Show struct {
 	Kind  string
 	Nums  []int
@@ -192,24 +192,24 @@ type Show struct {
 	Text  string
 }
 
-// ThingState é uma peça que se mexe ou muda de cara durante a partida, e que a casa inteira vê.
+// ThingState is a piece that moves or changes its looks during the match, and that the whole house sees.
 type ThingState struct {
 	ID   string
 	F    int
 	X, Z float64
 	Yaw  float64
-	N    int // depende da peça: acesa, aberta, quantas mãos
+	N    int // depends on the piece: lit, open, how many hands
 }
 
-// solvedNote avisa que o enigma já foi resolvido.
+// solvedNote says that the puzzle has already been solved.
 func (g *Game) solvedNote(p *player, puzzle string) bool {
 	if g.done.done[puzzle] {
-		g.note(p, "pronto-"+puzzle, "")
+		g.note(p, "ready-"+puzzle, "")
 	}
 	return g.done.done[puzzle]
 }
 
-// useToy trata os objetos dos enigmas novos.
+// useToy handles the objects of the newer puzzles.
 func (g *Game) useToy(p *player, o Object) {
 	switch o.Kind {
 	case kindLocket:
@@ -359,7 +359,7 @@ func (g *Game) useToy(p *player, o Object) {
 	}
 }
 
-// handleToy trata as ações dos painéis novos.
+// handleToy handles the actions of the newer panels.
 func (g *Game) handleToy(p *player, a Action) {
 	switch a.Kind {
 	case "face":
@@ -409,7 +409,7 @@ func (g *Game) handleToy(p *player, a Action) {
 	}
 }
 
-// tickToys faz as peças andarem com o tempo.
+// tickToys moves the pieces along with time.
 func (g *Game) tickToys(dt float64) {
 	g.runPet(dt)
 	g.haul(dt)
@@ -462,7 +462,7 @@ func (g *Game) buttonUp(p *player) {
 	delete(g.toys.Surgery.Hands, p.id)
 }
 
-// leaveToy limpa o que dependia de a pessoa estar no painel.
+// leaveToy clears what depended on the person being at the panel.
 func (g *Game) leaveToy(kind string, id int) {
 	switch kind {
 	case kindLocket:
@@ -481,7 +481,7 @@ func (g *Game) leaveToy(kind string, id int) {
 	}
 }
 
-// things é a cara de cada peça agora. Nada aqui pode ser segredo.
+// things is how each piece looks now. Nothing here can be a secret.
 func (g *Game) things() []ThingState {
 	var list []ThingState
 	t := &g.toys
@@ -505,7 +505,7 @@ func (g *Game) things() []ThingState {
 		}
 	}
 	if g.scenario.lift != nil {
-		n := 1 // aberto
+		n := 1 // open
 		if t.Lift.Moving {
 			n = 0
 		}
@@ -521,7 +521,7 @@ func (g *Game) things() []ThingState {
 		g.queueThings(), g.jellyThings(), g.heartThings(), g.laughThings())
 }
 
-// layToys acerta o lugar das peças que andam, depois que a casa foi montada de novo.
+// layToys places the pieces that move, after the house was rebuilt.
 func (g *Game) layToys() {
 	if _, ok := g.objects[kindPet]; ok {
 		g.layPet()
@@ -542,7 +542,7 @@ func (g *Game) layToys() {
 	}
 }
 
-// clone copia uma estrutura só de campos exportados, com os mapas e as listas dela.
+// clone copies a structure that only has exported fields, with its maps and lists.
 func clone[T any](v T) T { return cloned(reflect.ValueOf(v)).Interface().(T) }
 
 func cloned(v reflect.Value) reflect.Value {

@@ -1,17 +1,17 @@
 package game
 
-// O fantasma: uma pessoa pergunta, e ele responde sim ou não, às vezes ao contrário. Só quem está com o álbum aberto,
-// em outro cômodo, vê quando ele mentiu e como era cada falecido.
+// The ghost: one person asks, and it answers yes or no, sometimes the other way round. Only whoever has the album open,
+// in another room, sees when it lied and what each of the deceased looked like.
 
 const (
-	puzzleGhost = "fantasma"
-	ghostTraits = 6 // perguntas; o texto e o desenho de cada traço ficam no navegador
+	puzzleGhost = "ghost"
+	ghostTraits = 6 // questions; the text and the drawing of each trait are in the browser
 	ghostCount  = 12
 )
 
 type Ghost struct {
 	Names  []string
-	Traits []int // um bit por pergunta
+	Traits []int // one bit per question
 	Who    int
 }
 
@@ -42,21 +42,21 @@ func (g *Game) ask(p *player, question int) {
 		return
 	}
 	if g.at(kindAlbum) == nil {
-		g.note(p, "album-fechado", "")
+		g.note(p, "album-closed", "")
 		return
 	}
 	t := &g.toys.Ghost
 	truth, crossed := t.Traits[t.Who]>>question&1, g.rng.IntN(2)
-	answer, voice := truth^crossed, "nao"
+	answer, voice := truth^crossed, "no"
 	if answer == 1 {
-		voice = "sim"
+		voice = "yes"
 	}
-	g.show(kindBall, Show{Kind: "resposta", Nums: []int{question, answer}})
-	g.show(kindAlbum, Show{Kind: "humor", Nums: []int{question, crossed}})
+	g.show(kindBall, Show{Kind: "answer", Nums: []int{question, answer}})
+	g.show(kindAlbum, Show{Kind: "mood", Nums: []int{question, crossed}})
 	g.all(Event{Kind: "ghost", Who: p.id, ID: voice, Turn: g.rng.IntN(ghostVoices)})
 }
 
-const ghostVoices = 3 // falas fantasma-sim-<n> e fantasma-nao-<n>
+const ghostVoices = 3 // lines ghost-yes-<n> and ghost-no-<n>
 
 func (g *Game) nameGhost(p *player, i int) {
 	t := &g.toys.Ghost

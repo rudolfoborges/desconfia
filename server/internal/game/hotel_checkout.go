@@ -2,7 +2,7 @@ package game
 
 import "slices"
 
-// O primeiro enredo do hotel, Check-out definitivo: um hóspede vai encerrar a conta antes da hora.
+// The hotel's first plot, Check-out definitivo: a guest is about to settle the bill ahead of time.
 
 var checkoutPlot = Plot{
 	ID:   "checkout",
@@ -18,26 +18,26 @@ var checkoutPlot = Plot{
 			Goal: "Um lê o ponteiro da caldeira. Os outros abrem e fecham os aquecedores pelo hotel, até a pressão parar no verde."},
 	},
 	doors: map[string][]string{
-		"porta-servico":  {puzzleOrder},
-		"porta-caldeira": {puzzleTwins},
+		"door-service": {puzzleOrder},
+		"door-boiler":  {puzzleTwins},
 	},
 	Questions: []Question{
-		{ID: "quem", Label: "Quem", Options: []string{"o recepcionista", "a camareira", "o instrutor de esqui", "a hóspede do 101", "o cozinheiro", "o pinguim"}},
-		{ID: "onde", Label: "Onde", Options: []string{"na recepção", "na sala de esqui", "na cozinha", "no corredor", "na lavanderia", "no elevador"}},
-		{ID: "como", Label: "Como", Options: []string{"com um esqui", "com uma toalha molhada", "com uma fondue fervendo", "com um boneco de neve", "com um aquecedor quebrado", "com um travesseiro"}},
+		{ID: "who", Label: "Quem", Options: []string{"o recepcionista", "a camareira", "o instrutor de esqui", "a hóspede do 101", "o cozinheiro", "o pinguim"}},
+		{ID: "where", Label: "Onde", Options: []string{"na recepção", "na sala de esqui", "na cozinha", "no corredor", "na lavanderia", "no elevador"}},
+		{ID: "how", Label: "Como", Options: []string{"com um esqui", "com uma toalha molhada", "com uma fondue fervendo", "com um boneco de neve", "com um aquecedor quebrado", "com um travesseiro"}},
 	},
 	Clues: []Clue{
-		{ID: "comanda", Label: "Comanda manchada", Puzzle: puzzleOrder, Question: "quem", clears: true,
+		{ID: "docket", Label: "Comanda manchada", Puzzle: puzzleOrder, Question: "who", clears: true,
 			text: "No verso da comanda, a letra do assassino: \"Gorjeta para %s.\n\nEsses três ficam vivos, porque ainda me devem troco\"."},
-		{ID: "aviso-porta", Label: "Aviso de não perturbe", Puzzle: puzzleOrder, Question: "onde",
+		{ID: "door-notice", Label: "Aviso de não perturbe", Puzzle: puzzleOrder, Question: "where",
 			text: "\"Não perturbe. Estou medindo o tapete, para ver se cabe um corpo, em um destes lugares: %s.\n\nTrês sacos de lixo já foram.\""},
-		{ID: "quadro-torto", Label: "Bilhete atrás do quadro", Puzzle: puzzleTwins, Question: "como", clears: true,
+		{ID: "crooked-picture", Label: "Bilhete atrás do quadro", Puzzle: puzzleTwins, Question: "how", clears: true,
 			text: "\"Testei no 204 e ninguém percebeu a diferença. Risquei da lista: %s.\n\nSobraram os que fazem barulho.\""},
-		{ID: "chave-extra", Label: "Chave de outro quarto", Puzzle: puzzleTwins, Question: "quem",
+		{ID: "spare-key", Label: "Chave de outro quarto", Puzzle: puzzleTwins, Question: "who",
 			text: "Na plaquinha da chave: \"Cópia para visitar, de madrugada, um destes: %s.\n\nTrazer pantufa, que o piso range\"."},
-		{ID: "bolso", Label: "Papel do bolso", Puzzle: puzzleSocks, Question: "onde", clears: true,
+		{ID: "pocket", Label: "Papel do bolso", Puzzle: puzzleSocks, Question: "where", clears: true,
 			text: "O papel foi lavado e centrifugado, mas ainda dá para ler: \"não serve %s.\n\nMuita testemunha, e uma delas é uma meia\"."},
-		{ID: "etiqueta-roupa", Label: "Etiqueta de lavagem", Puzzle: puzzleSocks, Question: "como",
+		{ID: "clothes-tag", Label: "Etiqueta de lavagem", Puzzle: puzzleSocks, Question: "how",
 			text: "\"Não torcer. Não passar. A mancha saiu de um destes jeitos: %s.\n\nPara a próxima, usar avental.\""},
 	},
 	Letter:  kindBoiler,
@@ -49,12 +49,12 @@ var checkoutPlot = Plot{
 		place(1, kindBuzzer, kindBuzzer, "a campainha do gerente", 25.8, 1.2, 2.2),
 		place(-1, kindBoiler, kindBoiler, "o ponteiro da caldeira", 21, 1.3, 7.35),
 
-		place(0, "comanda", kindClue, "a comanda", 14.9, 0.95, 13.15),
-		place(1, "aviso-porta", kindClue, "o aviso de não perturbe", 12.2, 1.3, 4),
-		place(2, "quadro-torto", kindClue, "o bilhete atrás do quadro", 0.18, 1.5, 2.8),
-		place(1, "chave-extra", kindClue, "a chave perdida", 24.4, 0.05, 3.4),
-		place(-1, "bolso", kindClue, "o papel do bolso", 15.8, 1.4, 10.6),
-		place(-1, "etiqueta-roupa", kindClue, "a etiqueta de lavagem", 11.8, 1.6, 10.45),
+		place(0, "docket", kindClue, "a comanda", 14.9, 0.95, 13.15),
+		place(1, "door-notice", kindClue, "o aviso de não perturbe", 12.2, 1.3, 4),
+		place(2, "crooked-picture", kindClue, "o bilhete atrás do quadro", 0.18, 1.5, 2.8),
+		place(1, "spare-key", kindClue, "a chave perdida", 24.4, 0.05, 3.4),
+		place(-1, "pocket", kindClue, "o papel do bolso", 15.8, 1.4, 10.6),
+		place(-1, "clothes-tag", kindClue, "a etiqueta de lavagem", 11.8, 1.6, 10.45),
 	}, signs(), washers(), heaters),
 }
 
@@ -63,13 +63,13 @@ func signs() []Object {
 	for n := 1; n <= twinRooms; n++ {
 		_, middle := hotelRoom(n)
 		o := place(2, signID(n), kindSign, "a plaquinha", middle+1.15, 1.3, roomsAt-0.2)
-		o.Label = "a plaquinha do 20" + signID(n)[len("plaquinha-"):]
+		o.Label = "a plaquinha do 20" + signID(n)[len("sign-"):]
 		list = append(list, o)
 	}
 	return list
 }
 
-// washers são seis máquinas de cada lado da lavanderia.
+// washers are six machines on each side of the laundry.
 func washers() []Object {
 	var list []Object
 	for i := range 6 {
@@ -82,12 +82,12 @@ func washers() []Object {
 }
 
 var heaters = []Object{
-	place(0, "aquecedor-1", kindHeater, "o aquecedor da recepção", 0.25, 0.5, 7.9),
-	place(0, "aquecedor-2", kindHeater, "o aquecedor do restaurante", 0.25, 0.5, 12.4),
-	place(0, "aquecedor-3", kindHeater, "o aquecedor da sala de esqui", 25.75, 0.5, 1.4),
-	place(1, "aquecedor-4", kindHeater, "o aquecedor do primeiro andar", 25.75, 0.5, 3.3),
-	place(2, "aquecedor-5", kindHeater, "o aquecedor do segundo andar", 0.25, 0.5, 1.2),
-	place(-1, "aquecedor-6", kindHeater, "o aquecedor da lavanderia", 15.75, 0.5, 11.4),
+	place(0, "heater-1", kindHeater, "o aquecedor da recepção", 0.25, 0.5, 7.9),
+	place(0, "heater-2", kindHeater, "o aquecedor do restaurante", 0.25, 0.5, 12.4),
+	place(0, "heater-3", kindHeater, "o aquecedor da sala de esqui", 25.75, 0.5, 1.4),
+	place(1, "heater-4", kindHeater, "o aquecedor do primeiro andar", 25.75, 0.5, 3.3),
+	place(2, "heater-5", kindHeater, "o aquecedor do segundo andar", 0.25, 0.5, 1.2),
+	place(-1, "heater-6", kindHeater, "o aquecedor da lavanderia", 15.75, 0.5, 11.4),
 }
 
 var checkoutJokes = []Object{
@@ -109,7 +109,7 @@ func checkoutMystery(d *draw) {
 	}
 }
 
-// hotelDecoys são papéis do hotel que não ajudam em nada, em qualquer enredo.
+// hotelDecoys are hotel papers that help with nothing, in any plot.
 var hotelDecoys = []page{
 	{Title: "Avaliação de hóspede", Text: "Duas estrelas. A cama é ótima, mas alguém bateu na porta à meia-noite com um machado e nem trouxe toalha."},
 	{Title: "Cardápio de travesseiros", Text: "Pena de ganso. Pena de pato. Pena de quem dorme no 203."},

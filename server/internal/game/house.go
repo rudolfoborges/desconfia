@@ -2,20 +2,19 @@ package game
 
 import "math"
 
-// Vec é um ponto no piso da casa, em metros. F é o andar: 0 é o térreo e -1 é o porão.
+// Vec is a point on the floor of the house, in metres. F is the level: 0 is the ground floor and -1 is the cellar.
 type Vec struct {
 	X float64
 	Z float64
 	F int
 }
 
-// flat mede só na planta, sem contar o andar.
+// flat measures on the plan only, without the level.
 func flat(a, b Vec) float64 { return math.Hypot(a.X-b.X, a.Z-b.Z) }
 
-// dist mede a distância entre dois pontos. Outro andar fica sempre longe demais.
+// dist is the distance between two points. Another level is always too far.
 func dist(a, b Vec) float64 { return flat(a, b) + 100*math.Abs(float64(a.F-b.F)) }
 
-// Floor é o piso de um andar.
 type Floor struct {
 	F    int
 	Name string
@@ -25,10 +24,10 @@ type Floor struct {
 	Z2   float64
 }
 
-// Box é uma parede, uma porta ou um móvel. Y é a altura da base; quando Y > 0 dá para passar por baixo.
+// Box is a wall, a door or a piece of furniture. Y is the height of its base; when Y > 0 people can pass below.
 type Box struct {
 	Kind string
-	ID   string // só as portas, que podem abrir, e o que algum enredo tira do lugar
+	ID   string // only doors, which can open, and what some plot takes out of the way
 	F    int
 	X1   float64
 	Z1   float64
@@ -40,16 +39,16 @@ type Box struct {
 
 func (b Box) solid() bool { return b.Y == 0 }
 
-// tall diz se a caixa tampa a visão do assassino.
+// tall says whether the box blocks the killer's view.
 func (b Box) tall() bool { return b.solid() && b.H >= 1.5 }
 
-// wall diz se a caixa separa dois cômodos.
+// wall says whether the box separates two rooms.
 func (b Box) wall() bool {
 	return b.solid() && (b.Kind == kindWall || b.Kind == kindDoor || b.Kind == kindGate || b.Kind == kindAirlockDoor || b.Kind == kindNightDoor)
 }
 
-// Stair liga o andar F ao de cima. O retângulo é o vão, e a subida vai na direção de DX e DZ.
-// Quem está na primeira metade conta como no andar de baixo; na segunda, no de cima.
+// Stair joins level F to the one above. The rectangle is the opening, and it goes up in the direction of DX and DZ.
+// Whoever is on the first half counts as on the lower level; on the second, as on the upper one.
 type Stair struct {
 	F  int
 	X1 float64
@@ -64,7 +63,7 @@ func (s Stair) holds(p Vec) bool {
 	return (p.F == s.F || p.F == s.F+1) && p.X > s.X1 && p.X < s.X2 && p.Z > s.Z1 && p.Z < s.Z2
 }
 
-// climbed vai de 0, no pé da escada, a 1, no topo.
+// climbed goes from 0, at the foot of the stairs, to 1, at the top.
 func (s Stair) climbed(p Vec) float64 {
 	switch {
 	case s.DX > 0:
@@ -77,20 +76,20 @@ func (s Stair) climbed(p Vec) float64 {
 	return (s.Z2 - p.Z) / (s.Z2 - s.Z1)
 }
 
-// Object é algo com que dá para interagir.
+// Object is something people can use.
 type Object struct {
 	ID    string
 	Kind  string
 	Label string
 	F     int
 	X     float64
-	Y     float64 // altura a partir do piso do andar
+	Y     float64 // height from the floor of its level
 	Z     float64
 }
 
 func (o Object) pos() Vec { return Vec{o.X, o.Z, o.F} }
 
-// House é a planta que o servidor valida e o navegador desenha.
+// House is the plan that the server checks and the browser draws.
 type House struct {
 	Floors  []Floor
 	Stairs  []Stair
@@ -99,35 +98,35 @@ type House struct {
 }
 
 const (
-	kindWall = "parede"
-	kindDoor = "porta"
+	kindWall = "wall"
+	kindDoor = "door"
 
-	kindBook   = "livro"
-	kindLetter = "carta"
-	kindMark   = "marca"
-	kindClue   = "pista"
-	kindPoem   = "quadro"
-	kindSafe   = "cofre"
-	kindLever  = "alavanca"
-	kindClock  = "relogio"
-	kindPanel  = "disjuntor"
-	kindChest  = "arca"
-	kindHide   = "esconderijo"
-	kindCloset = "armario"
-	kindFruit  = "fruteira"
-	kindSoup   = "caldeirao"
-	kindBell   = "sino"
+	kindBook   = "book"
+	kindLetter = "letter"
+	kindMark   = "mark"
+	kindClue   = "clue"
+	kindPoem   = "picture"
+	kindSafe   = "safe"
+	kindLever  = "lever"
+	kindClock  = "clock"
+	kindPanel  = "fuse-box"
+	kindChest  = "chest"
+	kindHide   = "hideout"
+	kindCloset = "wardrobe"
+	kindFruit  = "fruit-bowl"
+	kindSoup   = "cauldron"
+	kindBell   = "bell"
 
-	// Do Jantar do general. O objeto que é único tem o ID igual ao tipo.
-	kindSeats = "lugares"
-	kindDisc  = "gramofone"
+	// From O jantar do general. An object that is one of a kind has its kind as ID.
+	kindSeats = "seating"
+	kindDisc  = "gramophone"
 	kindPiano = "piano"
-	kindTray  = "bandeja"
-	kindTable = "mesa-posta"
-	kindItem  = "ingrediente"
+	kindTray  = "tray"
+	kindTable = "set-table"
+	kindItem  = "ingredient"
 )
 
-// settle acerta o andar de quem está em uma escada.
+// settle corrects the level of whoever is on a staircase.
 func (h House) settle(p Vec) Vec {
 	for _, s := range h.Stairs {
 		if s.holds(p) {
@@ -141,7 +140,7 @@ func (h House) settle(p Vec) Vec {
 	return p
 }
 
-// levels são os andares de onde se vê alguém: na escada, o de baixo e o de cima.
+// levels are the ones from which somebody can be seen: on a staircase, the lower and the upper one.
 func (h House) levels(p Vec) []int {
 	for _, s := range h.Stairs {
 		if s.holds(p) {
@@ -151,7 +150,7 @@ func (h House) levels(p Vec) []int {
 	return []int{p.F}
 }
 
-// sees diz se nada alto tampa a visão entre dois pontos.
+// sees says whether nothing tall blocks the view between two points.
 func (h House) sees(a, b Vec) bool {
 	for _, f := range h.levels(a) {
 		for _, g := range h.levels(b) {
@@ -163,7 +162,7 @@ func (h House) sees(a, b Vec) bool {
 	return false
 }
 
-// blocked diz se um círculo de raio r em p encosta em algum sólido ou sai do piso.
+// blocked says whether a circle of radius r at p touches something solid or leaves the floor.
 func (h House) blocked(p Vec, r float64) bool {
 	inside := false
 	for _, f := range h.Floors {
@@ -185,7 +184,7 @@ func (h House) blocked(p Vec, r float64) bool {
 	return false
 }
 
-// crosses diz se o segmento a-b passa por dentro de alguma caixa aceita por keep.
+// crosses says whether the segment a-b goes through some box that keep accepts.
 func (h House) crosses(a, b Vec, keep func(Box) bool) bool {
 	for _, box := range h.Boxes {
 		if (box.F == a.F || box.F == b.F) && keep(box) && segmentHits(a, b, box) {
@@ -200,7 +199,7 @@ func segmentHits(a, b Vec, box Box) bool {
 	return hits
 }
 
-// segmentEnters diz também em que parte do segmento ele entra na caixa, de 0 a 1.
+// segmentEnters also says at which part of the segment it enters the box, from 0 to 1.
 func segmentEnters(a, b Vec, box Box) (float64, bool) {
 	t0, t1 := 0.0, 1.0
 	clip := func(start, delta, lo, hi float64) bool {
@@ -218,7 +217,7 @@ func segmentEnters(a, b Vec, box Box) (float64, bool) {
 	return t0, hits
 }
 
-// without devolve a mesma casa sem as portas que já abriram.
+// without is the same house without the doors that have opened.
 func (h House) without(open map[string]bool) House {
 	boxes := make([]Box, 0, len(h.Boxes))
 	for _, b := range h.Boxes {

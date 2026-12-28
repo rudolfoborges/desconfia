@@ -1,17 +1,17 @@
 package game
 
-// A luz do porão: dois quadros longe um do outro. Cada um mostra a chave que o outro precisa puxar,
-// então os dois lados têm que falar.
+// The cellar lights: two fuse boxes far from each other. Each one shows the switch that the other has to pull,
+// so both sides have to talk.
 
 const (
-	puzzleWires = "luz"
-	wireKeys    = 4 // chaves em cada quadro
+	puzzleWires = "light"
+	wireKeys    = 4 // switches on each box
 	wireSteps   = 6
 )
 
 type wires struct {
-	at    [2]int // quem está em cada quadro
-	order []int  // a chave de cada passo; os passos alternam de quadro
+	at    [2]int // who is at each box
+	order []int  // the switch of each step; the steps alternate between the boxes
 	step  int
 }
 
@@ -23,7 +23,6 @@ func (g *Game) shuffleWires() {
 	}
 }
 
-// panelOf diz qual quadro o objeto é.
 func (g *Game) panelOf(id string) int {
 	side := 0
 	for _, o := range g.plot.Objects {
@@ -41,7 +40,7 @@ func (g *Game) panelOf(id string) int {
 func (g *Game) usePanel(p *player, id string) {
 	side := g.panelOf(id)
 	if g.done.done[puzzleWires] {
-		g.note(p, "luz-ligada", "")
+		g.note(p, "light-on", "")
 		return
 	}
 	g.open(p, id, Open{})
@@ -49,7 +48,7 @@ func (g *Game) usePanel(p *player, id string) {
 	g.showWires()
 }
 
-// showWires conta a cada quadro só o que ele pode saber.
+// showWires tells each box only what it may know.
 func (g *Game) showWires() {
 	w := &g.wires
 	for side, id := range w.at {
@@ -88,7 +87,7 @@ func (g *Game) pull(p *player, key int) {
 	g.solve(puzzleWires, p, other)
 }
 
-// clean limpa o que dependia de a pessoa estar no painel. Sem os dois quadros de luz, a sequência recomeça.
+// clean clears what depended on the person being at the panel. Without both fuse boxes, the sequence starts again.
 func (g *Game) clean(p *player, id string) {
 	if id == kindDisc {
 		g.stopDisc()

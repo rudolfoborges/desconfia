@@ -117,7 +117,7 @@ func TestTheCrownGoesToTheNextMatch(t *testing.T) {
 func TestTheKillerBowsToTheCrown(t *testing.T) {
 	g := newTestGame(t, 2)
 	g.crowns.On = []string{g.player(1).token}
-	for id, want := range map[int]string{1: "majesty-", 2: "achei-"} {
+	for id, want := range map[int]string{1: "majesty-", 2: "found-"} {
 		walkUpTo(g, id, 3)
 		g.Drain()
 		g.look(dt)

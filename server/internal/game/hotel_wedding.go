@@ -1,9 +1,9 @@
 package game
 
-// O terceiro enredo do hotel, O casamento na nevasca: os noivos chegaram, e alguém não vai jogar o arroz.
+// The hotel's third plot, O casamento na nevasca: the couple has arrived, and somebody will not get to throw the rice.
 
 var weddingPlot = Plot{
-	ID:   "casamento",
+	ID:   "wedding",
 	Name: "O casamento na nevasca",
 	Puzzles: []Puzzle{
 		{ID: puzzleWake, Label: "Despertar", Clues: "acordados",
@@ -16,26 +16,26 @@ var weddingPlot = Plot{
 			Goal: "Um lê os passos da valsa na sala da caldeira. Outro para em cima de cada desenho do tapete do restaurante, na ordem."},
 	},
 	doors: map[string][]string{
-		"porta-servico":  {puzzleWake},
-		"porta-caldeira": {puzzleFace},
+		"door-service": {puzzleWake},
+		"door-boiler":  {puzzleFace},
 	},
 	Questions: []Question{
-		{ID: "quem", Label: "Quem", Options: []string{"o noivo", "a noiva", "o padre", "a sogra", "o padrinho", "a daminha"}},
-		{ID: "onde", Label: "Onde", Options: []string{"na recepção", "na cozinha", "na lavanderia", "na copa", "no quarto 105", "no corredor"}},
-		{ID: "como", Label: "Como", Options: []string{"com um buquê explosivo", "com arroz cru", "com um véu comprido", "com um discurso do tio", "com um bolo de três dias", "com uma valsa sem fim"}},
+		{ID: "who", Label: "Quem", Options: []string{"o noivo", "a noiva", "o padre", "a sogra", "o padrinho", "a daminha"}},
+		{ID: "where", Label: "Onde", Options: []string{"na recepção", "na cozinha", "na lavanderia", "na copa", "no quarto 105", "no corredor"}},
+		{ID: "how", Label: "Como", Options: []string{"com um buquê explosivo", "com arroz cru", "com um véu comprido", "com um discurso do tio", "com um bolo de três dias", "com uma valsa sem fim"}},
 	},
 	Clues: []Clue{
-		{ID: "gravata-frouxa", Label: "Gravata esquecida", Puzzle: puzzleWake, Question: "quem", clears: true,
+		{ID: "loose-necktie", Label: "Gravata esquecida", Puzzle: puzzleWake, Question: "who", clears: true,
 			text: "Preso na gravata, um recado: \"Na lista de sobreviventes já estão %s.\n\nO buffet só fechou para esse tanto\"."},
-		{ID: "cinta-liga", Label: "Lista de padrinhos", Puzzle: puzzleWake, Question: "onde",
+		{ID: "garter", Label: "Lista de padrinhos", Puzzle: puzzleWake, Question: "where",
 			text: "No pé da lista: \"depois do brinde, atrair a vítima para um destes lugares: %s.\n\nDizer que é para a foto\"."},
-		{ID: "convite", Label: "Convite rasgado", Puzzle: puzzleFace, Question: "quem",
+		{ID: "invitation", Label: "Convite rasgado", Puzzle: puzzleFace, Question: "who",
 			text: "\"Convidamos para a cerimônia e, em seguida, para o velório de um destes: %s.\n\nTraje: o mesmo.\""},
-		{ID: "veu", Label: "Véu com um bilhete", Puzzle: puzzleFace, Question: "como", clears: true,
+		{ID: "veil", Label: "Véu com um bilhete", Puzzle: puzzleFace, Question: "how", clears: true,
 			text: "Alfinetado no véu: \"No ensaio, ninguém morreu %s.\n\nO padre até pediu mais um pedaço\"."},
-		{ID: "topo-bolo", Label: "Noivinhos do bolo", Puzzle: puzzleToast, Question: "onde", clears: true,
+		{ID: "cake-topper", Label: "Noivinhos do bolo", Puzzle: puzzleToast, Question: "where", clears: true,
 			text: "Embaixo dos noivinhos, um papel com glacê: \"não dá para matar ninguém %s.\n\nTem parente demais passando\"."},
-		{ID: "guardanapo", Label: "Guardanapo com batom", Puzzle: puzzleToast, Question: "como",
+		{ID: "serviette", Label: "Guardanapo com batom", Puzzle: puzzleToast, Question: "how",
 			text: "\"Se alguém tiver algo contra, que caia agora, de um destes jeitos: %s.\n\nOu cale-se para sempre, que dá no mesmo.\""},
 	},
 	Letter:  kindTable,
@@ -49,12 +49,12 @@ var weddingPlot = Plot{
 		place(0, kindTable, kindTable, "a mesa do bolo", 4.6, 0.85, 12.2),
 		place(-1, kindSteps, kindSteps, "o livro de valsas", 24.6, 1, 6.6),
 
-		place(0, "gravata-frouxa", kindClue, "a gravata", 6.2, 1.15, 2.8),
-		place(1, "cinta-liga", kindClue, "a lista de padrinhos", 25.82, 1.5, 2),
-		place(0, "convite", kindClue, "o convite rasgado", 0.18, 1.5, 10.8),
-		place(2, "veu", kindClue, "o véu", 25.7, 1.6, 6.2),
-		place(0, "topo-bolo", kindClue, "os noivinhos", 7.6, 0.86, 11.7),
-		place(-1, "guardanapo", kindClue, "o guardanapo", 25.82, 1.5, 3.4),
+		place(0, "loose-necktie", kindClue, "a gravata", 6.2, 1.15, 2.8),
+		place(1, "garter", kindClue, "a lista de padrinhos", 25.82, 1.5, 2),
+		place(0, "invitation", kindClue, "o convite rasgado", 0.18, 1.5, 10.8),
+		place(2, "veil", kindClue, "o véu", 25.7, 1.6, 6.2),
+		place(0, "cake-topper", kindClue, "os noivinhos", 7.6, 0.86, 11.7),
+		place(-1, "serviette", kindClue, "o guardanapo", 25.82, 1.5, 3.4),
 	},
 }
 

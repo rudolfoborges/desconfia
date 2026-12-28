@@ -1,12 +1,12 @@
 package game
 
-// O relógio do hall: uma pessoa segura a alavanca e outra acerta os ponteiros.
+// The clock in the hall: one person holds the lever and another sets the hands.
 
-const puzzleClock = "relogio"
+const puzzleClock = "clock"
 
 func (g *Game) useClock(p *player) {
 	if g.done.done[puzzleClock] {
-		g.note(p, "relogio-certo", "")
+		g.note(p, "clock-correct", "")
 		return
 	}
 	g.open(p, kindClock, Open{})
@@ -15,12 +15,12 @@ func (g *Game) useClock(p *player) {
 func (g *Game) useLever(p *player) {
 	switch {
 	case g.done.done[puzzleClock]:
-		g.note(p, "relogio-certo", "")
+		g.note(p, "clock-correct", "")
 	case g.lever == 0:
 		g.lever = p.id
 		g.all(Event{Kind: "lever", Who: p.id})
 	case g.lever != p.id:
-		g.note(p, "alavanca-ocupada", "")
+		g.note(p, "lever-busy", "")
 	}
 }
 
@@ -32,14 +32,14 @@ func (g *Game) dropLever() {
 	}
 }
 
-// canTurn exige as duas pessoas: uma no relógio e outra segurando a alavanca.
+// canTurn needs both people: one at the clock and another holding the lever.
 func (g *Game) canTurn(p *player) bool {
 	if g.done.done[puzzleClock] || !g.handling(p, kindClock) || g.lever == p.id {
 		return false
 	}
 	g.touch(p)
 	if g.lever == 0 {
-		g.note(p, "ponteiros-travados", "")
+		g.note(p, "pointers-stuck", "")
 		return false
 	}
 	return true
@@ -65,5 +65,5 @@ func (g *Game) ring(p *player) {
 	}
 	p.cuckoo++
 	g.all(Event{Kind: "cuckoo", Who: p.id})
-	g.lever, g.hands = 0, 0 // o cuco também cospe quem segurava a alavanca
+	g.lever, g.hands = 0, 0 // the cuckoo also throws out whoever was holding the lever
 }

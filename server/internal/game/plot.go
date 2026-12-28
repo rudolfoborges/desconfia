@@ -2,41 +2,39 @@ package game
 
 import "slices"
 
-// Plot é um enredo: a história de uma partida, com os seus enigmas, as suas pistas e o seu crime.
-// A casa é do cenário, e o mesmo cenário tem vários enredos.
+// Plot is the story of a match, with its puzzles, its clues and its crime.
+// The house belongs to the scenario, and one scenario has several plots.
 type Plot struct {
 	ID        string
 	Name      string
-	Puzzles   []Puzzle // na ordem em que aparecem na tela; resolver o último libera a resposta final
+	Puzzles   []Puzzle // in the order they show up on screen; solving the last one releases the final answer
 	Questions []Question
 	Clues     []Clue
-	Light     string   // o enigma que acende o porão e o sótão; vazio quando a luz nunca faltou
-	Letter    string   // o objeto em que fica a carta, liberada com o último enigma
-	Objects   []Object // o que só existe neste enredo: os enigmas e as pistas do crime
+	Light     string   // the puzzle that lights the cellar and the attic; empty when the lights were always on
+	Letter    string   // the object that holds the letter, released with the last puzzle
+	Objects   []Object // what only exists in this plot: the puzzles and the clues to the crime
 
-	doors   map[string][]string // os enigmas que destrancam cada porta da casa
+	doors   map[string][]string // the puzzles that unlock each door of the house
 	cleared []string            // boxes of the house that this plot takes away
-	slots   []Object            // lugares onde um achado sorteado pode aparecer
+	slots   []Object            // places where a drawn find may show up
 	mystery func(*draw)
 }
 
-// Puzzle é um enigma do enredo.
 type Puzzle struct {
 	ID    string
 	Label string
-	Goal  string   // o que fazer, em uma linha
-	Clues string   // o nome das pistas, no plural; vazio quando não há o que contar
-	Needs []string // os enigmas que vêm antes
+	Goal  string   // what to do, in one line
+	Clues string   // the name of the clues, in the plural; empty when there is nothing to count
+	Needs []string // the puzzles that come before it
 }
 
 func (p Plot) final() string { return p.Puzzles[len(p.Puzzles)-1].ID }
 
-// has diz se o enredo tem este enigma.
 func (p Plot) has(puzzle string) bool {
 	return slices.ContainsFunc(p.Puzzles, func(z Puzzle) bool { return z.ID == puzzle })
 }
 
-// plot acha um enredo pelo ID. Vazio é o primeiro: o único que havia nas salas guardadas antes dos enredos.
+// plot finds a plot by its ID. Empty is the first one: the only one there was in the rooms saved before plots existed.
 func (s Scenario) plot(id string) (Plot, bool) {
 	if id == "" {
 		return s.Plots[0], true
@@ -49,10 +47,10 @@ func (s Scenario) plot(id string) (Plot, bool) {
 	return Plot{}, false
 }
 
-const manyPlays = 99 // o navegador manda a conta dele, e um número absurdo desequilibraria a escolha
+const manyPlays = 99 // the browser sends its own count, and an absurd number would tip the choice
 
-// Remember guarda quantas vezes o aparelho de alguém já jogou cada enredo.
-// nil é uma página aberta desde antes dos enredos, que só sabe desenhar o primeiro.
+// Remember keeps how many times somebody's device has played each plot.
+// nil is a page opened since before the plots existed, which can only draw the first one.
 func (g *Game) Remember(id int, plays map[string]int) {
 	p := g.player(id)
 	if p == nil {
@@ -73,8 +71,8 @@ func (g *Game) Remember(id int, plays map[string]int) {
 	}
 }
 
-// pickPlot escolhe o enredo que menos gente da sala já jogou e, no empate, o menos repetido.
-// Quem nunca jogou nada começa pelo primeiro, que ensina o jogo.
+// pickPlot picks the plot that the fewest people in the room have played and, on a tie, the least repeated one.
+// Whoever has never played starts with the first, which teaches the game.
 func (g *Game) pickPlot() Plot {
 	var best Plot
 	fewest := -1

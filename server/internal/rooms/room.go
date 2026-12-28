@@ -17,11 +17,11 @@ const (
 	emptyTimeout = 10 * time.Minute
 )
 
-// room é a porta de entrada: tudo que chega vira um pedido na fila, e uma goroutine só mexe na partida.
+// room is the way in: everything that arrives becomes a request in the queue, and a single goroutine touches the match.
 type room struct {
 	code string
 	asks chan func(*table)
-	stop chan struct{} // o servidor vai sair do ar
+	stop chan struct{} // the server is going down
 	done chan struct{}
 }
 
@@ -29,7 +29,7 @@ func newRoom(code string) *room {
 	return &room{code: code, asks: make(chan func(*table), 64), stop: make(chan struct{}), done: make(chan struct{})}
 }
 
-// post entrega um pedido à sala, ou desiste se ela já fechou.
+// post hands a request to the room, or gives up if it has closed.
 func (r *room) post(ctx context.Context, ask func(*table)) bool {
 	select {
 	case r.asks <- ask:
@@ -41,24 +41,24 @@ func (r *room) post(ctx context.Context, ask func(*table)) bool {
 	}
 }
 
-// run faz a partida andar até a sala ficar vazia, o servidor sair do ar ou a sala passar para outro servidor.
+// run moves the match until the room is empty, the server goes down or the room goes to another server.
 func (r *room) run(g *game.Game, store Store) {
 	t := &table{
 		game:    g,
 		phase:   g.Phase(),
 		seats:   map[*Seat]int{},
 		person:  map[int]*Seat{},
-		log:     slog.With("sala", r.code),
-		started: time.Now(), // uma partida que veio do banco conta a partir daqui
+		log:     slog.With("room", r.code),
+		started: time.Now(), // a match that came from the database counts from here
 	}
-	t.log.Info("sala aberta")
-	defer func() { t.log.Info("sala encerrada", "partidas", t.game.Round()) }()
-	defer t.empty() // por último: quem volta já precisa achar a sala gravada
+	t.log.Info("room opened")
+	defer func() { t.log.Info("room closed", "matches", t.game.Round()) }()
+	defer t.empty() // last: whoever comes back has to find the room already saved
 
 	k := &keeper{}
 	if store != nil {
 		k = keep(store, r.code)
-		k.put(g.Save()) // a sala nova já sobrevive a uma troca de servidor
+		k.put(g.Save()) // the new room already survives a change of server
 	}
 	savedAt, changed := time.Now(), false
 
@@ -72,7 +72,7 @@ func (r *room) run(g *game.Game, store Store) {
 			t.flush()
 			changed = true
 		case now := <-ticker.C:
-			// Se o computador dormir, a partida não pula: o passo é limitado.
+			// If the computer sleeps, the match does not jump: the step is limited.
 			t.tick(min(now.Sub(last).Seconds(), 0.25))
 			last = now
 			if len(t.seats) > 0 {
@@ -95,7 +95,7 @@ func (r *room) run(g *game.Game, store Store) {
 			}
 			return
 		case <-k.lost:
-			t.log.Info("a sala passou para outro servidor")
+			t.log.Info("the room went to another server")
 			return
 		}
 		t.logPhase()
@@ -106,11 +106,11 @@ func (r *room) forget(store Store) {
 	ctx, cancel := context.WithTimeout(context.Background(), saveTimeout)
 	defer cancel()
 	if err := store.Delete(ctx, r.code); err != nil {
-		slog.Error("não apagou a sala", "sala", r.code, "erro", err)
+		slog.Error("could not delete the room", "room", r.code, "error", err)
 	}
 }
 
-// table é a partida e quem está sentado nela. Só a goroutine da sala toca aqui.
+// table is the match and the people sitting at it. Only the room's goroutine touches it.
 type table struct {
 	game   *game.Game
 	seats  map[*Seat]int
@@ -134,7 +134,7 @@ func (t *table) guard(play func()) {
 				t.broken = map[string]bool{}
 			}
 			t.broken[what] = true
-			t.log.Error("uma regra falhou", "erro", what, "pilha", string(debug.Stack()))
+			t.log.Error("a rule failed", "error", what, "stack", string(debug.Stack()))
 		}
 	}()
 	play()
@@ -173,7 +173,7 @@ func (t *table) drop(s *Seat) {
 	}
 }
 
-// empty desliga todo mundo. O navegador de cada um tenta de novo sozinho.
+// empty disconnects everybody. Each browser tries again by itself.
 func (t *table) empty() {
 	for s := range t.seats {
 		s.conn.Close()
@@ -189,7 +189,7 @@ func (t *table) tick(dt float64) {
 	}
 }
 
-// deliver nunca espera: quem não acompanha é desconectado e volta pelo mesmo link.
+// deliver never waits: whoever cannot keep up is disconnected and comes back through the same link.
 func (t *table) deliver(s *Seat, msg any) {
 	if !s.conn.Deliver(msg) {
 		t.drop(s)
@@ -208,7 +208,7 @@ func (t *table) flush() {
 	}
 }
 
-// logPhase registra cada partida, porque "pediu mais uma?" é a pergunta do protótipo.
+// logPhase records each match, because "did they ask for another one?" is what the prototype has to answer.
 func (t *table) logPhase() {
 	p := t.game.Phase()
 	if p == t.phase {
@@ -218,9 +218,9 @@ func (t *table) logPhase() {
 	switch p {
 	case game.Playing:
 		t.started = time.Now()
-		t.log.Info("partida começou", "partida", t.game.Round(), "jogadores", len(t.seats))
+		t.log.Info("match started", "match", t.game.Round(), "players", len(t.seats))
 	case game.Over:
-		t.log.Info("partida acabou", "partida", t.game.Round(), "salvou", t.game.State().Left > 0, "duracao", time.Since(t.started).Round(time.Second))
+		t.log.Info("match ended", "match", t.game.Round(), "saved", t.game.State().Left > 0, "duration", time.Since(t.started).Round(time.Second))
 	}
 }
 

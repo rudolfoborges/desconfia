@@ -7,7 +7,7 @@ Escape room 3D no navegador para 2 a 6 pessoas. O [PRD](docs/PRD.md) é a fonte 
 - **Em português do Brasil:** tudo o que a pessoa lê ou ouve no jogo, os documentos e as mensagens de commit.
 - **Em inglês, todo o resto:** código, comentários, testes, ids, mensagens de log, nomes de arquivos e assets (imagens, sons, modelos) e os nomes que damos em ferramentas de fora, como os projetos do Sentry.
 - **Comentário só quando explica um porquê** que o código não mostra. O que repete o código sai.
-- **O servidor ainda tem nomes antigos em português**, e eles ficam até a rodada dele: os ids vão nas salas guardadas no banco, e trocar um deles estraga partida em andamento. O navegador nunca os vê. `web/src/wire.ts` troca cada id na chegada e na saída, pela lista de `wire-words.json`. Id novo nasce em inglês nos dois lados e fica fora da lista. Campo novo de mensagem que leva id entra em `fields`, no `wire.ts`. Cor ou desenho nunca sai das letras de um id, porque muda quando o nome muda.
+- **Os primeiros ids eram em português**, e uma sala guardada ou uma página aberta antes da troca ainda pode trazer um deles. `server/internal/legacy` os traduz na chegada, pela lista de `words.json`, e some quando não houver mais nenhuma. Id novo fica fora da lista. Cor ou desenho nunca sai das letras de um id, porque muda quando o nome muda.
 
 ## Como escolher
 
@@ -46,13 +46,14 @@ O servidor segue Clean Architecture, a pedido do RB: cada camada só conhece a d
 | Casos de uso | `rooms` | Criar sala, entrar, agir, avançar o tempo. Fala com o mundo por interfaces declaradas aqui |
 | Bordas | `transport` | Rotas HTTP, WebSocket e o formato das mensagens |
 | Bordas | `storage` | As salas no Postgres. Cumpre a interface `Store`, de `rooms/keeper.go` |
+| Bordas | `legacy` | Os ids antigos, em português, trocados pelos de hoje. É provisório: só `storage` e `transport` o usam |
 | Bordas | `monitor` | O log e o Sentry. Todo `slog.Error` vai para lá, e as outras camadas não sabem disso |
 
 - `main.go` só lê a configuração e monta as peças. `TestLayersOnlyLookInward` barra import na direção errada.
 - Cada arquivo trata de um assunto, com nome que diz qual é. Regra nova ganha o seu arquivo e o seu teste.
 - **Cada sala tem um dono**, o servidor que está com ela na memória, e só ele grava. Ao sair, o servidor grava tudo e solta as salas para o próximo.
-- **`slog.Error` é para o que alguém precisa consertar**, porque gasta a cota do Sentry e manda e-mail. Os campos dele vão junto: escreva o código da sala em `sala`, e nunca nome, papel ou segredo da partida.
-- **Mudou o banco?** Crie a próxima `server/migrations/V<n>__<o_que_faz>.sql`. Migration que já rodou fica como está, porque o Flyway confere o conteúdo. Durante a troca de versão, o servidor antigo ainda usa o banco já migrado: a mudança precisa servir aos dois.
+- **`slog.Error` é para o que alguém precisa consertar**, porque gasta a cota do Sentry e manda e-mail. Os campos dele vão junto: escreva o código da sala em `room`, e nunca nome, papel ou segredo da partida.
+- **Mudou o banco?** Crie a próxima `server/migrations/V<n>__<what_it_does>.sql`, em inglês. Migration que já rodou fica como está, porque o Flyway confere o conteúdo. Durante a troca de versão, o servidor antigo ainda usa o banco já migrado: a mudança precisa servir aos dois.
 
 ## Navegador
 

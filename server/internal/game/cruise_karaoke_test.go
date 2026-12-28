@@ -131,7 +131,7 @@ func singAlong(t *testing.T, g *Game) {
 			case s.Kind == kindKaraoke && o.To == 2 && len(s.Names) == 5:
 				options = s.Names[1:]
 			case s.Kind == kindKaraoke && o.To == 1:
-				t.Fatal("quem lê a letra também vê as opções")
+				t.Fatal("whoever reads the lyrics also sees the options")
 			}
 		}
 		if options != nil {
@@ -155,7 +155,7 @@ func TestDivaCatchesWhoMoves(t *testing.T) {
 	}
 	ticks(g, dt)
 	if len(s.Fair) != 3 {
-		t.Fatalf("saíram da linha: %v", s.Fair)
+		t.Fatalf("out of line: %v", s.Fair)
 	}
 	g.player(1).pos, g.player(2).pos = Vec{14, 4, 0}, Vec{13, 5, 0}
 	s.Mood, s.Left, s.Looked = divaWatching, 5, 0
@@ -166,7 +166,7 @@ func TestDivaCatchesWhoMoves(t *testing.T) {
 	g.player(3).pos.X = 19 // behind the line, people do what they want
 	ticks(g, 0.2)
 	if h := events(g); h["scream"] != 1 || g.player(2).pos.X < startLine || g.player(1).pos.X > 14 || g.player(2).mess != 1 {
-		t.Fatalf("aconteceu %v, e as pessoas estão em %v e %v", h, g.player(1).pos, g.player(2).pos)
+		t.Fatalf("%v happened, and the people are at %v and %v", h, g.player(1).pos, g.player(2).pos)
 	}
 }
 
@@ -177,7 +177,7 @@ func TestMicrophoneNeedsTheWholeWay(t *testing.T) {
 	put(g, 1, kindDiva) // straight from the dressing room
 	g.Tick(dt)
 	if g.Handle(1, Action{Kind: "use", ID: kindDiva}); s.Taken != 0 {
-		t.Fatal("pegou o microfone sem sair da linha")
+		t.Fatal("took the microphone without leaving the line")
 	}
 	for n := 1; n <= 2; n++ {
 		s.Mood, s.Left = divaSinging, 100
@@ -187,11 +187,11 @@ func TestMicrophoneNeedsTheWholeWay(t *testing.T) {
 		g.Tick(dt)
 		g.Handle(1, Action{Kind: "use", ID: kindDiva})
 		if s.Taken != n {
-			t.Fatalf("era para ter %d microfones, e tem %d", n, s.Taken)
+			t.Fatalf("there should be %d microphones, and there are %d", n, s.Taken)
 		}
 	}
 	if !g.done.done[puzzleStatue] {
-		t.Fatal("com todos os microfones, a diva deveria desistir")
+		t.Fatal("with every microphone gone, the diva should give up")
 	}
 }
 
@@ -207,21 +207,21 @@ func TestTowerNeedsMoreThanOnePerson(t *testing.T) {
 	drop(1, 0.5)
 	drop(1, 0.1)
 	if s.Up != 1 || math.Abs(s.Lean-0.25) > 0.01 {
-		t.Fatalf("%d taças, inclinação %.2f", s.Up, s.Lean)
+		t.Fatalf("%d glasses, leaning %.2f", s.Up, s.Lean)
 	}
 	drop(2, 0.95)
 	if h := events(g); s.Up != 1 || h["shatter"] != 1 {
-		t.Fatalf("a taça caiu fora, e aconteceu %v", h)
+		t.Fatalf("the glass fell outside, and %v happened", h)
 	}
 	drop(1, -0.5)
 	if math.Abs(s.Lean) > 0.01 {
-		t.Fatalf("a outra ponta deveria endireitar a torre: %.2f", s.Lean)
+		t.Fatalf("the other end should straighten the tower: %.2f", s.Lean)
 	}
 	drop(2, 0.8)
 	drop(1, 0.8)
 	drop(2, 0.8)
 	if h := events(g); h["collapse"] != 1 || s.Up != 0 || s.Lean != 0 {
-		t.Fatalf("a torre torta deveria cair: %v, %+v", h, s)
+		t.Fatalf("the crooked tower should fall: %v, %+v", h, s)
 	}
 }
 
@@ -230,10 +230,10 @@ func TestGlassFallsWhereItWasSeen(t *testing.T) {
 	s := Glasses{Phase: 1}
 	seen := math.Sin(1 - 0.3*s.pace())
 	if got := s.swung(seen); math.Abs(got-seen) > 0.06 {
-		t.Errorf("quem viu em %.2f soltou em %.2f", seen, got)
+		t.Errorf("whoever saw it at %.2f dropped it at %.2f", seen, got)
 	}
 	if got := s.swung(-0.9); got != math.Sin(1) {
-		t.Errorf("ninguém viu a taça em -0.9, e ela caiu em %.2f", got)
+		t.Errorf("nobody saw the glass at -0.9, and it fell at %.2f", got)
 	}
 }
 
@@ -249,7 +249,7 @@ func TestLightNeedsEnoughTrays(t *testing.T) {
 	}
 	g.Tick(dt)
 	if len(m.Rays) != 1 || m.Rays[0].Far < 11 {
-		t.Fatalf("a luz deveria ir até a parede: %+v", m.Rays)
+		t.Fatalf("the light should go up to the wall: %+v", m.Rays)
 	}
 	use(g, 1, "silver-1")
 	p := g.player(1)
@@ -258,23 +258,23 @@ func TestLightNeedsEnoughTrays(t *testing.T) {
 	g.Drain()
 	ticks(g, 3)
 	if g.done.done[puzzleMirrors] || m.Heat > 0 || !has(g, func(to int, n Note) bool { return to == 1 && n.ID == "mirrors-weak" }) {
-		t.Fatalf("uma bandeja só não deveria bastar: %+v", m)
+		t.Fatalf("a single tray should not be enough: %+v", m)
 	}
 	// Looking into the lamp hurts.
 	p.yaw = heading(p.pos, g.objects[kindLamp].pos())
 	g.Drain()
 	ticks(g, glareTime+0.2)
 	if h := events(g); h["dazzle"] != 1 || p.item != "" || p.mess != 1 {
-		t.Fatalf("olhou para a luz, e aconteceu %v com %q na mão", h, p.item)
+		t.Fatalf("looked at the light, and %v happened with %q in hand", h, p.item)
 	}
 	// Without a tray, a person is only in the way.
 	p.yaw = heading(p.pos, hatch)
 	if ticks(g, 1); len(m.Rays) != 1 || m.Rays[0].Far > 11 {
-		t.Fatalf("a pessoa deveria tampar a luz: %+v", m.Rays)
+		t.Fatalf("the person should block the light: %+v", m.Rays)
 	}
 	bounce(t, g)
 	if !g.done.done[puzzleMirrors] {
-		t.Fatalf("a luz não chegou: %+v", m)
+		t.Fatalf("the light did not arrive: %+v", m)
 	}
 }
 
@@ -282,16 +282,16 @@ func TestSongsAreSingable(t *testing.T) {
 	seen := map[string]bool{}
 	for _, s := range songs {
 		if !singable(s) {
-			t.Errorf("%s tem %d versos", s.name, len(s.verses))
+			t.Errorf("%s has %d verses", s.name, len(s.verses))
 		}
 		for _, v := range s.verses {
 			if strings.Count(v.text, "_") != 1 || seen[v.text] {
-				t.Errorf("%s: %q precisa de um buraco só e não pode repetir", s.name, v.text)
+				t.Errorf("%s: %q needs a single gap and cannot be repeated", s.name, v.text)
 			}
 			seen[v.text] = true
 			for i, w := range v.words {
 				if w == "" || slices.Contains(v.words[:i], w) {
-					t.Errorf("%s: as palavras de %q se repetem", s.name, v.text)
+					t.Errorf("%s: the words of %q are repeated", s.name, v.text)
 				}
 			}
 		}
@@ -304,7 +304,7 @@ func TestAudienceBoosAndForgives(t *testing.T) {
 		after(g, puzzleKaraoke)
 		k := &g.toys.Karaoke
 		if use(g, 2, kindKaraoke); g.at(kindKaraoke) != nil {
-			t.Fatal("começou a cantar sem ninguém na letra")
+			t.Fatal("started singing with nobody at the lyrics")
 		}
 		use(g, 1, kindPrompter)
 		use(g, 2, kindKaraoke)
@@ -323,19 +323,19 @@ func TestAudienceBoosAndForgives(t *testing.T) {
 			wrong++
 		}
 		if h := events(g); wrong != want+1 || h["booed"] != 1 || h["sour"] != want || g.at(kindKaraoke) != nil {
-			t.Fatalf("com %d na plateia, vaiaram no erro %d: %v", fans, wrong, h)
+			t.Fatalf("with %d in the audience, they booed at mistake %d: %v", fans, wrong, h)
 		}
 		use(g, 2, kindKaraoke)
 		if k.Song == first {
-			t.Fatal("a mesma música começou de novo")
+			t.Fatal("the same song started again")
 		}
 		// Whoever says nothing also gets it wrong.
 		if ticks(g, songCount+songBeat+0.2); k.Wrong != 1 || k.Line != 1 {
-			t.Fatalf("ficou em silêncio, e o verso é o %d, com %d erros", k.Line, k.Wrong)
+			t.Fatalf("kept quiet, and the verse is %d, with %d mistakes", k.Line, k.Wrong)
 		}
 		g.Handle(2, Action{Kind: "leave"})
 		if ticks(g, dt); k.Song != songNobody {
-			t.Fatal("largou o microfone, e a música continuou")
+			t.Fatal("let go of the microphone, and the song went on")
 		}
 	}
 }
@@ -351,14 +351,14 @@ func TestLyricsStayOnTheBridge(t *testing.T) {
 		for _, o := range g.Drain() {
 			s, ok := o.Msg.(Show)
 			if ok && (o.To == 3 || o.To == 0 || s.Kind == kindPrompter && o.To != 1) {
-				t.Fatalf("a letra foi para %d: %+v", o.To, s)
+				t.Fatalf("the lyrics went to %d: %+v", o.To, s)
 			}
 		}
 	}
 	use(g, 3, kindPrompter) // whoever peeks at the lyrics does not sing them
 	g.Handle(2, Action{Kind: "leave"})
 	if use(g, 3, kindKaraoke); g.at(kindKaraoke) != nil {
-		t.Fatal("quem espiou a letra foi cantar")
+		t.Fatal("whoever peeked at the lyrics went to sing")
 	}
 }
 
@@ -377,7 +377,7 @@ func TestEmptyLyricsSpoilNobody(t *testing.T) {
 	use(g, 1, kindPrompter)
 	use(g, 2, kindKaraoke)
 	if g.toys.Karaoke.Song == songNobody {
-		t.Fatal("ninguém mais consegue começar a música")
+		t.Fatal("nobody else can start the song")
 	}
 }
 
@@ -393,11 +393,11 @@ func TestLateTapIsNotAnAnswer(t *testing.T) {
 		g.Handle(2, right)
 		g.Handle(2, right) // a double tap, before the new words show up
 		if k.Line != 1 || k.Wrong != 0 {
-			t.Fatalf("o segundo toque valeu para o verso seguinte: verso %d, erros %d", k.Line, k.Wrong)
+			t.Fatalf("the second touch counted for the next verse: verse %d, mistakes %d", k.Line, k.Wrong)
 		}
 		ticks(g, songDeaf+0.1)
 		if g.Handle(2, Action{Kind: "sing", Turn: slices.Index(k.Order, 0)}); k.Line != 2 || k.Wrong != 0 {
-			t.Fatal("depois de um instante, a resposta vale")
+			t.Fatal("after a moment, the answer counts")
 		}
 	}
 }
@@ -409,7 +409,7 @@ func TestFewPeopleNeedFewTrays(t *testing.T) {
 			p.connected = i < here
 		}
 		if got := g.traysNeeded(); got != want {
-			t.Errorf("com %d pessoas, %d bandejas; esperava %d", here, got, want)
+			t.Errorf("with %d people, %d trays; want %d", here, got, want)
 		}
 	}
 }

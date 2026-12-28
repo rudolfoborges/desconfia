@@ -5,10 +5,11 @@ import (
 	"fmt"
 
 	"desconfia/server/internal/game"
+	"desconfia/server/internal/legacy"
 	"desconfia/server/internal/rooms"
 )
 
-// O formato das mensagens, igual ao de web/src/types.ts. O campo "t" diz o tipo.
+// The format of the messages, the same as in web/src/types.ts. The field "t" is the type.
 
 type hello struct {
 	T     string         `json:"t"`
@@ -17,7 +18,7 @@ type hello struct {
 	Plays map[string]int `json:"plays"`
 }
 
-// action é tudo que o navegador pode pedir.
+// action is everything the browser can ask for.
 type action struct {
 	Kind  string  `json:"t"`
 	X     float64 `json:"x"`
@@ -32,7 +33,7 @@ type action struct {
 	Label string  `json:"label"`
 }
 
-// signal é um recado para ligar a voz de duas pessoas. Data só interessa aos navegadores.
+// signal is a message that connects the voice of two people. Data only matters to the browsers.
 type signal struct {
 	T    string `json:"t"`
 	To   int    `json:"to,omitempty"`
@@ -40,7 +41,7 @@ type signal struct {
 	Data string `json:"data"`
 }
 
-// scenario ainda leva os enigmas e o crime para as páginas abertas antes dos enredos. Quem é novo usa plot.
+// scenario still carries the puzzles and the crime, for pages opened before the plots existed. New ones use plot.
 type scenario struct {
 	ID        string     `json:"id"`
 	Name      string     `json:"name"`
@@ -161,7 +162,7 @@ type progress struct {
 	Strewn  []strewn      `json:"strewn,omitempty"`
 }
 
-// strewn é um ingrediente largado fora do lugar.
+// strewn is an ingredient left out of its place.
 type strewn struct {
 	ID string  `json:"id"`
 	F  int     `json:"f"`
@@ -264,11 +265,11 @@ type open struct {
 	Kind  string   `json:"k"`
 	Size  int      `json:"size,omitempty"`
 	Names []string `json:"names,omitempty"`
-	By    int      `json:"by,omitempty"`   // quem mexe, se a pessoa só assiste
-	Next  bool     `json:"next,omitempty"` // a vez passou para ela
+	By    int      `json:"by,omitempty"`   // the operator, if the person only watches
+	Next  bool     `json:"next,omitempty"` // the turn is now theirs
 }
 
-// audience é quem mexe e quem assiste no painel aberto.
+// audience is who operates and who watches the open panel.
 type audience struct {
 	T    string `json:"t"`
 	By   int    `json:"by"`
@@ -276,13 +277,13 @@ type audience struct {
 	Idle bool   `json:"idle,omitempty"`
 }
 
-// draft é o que quem mexe já escolheu e ainda não confirmou, para a plateia ver.
+// draft is what the operator picked and has not confirmed, for the audience to see.
 type draft struct {
 	T    string `json:"t"`
 	Code string `json:"code"`
 }
 
-// show é o que o painel aberto mostra agora, só para quem está nele.
+// show is what the open panel shows now, only for the people at it.
 type show struct {
 	T     string   `json:"t"`
 	Kind  string   `json:"k"`
@@ -438,7 +439,7 @@ type meeting struct {
 	Voted []int   `json:"voted"`
 }
 
-// peel é uma casca de banana no chão, e who é quem largou.
+// peel is a banana peel on the floor, and who is the person that dropped it.
 type peel struct {
 	Who int     `json:"who"`
 	F   int     `json:"f"`
@@ -534,7 +535,7 @@ func plotOf(p game.Plot) plot {
 		objects(p.Objects)}
 }
 
-// encode escreve uma mensagem da sala no formato do navegador.
+// encode writes a room message in the browser's format.
 func encode(msg any) ([]byte, error) {
 	switch m := msg.(type) {
 	case game.State:
@@ -611,12 +612,24 @@ func encode(msg any) ([]byte, error) {
 	case rooms.Moved:
 		return []byte(`{"t":"moved"}`), nil
 	}
-	return nil, fmt.Errorf("mensagem sem formato: %T", msg)
+	return nil, fmt.Errorf("message without a format: %T", msg)
 }
 
-// decode lê um pedido do navegador.
+// current names the plots as they are now, for pages opened before the change of names.
+func current(plays map[string]int) map[string]int {
+	if plays == nil {
+		return nil // such a page does not count at all
+	}
+	now := make(map[string]int, len(plays))
+	for plot, times := range plays {
+		now[legacy.ID(plot)] = times
+	}
+	return now
+}
+
 func decode(data []byte) (game.Action, error) {
 	var a action
 	err := json.Unmarshal(data, &a)
+	a.ID = legacy.ID(a.ID)
 	return game.Action(a), err
 }

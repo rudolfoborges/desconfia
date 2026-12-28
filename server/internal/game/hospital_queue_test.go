@@ -24,7 +24,7 @@ func lineUp(t *testing.T, g *Game) {
 		}
 		g.Tick(dt)
 	}
-	t.Fatalf("o guichê não abriu: %+v", *q)
+	t.Fatalf("the counter did not open: %+v", *q)
 }
 
 func waitInLine(t *testing.T, g *Game) {
@@ -42,7 +42,7 @@ func waitInLine(t *testing.T, g *Game) {
 		}
 		g.Tick(dt)
 	}
-	t.Fatalf("a fila não andou: %+v", *q)
+	t.Fatalf("the queue did not move: %+v", *q)
 }
 
 func trampoline(t *testing.T, g *Game) {
@@ -67,7 +67,7 @@ func trampoline(t *testing.T, g *Game) {
 		}
 		g.Tick(dt)
 	}
-	t.Fatalf("ninguém chegou ao teto: %+v", *j)
+	t.Fatalf("nobody reached the ceiling: %+v", *j)
 }
 
 // face puts somebody at a place, looking at another.
@@ -81,7 +81,7 @@ func passHeart(t *testing.T, g *Game) {
 	stops := []Vec{{28.7, 7, -1}, {21, 7, -1}, {14, 6, -1}, {6.6, 4, -1}}
 	use(g, 1, kindHeart)
 	if h.By != 1 {
-		t.Fatalf("ninguém pegou o coração: %+v", *h)
+		t.Fatalf("nobody took the heart: %+v", *h)
 	}
 	g.player(1).pos = Vec{28.7, 11, -1}
 	have, wait := 1, 2
@@ -92,7 +92,7 @@ func passHeart(t *testing.T, g *Game) {
 		g.Handle(have, Action{Kind: "use", ID: kindHeart})
 		ticks(g, 1.2)
 		if h.By != wait {
-			t.Fatalf("o coração não chegou em %v: %+v %v", at, *h, happened(g, "heart-bonk"))
+			t.Fatalf("the heart did not arrive at %v: %+v %v", at, *h, happened(g, "heart-bonk"))
 		}
 		have, wait = wait, have
 		ticks(g, 1)
@@ -117,7 +117,7 @@ func laughTogether(t *testing.T, g *Game) {
 		}
 		g.Tick(dt)
 	}
-	t.Fatalf("a máquina não encheu: %+v", g.toys.Laughter)
+	t.Fatalf("the machine did not fill up: %+v", g.toys.Laughter)
 }
 
 func TestTicketsAreSecret(t *testing.T) {
@@ -129,7 +129,7 @@ func TestTicketsAreSecret(t *testing.T) {
 	for _, o := range g.Drain() {
 		if n, ok := o.Msg.(Ticket); ok {
 			if o.To == 0 {
-				t.Fatal("a senha foi para todos")
+				t.Fatal("the ticket went to everybody")
 			}
 			told[o.To] = n.Number
 		}
@@ -137,18 +137,18 @@ func TestTicketsAreSecret(t *testing.T) {
 	all := slices.Clone(q.Bones)
 	for _, p := range g.players {
 		if told[p.id] != q.Held[p.id] || told[p.id] == 0 {
-			t.Fatalf("%d tem a senha %d, e soube da %d", p.id, q.Held[p.id], told[p.id])
+			t.Fatalf("%d has ticket %d, and was told %d", p.id, q.Held[p.id], told[p.id])
 		}
 		all = append(all, q.Held[p.id])
 	}
 	slices.Sort(all)
 	for i := 1; i < len(all); i++ {
 		if all[i]-all[i-1] < ticketGap {
-			t.Fatalf("senhas coladas: %v", all)
+			t.Fatalf("tickets too close together: %v", all)
 		}
 	}
 	if len(all) != ticketCards {
-		t.Fatalf("a fila tem %d senhas", len(all))
+		t.Fatalf("the queue has %d tickets", len(all))
 	}
 }
 
@@ -161,14 +161,14 @@ func TestWhoJumpsTheQueueIsToBlame(t *testing.T) {
 	q.Held = map[int]int{1: 10, 2: 20, 3: 30}
 	use(g, 3, kindTicketWindow) // much too early
 	if q.Blame[3] != 1 || q.Got != 0 || q.Stage != queueTaking || q.Held[1] == 0 || q.Held[3] == 0 {
-		t.Fatalf("quem furou a fila não levou a culpa: %+v", *q)
+		t.Fatalf("whoever jumped the queue did not get the blame: %+v", *q)
 	}
 	lineUp(t, g)
 	q.Bones, q.Pace, q.Clock = []int{45}, 0.6, 29*0.6
 	q.Held = map[int]int{1: 10, 2: 33, 3: 30}
 	use(g, 3, kindTicketWindow) // on time, but somebody is asleep
 	if q.Blame[1] != 1 || q.Blame[3] != 1 {
-		t.Fatalf("quem dormiu não levou a culpa: %+v", *q)
+		t.Fatalf("whoever fell asleep did not get the blame: %+v", *q)
 	}
 	// A skeleton never waits.
 	lineUp(t, g)
@@ -176,10 +176,10 @@ func TestWhoJumpsTheQueueIsToBlame(t *testing.T) {
 	q.Held = map[int]int{1: 10, 2: 33, 3: 30}
 	ticks(g, 0.5)
 	if q.Blame[1] != 2 {
-		t.Fatalf("o esqueleto esperou: %+v", *q)
+		t.Fatalf("the skeleton waited: %+v", *q)
 	}
 	if use(g, 1, kindTicketMachine); q.Held[1] != 0 {
-		t.Fatal("quem errou duas vezes ganhou outra senha")
+		t.Fatal("whoever failed twice got another ticket")
 	}
 	// Two people are enough for the row, and the one who was sent to sit does not stop it.
 	waitForTwo := 0
@@ -187,7 +187,7 @@ func TestWhoJumpsTheQueueIsToBlame(t *testing.T) {
 		waitForTwo += id
 	}
 	if waitForTwo != 5 {
-		t.Fatalf("sobraram na fila: %v", q.Held)
+		t.Fatalf("left in the queue: %v", q.Held)
 	}
 	waitInLine(t, g)
 }
@@ -204,14 +204,14 @@ func TestTheClerkWantsSilence(t *testing.T) {
 		ticks(g, ticketQuiet+0.2)
 	}
 	if len(happened(g, "ticket-shush")) != ticketShush || q.Blame[2] != 1 || q.Stage != queueTaking {
-		t.Fatalf("a moça não ouviu o barulho: %+v", *q)
+		t.Fatalf("the clerk did not hear the noise: %+v", *q)
 	}
 	// The blackout sends everybody home, without blame.
 	lineUp(t, g)
 	g.killer.timer = 0
 	ticks(g, 1)
 	if q.Stage != queueIdle || len(q.Held) != 0 || q.Blame[1]+q.Blame[3] != 0 {
-		t.Fatalf("a fila seguiu no escuro: %+v", *q)
+		t.Fatalf("the queue went on in the dark: %+v", *q)
 	}
 }
 
@@ -223,7 +223,7 @@ func TestLeavingTheRowIsNotAWin(t *testing.T) {
 	g.player(2).pos = Vec{12, 6.6, 0}
 	ticks(g, 0.2)
 	if q.Held[2] != 0 || !has(g, func(to int, n Note) bool { return to == 2 && n.ID == "ticket-left" }) {
-		t.Fatal("a senha foi passear")
+		t.Fatal("the ticket went for a walk")
 	}
 	for range 1200 {
 		if q.Stage == queueRunning && q.Held[1] > 0 && q.Clock >= float64(q.Held[1])*q.Pace {
@@ -232,7 +232,7 @@ func TestLeavingTheRowIsNotAWin(t *testing.T) {
 		g.Tick(dt)
 	}
 	if q.Got != 0 {
-		t.Fatal("uma pessoa sozinha fez a fila andar")
+		t.Fatal("a single person moved the queue")
 	}
 }
 
@@ -253,7 +253,7 @@ func TestAKeyCostsTheSwing(t *testing.T) {
 		}
 	}
 	if keys != jellyKeys || jumps < 10 {
-		t.Fatalf("%d pulos e %d chaves", jumps, keys)
+		t.Fatalf("%d jumps and %d keys", jumps, keys)
 	}
 }
 
@@ -269,15 +269,15 @@ func TestJellySticksToWhoRushes(t *testing.T) {
 	jump := func(id, side int) { g.Handle(id, Action{Kind: "use", ID: jellyID(side)}) }
 	jump(1, 0)
 	if j.Up[1].Left == 0 {
-		t.Fatal("ninguém pulou")
+		t.Fatal("nobody jumped")
 	}
 	jump(2, 1) // the other one is still going up
 	if j.Up[2].Stuck == 0 || len(happened(g, "jelly-stuck")) != 1 {
-		t.Fatal("a pressa não grudou")
+		t.Fatal("rushing did not get them stuck")
 	}
 	ticks(g, 1.2)
 	if j.Up[2].Left > 0 {
-		t.Fatal("quem está grudado voou")
+		t.Fatal("somebody stuck flew")
 	}
 	ticks(g, jellyStuck)
 	// At the right time, it goes higher. Without a push, lower.
@@ -288,15 +288,15 @@ func TestJellySticksToWhoRushes(t *testing.T) {
 	jump(2, 1)
 	ticks(g, 0.6)
 	if f := j.Up[2]; f.Level != 1 || f.Left == 0 {
-		t.Fatalf("o impulso não valeu: %+v", f)
+		t.Fatalf("the push did not count: %+v", f)
 	}
 	ticks(g, 1.2)
 	if f := j.Up[1]; f.Left > 0 && f.Level > 0 {
-		t.Fatalf("subiu sem impulso: %+v", f)
+		t.Fatalf("went up without a push: %+v", f)
 	}
 	// Whoever is next to it climbs up with the button.
 	if jump(3, 0); jellyUnder(g.player(3).pos) != 0 {
-		t.Fatal("não subiu na gelatina")
+		t.Fatal("did not climb on the jelly")
 	}
 }
 
@@ -305,49 +305,49 @@ func TestHeartPanics(t *testing.T) {
 	g.killer.timer, g.outbreak.Left = 500, 500
 	h := &g.toys.Heart
 	if use(g, 1, kindHeart); h.By != 0 {
-		t.Fatal("o coração saiu antes da hora")
+		t.Fatal("the heart left too early")
 	}
 	g.done.done[puzzleTicket] = true
 	use(g, 1, kindHeart)
 	g.player(1).pos = Vec{21, 7, -1}
 	ticks(g, heartCalm+0.2)
 	if h.By != 0 || len(h.Way) == 0 || h.Blame[1] != 1 {
-		t.Fatalf("o coração não fugiu: %+v", *h)
+		t.Fatalf("the heart did not run away: %+v", *h)
 	}
 	was := h.At
 	ticks(g, 4)
 	if len(h.Way) > 0 || dist(h.At, was) < 4 || g.objects[kindHeart].pos() != h.At || g.house.blocked(h.At, 0.1) {
-		t.Fatalf("parou em %v, saindo de %v: %+v", h.At, was, *h)
+		t.Fatalf("stopped at %v, coming from %v: %+v", h.At, was, *h)
 	}
 	// Looking away is a heart on the head.
 	at := h.At
 	face(g, 1, Vec{at.X, at.Z, -1}, Vec{at.X, at.Z - 1, -1})
 	g.Handle(1, Action{Kind: "use", ID: kindHeart})
 	if h.By != 1 {
-		t.Fatalf("não pegou de volta: %+v", *h)
+		t.Fatalf("did not take it back: %+v", *h)
 	}
 	g.player(1).pos = Vec{21, 7, -1}
 	ticks(g, 0.5)
 	face(g, 1, Vec{21, 7, -1}, Vec{25, 7, -1})
 	g.Handle(1, Action{Kind: "use", ID: kindHeart})
 	if h.By != 1 || !has(g, func(to int, n Note) bool { return to == 1 && n.ID == "heart-nobody" }) {
-		t.Fatal("jogou para ninguém")
+		t.Fatal("threw it to nobody")
 	}
 	g.player(2).pos, g.player(2).yaw = Vec{25, 7, -1}, heading(Vec{21, 7, -1}, Vec{25, 7, -1}) // with the back to it
 	g.Handle(1, Action{Kind: "use", ID: kindHeart})
 	ticks(g, 1)
 	if h.By != 0 || len(happened(g, "heart-bonk")) != 1 {
-		t.Fatalf("pegou de costas: %+v", *h)
+		t.Fatalf("caught it facing away: %+v", *h)
 	}
 	// In the dark it is as afraid as anybody.
 	use(g, 3, kindHeart)
 	if h.By != 3 {
-		t.Fatal("a terceira pessoa não pegou")
+		t.Fatal("the third person did not catch it")
 	}
 	g.killer.timer = 0
 	ticks(g, 7)
 	if len(h.Way) > 0 || h.Blame[3] != 0 {
-		t.Fatalf("fugiu no escuro: %+v", *h)
+		t.Fatalf("ran away in the dark: %+v", *h)
 	}
 }
 
@@ -369,10 +369,10 @@ func TestOneSeriousFace(t *testing.T) {
 			g.Tick(dt)
 		}
 		if got := g.done.done[puzzleLaughter]; got != (people > 2) {
-			t.Errorf("com %d pessoas e uma séria: %v, %+v", people, got, g.toys.Laughter)
+			t.Errorf("with %d people and a serious one: %v, %+v", people, got, g.toys.Laughter)
 		}
 		if people == 2 && len(happened(g, "laugh-grave")) == 0 {
-			t.Error("a máquina não apontou para quem estava sério")
+			t.Error("the machine did not point at whoever was serious")
 		}
 	}
 	// Laughing at the wall does not count.
@@ -389,6 +389,6 @@ func TestOneSeriousFace(t *testing.T) {
 		g.Tick(dt)
 	}
 	if g.toys.Laughter.Needle != 0 {
-		t.Fatal("riram sem olhar para ninguém, e valeu")
+		t.Fatal("laughed without looking at anybody, and it counted")
 	}
 }

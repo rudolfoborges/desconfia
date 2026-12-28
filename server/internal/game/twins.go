@@ -5,26 +5,26 @@ import (
 	"maps"
 )
 
-// Os quartos iguais: cada quarto de cima deveria ser igual ao de baixo. Um grupo olha em cima, outro embaixo,
-// e a plaquinha vai na porta dos que têm algo diferente.
+// The identical bedrooms: each one upstairs should be the same as the one below. Some look upstairs, others downstairs,
+// and the sign goes on the door of the ones where something is different.
 
 const (
-	puzzleTwins = "quartos"
+	puzzleTwins = "bedrooms"
 	twinRooms   = 6
-	twinLooks   = 4 // variações de cada enfeite; o desenho delas fica no navegador
+	twinLooks   = 4 // versions of each ornament; their drawings are in the browser
 )
 
-// twinDecor são os enfeites que podem mudar em cada quarto.
-var twinDecor = []string{"quadro", "abajur", "colcha", "vaso"}
+// twinDecor are the ornaments that may change in each bedroom.
+var twinDecor = []string{"picture", "lampshade", "quilt", "toilet"}
 
 type Twins struct {
-	Odd   map[string]bool // as plaquinhas dos quartos diferentes
-	Signs map[string]bool // as penduradas
+	Odd   map[string]bool // the signs of the different bedrooms
+	Signs map[string]bool // the ones hanging
 }
 
-func signID(room int) string { return fmt.Sprintf("plaquinha-%d", room) }
+func signID(room int) string { return fmt.Sprintf("sign-%d", room) }
 
-// twins sorteia os enfeites dos dois andares. at diz onde fica um enfeite de um quarto, de 1 a 6.
+// twins draws the ornaments of both levels. at is where an ornament of a bedroom goes, from 1 to 6.
 func (d *draw) twins(at func(f, room int, decor string) Object) {
 	odd := 2 + d.r.IntN(3)
 	different := d.r.Perm(twinRooms)[:odd]
@@ -67,7 +67,7 @@ func (g *Game) compare(p *player) {
 	switch {
 	case g.solvedNote(p, puzzleTwins):
 	case len(t.Signs) == 0:
-		g.note(p, "campainha-vazia", "")
+		g.note(p, "buzzer-empty", "")
 	case maps.Equal(t.Signs, t.Odd):
 		g.solve(puzzleTwins, p)
 	default:

@@ -12,13 +12,13 @@ func TestAFailureStaysInItsRoom(t *testing.T) {
 	var log bytes.Buffer
 	broken := &table{log: slog.New(slog.NewTextHandler(&log, nil))}
 	for range 20 {
-		broken.guard(func() { panic("a regra quebrou") })
+		broken.guard(func() { panic("the rule broke") })
 	}
-	if n := strings.Count(log.String(), "a regra quebrou"); n != 1 {
-		t.Fatalf("a falha apareceu %d vezes no log; esperava 1", n)
+	if n := strings.Count(log.String(), "the rule broke"); n != 1 {
+		t.Fatalf("the failure showed up %d times in the log; want 1", n)
 	}
 	ran := false
 	if broken.guard(func() { ran = true }); !ran {
-		t.Fatal("a sala parou depois da falha")
+		t.Fatal("the room stopped after the failure")
 	}
 }

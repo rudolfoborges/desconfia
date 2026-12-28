@@ -2,7 +2,7 @@ package game
 
 import "testing"
 
-// near põe o assassino no ponto da rota mais perto de um esconderijo e a pessoa 1 dentro dele.
+// hunted puts the killer at the point of the route nearest to a hiding place, and person 1 inside it.
 func hunted(t *testing.T, hide string) *Game {
 	t.Helper()
 	g := newTestGame(t, 3)
@@ -14,7 +14,7 @@ func hunted(t *testing.T, hide string) *Game {
 	for _, id := range []int{2, 3} {
 		g.player(id).pos = Vec{12, 12, 1}
 	}
-	k.trip = 0 // sem tropeço, para o teste não depender dele
+	k.trip = 0 // no stumbling, so that the test does not depend on it
 	runUntil(t, g, 60, func() bool { return g.walkTo(hide, k.pos) < 6 })
 	g.Drain()
 	return g
@@ -26,23 +26,23 @@ func TestLaughterBringsTheKiller(t *testing.T) {
 	from, next := k.pos, k.next
 	g.Handle(1, Action{Kind: "noise"})
 	if !has(g, event("heard")) || ana.giggles != 1 {
-		t.Fatal("ele deveria ouvir")
+		t.Fatal("he should hear it")
 	}
 	runUntil(t, g, 15, func() bool { return k.sniff > 0 })
 	if d := g.walkTo("sofa", k.pos); d > 1 || !g.State().Killer.Sniff {
-		t.Fatalf("parou para cheirar a %.1f m do sofá", d)
+		t.Fatalf("stopped to sniff %.1f m from the sofa", d)
 	}
 	runUntil(t, g, sniffing+1, func() bool { return k.sniff == 0 })
 	if ana.closet != "" {
-		t.Fatal("quem segurou o riso não deveria ser pego")
+		t.Fatal("whoever held the laugh should not be caught")
 	}
 	runUntil(t, g, 15, func() bool { return !k.detour.active() })
 	if flat(k.pos, from) > 0.3 || k.next != next {
-		t.Fatalf("não voltou para onde estava: %v e %v", from, k.pos)
+		t.Fatalf("did not go back to where he was: %v and %v", from, k.pos)
 	}
 	runUntil(t, g, 60, func() bool { return k.state == resting })
 	if ana.hid != 1 || ana.open() != 20 {
-		t.Fatalf("escapou escondida: %+v", ana.stats)
+		t.Fatalf("escaped by hiding: %+v", ana.stats)
 	}
 }
 
@@ -52,40 +52,40 @@ func TestLaughingAgainIsCaught(t *testing.T) {
 	g.Handle(1, Action{Kind: "noise"})
 	runUntil(t, g, 15, func() bool { return k.sniff > 0 })
 	if g.Handle(1, Action{Kind: "noise"}); ana.closet != "" {
-		t.Fatal("o fim da primeira risada ainda não deveria valer")
+		t.Fatal("the end of the first laugh should not count yet")
 	}
 	runUntil(t, g, sniffing, func() bool { return k.sniff < sniffing-mercy })
 	g.Handle(1, Action{Kind: "noise"})
 	if ana.closet == "" || ana.hide != "" || ana.caught != 1 {
-		t.Fatal("rir de novo na frente dele deveria dar armário")
+		t.Fatal("laughing again in front of him should mean the closet")
 	}
 	runUntil(t, g, 90, func() bool { return k.state == resting })
 	if ana.hid != 0 || ana.closet == "" {
-		t.Fatalf("não é hora de sair nem de pontuar: %+v", ana.stats)
+		t.Fatalf("it is not time to leave or to score: %+v", ana.stats)
 	}
 }
 
 func TestNoiseThatDoesNotCount(t *testing.T) {
 	g := newTestGame(t, 2)
 	if g.Handle(1, Action{Kind: "noise"}); has(g, event("heard")) {
-		t.Fatal("ouviu com a luz acesa")
+		t.Fatal("heard it with the lights on")
 	}
 	g = hunted(t, "sofa")
 	if g.Handle(2, Action{Kind: "noise"}); has(g, event("heard")) {
-		t.Fatal("ouviu quem não está em um esconderijo")
+		t.Fatal("heard somebody who is not in a hiding place")
 	}
-	g.player(1).hide = "cama" // no andar de cima
+	g.player(1).hide = "bed" // upstairs
 	if g.Handle(1, Action{Kind: "noise"}); has(g, event("heard")) {
-		t.Fatal("ouviu em outro andar")
+		t.Fatal("heard on another level")
 	}
 	g.player(1).hide = "sofa"
 	g.killer.visits = sniffsPerPass
 	if g.Handle(1, Action{Kind: "noise"}); has(g, event("heard")) {
-		t.Fatal("nunca se cansa de cheirar")
+		t.Fatal("never gets tired of sniffing")
 	}
 }
 
-// De qualquer ponto de qualquer rota, o desvio até um esconderijo não atravessa nada e volta ao mesmo lugar.
+// From any point of any route, the detour to a hiding place goes through nothing and comes back to the same place.
 func TestDetoursAreClear(t *testing.T) {
 	eachScenario(t, func(t *testing.T, s Scenario) {
 		g := newTestGame(t, 2)
@@ -102,16 +102,16 @@ func TestDetoursAreClear(t *testing.T) {
 					}
 					way := g.walks.path(g.toHide[o.ID], from)
 					if len(way) == 0 {
-						continue // o caminho passa por uma escada
+						continue // the way goes through a staircase
 					}
 					tried[o.ID] = true
 					if end := way[len(way)-1]; g.walkTo(o.ID, end) > 0.8 {
-						t.Errorf("de %v, parou longe de %s: %v", from, o.ID, end)
+						t.Errorf("from %v, stopped far from %s: %v", from, o.ID, end)
 					}
 					at := from
 					for _, v := range way {
 						if !g.house.straight(at, v) && at != from {
-							t.Errorf("de %v até %s, raspa entre %v e %v", from, o.ID, at, v)
+							t.Errorf("from %v to %s, scrapes between %v and %v", from, o.ID, at, v)
 						}
 						at = v
 					}
@@ -119,7 +119,7 @@ func TestDetoursAreClear(t *testing.T) {
 			}
 		}
 		if len(tried) < 8 {
-			t.Errorf("só %d esconderijos ficam ao alcance do ouvido dele", len(tried))
+			t.Errorf("only %d hiding places are within his hearing", len(tried))
 		}
 	})
 }

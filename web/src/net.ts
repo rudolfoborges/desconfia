@@ -1,5 +1,4 @@
 import type { Incoming } from './types'
-import { fromServer, toServer } from './wire'
 
 /** Where the server is. Empty means the same address as the page, as at home. */
 const api: string = import.meta.env.VITE_API ?? ''
@@ -14,7 +13,7 @@ export async function createRoom(): Promise<string> {
 /** Servers that help the voices find each other over the internet. Without them, the voice still works on the same network. */
 export async function voiceServers(): Promise<RTCIceServer[]> {
   try {
-    const { ice } = (await (await fetch(`${api}/api/voz`)).json()) as { ice: string[] }
+    const { ice } = (await (await fetch(`${api}/api/voice`)).json()) as { ice: string[] }
     return ice.length ? [{ urls: ice }] : []
   } catch {
     return []
@@ -74,14 +73,14 @@ export class Connection {
     clearTimeout(this.timer)
     this.ws?.close()
     const known = plays() // before keeping the token of this room, that would make a new device look old
-    const ws = new WebSocket(`${socket}/ws?sala=${this.code}`)
+    const ws = new WebSocket(`${socket}/ws?room=${this.code}`)
     this.ws = ws
     ws.onopen = () => {
-      ws.send(toServer({ t: 'hello', name: this.name, token: tokenFor(this.code), plays: known }))
+      ws.send(JSON.stringify({ t: 'hello', name: this.name, token: tokenFor(this.code), plays: known }))
     }
     ws.onmessage = (e) => {
       if (this.ws !== ws) return
-      const m = fromServer(e.data)
+      const m = JSON.parse(e.data) as Incoming
       if (m.t === 'welcome') {
         this.wait = 400
         this.onStatus(true)
@@ -104,6 +103,6 @@ export class Connection {
   }
 
   send(message: Record<string, unknown>) {
-    if (this.ws?.readyState === WebSocket.OPEN) this.ws.send(toServer(message))
+    if (this.ws?.readyState === WebSocket.OPEN) this.ws.send(JSON.stringify(message))
   }
 }

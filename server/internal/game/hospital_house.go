@@ -41,7 +41,7 @@ func column(x, from, to float64, gaps ...float64) []Box {
 
 // patient is somebody asleep in a bed since 1994. Number 1 to 4 are the rooms, and 5 to 8 the beds of the ward.
 func patient(n int, x, z float64) Object {
-	return thing(fmt.Sprintf("hospede-%d", n), kindGuest, fmt.Sprintf("a cama %d", n), x, 0.8, z)
+	return thing(fmt.Sprintf("lodger-%d", n), kindGuest, fmt.Sprintf("a cama %d", n), x, 0.8, z)
 }
 
 func hospitalHouse() House {
@@ -70,7 +70,7 @@ func hospitalHouse() House {
 			// The way down, walled in behind its door, and the side of the way up
 			wall(9.85, 9.85, 14.7, 10), wall(9.85, 10, 10, 12),
 			door("door-basement", 14.55, 10, 14.7, 11.85), lintel(14.55, 10, 14.7, 11.85),
-			item("lado-escada", 10, 11.85, 14.7, 12, 2.4), item("lado-escada", 14.55, 12, 14.7, s, 3.2),
+			item("stair-side", 10, 11.85, 14.7, 12, 2.4), item("stair-side", 14.55, 12, 14.7, s, 3.2),
 
 			// Waiting room
 			item("reception-desk", 2.2, 1.5, 6.4, 2.2, 1.1),
@@ -82,20 +82,20 @@ func hospitalHouse() House {
 			// Triage
 			item("triage-bed", 9.6, a, 11.6, 1.15, 0.75),
 			item("triage-desk", 12.3, 1.9, 14, 2.7, 0.8),
-			item("armario", wellWest+t, 3.6, 9.55, 4.7, 2.3),
+			item("wardrobe", wellWest+t, 3.6, 9.55, 4.7, 2.3),
 			item("scale", 14.25, a, 14.85, 0.75, 1.4),
 
 			// Pharmacy
 			item("medicine-shelf", 16.4, 1.7, 20.3, 2.2, 2.2),
 			item("pharmacy-counter", 17.2, 3.7, 20.6, 4.3, 1.05),
-			item("armario", 20.95, 0.35, 21.85, 1.45, 2.3),
+			item("wardrobe", 20.95, 0.35, 21.85, 1.45, 2.3),
 
 			// X-ray
 			item("scanner-bed", 24, 1.9, 26.4, 2.7, 0.8),
 			item("scanner", 26.4, 1.05, 27.4, 3.55, 2.2),
 			item("lead-screen", 29.6, a, 29.75, 2.6, 2.1),
 			item("console", 31.1, 0.6, e, 2, 1),
-			item("armario", 22.15, 0.35, 23.05, 1.45, 2.3),
+			item("wardrobe", 22.15, 0.35, 23.05, 1.45, 2.3),
 
 			// Corridor
 			item("gurney", 18.3, 7.05, 20.3, 7.8, 0.8),
@@ -105,18 +105,18 @@ func hospitalHouse() House {
 			item("canteen-table", 19.2, 8.7, 21, 9.5, 0.78),
 			item("canteen-table", 21.3, 8.7, 23.1, 9.5, 0.78),
 			item("buffet-counter", 18, 13.05, 22.8, s, 0.95),
-			item("fogao", 24.2, 13.1, 25.8, s, 0.95),
+			item("stove", 24.2, 13.1, 25.8, s, 0.95),
 			item("coffee-machine", 25.2, 8.4, 25.85, 9.1, 1.8),
-			item("armario", wellEast+t, 12, 17.55, 13.1, 2.3),
+			item("wardrobe", wellEast+t, 12, 17.55, 13.1, 2.3),
 
 			// Ambulance bay
 			item("ambulance", 29.2, 9, 31.4, 13.4, 2.3),
-			item("armario", 26.15, 12.55, 27.05, 13.65, 2.3),
+			item("wardrobe", 26.15, 12.55, 27.05, 13.65, 2.3),
 		}), []Object{
 		thing("door-basement", kindDoor, "a porta do subsolo", 14.8, 1.1, 10.9),
 		thing("fruit-canteen", kindFruit, "a fruteira", 21.7, 0.78, 9.1),
 		thing("fruit-reception", kindFruit, "a fruteira", 6, 1.1, 1.85),
-		thing("caldeirao", kindSoup, "a panela", 24.64, 1.2, 13.05),
+		thing("cauldron", kindSoup, "a panela", 24.64, 1.2, 13.05),
 
 		thing("desk", kindHide, "embaixo do balcão da recepção", 4.3, 0.6, 2.25),
 		thing("skeleton-seat", kindHide, "a cadeira vaga entre os esqueletos", 3.5, 0.9, 7.05),
@@ -154,14 +154,14 @@ func hospitalHouse() House {
 			item(kindBed, a, 9.2, 2.2, 10.15, 0.7), item(kindBed, a, 11.9, 2.2, 12.85, 0.7),
 			item("ward-screen", a, 2.75, 2.3, 2.85, 1.9), item("ward-screen", a, 11, 2.3, 11.1, 1.9),
 			item("nurse-desk", 4, 6.3, 5.6, 7.1, 0.8),
-			item("armario", 3.2, a, 4.3, 1.05, 2.3),
+			item("wardrobe", 3.2, a, 4.3, 1.05, 2.3),
 			item("medicine-cart", 6.6, 12.9, 7.6, 13.5, 0.95),
 
 			// Rooms 1 to 4
 			item(kindBed, 10.4, a, 11.35, 2.2, 0.7), item("bedside", 12.4, a, 13, 0.75, 0.6),
-			item(kindBed, 15.3, a, 16.25, 2.2, 0.7), item("armario", 17.4, a, 18.5, 1.05, 2.3),
+			item(kindBed, 15.3, a, 16.25, 2.2, 0.7), item("wardrobe", 17.4, a, 18.5, 1.05, 2.3),
 			item(kindBed, 21.6, a, 22.55, 2.2, 0.7), item("bedside", 23.6, a, 24.2, 0.75, 0.6),
-			item(kindBed, 26.9, a, 27.85, 2.2, 0.7), item("armario", 29.6, a, 30.7, 1.05, 2.3),
+			item(kindBed, 26.9, a, 27.85, 2.2, 0.7), item("wardrobe", 29.6, a, 30.7, 1.05, 2.3),
 			item("sofa", 29, 4.35, 31, 5.2, 0.85),
 
 			// Physiotherapy
@@ -169,7 +169,7 @@ func hospitalHouse() House {
 			item("massage-table", 23.4, 12.7, 25.4, 13.5, 0.75),
 			item("treadmill", 17.2, 10.8, 18, 12.4, 1.2),
 			item("ball-basket", 25.35, 8.2, 26.35, 9.2, 1),
-			item("armario", wellEast+t, 12.7, 17.55, 13.8, 2.3),
+			item("wardrobe", wellEast+t, 12.7, 17.55, 13.8, 2.3),
 
 			// The lift that has not gone up since 1994, and the laundry chute
 			item("dead-lift", 31.3, 9.2, e, 11.2, 2.5),
@@ -205,7 +205,7 @@ func hospitalHouse() House {
 
 			// The director, who never left a meeting
 			item("director-desk", 7.4, 3.6, 10, 4.7, 0.8),
-			item("estante", 5, a, 9, 0.6, 2.4),
+			item("bookcase", 5, a, 9, 0.6, 2.4),
 			item("sofa", 10.6, 0.6, 12.6, 1.5, 0.85),
 
 			// Operating room
@@ -222,7 +222,7 @@ func hospitalHouse() House {
 			// Where the students watched
 			item("gallery-bench", 19, 11.4, 25, 12, 0.85),
 			item("dead-lift", 31.3, 9.2, e, 11.2, 2.5),
-			item("aparador", 4.8, 13.35, 6.4, s, 0.9),
+			item("sideboard", 4.8, 13.35, 6.4, s, 0.9),
 		}, airlockBoxes(), pillarBoxes()), []Object{
 		thing("director-desk", kindHide, "embaixo da mesa do diretor", 8.7, 0.5, 3.55),
 		thing("director-sofa", kindHide, "atrás do sofá da diretoria", 11.6, 0.6, 0.55),
@@ -238,7 +238,7 @@ func hospitalHouse() House {
 		column(wellEast, hallSouth+t, s, 8.5, 9.9),
 		column(25.5, hallSouth+t, s, 11.5, 13),
 		[]Box{
-			item("lado-escada", 10, 9.9, 14.65, 10, 2.4), item("lado-escada", 10, 11.85, 14.65, 11.95, 2.4), item("lado-escada", 14.55, 10, 14.65, 11.85, 3.2),
+			item("stair-side", 10, 9.9, 14.65, 10, 2.4), item("stair-side", 10, 11.85, 14.65, 11.95, 2.4), item("stair-side", 14.55, 10, 14.65, 11.85, 3.2),
 
 			// The dead archive. The shelves in the middle run on tracks, and only one aisle is open at a time: see shelves.go.
 			item("archive-shelf", 4+t, 1.5, 4.75, 6, 2.3), item("archive-shelf", 15.4, 1.9, 16, 5.6, 2.3),
@@ -246,8 +246,8 @@ func hospitalHouse() House {
 
 			// The generator
 			item("generator", 22, 2.4, 26.4, 4.8, 2),
-			item("barris", 30.2, 0.4, 31.6, 1.5, 1.1),
-			item("prateleira", 19, a, 23, 0.75, 2.2),
+			item("barrels", 30.2, 0.4, 31.6, 1.5, 1.1),
+			item("shelf", 19, a, 23, 0.75, 2.2),
 
 			// Broken wheelchairs
 			item("wheelchair-pile", 4.15, 11, 5.7, 12.9, 1.3),

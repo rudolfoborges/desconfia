@@ -5,24 +5,24 @@ import (
 	"sort"
 )
 
-// Esconderijos, onde se entra para fugir, e armários, onde o assassino tranca quem pegou.
+// Hiding places, where people go to get away, and closets, where the killer locks whoever he caught.
 
 const (
-	awayFrom    = 14.0 // metros a pé entre a entrada do assassino e um esconderijo longe dele
-	awayChance  = 0.75 // com que frequência ficam longe; no resto ficam perto, senão o grupo decora
-	escapeSpeed = 4.0  // metros por segundo de quem corre
+	awayFrom    = 14.0 // metres on foot between where the killer comes in and a hiding place far from him
+	awayChance  = 0.75 // how often they are far; otherwise they are near, or the group would learn it by heart
+	escapeSpeed = 4.0  // metres per second of somebody running
 )
 
-// drawHides sorteia os esconderijos que valem neste apagão: sempre um a menos do que pessoas.
-// Valem os que dão tempo de chegar. Os da última vez só voltam quando não há outro por perto,
-// e quase sempre ficam longe de onde o assassino vai entrar.
+// drawHides draws the hiding places that count in this blackout: always one fewer than the people.
+// They are the ones that can be reached in time. The last ones only come back when there is no other nearby,
+// and they are almost always far from where the killer will come in.
 func (g *Game) drawHides() {
 	limit := escapeSpeed * g.cfg.Warning * 0.75
 	away := g.rng.Float64() < awayChance
 	type option struct {
 		id    string
-		used  bool // valeu da última vez
-		wrong bool // do lado que este apagão não quer
+		used  bool // it counted last time
+		wrong bool // on the side that this blackout does not want
 		far   float64
 	}
 	last := map[string]bool{}
@@ -65,7 +65,7 @@ func (g *Game) drawHides() {
 	}
 }
 
-// nearEntry diz se o esconderijo fica perto de onde o assassino vai entrar.
+// nearEntry says whether the hiding place is close to where the killer will come in.
 func (g *Game) nearEntry(hide string) bool {
 	path := g.killer.route.Path
 	return len(path) > 0 && g.walkTo(hide, path[0]) < awayFrom
@@ -81,17 +81,17 @@ func (g *Game) enterHide(p *player, o Object) {
 		g.note(p, "sheet-hide", "")
 		return
 	case g.killer.state == resting:
-		g.note(p, "esconder-cedo", "")
+		g.note(p, "hide-early", "")
 		return
 	case !open:
-		g.note(p, "esconderijo-fechado", "")
+		g.note(p, "hideout-closed", "")
 		return
 	case other != nil:
-		g.note(p, "ocupado", other.name)
-		g.note(other, "visita", p.name)
+		g.note(p, "busy", other.name)
+		g.note(other, "visit", p.name)
 		return
 	}
-	g.spill(p) // não cabe uma bandeja aí dentro
+	g.spill(p) // a tray does not fit in there
 	p.back, p.hide, p.pos = p.pos, o.ID, o.pos()
 	p.run, p.fall = false, false
 }
@@ -107,7 +107,7 @@ func (g *Game) leaveHide(p *player) {
 func (g *Game) useCloset(p *player, id string) {
 	other := g.occupant(id)
 	if other == nil {
-		g.note(p, "armario-vazio", "")
+		g.note(p, "wardrobe-empty", "")
 		return
 	}
 	g.unlock(other)
@@ -163,7 +163,7 @@ func (g *Game) unlock(p *player) {
 		return
 	}
 	p.pos = g.scenario.closetFronts[p.closet]
-	p.closet, p.budget, p.grace = "", 0, 2 // um respiro para correr
+	p.closet, p.budget, p.grace = "", 0, 2 // a moment to run
 	g.fix(p)
 	g.admit(p)
 }

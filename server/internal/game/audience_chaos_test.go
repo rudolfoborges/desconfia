@@ -2,18 +2,19 @@ package game
 
 import (
 	"fmt"
+	"maps"
 	"slices"
 	"strings"
 	"sync/atomic"
 	"testing"
 )
 
-// Gente apertando tudo ao acaso, em todos os enredos. Cada pessoa tem uma tela de mentira, que segue as mesmas regras
-// da página (receive, em main.ts), e a cada toque ela precisa mostrar o que o servidor pensa.
+// People pressing everything at random, in every plot. Each person has a make-believe screen that follows the same rules
+// as the page (receive, in main.ts), and after every touch it has to show what the server thinks.
 
 type screen struct {
 	kind string
-	by   int // quem está mexendo, quando a pessoa só assiste
+	by   int // the operator, when the person only watches
 }
 
 func (s *screen) receive(me *player, msg any) {
@@ -54,7 +55,7 @@ func (s *screen) receive(me *player, msg any) {
 
 const chaosSeeds = 12
 
-// byPanel são os enigmas que se resolvem mandando a resposta por um painel.
+// byPanel are the puzzles solved by sending the answer through a panel.
 var byPanel = []string{puzzleSafe, puzzleBill, puzzleChest, puzzleSeats, puzzleBand, puzzleFace, puzzleGhost, puzzleWires}
 
 type chaos struct {
@@ -62,16 +63,16 @@ type chaos struct {
 	t       *testing.T
 	screens map[int]*screen
 	seen    map[string]int
-	caught  *atomic.Int64 // presos com um painel aberto
+	caught  *atomic.Int64 // caught with a panel open
 	log     []string
 }
 
 func (c *chaos) fail(format string, args ...any) {
 	c.t.Helper()
-	c.t.Fatalf("%s\nos últimos passos:\n%s", fmt.Sprintf(format, args...), strings.Join(c.log[max(0, len(c.log)-14):], "\n"))
+	c.t.Fatalf("%s\nthe last steps:\n%s", fmt.Sprintf(format, args...), strings.Join(c.log[max(0, len(c.log)-14):], "\n"))
 }
 
-// do faz uma ação, entrega as mensagens e confere as regras da vez.
+// do runs an action, delivers the messages and checks the rules of the turn.
 func (c *chaos) do(what string, id int, act func()) {
 	c.t.Helper()
 	if line := fmt.Sprintf("%d %s", id, strings.NewReplacer("X:0 Y:0 Z:0 Yaw:0 Run:false Fall:false ", "", " Label:", "").Replace(what)); line != c.log[len(c.log)-1] {
@@ -104,7 +105,7 @@ func (c *chaos) do(what string, id int, act func()) {
 			switch o.Msg.(type) {
 			case Show, Draft, Tune, Wires:
 				if _, now := panels[s.kind]; !now && panels[before[p.id].kind].puzzle == "" {
-					c.fail("%d recebeu %T sem estar em painel nenhum", p.id, o.Msg)
+					c.fail("%d got %T without being at any panel", p.id, o.Msg)
 				}
 			}
 		}
@@ -114,19 +115,19 @@ func (c *chaos) do(what string, id int, act func()) {
 			continue
 		}
 		if c.panelAt(was).puzzle != k {
-			c.fail("%d resolveu %s sem estar com a vez (estava em %q)", id, k, was)
+			c.fail("%d solved %s without having the turn (was at %q)", id, k, was)
 		}
 		if slices.ContainsFunc(peeked, func(kind string) bool { return panels[kind].puzzle == k }) {
-			c.fail("%d espiou a resposta e resolveu %s", id, k)
+			c.fail("%d peeked at the answer and solved %s", id, k)
 		}
 	}
 	if len(c.done.done) > solved {
-		c.seen["resolvido"]++
+		c.seen["solved"]++
 	}
 	c.check()
 }
 
-// wait deixa o tempo passar e confere a cada passo, como a página, que recebe todos.
+// wait lets time pass and checks at every step, like the page, which gets all of them.
 func (c *chaos) wait(seconds float64) {
 	c.t.Helper()
 	for t := 0.0; t < seconds; t += dt {
@@ -141,46 +142,46 @@ func (c *chaos) check() {
 		s := c.screens[p.id]
 		if !p.connected {
 			if p.panel != "" || p.watch != "" {
-				c.fail("%d caiu e ficou no painel", p.id)
+				c.fail("%d dropped out and stayed at the panel", p.id)
 			}
 			continue
 		}
 		if p.closet != "" || p.hide != "" {
-			*s = screen{} // a página fecha o painel de quem se escondeu ou foi preso
+			*s = screen{} // the page closes the panel of whoever hid or was caught
 		}
 		if c.phase != Playing || c.meeting.active() {
 			continue
 		}
 		if p.panel != "" && p.watch != "" {
-			c.fail("%d mexe em %s e assiste a %s", p.id, p.panel, p.watch)
+			c.fail("%d operates %s and watches %s", p.id, p.panel, p.watch)
 		}
 		want := screen{}
 		if p.panel != "" {
 			want.kind = c.objects[p.panel].Kind
 			if busy[p.panel]++; busy[p.panel] > 1 && !panels[want.kind].shared {
-				c.fail("duas pessoas mexendo em %s", p.panel)
+				c.fail("two people operating %s", p.panel)
 			}
-			c.seen["mexe "+want.kind]++
+			c.seen["operates "+want.kind]++
 		}
 		if p.watch != "" {
 			by := c.at(p.watch)
 			if by == nil {
-				c.fail("%d assiste a %s, e ninguém está mexendo", p.id, p.watch)
+				c.fail("%d watches %s, and nobody is operating it", p.id, p.watch)
 			}
 			want = screen{c.objects[p.watch].Kind, by.id}
-			c.seen["assiste "+want.kind]++
+			c.seen["watches "+want.kind]++
 		}
 		got := *s
 		if _, ok := panels[got.kind]; !ok {
 			got = screen{}
 		}
 		if got != want {
-			c.fail("a tela de %d mostra %+v, e o servidor pensa %+v", p.id, got, want)
+			c.fail("the screen of %d shows %+v, and the server thinks %+v", p.id, got, want)
 		}
 	}
 }
 
-// answer devolve a resposta certa do painel, quando existe uma que se manda de uma vez.
+// rightAnswer is the panel's right answer, when there is one that is sent at once.
 func (c *chaos) rightAnswer(kind string) (Action, bool) {
 	switch kind {
 	case kindSafe, kindTill:
@@ -236,13 +237,13 @@ func (c *chaos) rightAnswer(kind string) (Action, bool) {
 	return Action{}, false
 }
 
-func (c *chaos) step(spots []string) {
+func (c *chaos) step(spots [][]string) {
 	r := c.rng
 	p := c.players[r.IntN(len(c.players))]
 	s := c.screens[p.id]
 	send := func(a Action) { c.do(fmt.Sprintf("%+v", a), p.id, func() { c.Handle(p.id, a) }) }
 	if !p.connected {
-		c.do("volta", p.id, func() { *s = screen{}; c.Join("Ana", p.token) })
+		c.do("back", p.id, func() { *s = screen{}; c.Join("Ana", p.token) })
 		return
 	}
 	switch n := r.IntN(100); {
@@ -252,8 +253,8 @@ func (c *chaos) step(spots []string) {
 	case n < 5:
 		c.wait(4)
 		return
-	case n < 12: // quem mexe parou faz tempo
-		c.do("parado", 0, func() {
+	case n < 12: // the operator stopped long ago
+		c.do("stopped", 0, func() {
 			for _, q := range c.players {
 				q.still = max(q.still, idleSeat-dt/2)
 			}
@@ -263,16 +264,17 @@ func (c *chaos) step(spots []string) {
 	case n < 13 && s.kind == "" && p.free() && c.objects[kindBell].ID != "":
 		put(c.Game, p.id, kindBell)
 		send(Action{Kind: "gather"})
-		c.meeting.left = min(c.meeting.left, 0.5) // ninguém precisa ouvir a reunião inteira
+		c.meeting.left = min(c.meeting.left, 0.5) // nobody needs to sit through the whole meeting
 		c.wait(1)
 		return
 	}
 	if !p.free() {
-		c.do("solta", p.id, func() { p.closet, p.hide = "", "" })
+		c.do("lets go", p.id, func() { p.closet, p.hide = "", "" })
 		return
 	}
 	if s.kind == "" {
-		id := spots[r.IntN(len(spots))]
+		alike := spots[r.IntN(len(spots))] // the kind first, or ten washers leave no turn for the only tray
+		id := alike[r.IntN(len(alike))]
 		if call := c.toys.Customs; call.Phone != "" && r.IntN(2) == 0 { // somebody has to answer it
 			if id = call.Phone; !call.Talking {
 				if q := c.player(call.Who); q != nil && q.free() && c.screens[q.id].kind == "" {
@@ -286,22 +288,22 @@ func (c *chaos) step(spots []string) {
 	}
 	switch n := r.IntN(100); {
 	case n < 22:
-		*s = screen{} // a página fecha antes de avisar
+		*s = screen{} // the page closes it before telling
 		send(Action{Kind: "leave"})
 	case n < 40:
 		send(Action{Kind: "draft", Code: fmt.Sprint(r.IntN(9999))})
 	case n < 60:
 		was := p.panel
 		if send(Action{Kind: "take"}); was == "" && p.panel != "" {
-			c.seen["pegou "+c.objects[p.panel].Kind]++
+			c.seen["takes "+c.objects[p.panel].Kind]++
 		}
 	case n < 75:
 		switch a, ok := c.rightAnswer(s.kind); {
 		case r.IntN(3) > 0:
 		case ok:
 			send(a)
-		case r.IntN(8) == 0: // resolvido por quem está em outro lugar, com o painel aberto aqui
-			c.do("resolve de fora", 0, func() { c.solve(panels[s.kind].puzzle, p) })
+		case r.IntN(8) == 0: // solved by somebody elsewhere, with the panel open here
+			c.do("solves from outside", 0, func() { c.solve(panels[s.kind].puzzle, p) })
 		}
 	default:
 		kinds := []string{"code", "symbols", "seats", "key", "face", "ask", "accuse-ghost", "dish", "pair", "snap", "pull", "turn", "ring", "steer"}
@@ -324,19 +326,23 @@ func TestAudienceSurvivesChaos(t *testing.T) {
 				seen, kinds := map[string]int{}, map[string]bool{}
 				for seed := range uint64(chaosSeeds) {
 					g := newPlay(t, s, plot.ID, 2+int(seed%5), seed)
-					c := &chaos{Game: g, t: t, screens: map[int]*screen{}, seen: seen, caught: &caught, log: []string{fmt.Sprintf("semente %d", seed)}}
-					var spots []string
+					c := &chaos{Game: g, t: t, screens: map[int]*screen{}, seen: seen, caught: &caught, log: []string{fmt.Sprintf("seed %d", seed)}}
+					byKind := map[string][]string{}
 					for id, o := range g.objects {
-						if _, ok := panels[o.Kind]; ok || o.Kind == "alavanca" {
-							spots, kinds[o.Kind] = append(spots, id), true
+						if _, ok := panels[o.Kind]; ok || o.Kind == "lever" {
+							byKind[o.Kind], kinds[o.Kind] = append(byKind[o.Kind], id), true
 						}
 					}
-					slices.Sort(spots)
+					var spots [][]string
+					for _, kind := range slices.Sorted(maps.Keys(byKind)) {
+						slices.Sort(byKind[kind])
+						spots = append(spots, byKind[kind])
+					}
 					if len(spots) == 0 {
 						t.Skip("no panel in this plot")
 					}
 					if seed%2 == 1 {
-						g.killer.timer = 6 // metade das partidas tem apagão, com todo mundo nos painéis
+						g.killer.timer = 6 // half of the matches have blackouts, with everybody at the panels
 					}
 					for _, p := range g.players {
 						c.screens[p.id] = &screen{}
@@ -371,17 +377,17 @@ func TestAudienceSurvivesChaos(t *testing.T) {
 					if panels[o].shared || panels[o].puzzle == "" || !plot.has(panels[o].puzzle) {
 						continue
 					}
-					if seen["mexe "+o] == 0 || seen["assiste "+o] == 0 && !panels[o].alone || panels[o].swap && seen["pegou "+o] == 0 {
-						t.Errorf("%s ficou sem teste: %v", o, seen)
+					if seen["operates "+o] == 0 || seen["watches "+o] == 0 && !panels[o].alone || panels[o].swap && seen["takes "+o] == 0 {
+						t.Errorf("%s was not tested: %v", o, seen)
 					}
 				}
-				if seen["resolvido"] == 0 {
-					t.Error("ninguém resolveu nada")
+				if seen["solved"] == 0 {
+					t.Error("nobody solved anything")
 				}
 			})
 		}
 	})
 	if caught.Load() == 0 {
-		t.Error("o assassino não prendeu ninguém com um painel aberto")
+		t.Error("the killer caught nobody with a panel open")
 	}
 }
