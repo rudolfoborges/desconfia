@@ -125,7 +125,7 @@ func hospitalHouse() House {
 		thing("scanner", kindHide, "dentro do tubo do tomógrafo", 26.35, 1, 2.75),
 		thing("gurney", kindHide, "embaixo do lençol da maca", 19.3, 0.4, 7),
 		thing("canteen-table", kindHide, "embaixo da mesa do refeitório", 20.1, 0.5, 9.55),
-		thing("ambulance", kindHide, "dentro da ambulância", 29.15, 1, 11.2),
+		thing("ambulance", kindHide, "dentro da ambulância", 29.15, 1, 11.48),
 
 		thing("closet-triage", kindCloset, "o armário da triagem", 9.6, 1.3, 4.15),
 		thing("closet-pharmacy", kindCloset, "o armário da farmácia", 20.9, 1.3, 0.9),

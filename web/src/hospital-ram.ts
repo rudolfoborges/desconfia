@@ -1,6 +1,7 @@
 import * as THREE from 'three'
+import { piece } from './assets'
 import { ease, moving } from './gadgets'
-import { bedding, hospitalFurniture, trolley } from './hospital-furniture'
+import { hospitalFurniture } from './hospital-furniture'
 import { box, paint, part, tube } from './models'
 import { blob, ink, iron, lettering } from './props'
 import type { Prop } from './scenarios'
@@ -25,8 +26,7 @@ export function aroundRam(p: Spot, ram: { x: number; z: number }, body: number):
 
 export function gurney(g: THREE.Group): Prop {
   const body = moving(g)
-  trolley(body, 2, 0.75, 0.72)
-  bedding(body, 2, 0.75, 0.72)
+  body.add(piece('gurney'))
   // The bucket on the front is the helmet of the gurney, not of the patient.
   const front = new THREE.Group()
   front.position.set(-1.08, 0.62, 0)
@@ -35,8 +35,10 @@ export function gurney(g: THREE.Group): Prop {
   body.add(front)
   for (const s of [-1, 1]) {
     body.add(part(tube(0.02, 0.02, 0.62, 6), paint(0x8b949c), [1.02, 0.86, 0], [Math.PI / 2, 0, 0]), part(tube(0.018, 0.018, 0.3, 6), paint(0x8b949c), [0.97, 0.73, s * 0.3], [0, 0, -0.35]))
-    const plate = lettering('Sem freio.\nSem convênio.', 0.86, 0.2, { back: '#eab13c', front: '#20141f' })
-    plate.position.set(0.1, 0.5, s * 0.372)
+    // In front, it fits between the two straps.
+    const [wide, x] = s > 0 ? [0.56, -0.1] : [0.86, 0.1]
+    const plate = lettering('Sem freio.\nSem convênio.', wide, 0.2, { back: '#eab13c', front: '#20141f' })
+    plate.position.set(x, 0.5, s * 0.386)
     plate.rotation.y = s > 0 ? 0 : Math.PI
     body.add(plate)
   }

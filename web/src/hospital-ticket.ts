@@ -1,6 +1,6 @@
 import * as THREE from 'three'
 import { alone, ease, moving, type Mood } from './gadgets'
-import { skeleton } from './hospital-furniture'
+import { NECK, nod, skeleton } from './hospital-furniture'
 import { ball, box, paint, part, tube } from './models'
 import { blob, bone, gold, ink, iron, lettering } from './props'
 import type { Prop } from './scenarios'
@@ -171,8 +171,9 @@ export function ticketWindow(g: THREE.Group): Prop {
   const clerk = moving(g, 0, 0.72, -0.72)
   const body = skeleton('fed-up')
   clerk.add(body)
-  const extras = moving(clerk, 0, 0.66, 0.08)
-  extras.add(part(ball(0.075, 1), paint(0x8e2740, 0.2), [0, 0.24, -0.08]), ...[-1, 1].map((s) => part(new THREE.TorusGeometry(0.045, 0.009, 5, 12), gold(), [s * 0.05, 0.1, 0.14])), part(box(0.03, 0.01, 0.01), gold(), [0, 0.1, 0.145]))
+  const extras = moving(clerk, 0, NECK.y, NECK.z)
+  extras.rotation.x = nod['fed-up'][0]
+  extras.add(part(ball(0.085, 1), paint(0x8e2740, 0.2), [0, 0.27, -0.06]), ...[-1, 1].map((s) => part(new THREE.TorusGeometry(0.056, 0.01, 5, 12), gold(), [s * 0.062, 0.107, 0.212])), part(box(0.03, 0.01, 0.01), gold(), [0, 0.107, 0.215]))
   clerk.add(part(box(0.3, 0.24, 0.02), paint(0x4f8fae, 0.15), [0, 0.42, 0.11]))
   const stamp = moving(g, 0.18, 1.1, -0.28)
   stamp.add(part(box(0.1, 0.03, 0.07), paint(0xa8323f, 0.4), [0, 0.015, 0]), part(tube(0.018, 0.028, 0.1, 7), paint(0x7d4a35), [0, 0.08, 0]))

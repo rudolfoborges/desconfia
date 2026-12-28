@@ -181,7 +181,7 @@ export const hospital: Scenery = {
     'closet-triage': { yaw: E }, 'closet-pharmacy': { yaw: W }, 'closet-xray': { yaw: E }, 'closet-canteen': { yaw: E }, 'closet-broom': { yaw: E },
     'closet-ward': { yaw: S }, 'closet-2': { yaw: S }, 'closet-4': { yaw: S }, 'closet-physio': { yaw: E },
     desk: { yaw: S, y: 0.62, room: 'recepcao' }, 'skeleton-seat': { yaw: S, y: 1.05, room: 'waiting-room' }, 'triage-curtain': { yaw: S, y: 1.35, ahead: 0.1, room: 'triage' },
-    'pharmacy-counter': { yaw: S, y: 1.24, room: 'pharmacy' }, scanner: { yaw: W, y: 1.1, room: 'xray' }, gurney: low(W, 'corredor'),
+    'pharmacy-counter': { yaw: S, y: 1.24, room: 'pharmacy' }, scanner: { yaw: W, y: 1.1, room: 'xray' }, gurney: { ...low(W, 'corredor'), ahead: 0.42 },
     'canteen-table': low(S, 'canteen'), ambulance: { yaw: W, y: 1.3, ahead: 0.05, room: 'ambulance' },
     'bed-1': under(E, 'patient-1'), 'bed-3': under(E, 'patient-3'), 'bed-6': under(S, 'infirmary'), 'bed-8': under(E, 'infirmary'), 'room-sofa': under(0, 'patient-4'),
     'ball-basket': { yaw: S, y: 1.04, room: 'physio' }, 'massage-table': low(0, 'physio'), 'lift-gurney': low(0, 'lift-hall'),

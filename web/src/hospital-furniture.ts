@@ -1,4 +1,5 @@
 import * as THREE from 'three'
+import { piece, whole } from './assets'
 import type { Maker } from './furniture'
 import { ball, box, color, paint, part, tube } from './models'
 import { blob, bone, gold, ink, iron, lettering } from './props'
@@ -34,6 +35,15 @@ export function bedding(g: G, w: number, h: number, d: number) {
   put(g, along ? 0.34 : w * 0.7, 0.1, along ? d * 0.7 : 0.34, bone(), along ? -w / 2 + 0.26 : 0, h + 0.03, along ? 0 : -d / 2 + 0.26, along ? [0, 0, 0.12] : [-0.12, 0, 0])
 }
 
+/** A piece of a model that has light of its own, in the colours of its texture. */
+export function alight(o: THREE.Object3D, power: number) {
+  const m = ((o as THREE.Mesh).material as THREE.MeshLambertMaterial).clone()
+  m.emissive.set(0xffffff)
+  m.emissiveMap = m.map
+  m.emissiveIntensity = power
+  return m
+}
+
 export function label(g: G, text: string, w: number, h: number, x: number, y: number, z: number, { back = '#1f3d37', front = '#eab13c', turn = 0, tilt = 0 } = {}) {
   const face = lettering(text, w, h, { back, front })
   face.position.set(x, y, z)
@@ -41,42 +51,29 @@ export function label(g: G, text: string, w: number, h: number, x: number, y: nu
   g.add(face)
 }
 
+/** How the skull is held in each pose: forward, and to the side. */
+export const nod = { reading: [0.36, 0], asleep: [-0.5, 0.35], 'fed-up': [0.4, 0.06], raised: [0, 0] } as const
+/** Where the skull turns. What goes on the head starts from here. */
+export const NECK = { y: 0.639, z: -0.083 }
+
 /** Somebody who has been waiting for too long. Sits facing +z, with the seat at the height of `y`. */
-export function skeleton(pose: 'reading' | 'asleep' | 'fed-up' | 'raised') {
+export function skeleton(pose: keyof typeof nod) {
   const g = new THREE.Group()
-  const bones = () => paint(0xd9d2b8, 0.06)
-  const limb = (r: number, from: [number, number, number], to: [number, number, number]) => {
-    const [a, b] = [new THREE.Vector3(...from), new THREE.Vector3(...to)]
-    const m = part(tube(r, r, a.distanceTo(b), 5), bones())
-    m.position.copy(a).add(b).multiplyScalar(0.5)
-    m.quaternion.setFromUnitVectors(new THREE.Vector3(0, 1, 0), b.clone().sub(a).normalize())
-    g.add(m, part(ball(r * 1.5, 0), bones(), to))
-  }
-  limb(0.035, [0, 0.06, -0.06], [0, 0.56, -0.1])
-  for (let i = 0; i < 4; i++) g.add(part(new THREE.TorusGeometry(0.13 - Math.abs(i - 1.6) * 0.012, 0.014, 4, 9), bones(), [0, 0.28 + i * 0.075, -0.05], [Math.PI / 2, 0, 0]))
-  put(g, 0.24, 0.07, 0.13, bones(), 0, 0.06, -0.04)
-  for (const s of [-1, 1]) {
-    limb(0.026, [s * 0.09, 0.06, 0], [s * 0.1, 0.08, 0.42])
-    limb(0.022, [s * 0.1, 0.08, 0.42], [s * (0.1 + (pose === 'fed-up' ? 0.12 : 0)), -0.36, 0.44])
-    put(g, 0.07, 0.04, 0.18, bones(), s * (0.1 + (pose === 'fed-up' ? 0.12 : 0)), -0.4, 0.5)
-    const up = pose === 'raised' && s > 0
-    const elbow: [number, number, number] = up ? [0.26, 0.78, 0.02] : [s * 0.25, 0.32, 0.08]
-    const hand: [number, number, number] = up ? [0.22, 1.08, 0.06] : pose === 'fed-up' ? [s * 0.08, 0.64, 0.2] : [s * 0.11, 0.24, 0.34]
-    limb(0.02, [s * 0.16, 0.54, -0.08], elbow)
-    limb(0.018, elbow, hand)
-  }
-  const head = new THREE.Group()
-  head.position.set(0, 0.66, pose === 'fed-up' ? 0.08 : -0.06)
-  head.rotation.set(pose === 'asleep' ? -0.5 : pose === 'raised' ? 0 : 0.4, 0, pose === 'asleep' ? 0.35 : 0)
-  blob(head, 0xd9d2b8, 0, 0.1, 0, 0.12, 0.13, 0.13, 0.06)
-  put(head, 0.13, 0.05, 0.1, bones(), 0, -0.01, 0.05)
-  for (const s of [-1, 1]) head.add(part(ball(0.034, 1), ink(), [s * 0.045, 0.1, 0.105]))
-  put(head, 0.022, 0.03, 0.02, ink(), 0, 0.045, 0.125)
-  g.add(head)
+  const [, skull, , right] = ['skeleton', 'skull', 'arm-left', 'arm-right'].map((name) => {
+    const bones = piece('skeleton', name)
+    g.add(bones)
+    return bones
+  })
+  skull.rotation.set(nod[pose][0], 0, nod[pose][1])
   if (pose === 'reading') {
-    for (const s of [-1, 1]) put(g, 0.17, 0.22, 0.01, paint(s > 0 ? 0xa8323f : 0xcfd2c6), s * 0.08, 0.32, 0.36, [-0.5, s * -0.25, 0])
+    for (const s of [-1, 1]) put(g, 0.17, 0.22, 0.01, paint(s > 0 ? 0xa8323f : 0xcfd2c6), s * 0.08, 0.25, 0.27, [-0.5, s * -0.25, 0])
   }
-  if (pose === 'raised') put(g, 0.12, 0.09, 0.008, gold(), 0.22, 1.16, 0.06)
+  // The hand on the face, for thirty years
+  if (pose === 'fed-up') right.rotation.set(-2.05, 0, -0.42)
+  if (pose === 'raised') {
+    right.rotation.x = -2.55
+    put(g, 0.12, 0.09, 0.008, gold(), 0.19, 1.07, 0.02)
+  }
   return g
 }
 
@@ -214,15 +211,12 @@ export const hospitalFurniture: Record<string, Maker> = {
     put(g, w * 0.36, 0.28, 0.065, glow(0x5fc98f, 0.45), -w * 0.2, h + 0.16, -d / 2 + 0.085)
   },
 
-  gurney(w, h, d, g) {
-    trolley(g, w, h, d)
-    bedding(g, w, h, d)
+  gurney(_w, _h, _d, g) {
+    g.add(piece('gurney'))
     // Somebody is under the sheet. Or something.
-    const along = w > d
-    const lump = part(ball(1, 2), sheet(), [0, h + 0.02, 0])
-    lump.scale.set(along ? w * 0.36 : w * 0.3, 0.17, along ? d * 0.3 : d * 0.36)
+    const lump = part(ball(1, 2), sheet(), [0.2, 0.74, -0.03])
+    lump.scale.set(0.66, 0.2, 0.27)
     g.add(lump)
-    for (const s of [-1, 1]) put(g, along ? w * 0.9 : 0.012, 0.34, along ? 0.012 : d * 0.9, sheet(), along ? 0 : s * (w / 2 - 0.02), h - 0.22, along ? s * (d / 2 - 0.02) : 0)
   },
 
   wheelchair(w, _h, d, g) {
@@ -269,43 +263,19 @@ export const hospitalFurniture: Record<string, Maker> = {
     label(g, 'Engole moeda\ne gente', 0.4, 0.17, 0, h * 0.2, d / 2 + 0.01, { back: '#f1e6cf', front: '#8e2740' })
   },
 
-  ambulance(w, h, d, g) {
-    // Along z on the plan: the nose to +z, against the garage door
-    const [wide, long, turn] = d > w ? [w, d, 0] : [d, w, Math.PI / 2]
+  ambulance(w, _h, d, g) {
+    // Along z on the plan: the nose to +z, against the garage door, and the open door to -x
     const van = new THREE.Group()
-    van.rotation.y = turn
-    put(van, wide, h - 0.75, long * 0.68, enamel(), 0, 0.4 + (h - 0.75) / 2, -long * 0.16)
-    put(van, wide - 0.06, h - 1.15, long * 0.3, enamel(), 0, 0.4 + (h - 1.15) / 2, long * 0.33)
-    put(van, wide - 0.2, 0.5, 0.05, glow(0x9fd0c4, 0.12), 0, 1.35, long * 0.485, [-0.25, 0, 0])
-    for (const s of [-1, 1]) {
-      put(van, 0.02, 0.2, long * 0.95, red(), s * (wide / 2 + 0.005), 0.95, 0)
-      put(van, 0.03, 0.5, 0.16, red(), s * (wide / 2 + 0.01), 1.45, -long * 0.18)
-      put(van, 0.03, 0.16, 0.5, red(), s * (wide / 2 + 0.01), 1.45, -long * 0.18)
-      for (const z of [-0.32, 0.32]) van.add(part(tube(0.36, 0.36, 0.2, 12), ink(), [s * (wide / 2 - 0.08), 0.36, z * long], [0, 0, Math.PI / 2]), part(tube(0.16, 0.16, 0.22, 8), steel(), [s * (wide / 2 - 0.08), 0.36, z * long], [0, 0, Math.PI / 2]))
-      van.add(part(ball(0.1, 1), glow(0xffe9b0, 0.5), [s * (wide / 2 - 0.3), 0.8, long / 2 - 0.05]))
-    }
-    put(van, wide * 0.6, 0.14, 0.24, glow(0xff3b2c, 0.8), 0, h - 0.28, -long * 0.02)
-    label(van, 'ÂICNÂLUBMA', wide * 0.8, 0.26, 0, 1.0, long / 2 - 0.018, { back: '#c3cbbf', front: '#a8323f' }) // painted by who only knew it from the mirror
+    van.rotation.y = d > w ? 0 : Math.PI / 2
+    const siren = piece('ambulance', 'siren') as THREE.Mesh
+    siren.material = alight(siren, 0.55)
+    van.add(piece('ambulance'), siren)
+    label(van, 'ÂICNÂLUBMA', 1.24, 0.22, 0, 1.17, 2.056, { back: '#cbc59f', front: '#a8323f' }) // painted by who only knew it from the mirror
     g.add(van)
   },
 
-  'hospital-bed'(w, h, d, g) {
-    // The head is on the short side that touches the wall: always -z, as facing() leaves it
-    for (const x of [-1, 1]) for (const z of [-1, 1]) {
-      rod(g, 0.025, h - 0.1, enamel(), x * (w / 2 - 0.05), h / 2 - 0.05, z * (d / 2 - 0.08))
-      g.add(part(ball(0.05, 1), ink(), [x * (w / 2 - 0.05), 0.05, z * (d / 2 - 0.08)]))
-    }
-    put(g, w, 0.05, d, steel(), 0, h - 0.28, 0)
-    put(g, w - 0.08, 0.18, d - 0.12, sheet(), 0, h - 0.14, 0)
-    put(g, w * 0.7, 0.12, 0.36, bone(), 0, h + 0.02, -d / 2 + 0.28, [-0.16, 0, 0])
-    for (const [z, tall] of [[-d / 2 + 0.03, 0.55], [d / 2 - 0.03, 0.22]]) {
-      for (const x of [-1, 1]) rod(g, 0.025, tall, enamel(), x * (w / 2 - 0.05), h + tall / 2 - 0.1, z)
-      rod(g, 0.025, w - 0.1, enamel(), 0, h + tall - 0.1, z, [0, 0, Math.PI / 2])
-      for (let i = 1; i < 5; i++) rod(g, 0.012, tall, enamel(), -w / 2 + 0.05 + (i * (w - 0.1)) / 5, h + tall / 2 - 0.1, z)
-    }
-    put(g, 0.2, 0.26, 0.015, paint(0x9a7046), 0, h + 0.02, d / 2 + 0.005)
-    put(g, 0.16, 0.2, 0.017, bone(), 0, h + 0.01, d / 2 + 0.007)
-  },
+  // The head to -z, which is the short side that touches the wall, as facing() leaves it
+  'hospital-bed': whole('hospital-bed'),
 
   'ward-screen'(w, h, d, g) {
     const across = d > w

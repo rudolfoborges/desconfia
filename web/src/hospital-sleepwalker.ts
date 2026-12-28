@@ -10,7 +10,7 @@ import type { Box, Spot } from './types'
 /** What the number of the patient says. */
 const [WALKING, BUMPED, AWAKE, , IN_BED] = [0, 1, 2, 3, 4]
 /** The gurney of the cold room: how high the mattress is. */
-const BED = 0.86
+const BED = 0.74
 
 const skin = () => paint(0xd9d2b8, 0.12)
 const cloth = () => paint(0x8fb4c9, 0.12)
