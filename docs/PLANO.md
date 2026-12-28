@@ -41,7 +41,7 @@ O teste com três pessoas em casas diferentes fica para quando a família puder.
 - [ ] Cada enigma foi jogado na tela, com teclado e mouse e com toque, em tela de celular deitada.
 - [ ] As quatro doenças foram pegas e curadas, e ninguém fica preso nelas.
 - [ ] Em dez trocas de cenário, a memória volta ao mesmo número, e os quadros por segundo não caem em relação à mansão.
-- [ ] Mansão, hotel e navio continuam iguais, também em salas guardadas pela versão que está no ar.
+- [ ] Mansão, hotel e navio continuam iguais, também em salas guardadas pela versão que está no ar. (Salas guardadas: em 28/12/2026, 252 delas, de todos os enredos, abriram na versão nova e foram até o fim. Falta repetir com a versão final e olhar os três na tela.)
 - [ ] RB jogou no computador e em um celular de verdade.
 
 **Por que a casa cresce antes dos móveis.** RB achou a casa pequena, com um pavimento só. Fechar a planta em blocos primeiro sai de graça, mostra o tamanho certo e diz quais móveis cada cômodo pede. Só então vale gastar no Tripo.
