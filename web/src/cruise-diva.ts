@@ -18,7 +18,6 @@ function microphone(g: THREE.Object3D, x: number, y: number, z: number, tilt = 0
   g.add(part(tube(0.022, 0.03, 0.24, 6), iron(), [x, y, z], [tilt, 0, 0]), part(ball(0.055), gold(), [x, y + Math.cos(tilt) * 0.15, z + Math.sin(tilt) * 0.15]))
 }
 
-/** The horns are not from any opera. She asked for them. */
 function body(g: THREE.Group) {
   g.add(part(tube(0.24, 0.78, 1.15, 12), gown(), [0, 0.58, 0]), part(tube(0.8, 0.84, 0.09, 12), gold(), [0, 0.05, 0]))
   for (let i = 0; i < 14; i++) g.add(part(ball(0.035, 0), gold(), [Math.cos(i * 2.4) * (0.76 - i * 0.034), 0.14 + i * 0.07, Math.sin(i * 2.4) * (0.76 - i * 0.034)]))
@@ -40,7 +39,7 @@ function face(head: THREE.Group) {
   head.add(part(tube(0.12, 0.245, 0.16, 10), gold(), [0, 0.2, 0]), part(tube(0.25, 0.25, 0.05, 10), iron(), [0, 0.12, 0]))
 }
 
-/** Where people come from. Whoever is behind it can scratch their nose. */
+/** Where people come from, and what they can hide behind. */
 function startingLine(g: THREE.Object3D, o: Thing) {
   for (let i = 0; i < 17; i++) for (const k of [0, 1]) g.add(part(box(0.2, 0.008, 0.4), paint((i + k) % 2 ? 0xf1e6cf : 0x20141f, 0.2), [LINE + 0.1 + k * 0.2 - o.x, 0.008, 0.45 + i * 0.4 - o.z]))
   for (const [z, turn] of [[0.9, -Math.PI / 2], [6.2, -Math.PI / 2]] as const) {
@@ -73,7 +72,6 @@ export function diva(g: THREE.Group, o: Thing): Prop {
   const held = moving(arms[1], 0, -0.55, 0.06)
   microphone(held, 0, 0, 0, 1.2)
 
-  // What everybody has to read from far away
   const notes = Array.from({ length: 5 }, (_, i) => {
     const n = moving(g)
     const tint = paint([0xeab13c, 0x4fc4ac, 0xe79ab0][i % 3], 0.9)
@@ -108,7 +106,6 @@ export function diva(g: THREE.Group, o: Thing): Prop {
         turn = ease(turn, watching || hurt > 0 ? SALON : mood === GONE ? -SALON * 0.35 : -SALON, dt * 14)
         all.rotation.y = turn
         const singing = mood === SINGING || hurt > 0
-        // The held note shakes her from the horns down.
         all.position.x = mood === WARNING ? Math.sin(time * 60) * 0.012 : 0
         all.rotation.z = singing ? Math.sin(time * 2.4) * 0.05 : 0
         open = ease(open, hurt > 0 ? 2.3 : mood === WARNING ? 1.7 : singing ? 0.75 + Math.abs(Math.sin(time * 5.3)) * 0.8 : 0.35, dt * 18)

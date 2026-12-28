@@ -41,7 +41,6 @@ export function sleepwalker(g: THREE.Group): Prop {
   const legs = [-1, 1].map((s) => {
     const leg = moving(body, s * 0.11, 0.66, 0)
     leg.add(part(box(0.15, 0.56, 0.17), cloth(), [0, -0.29, 0]), part(box(0.155, 0.04, 0.175), stripe(), [0, -0.5, 0]))
-    // One of the slippers stayed on the way
     if (s < 0) leg.add(part(box(0.14, 0.08, 0.27), paint(0xd98fa8, 0.2), [0, -0.62, -0.05]), part(ball(0.045, 1), paint(0xffffff, 0.3), [0, -0.56, -0.13]))
     else leg.add(part(box(0.1, 0.05, 0.22), skin(), [0, -0.63, -0.04]))
     return leg

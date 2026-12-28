@@ -56,7 +56,6 @@ export function throwFrom(at: Spot, seconds: number) {
 /** Beats per second. */
 export const pulse = (panic: number) => 1.3 + panic * 5
 
-/** A heart with a face, that is not enjoying this. */
 export function heartModel(g: THREE.Object3D) {
   const red = () => paint(0xe0304a, 0.4)
   for (const s of [-1, 1]) {

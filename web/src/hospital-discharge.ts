@@ -4,7 +4,7 @@ import { crank, folder } from './hospital-shelves'
 import { bottles, dummy, surgeryLamp } from './hospital-surgery'
 import type { PlotLook } from './scenarios'
 
-// Alta à meia-noite: the gurney, the prescription, the dead archive and the surgery. The rules are in hospital_discharge.go.
+// The plot `discharge`: the gurney, the prescription, the dead archive and the surgery. The rules are in hospital_discharge.go.
 
 export const discharge: PlotLook = {
   start: 'comeco-hospital',

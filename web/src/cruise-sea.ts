@@ -192,7 +192,6 @@ export function porthole(ocean: Ocean, view: HouseView, f: number, x: number, z:
   view.add(f, g)
 }
 
-/** Below the water line, the window looks back. */
 export function fishbowl(view: HouseView, f: number, x: number, z: number, turn: number, tint: number) {
   const g = new THREE.Group()
   g.position.set(x, 1.72, z)

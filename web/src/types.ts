@@ -1,4 +1,4 @@
-// Espelha as mensagens de server/internal/transport/format.go.
+// The same messages as server/internal/transport/format.go, after the translation of wire.ts.
 
 export type Kind =
   | 'livro' | 'carta' | 'marca' | 'quadro' | 'cofre' | 'alavanca' | 'relogio' | 'disjuntor' | 'arca' | 'porta' | 'esconderijo' | 'armario' | 'pista'
@@ -17,7 +17,7 @@ export type Kind =
   | 'consult-desk' | 'consult-file' | 'tube-station' | 'tube-switch' | 'tube-bend' | 'sleeper' | 'night-door' | 'mummy' | 'bandage'
   | 'ticket-machine' | 'ticket-window' | 'jelly' | 'jelly-key' | 'rubber-heart' | 'heart-dummy' | 'laugh-meter'
 
-/** Um ponto no piso. f é o andar: 0 é o térreo e -1 é o porão. */
+/** A point on the floor. f is the storey: 0 is the ground floor and -1 the cellar. */
 export interface Spot {
   x: number
   z: number
@@ -36,7 +36,7 @@ export interface Floor extends Rect {
   name: string
 }
 
-/** Sobe do andar f para o de cima, na direção de dx e dz. */
+/** Goes up from the floor f to the next one, in the direction of dx and dz. */
 export interface Stair extends Rect {
   f: number
   dx: number
@@ -72,7 +72,7 @@ export interface Puzzle {
   clues: string
 }
 
-/** Uma parte do crime: quem, onde ou como. */
+/** A part of the crime: who, where or how. */
 export interface Question {
   id: string
   label: string
@@ -86,42 +86,42 @@ export interface Clue {
   question: string
 }
 
-/** A casa. A mesma serve para vários enredos. */
+/** The house. The same one works for many plots. */
 export interface Scenario {
   id: string
   name: string
 }
 
-/** O mistério da partida: muda de uma para a outra, sem trocar de casa. */
+/** The mystery of the match: it changes from one to the next, without changing the house. */
 export interface Plot {
   id: string
   name: string
-  /** O enigma que acende o porão e o sótão; vazio se eles já começam acesos. */
+  /** The puzzle that lights the cellar and the attic; empty if they already have light. */
   light: string
-  /** Onde fica a carta que confirma uma pista. */
+  /** Where the letter that confirms a clue is. */
   letter: string
   puzzles: Puzzle[]
   questions: Question[]
   clues: Clue[]
-  /** O que este enredo põe na casa, além do que é dela. */
+  /** What this plot puts in the house, besides what belongs to it. */
   objects: Thing[]
 }
 
 export interface ClueState {
   id: string
-  /** Já apareceu na casa. */
+  /** It has already shown up in the house. */
   out: boolean
-  /** Quem pegou; 0 se ninguém. */
+  /** Who got it; 0 for nobody. */
   owner: number
-  /** Todos podem ler. */
+  /** Everybody may read it. */
   open: boolean
-  /** Vazio para quem não pode ler. */
+  /** Empty for whoever may not read it. */
   text: string
-  /** O que o sabotador pode dizer no lugar. Só ele recebe. */
+  /** What the saboteur may say instead. Nobody else gets it. */
   lie?: string
 }
 
-/** Algo que a pessoa leu pela casa. Fica anotado sozinho, e só no caderno dela. */
+/** Something the person has read around the house. It is written down by itself, and only in this notebook. */
 export interface Memo {
   id: string
   kind: Kind
@@ -129,7 +129,7 @@ export interface Memo {
   text: string
 }
 
-/** O caderno desta pessoa: o que ela leu, o que se sabe de cada pista e como anda a votação. */
+/** The notebook of this person: what was read, what is known about each clue and how the vote is going. */
 export interface Notebook {
   t: 'notebook'
   clues: ClueState[]
@@ -153,9 +153,9 @@ export interface Progress {
   t: 'progress'
   puzzles: PuzzleState[]
   doors: string[]
-  /** Os ingredientes que já foram para a sopa, na ordem. */
+  /** The ingredients already in the soup, in order. */
   pot?: string[]
-  /** Os que alguém largou fora do lugar. */
+  /** The ones that somebody left out of place. */
   strewn?: (Spot & { id: string })[]
 }
 
@@ -170,18 +170,18 @@ export interface PlayerState extends Spot {
   fall: boolean
   hide: string
   closet: string
-  /** Está com uma casca de banana na mão. */
+  /** Has a banana peel in the hand. */
   peel: boolean
   soup: Soup
-  /** Anda com o sino, que toca a cada passo. */
+  /** Goes around with the bell, that rings at each step. */
   bell: boolean
-  /** O ingrediente que está levando. */
+  /** The ingredient in the hands. */
   item?: string
-  /** Leva a bandeja do brinde. */
+  /** Carries the tray of the toast. */
   tray?: boolean
-  /** Quanto a bandeja balança, de 0 a 1. Em 1, tudo cai. */
+  /** How much the tray sways, from 0 to 1. At 1, everything falls. */
   sway?: number
-  /** Está em uma das pontas do caixão. */
+  /** Is at one end of the coffin. */
   load?: boolean
   /** Only what everybody can see. A server from before the live score does not send it. */
   score?: number
@@ -201,10 +201,9 @@ export interface PlayerState extends Spot {
   reading?: boolean
 }
 
-/** O efeito da sopa do caldeirão; vazio para quem não bebeu. */
+/** The effect of the soup; empty for whoever did not drink it. */
 export type Soup = '' | 'fina' | 'cabeca' | 'soluco'
 
-/** Uma casca de banana no chão. */
 export interface PeelState extends Spot {
   who: number
 }
@@ -212,9 +211,9 @@ export interface PeelState extends Spot {
 export interface KillerState extends Spot {
   yaw: number
   fall: boolean
-  /** Caído ou comemorando: não enxerga ninguém. */
+  /** Fallen or celebrating: he sees nobody. */
   blind: boolean
-  /** Parado, cheirando um esconderijo. */
+  /** Standing still, sniffing a hiding place. */
   sniff: boolean
   /** Seasick: he only thinks of the bucket. */
   sick?: boolean
@@ -231,13 +230,13 @@ export interface State {
   total: number
   paused: boolean
   dark: boolean
-  /** Segundos até o assassino entrar; 0 fora da contagem. */
+  /** Seconds until the killer comes in; 0 outside of the countdown. */
   coming: number
-  /** Esconderijos que valem neste apagão. */
+  /** The hiding places of this blackout. */
   hides: string[]
   lever: number
   hands: number
-  /** Quem está girando o gramofone. */
+  /** Who is turning the gramophone. */
   disc?: number
   /** Who picks the place and starts the match. */
   host?: number
@@ -250,7 +249,7 @@ export interface State {
   things?: ThingState[]
 }
 
-/** Uma peça que se mexe ou muda de cara durante a partida. O sentido de `n` depende da peça: acesa, aberta, quantas mãos. */
+/** A piece that moves or changes its look during the match. What `n` means depends on the piece: lit, open, how many hands. */
 export interface ThingState extends Spot {
   id: string
   yaw: number
@@ -264,13 +263,13 @@ export interface SeaState {
   tilting: boolean
 }
 
-/** A reunião do sino. voted diz quem já votou, e não em quem. */
+/** The meeting of the bell. `voted` tells who has already voted, and not for whom. */
 export interface MeetingState {
   left: number
   voted: number[]
 }
 
-/** O fim da reunião. who é 0 quando ninguém ficou com o sino. */
+/** The end of the meeting. `who` is 0 when nobody got the bell. */
 export interface Tally {
   t: 'tally'
   who: number
@@ -297,16 +296,16 @@ export interface End {
   solved: number
   total: number
   answer: string
-  /** A verdade ao lado do que o grupo respondeu; vazio se não deu tempo. */
+  /** The truth next to what the group answered; empty if there was no time. */
   crime: { label: string; truth: string; said: string }[]
   ranking: Rank[]
-  /** 0 se a partida não tinha sabotador. */
+  /** 0 if the match had no saboteur. */
   saboteur: number
   /** The killer took the crown. Absent in rooms from before the crown. */
   king?: boolean
 }
 
-/** O que um quadro de luz mostra. key é a chave que o outro quadro precisa puxar, ou -1. */
+/** What a fuse box shows. `key` is the one that the other box has to pull, or -1. */
 export interface Wires {
   t: 'wires'
   step: number
@@ -353,7 +352,7 @@ export interface GameEvent {
   turn?: number
 }
 
-/** Os painéis dos enigmas novos, em toys.ts. */
+/** The panels of the puzzles in toys.ts. */
 export type Toy =
   | 'medalhao' | 'cavalete' | 'bola' | 'album' | 'grimorio' | 'tabuleiro' | 'telefone' | 'montagem' | 'lavadora' | 'caldeira' | 'quadro-chaves' | 'camera' | 'caixa' | 'elevador' | 'helm'
   | 'karaoke' | 'prompter' | 'scanner' | 'hotline'
@@ -362,7 +361,7 @@ export type Toy =
   | 'vials' | 'vial-chart' | 'microscope'
   | 'consult-desk' | 'consult-file'
 
-/** Quem mexe no painel aberto e quem assiste. by é 0 quando ele fechou; idle diz que dá para pegar a vez. */
+/** Who is handling the open panel and who is watching. `by` is 0 when it closed; `idle` tells that the turn can be taken. */
 export interface Audience {
   t: 'audience'
   by: number
@@ -370,7 +369,7 @@ export interface Audience {
   idle?: boolean
 }
 
-/** O que o painel aberto mostra agora, só para quem está nele. O sentido dos números depende do painel: veja toys.ts. */
+/** What the open panel shows now, only for whoever is in it. What the numbers mean depends on the panel: see toys.ts. */
 export interface Show {
   t: 'show'
   k: string

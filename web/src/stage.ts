@@ -1,7 +1,7 @@
 import * as THREE from 'three'
 import { isTouch } from './input'
 
-// O palco: placa de vídeo, câmera e lanterna.
+// The stage: renderer, camera and flashlight.
 
 const canvas = document.querySelector<HTMLCanvasElement>('#view')!
 
@@ -52,7 +52,7 @@ export function strike(...sets: THREE.Object3D[]) {
 let covered = 0
 let drawn = 0
 
-/** Empurra a cena para o lado livre da tela quando um painel cobre a esquerda. */
+/** Pushes the scene to the free side of the screen when a panel covers the left. */
 export function makeRoom(left: number) {
   if (left === covered) return
   covered = left
@@ -66,7 +66,7 @@ function resize() {
   drawn = width + height * 1e5
   renderer.setSize(width, height, false)
   camera.aspect = width / height
-  // Na tela em pé, abre mais o ângulo para não virar um corredor de fechadura.
+  // On a portrait screen, the angle is wider, to not look through a keyhole.
   camera.fov = camera.aspect < 1 ? 82 : 70
   if (covered) camera.setViewOffset(width, height, -covered / 2, 0, width, height)
   else camera.clearViewOffset()
@@ -85,7 +85,7 @@ export function squeeze(by: number) {
   camera.projectionMatrixInverse.copy(camera.projectionMatrix).invert()
 }
 
-/** Manda materiais e imagens para a placa de vídeo antes da partida, para ninguém chegar junto com uma travada. */
+/** Sends materials and images to the graphics card before the match, so that nobody arrives together with a freeze. */
 export function warmUp(reflects = false) {
   const hidden: THREE.Object3D[] = []
   scene.traverse((o) => {
@@ -110,7 +110,7 @@ export function warmUp(reflects = false) {
 
 const trips = new WeakMap<THREE.Object3D, { from: THREE.Vector2; to: THREE.Vector2; time: number }>()
 
-/** Leva o objeto até a última posição recebida em velocidade constante, sem os trancos de cada mensagem. Devolve a velocidade. */
+/** Takes the object to the last position received at a constant speed, without the jerks of each message. Returns the speed. */
 export function towards(object: THREE.Object3D, x: number, z: number, yaw: number, dt: number, turning = 13) {
   const { x: oldX, z: oldZ } = object.position
   let trip = trips.get(object)
@@ -124,7 +124,7 @@ export function towards(object: THREE.Object3D, x: number, z: number, yaw: numbe
     trip.time = 0
   }
   trip.time += dt
-  const t = Math.min(1, trip.time / 0.1) // um pouco mais que o intervalo entre mensagens, para nunca parar no meio
+  const t = Math.min(1, trip.time / 0.1) // a bit more than the time between messages, to never stop halfway
   object.position.x = trip.from.x + (x - trip.from.x) * t
   object.position.z = trip.from.y + (z - trip.from.y) * t
   let turn = (yaw - object.rotation.y) % (Math.PI * 2)

@@ -164,7 +164,6 @@ export function belt(g: THREE.Group, o: Thing): Prop {
           b.mark.visible = chosen
           b.mark.position.y = 0.66 + Math.sin(time * 6) * 0.03
           b.body.scale.setScalar(1)
-          // Something inside wants out.
           const alive = running ? Math.max(0, Math.sin(time * 1.3 + i * 2)) ** 6 : 0
           b.body.position.set(at(b.x), 1.19 + b.lift * 0.06 + alive * Math.abs(Math.sin(time * 19)) * 0.05, 0)
           b.body.rotation.set(0, Math.sin(i * 5) * 0.16, alive * Math.sin(time * 23) * 0.1)

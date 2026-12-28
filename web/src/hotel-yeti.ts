@@ -5,10 +5,10 @@ import { blob, bone, carriedByTwo, dark, gold, ink, iron, lettering, note, pale,
 import type { PlotLook, Prop } from './scenarios'
 import type { Thing } from './types'
 
-// O segundo enredo do hotel, O abominável homem das neves: o que ele põe na casa e as seis pistas.
+// The plot `snow` of the hotel: what it puts in the house and its six clues.
 
 
-/** O pinguim, de gravata e com a chave no bico. */
+/** The penguin, with a tie and the key in the beak. */
 const penguin = runaway((body) => {
   blob(body, 0x23202f, 0, 0.36, 0.02, 0.2, 0.29, 0.18)
   blob(body, 0xf4f1fa, 0, 0.33, -0.06, 0.15, 0.23, 0.13, 0.25)
@@ -27,12 +27,11 @@ const penguin = runaway((body) => {
   }
   head.add(part(new THREE.ConeGeometry(0.045, 0.14, 5), paint(0xe99a2c, 0.3), [0, -0.03, -0.19], [-Math.PI / 2, 0, 0]))
   head.add(part(new THREE.TorusGeometry(0.035, 0.01, 4, 8), gold(), [0.07, -0.05, -0.22]), part(box(0.012, 0.1, 0.012), gold(), [0.07, -0.13, -0.22]))
-  // Um gorrinho, porque até ele achou frio.
   head.add(part(new THREE.ConeGeometry(0.1, 0.15, 7), paint(0x3f7fb0, 0.2), [0, 0.17, 0.02], [0.2, 0, 0]), part(ball(0.035), bone(), [0, 0.25, 0.04]))
   return { legs, head, waddle: 0.24 }
 })
 
-/** O hóspede que congelou com as malas na mão, dentro do bloco de gelo. */
+/** The guest who froze with the bags in the hands, inside the block of ice. */
 const popsicle = carriedByTwo((body, lid) => {
   const ice = new THREE.MeshLambertMaterial({ color: 0xbfe6f5, emissive: 0x3f8fb4, emissiveIntensity: 0.35, transparent: true, opacity: 0.42, depthWrite: false })
   body.add(new THREE.Mesh(box(0.74, 0.5, 1.9), ice))
@@ -43,15 +42,14 @@ const popsicle = carriedByTwo((body, lid) => {
     body.add(part(tube(0.05, 0.05, 0.62, 6), paint(0x3f5a78), [s * 0.1, 0.22, 0.62], [Math.PI / 2, 0, 0]), part(box(0.1, 0.17, 0.08), ink(), [s * 0.1, 0.26, 0.92]))
     body.add(part(tube(0.04, 0.04, 0.42, 6), paint(0xb23350), [s * 0.24, 0.26, -0.3], [Math.PI / 2, 0, s * 0.3]))
   }
-  blob(body, 0x9fc4dc, 0, 0.27, -0.5, 0.14, 0.14, 0.15, 0.3) // roxo de frio
+  blob(body, 0x9fc4dc, 0, 0.27, -0.5, 0.14, 0.14, 0.15, 0.3)
   for (const s of [-1, 1]) body.add(part(ball(0.036), bone(), [s * 0.055, 0.38, -0.54]), part(ball(0.015), ink(), [s * 0.055, 0.412, -0.54]))
   body.add(part(box(0.09, 0.03, 0.05), ink(), [0, 0.385, -0.43]), part(box(0.08, 0.012, 0.03), bone(), [0, 0.4, -0.435]))
-  // O gorro ficou para fora, e o palito, na outra ponta.
   lid.add(part(new THREE.ConeGeometry(0.17, 0.24, 8), paint(0xeab13c, 0.2), [0, 0.6, -0.62], [-0.3, 0, 0]), part(ball(0.055), bone(), [0, 0.72, -0.66]))
   body.add(part(box(0.2, 0.05, 0.42), paint(0xe0bd84, 0.2), [0, 0.24, 1.12]))
 })
 
-/** O tapete de degelo na frente da lareira: um círculo de toalhas, à espera. */
+/** The mat in front of the fireplace where the guest thaws: a circle of towels. */
 function thaw(g: THREE.Group): Prop {
   for (let i = 0; i < 3; i++) g.add(part(box(0.8, 0.02, 0.9), paint([0xf4f1fa, 0xcfe0ee, 0xf1e6cf][i], 0.15), [(i - 1) * 0.68, 0.02 + (i % 2) * 0.006, 0], [0, (i - 1) * 0.12, 0]))
   const tag = moving(g)
@@ -62,11 +60,11 @@ function thaw(g: THREE.Group): Prop {
   return { turn: 0, y: 0, gadget: { update: ({ done }) => void (tag.visible = !done.has('caixao')) } }
 }
 
-/** A câmera de fole no tripé, com um flash que cega. */
+/** The bellows camera on the tripod, with a flash that blinds. */
 function camera(g: THREE.Group): Prop {
   for (const a of [0.5, 2.6, 4.7]) g.add(part(tube(0.02, 0.03, 1.25, 5), wood(), [Math.cos(a) * 0.2, 0.6, Math.sin(a) * 0.2], [Math.sin(a) * 0.32, 0, -Math.cos(a) * -0.32]))
   g.add(part(box(0.34, 0.32, 0.18), dark(), [0, 1.33, -0.08]), part(box(0.28, 0.26, 0.2), paint(0x6b2436), [0, 1.33, 0.08]), part(box(0.24, 0.24, 0.06), gold(), [0, 1.33, 0.2]), part(tube(0.08, 0.09, 0.12, 10), ink(), [0, 1.33, 0.27], [Math.PI / 2, 0, 0]), part(tube(0.06, 0.06, 0.125, 10), paint(0x8fb4d8, 0.5), [0, 1.33, 0.272], [Math.PI / 2, 0, 0]))
-  // O pano preto, para fotografar sem ver a vergonha dos outros.
+  // The black cloth.
   g.add(part(box(0.4, 0.5, 0.05), ink(), [0, 1.24, -0.2], [0.12, 0, 0]), part(box(0.38, 0.04, 0.3), ink(), [0, 1.51, -0.1]))
   g.add(part(tube(0.012, 0.012, 0.36, 5), iron(), [0.26, 1.5, 0.05]))
   const flash = moving(g, 0.26, 1.72, 0.05)
@@ -90,7 +88,7 @@ function camera(g: THREE.Group): Prop {
 }
 
 const marks = [0xe0533d, 0xeab13c, 0x4fc4ac, 0x8c9dff, 0xe79ab0, 0x9fcf5a]
-/** A marca de pose no chão, com o número virado para a câmera. */
+/** The mark on the floor to pose on, with the number turned to the camera. */
 function mark(g: THREE.Group, o: Thing): Prop {
   const n = Number(o.id.split('-')[1])
   g.add(part(tube(0.42, 0.42, 0.012, 18), paint(marks[n - 1], 0.35), [0, 0.012, 0]), part(tube(0.34, 0.34, 0.014, 18), dark(), [0, 0.012, 0]))
@@ -106,7 +104,6 @@ const clues: PlotLook['clues'] = {
   negativo(g) {
     g.rotation.z = -0.12
     g.add(part(box(0.46, 0.54, 0.02), bone()), part(box(0.38, 0.36, 0.022), paint(0x2a3b4d, 0.2), [0, 0.05, 0.002]), part(ball(0.02), gold(), [0, 0.25, 0.02]))
-    // O iéti saiu tremido em três lugares ao mesmo tempo.
     for (const x of [-0.09, 0, 0.09]) blob(g, 0xdfe9f2, x, 0.03, 0.015, 0.07, 0.13, 0.008, 0.25 + x)
     for (const s of [-1, 1]) g.add(part(ball(0.013), ink(), [s * 0.022, 0.09, 0.028]))
   },

@@ -3,16 +3,16 @@ import type { Rig } from './rig'
 export type Side = 'L' | 'R'
 
 export interface Gait {
-  /** Parte do ciclo em que o pé fica no chão. */
+  /** The part of the cycle with the foot on the floor. */
   planted: number
-  /** Altura do pé no meio do passo, em metros. */
+  /** How high the foot goes in the middle of the step, in meters. */
   lift: number
 }
 
 const ease = (t: number) => t * t * (3 - 2 * t)
 export const ramp = (t: number, from: number, to: number) => ease(Math.min(1, Math.max(0, (t - from) / (to - from))))
 
-/** Medidas da perna na pose parada, vista de lado. */
+/** The sizes of the leg in the rest pose, seen from the side. */
 function measure(rig: Rig, side: Side) {
   const [hip, knee, ankle] = ['Thigh', 'Calf', 'Foot'].map((b) => rig.rest(`${side}_${b}`))
   return {
@@ -25,7 +25,7 @@ function measure(rig: Rig, side: Side) {
   }
 }
 
-/** Pernas que alcançam o ponto do chão onde o pé pisa, para ele não deslizar. */
+/** Legs that reach the point of the floor where the foot steps, so that it does not slide. */
 export class Legs {
   private sides: Record<Side, ReturnType<typeof measure>>
 
@@ -33,12 +33,12 @@ export class Legs {
     this.sides = { L: measure(rig, 'L'), R: measure(rig, 'R') }
   }
 
-  /** Do quadril ao tornozelo, em metros. */
+  /** From the hip to the ankle, in meters. */
   get length() {
     return this.sides.L.thigh + this.sides.L.calf
   }
 
-  /** Onde está o pé em um ponto do ciclo: quanto à frente do quadril, a que altura e com que inclinação. */
+  /** Where the foot is at a point of the cycle: how far ahead of the hip, how high and how tilted. */
   private footstep(cycle: number, stride: number) {
     const { planted, lift } = this.gait
     const reach = stride * planted
@@ -46,17 +46,14 @@ export class Legs {
     const p = cycle - Math.floor(cycle)
     if (p < planted) {
       const t = p / planted
-      const heel = ramp(t, 0.72, 1) // o calcanhar sai antes da ponta
+      const heel = ramp(t, 0.72, 1) // the heel leaves before the toes
       return { ahead: reach * (0.5 - t), high: heel * toe, pitch: 0.3 * (1 - ramp(t, 0, 0.16)) - heel * 0.55 }
     }
     const t = (p - planted) / (1 - planted)
     return { ahead: reach * (ease(t) - 0.5), high: toe * (1 - t) + Math.sin(Math.PI * t) * lift, pitch: -0.55 + 0.85 * ramp(t, 0.1, 0.8) }
   }
 
-  /**
-   * `stride` são os metros até o mesmo pé pousar de novo, `walk` vai de 0 (parado) a 1 (andando),
-   * `drop` é quanto o quadril desceu e `tip`, de 0 a 1, solta as pernas durante a queda.
-   */
+  /** `stride` is how many meters until the same foot lands again, `walk` goes from 0 (still) to 1 (walking), `drop` is how much the hips went down and `tip`, from 0 to 1, lets the legs loose during a fall. */
   pose(cycle: number, stride: number, walk: number, drop: number, tip: number) {
     const up = 1 - tip
     for (const [side, lead] of [['L', 0], ['R', 0.5]] as const) {

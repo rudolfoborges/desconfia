@@ -10,7 +10,6 @@ import type { Thing } from './types'
 const CALLS = 6
 
 export function radio(g: THREE.Group, o: Thing): Prop {
-  // Whoever talks looks at the bow, or at what the gulls left of the glass.
   g.add(part(box(0.9, 0.74, 0.44), dark(), [0, 0.37, 0]), part(box(0.98, 0.05, 0.52), paint(0x7d4a35), [0, 0.77, 0]), part(box(0.74, 0.42, 0.32), paint(0x3f6e63, 0.15), [0, 1.01, -0.04]))
   const sign = lettering('Alfândega\nLigue e tema', 0.8, 0.26, { back: '#23365c', front: '#eab13c' })
   sign.position.set(0, 0.42, 0.225)
@@ -27,7 +26,6 @@ export function radio(g: THREE.Group, o: Thing): Prop {
     g.add(part(ball(0.026), m, [-0.3 + i * 0.12, 1.24, 0]))
     return m
   })
-  // The three copies, for whoever contradicts themselves
   const copies = [0, 1, 2].map((i) => {
     const c = moving(g, -0.38, 0.81 + i * 0.03, 0.14)
     c.add(part(box(0.2, 0.024, 0.15), i % 2 ? bone() : paint(0xe8dcc0, 0.3), [0, 0, 0], [0, i * 0.2, 0]))

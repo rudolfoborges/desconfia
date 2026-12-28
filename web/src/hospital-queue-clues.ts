@@ -8,7 +8,6 @@ export const queueClues: PlotLook['clues'] = {
   'roll-call'(g) {
     g.rotation.y = 0.2
     g.add(part(box(0.26, 0.018, 0.38), paint(0x7d4a35)), part(box(0.22, 0.012, 0.32), bone(), [0, 0.013, 0.01]), part(box(0.1, 0.03, 0.035), iron(), [0, 0.022, -0.165]))
-    // Names, and a red line over the first one
     for (let i = 0; i < 6; i++) g.add(part(box(0.15 - (i % 3) * 0.02, 0.006, 0.012), ink(), [-0.015, 0.021, -0.1 + i * 0.042]))
     g.add(part(box(0.19, 0.008, 0.01), paint(0xc23a48, 0.6), [0, 0.024, -0.1], [0, 0.1, 0]))
   },
@@ -25,7 +24,6 @@ export const queueClues: PlotLook['clues'] = {
     const bowl = part(ball(0.065, 2), gold(), [0, 0.02, -0.15])
     bowl.scale.set(0.8, 0.3, 1.15)
     g.add(bowl, part(box(0.02, 0.012, 0.26), gold(), [0, 0.02, 0.04]), part(box(0.045, 0.014, 0.07), gold(), [0, 0.02, 0.18]))
-    // It has been holding this piece for thirty-two years.
     g.add(part(box(0.08, 0.07, 0.08), new THREE.MeshLambertMaterial({ color: 0x62d66a, emissive: 0x62d66a, emissiveIntensity: 0.4, transparent: true, opacity: 0.8 }), [0, 0.065, -0.15], [0, 0.4, 0]))
   },
   menu(g) {
@@ -38,7 +36,6 @@ export const queueClues: PlotLook['clues'] = {
   },
   'heart-strip'(g) {
     g.rotation.y = 0.15
-    // A long strip of paper, that falls from the edge of where it is
     g.add(part(box(0.6, 0.008, 0.13), bone()))
     for (let i = -7; i <= 7; i++) g.add(part(box(0.003, 0.003, 0.13), paint(0xff8fa0, 0.3), [i * 0.04, 0.005, 0]))
     const beat = [[-0.28, 0], [-0.18, 0], [-0.15, -0.04], [-0.12, 0.045], [-0.09, 0], [0, 0], [0.03, -0.045], [0.06, 0.04], [0.09, 0], [0.28, 0]]
@@ -55,7 +52,6 @@ export const queueClues: PlotLook['clues'] = {
     title.position.set(0, 0.012, -0.09)
     title.rotation.x = -Math.PI / 2
     g.add(card, title, part(tube(0.04, 0.04, 0.006, 12), paint(0xe8b48f, 0.3), [0, 0.01, 0]), part(box(0.1, 0.006, 0.05), paint(0x6d4a7d, 0.3), [0, 0.01, 0.065]))
-    // The ribbon that goes around the neck
     g.add(part(new THREE.TorusGeometry(0.15, 0.01, 4, 20), paint(0xa8323f, 0.3), [0, 0.008, -0.27], [Math.PI / 2, 0, 0]))
   },
 }

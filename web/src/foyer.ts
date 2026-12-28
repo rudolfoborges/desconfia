@@ -44,7 +44,6 @@ function canvas(w: number, h: number, draw: (p: CanvasRenderingContext2D) => voi
 
 const sheet = (map: THREE.Texture, glow: number) => new THREE.MeshLambertMaterial({ map, emissive: 0xffffff, emissiveMap: map, emissiveIntensity: glow })
 
-/** A photo of the place, with the name written under it. */
 const develop = (id: string) => sheet(canvas(320, 393, (p) => {
   p.fillStyle = '#f4ecda'
   p.fillRect(0, 0, 320, 393)
@@ -64,7 +63,6 @@ const cork = () => new THREE.MeshLambertMaterial({ map: canvas(256, 128, (p) => 
   }
 }) })
 
-/** Wanted: the one who is standing right in front of it. */
 const wanted = () => sheet(canvas(256, 340, (p) => {
   const shape = (tint: string, ...at: number[]) => {
     p.fillStyle = tint
@@ -89,7 +87,6 @@ const wanted = () => sheet(canvas(256, 340, (p) => {
   p.fillText('quem é', 128, 328, 220)
 }), 0.12)
 
-/** Somebody standing in the light, on the wall. */
 const outline = () => new THREE.MeshBasicMaterial({ transparent: true, depthWrite: false, color: 0x1a0d1c, alphaMap: canvas(64, 160, (p) => {
   p.fillStyle = '#000'
   p.fillRect(0, 0, 64, 160)
@@ -103,7 +100,7 @@ const outline = () => new THREE.MeshBasicMaterial({ transparent: true, depthWrit
   p.fill()
 }) })
 
-/** The cap of the police, that is much smaller than the hat under it. The front looks to -z. */
+/** The cap of the police, much smaller than the hat under it. The front looks to -z. */
 function cap() {
   const g = new THREE.Group()
   const blue = paint(0x2b3f8f, 0.12)
@@ -166,11 +163,9 @@ export class Foyer {
     g.add(part(box(14, TOP, 0.2), paint(0x1d3831), [0, TOP / 2, WALL + 0.1]))
     for (const s of [-1, 1]) g.add(part(box(0.2, TOP, 9), paint(0x1d3a33), [s * 5.6, TOP / 2, 2]))
     g.add(part(box(14, 0.1, 9), paint(0x1a1222), [0, TOP + 0.05, 2]))
-    // Some of the stones do not have the color of the others.
     for (let i = 0; i < 16; i++) g.add(part(box(0.5 + (i % 3) * 0.16, 0.24, 0.02), paint(i % 2 ? 0x23443a : 0x182f2a), [5 - ((i * 2.37) % 10), 2.7 + ((i * 0.83) % 2), WALL - 0.005]))
     g.add(part(box(14, 1.1, 0.06), paint(0x33203f), [0, 0.55, WALL - 0.03]), part(box(14, 0.08, 0.13), paint(0x4c2f4d), [0, 1.13, WALL - 0.05]))
     for (let x = -5.4; x <= 5.4; x += 0.9) g.add(part(box(0.03, 1.05, 0.02), paint(0x241530), [x, 0.53, WALL - 0.065]))
-    // How tall everybody is. The taller, the guiltier.
     const [w, h] = [4.7, 2.34]
     g.add(part(box(w + 0.1, h + 0.05, 0.05), paint(0x6d4d43), [0, h / 2, WALL - 0.085]), part(box(w, h, 0.05), paint(0xdcc79f, 0.05), [0, h / 2, WALL - 0.1]))
     for (let i = 0; i < 9; i++) g.add(part(box(i % 2 ? w - 1.24 : w - 0.1, i % 2 ? 0.014 : 0.026, 0.01), paint(0x5a4258), [i % 2 ? 0.52 : 0, 0.5 + i * 0.2, WALL - 0.127]))
@@ -184,7 +179,7 @@ export class Foyer {
     g.add(poster)
   }
 
-  /** The board of the case, with the thread that everybody uses and nobody understands. */
+  /** The board of the case, with the thread. */
   private board(g: THREE.Group) {
     const n = Object.keys(venues).length
     const [w, h, y] = [n * STEP + 0.2, TALL + 0.36, HANG - TALL / 2]
@@ -216,7 +211,7 @@ export class Foyer {
   }
 
   private lamps() {
-    // The one that goes along the board, to the photo that everybody has to look at.
+    // The lamp that goes along the board, to the photo that everybody has to look at.
     const [iron, brass] = [paint(0x4a3138), paint(color.mustard, 0.1)]
     const r = this.reading
     r.position.set(0, HANG + 0.22, WALL - 0.1)
@@ -227,7 +222,7 @@ export class Foyer {
     head.add(part(tube(0.07, 0.2, 0.22, 8), iron), part(tube(0.05, 0.07, 0.07, 8), iron, [0, 0.14, 0]), part(tube(0.16, 0.16, 0.02, 8), paint(0xffe2a0, 1), [0, -0.105, 0]))
     r.add(head)
     bake(r)
-    // And the one that makes anybody confess.
+    // The lamp over the suspects.
     const c = this.ceiling
     c.position.set(0, TOP, 4.2)
     c.add(part(tube(0.014, 0.014, 0.75, 5), paint(0x120d1c), [0, -0.37, 0]), part(tube(0.07, 0.4, 0.24, 9), paint(0x2f6a50, 0.1), [0, -0.78, 0]), part(tube(0.4, 0.4, 0.03, 9), paint(0x23503d, 0.1), [0, -0.905, 0]), part(tube(0.26, 0.22, 0.05, 9), paint(0xfff0c4, 1), [0, -0.93, 0]))
@@ -260,7 +255,6 @@ export class Foyer {
     c.add(part(box(0.3, 0.05, 0.3), wood, [0, 1.38, 0]), part(box(0.36, 0.34, 0.2), paint(color.wood), [0, 1.57, 0.1]), part(box(0.38, 0.05, 0.22), brass, [0, 1.76, 0.1]))
     for (let i = 0; i < 4; i++) c.add(part(box(0.3 - i * 0.03, 0.28 - i * 0.03, 0.035), black, [0, 1.57, -0.02 - i * 0.045]))
     c.add(part(tube(0.085, 0.085, 0.1, 10), brass, [0, 1.57, -0.23], [Math.PI / 2, 0, 0]), part(tube(0.06, 0.06, 0.02, 10), paint(0x6fa6c4, 0.5), [0, 1.57, -0.285], [Math.PI / 2, 0, 0]))
-    // What he makes the flash with.
     c.add(part(tube(0.012, 0.012, 0.34, 5), brass, [0.22, 1.86, 0.05]))
     const dish = part(tube(0.13, 0.06, 0.06, 9), brass, [0.22, 2.03, 0.03], [-Math.PI / 2 + 0.2, 0, 0])
     const bulb = part(ball(0.055), this.bulb, [0.22, 2.03, -0.02])

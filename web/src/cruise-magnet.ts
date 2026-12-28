@@ -75,7 +75,7 @@ export function motor(g: THREE.Group, o: Thing): Prop {
   }
 }
 
-/** A pipe from the floor to the ceiling, with the sparks of who has touched it. */
+/** A pipe from the floor to the ceiling. */
 export function pipe(g: THREE.Group, o: Thing): Prop {
   const n = Number(o.id.split('-')[1])
   const tint = [0xb0603a, 0x7f8a5a, 0xa8764a][n % 3]

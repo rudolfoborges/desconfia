@@ -5,11 +5,11 @@ import { blob, bone, danceTile, dark, gold, ink, letterBoard, openBook, photoBoo
 import type { PlotLook, Prop } from './scenarios'
 import type { Thing } from './types'
 
-// O quarto enredo da mansão, A sessão espírita: o que ele põe na casa e as seis pistas.
+// The plot `seance` of the mansion: what it puts in the house and its six clues.
 
 const wax = () => paint(0xe9dfc8, 0.25)
 
-/** Uma vela que derrete depressa: fica mais baixa conforme o tempo dela acaba. */
+/** A candle that melts fast: it gets shorter as its time runs out. */
 export function candle(g: THREE.Group, o: Thing): Prop {
   g.add(part(tube(0.11, 0.08, 0.025, 10), gold(), [0, 0.0125, 0]), part(new THREE.TorusGeometry(0.03, 0.008, 4, 8), gold(), [0.12, 0.025, 0]))
   const stick = moving(g, 0, 0.02, 0)
@@ -30,13 +30,13 @@ export function candle(g: THREE.Group, o: Thing): Prop {
         star.rotation.y = time * 2
         fire.position.y = 0.04 + 0.3 * tall
         const flick = 1 + Math.sin(time * 19 + o.x * 5) * 0.14
-        fire.scale.set(flick, (left > 2 ? 1.25 : 0.7) * flick, flick) // no fim, a chama já avisa
+        fire.scale.set(flick, (left > 2 ? 1.25 : 0.7) * flick, flick) // at the end, the flame gives a warning
       },
     },
   }
 }
 
-/** A bola de cristal. Quando o falecido responde, ele encosta a cara no vidro. */
+/** The crystal ball. When the ghost answers, the face comes against the glass. */
 function crystalBall(g: THREE.Group): Prop {
   g.add(part(box(0.5, 0.02, 0.5), paint(0x5b2a6e, 0.2), [0, 0.01, 0], [0, 0.6, 0]), part(tube(0.12, 0.17, 0.09, 9), gold(), [0, 0.065, 0]))
   for (let i = 0; i < 3; i++) g.add(part(ball(0.035), gold(), [Math.cos(i * 2.1) * 0.15, 0.03, Math.sin(i * 2.1) * 0.15]))
@@ -63,7 +63,7 @@ function crystalBall(g: THREE.Group): Prop {
   }
 }
 
-/** O grimório, que range os dentes entre as páginas. */
+/** The grimoire, that grinds its teeth between the pages. */
 function grimoire(g: THREE.Group): Prop {
   const book = moving(g)
   book.rotation.x = 0.25
@@ -72,7 +72,7 @@ function grimoire(g: THREE.Group): Prop {
   const eye = moving(book, 0, 0.07, -0.2)
   eye.add(part(ball(0.055), bone()), part(ball(0.028), paint(0x9b2f2f, 0.5), [0, 0.02, 0.04]), part(ball(0.014), ink(), [0, 0.028, 0.062]))
   return {
-    turn: Math.PI, // o barril fica no fundo do porão, e quem lê olha para o tapete
+    turn: Math.PI, // the barrel is at the back of the cellar, and whoever reads looks at the carpet
     gadget: {
       update({ time }) {
         eye.rotation.y = Math.sin(time * 0.7) * 0.9

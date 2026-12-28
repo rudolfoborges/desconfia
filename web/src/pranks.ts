@@ -4,18 +4,18 @@ import type { Plan } from './plan'
 import { scene } from './stage'
 import type { PeelState } from './types'
 
-// O que as pessoas usam para aprontar umas com as outras: a fruteira e a casca de banana.
+// What people use to prank each other: the fruit bowl and the banana peel.
 
 const yellow = () => paint(0xdc9a12, 0.1)
 
-/** Uma aba da casca: sai do cabinho, cai e se espalha no chão. */
+/** A flap of the peel: it leaves the stem, falls and spreads on the floor. */
 function flap(length: number) {
   const steps = [[0, 0.1, 0.02], [0.3, 0.115, 0.036], [0.62, 0.05, 0.042], [0.86, 0.016, 0.032], [1, 0.022, 0.006]]
   const points: number[] = []
   const at = ([t, y, w]: number[], side: number) => [t * length, y - Math.abs(side) * 0.014, w * side]
   for (let i = 1; i < steps.length; i++) {
     const [a, b] = [steps[i - 1], steps[i]]
-    // A quina no meio dá o facetado, como no resto da casa.
+    // The edge in the middle makes it faceted, like the rest of the house.
     for (const side of [-1, 1]) points.push(...at(a, 0), ...at(a, side), ...at(b, side), ...at(a, 0), ...at(b, side), ...at(b, 0))
   }
   const geo = new THREE.BufferGeometry()
@@ -31,7 +31,7 @@ const both = (c: number, glow: number) => {
 }
 let skin: THREE.MeshLambertMaterial | undefined
 
-/** Uma casca aberta, com o cabinho para cima. */
+/** An open peel, with the stem up. */
 export function peelModel() {
   const g = new THREE.Group()
   skin ??= both(0xdc9a12, 0.1)
@@ -44,7 +44,7 @@ export function peelModel() {
   return g
 }
 
-/** Fruteira com um cacho de bananas por cima do resto. */
+/** A fruit bowl with a bunch of bananas on top. */
 export function fruitBowl() {
   const g = new THREE.Group()
   g.add(part(tube(0.27, 0.15, 0.1, 10), paint(color.iron), [0, 0.07, 0]), part(tube(0.12, 0.16, 0.03, 8), paint(color.iron), [0, 0.015, 0]))
@@ -57,7 +57,7 @@ export function fruitBowl() {
   return g
 }
 
-/** As cascas largadas no chão. */
+/** The peels left on the floor. */
 export class Peels {
   private floor: THREE.Group[] = []
 
@@ -73,7 +73,7 @@ export class Peels {
       g.visible = !!c && sees(c.f)
       if (!g.visible) return
       g.position.set(c.x, plan.height(c) + 0.008, c.z)
-      g.rotation.y = c.x * 7 + c.z * 3 // cada uma cai de um jeito, sempre o mesmo
+      g.rotation.y = c.x * 7 + c.z * 3 // each one falls in its own way, always the same
     })
   }
 }

@@ -3,7 +3,7 @@ import { fuse, live } from './toys-ship'
 import type { ToyCard, ToyTools } from './toys'
 import type { Toy } from './types'
 
-// The panels of A ilha que não está no mapa. The rules are in the server; the title and the text come from the plot.
+// The panels of the plot `island`. The rules are in the server; the title and the text come from the plot.
 
 type Builder = (tools: ToyTools, size: number, names: string[]) => ToyCard
 

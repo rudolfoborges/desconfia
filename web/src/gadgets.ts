@@ -3,29 +3,28 @@ import { piece } from './assets'
 import { ball, box, color, paint, part, tube } from './models'
 import type { Spot, ThingState } from './types'
 
-// Peças que se mexem: relógio, alavanca, cofre, quadro de luz, arca, porta e armário.
-// Como os móveis, nascem com a frente para +z. O que gira leva userData.moves, para ficar fora da junção de malhas.
+// Pieces that move: clock, lever, safe, fuse box, chest, door and wardrobe. Like the furniture, the front is to +z. What turns has userData.moves, to stay out of the joined meshes.
 
-/** O que a casa está fazendo agora. */
+/** What the house is doing now. */
 export interface Mood {
   dt: number
   time: number
   /** Where this person is. */
   me: Spot
-  /** Enigmas já resolvidos. */
+  /** Puzzles already solved. */
   done: Set<string>
   lever: boolean
-  /** Ponteiros do relógio, em minutos desde o meio-dia. */
+  /** The hands of the clock, in minutes since noon. */
   hands: number
-  /** O porão e o sótão têm luz. */
+  /** The cellar and the attic have light. */
   lit: boolean
-  /** Alguém está girando o gramofone. */
+  /** Somebody is turning the gramophone. */
   disc: boolean
-  /** Alguém está levando a bandeja. */
+  /** Somebody is carrying the tray. */
   tray: boolean
-  /** Quantas pessoas seguram o que se leva em dupla. */
+  /** How many people hold what is carried by two. */
   loads: number
-  /** As peças que mudam de cara durante a partida, pelo id. */
+  /** The pieces that change their look during the match, by id. */
   things: Map<string, ThingState>
   /** What is open now, by id, and what this plot took out of the house. */
   doors: string[]
@@ -33,7 +32,7 @@ export interface Mood {
 
 export interface Gadget {
   update(m: Mood): void
-  /** Leva um susto: treme, espirra, solta faísca ou canta. */
+  /** Takes a scare: shakes, sneezes, sparks or sings. */
   startle?(): void
 }
 
@@ -76,7 +75,7 @@ export const gadgets: Record<string, Maker> = {
   relogio(_w, _h, _d, g) {
     g.add(piece('relogio'))
     const face = new THREE.Group()
-    face.position.set(-0.011, 2.026, 0.172) // o centro do mostrador do modelo
+    face.position.set(-0.011, 2.026, 0.172) // the center of the face in the model
     face.scale.setScalar(0.7)
     face.add(part(new THREE.CircleGeometry(0.33, 24), paint(color.bone, 0.35)))
     for (let i = 0; i < 12; i++) {
@@ -88,10 +87,10 @@ export const gadgets: Record<string, Maker> = {
     hour.add(part(box(0.034, 0.18, 0.012), dark(), [0, 0.08, 0.015]))
     const minute = moving(face)
     minute.add(part(box(0.02, 0.27, 0.012), dark(), [0, 0.12, 0.025]))
-    const pendulum = moving(g, -0.01, 1.5, 0.02) // dentro do vão
+    const pendulum = moving(g, -0.01, 1.5, 0.02)
     pendulum.scale.setScalar(0.8)
     pendulum.add(part(box(0.02, 0.62, 0.02), gold(), [0, -0.31, 0.02]), part(tube(0.11, 0.11, 0.03, 8), gold(), [0, -0.66, 0.02], [Math.PI / 2, 0, 0]))
-    // O cuco atravessa a madeira, logo acima do mostrador
+    // The cuckoo comes out right above the face
     const bird = moving(g)
     bird.add(part(ball(0.15), paint(0x58b7a4)), part(new THREE.ConeGeometry(0.06, 0.18, 4), gold(), [0, 0, 0.2], [Math.PI / 2, 0, 0]))
     for (const x of [-0.07, 0.07]) bird.add(part(ball(0.05), paint(color.bone, 0.4), [x, 0.08, 0.11]), part(ball(0.022, 0), dark(), [x, 0.08, 0.158]))
@@ -106,7 +105,7 @@ export const gadgets: Record<string, Maker> = {
         shown = (shown + diff * Math.min(1, dt * 12) + 720) % 720
         hour.rotation.z = -(shown / 720) * Math.PI * 2
         minute.rotation.z = -((shown % 60) / 60) * Math.PI * 2
-        swing = ease(swing, done.has('relogio') ? 0.12 : 0, dt * 0.8) // parado até acertarem a hora; mais que isso bate na madeira
+        swing = ease(swing, done.has('relogio') ? 0.12 : 0, dt * 0.8) // still until the clock is right; more than this and it hits the wood
         pendulum.rotation.z = Math.sin(time * 2.6) * swing
         call = Math.max(0, call - dt)
         bird.visible = call > 0
@@ -133,15 +132,14 @@ export const gadgets: Record<string, Maker> = {
   },
 
   disjuntor(_w, h, d, g) {
-    const [base, z] = [h - 1.3, 0.125 - d / 2] // costas na parede
+    const [base, z] = [h - 1.3, 0.125 - d / 2] // the back to the wall
     const panel = piece('disjuntor')
     panel.position.set(0, base, z)
     g.add(panel)
-    // Os canos nascem da moldura, que é mais baixa dos lados.
     for (const [x, y] of [[-0.3, h - 0.13], [0, h - 0.03], [0.3, h - 0.13]]) g.add(part(tube(0.035, 0.035, 3.2 - y, 5), iron(), [x, y + (3.2 - y) / 2, z]))
     const keys = [0xe0533d, 0xeab13c, 0x4fc4ac, 0x8c9dff]
     keys.forEach((c, i) => g.add(part(box(0.16, 0.26, 0.09), paint(c, 0.35), [-0.35 + i * 0.235, base + 0.5, z + 0.01], [i % 2 ? 0.4 : -0.4, 0, 0])))
-    // Uma lâmpada por quadro. Com a luz religada, fica verde.
+    // One bulb for each box. Once the light is back, it is green.
     const lamp = new THREE.MeshLambertMaterial({ color: 0x5a2020, emissive: 0xff3b1f, emissiveIntensity: 0.8 })
     const bulb = moving(g, 0, base + 0.86, z + 0.01)
     bulb.add(new THREE.Mesh(ball(0.075), lamp))
@@ -159,12 +157,11 @@ export const gadgets: Record<string, Maker> = {
 
   arca(_w, _h, _d, g) {
     g.add(piece('arca', 'corpo'))
-    const letter = piece('carta') // só aparece quando a tampa abre
+    const letter = piece('carta') // only shows when the lid opens
     letter.position.set(0.1, 0.24, 0.05)
     letter.rotation.set(-Math.PI / 2, 0, 0.3)
     letter.scale.setScalar(1.7)
     g.add(letter)
-    // As rodinhas dos desenhos ficam na frente.
     for (let i = 0; i < 6; i++) g.add(part(tube(0.085, 0.085, 0.06, 8), i % 2 ? iron() : gold(), [-0.5 + i * 0.2, 0.32, 0.45], [Math.PI / 2, 0, 0]))
     const lid = hinged(g, 'arca', 'tampa')
     let sneeze = 0
@@ -172,7 +169,6 @@ export const gadgets: Record<string, Maker> = {
       startle: () => (sneeze = 1.4),
       update({ dt, time, done }) {
         sneeze = Math.max(0, sneeze - dt)
-        // Puxa o ar devagar e solta de uma vez.
         const puff = sneeze > 0.8 ? (1.4 - sneeze) * 0.5 : sneeze * (0.9 + Math.sin(time * 40) * 0.25)
         lid.rotation.x = ease(lid.rotation.x, done.has('arca') ? -1.7 : -puff, dt * (sneeze ? 25 : 4))
       },
@@ -203,7 +199,6 @@ export const gadgets: Record<string, Maker> = {
     pot.add(stew)
     return {
       startle: () => (boil = 2.2),
-      // De tempos em tempos, algo lá dentro tenta sair. Quem prova a sopa irrita o que for.
       update({ dt, time }) {
         boil = Math.max(0, boil - dt)
         const push = Math.max(0, Math.sin(time * 0.7) - 0.8) * 5 + Math.min(1, boil) * 1.6
@@ -220,7 +215,7 @@ export const gadgets: Record<string, Maker> = {
   },
 }
 
-/** Porta trancada. A dobradiça fica no canto, e a folha abre para longe da escada que ela fecha. */
+/** A locked door. The hinge is at the corner, and the leaf opens away from the stair it shuts. */
 export function doorLeaf(g: THREE.Group, size: number, h: number, hinge: 1 | -1, swing: number) {
   const leaf = moving(g, (hinge * size) / 2, 0, 0)
   leaf.add(part(box(size - 0.04, h, 0.09), wood(), [(-hinge * size) / 2, h / 2, 0]))
@@ -228,7 +223,7 @@ export function doorLeaf(g: THREE.Group, size: number, h: number, hinge: 1 | -1,
     for (const y of [0.62, 1.62]) leaf.add(part(box(size - 0.4, 0.8, 0.03), light(), [(-hinge * size) / 2, y, z]))
     leaf.add(part(ball(0.055, 0), gold(), [-hinge * (size - 0.16), 1.08, z * 1.9]), part(box(0.05, 0.12, 0.02), hole(), [-hinge * (size - 0.16), 0.92, z * 1.15]))
   }
-  // Corrente e cadeado, que somem quando a porta abre.
+  // The chain and the padlock, that go away when the door opens.
   const chain = moving(leaf)
   for (const z of [-0.08, 0.08]) {
     for (const r of [0.35, -0.35]) chain.add(part(box(size - 0.1, 0.07, 0.03), iron(), [(-hinge * size) / 2, 1.15, z], [0, 0, r]))

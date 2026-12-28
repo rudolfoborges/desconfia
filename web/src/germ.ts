@@ -16,7 +16,7 @@ export interface Host {
   kind: string
 }
 
-/** One germ, with fur, as many eyes as it has parents, and no shame. A meter wide. */
+/** One germ, a meter wide, with as many eyes as it has parents. */
 export function germBody(tint: number, eyes: number) {
   const g = new THREE.Group()
   const skin = paint(tint, 0.55)

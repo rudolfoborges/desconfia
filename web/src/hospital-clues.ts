@@ -12,7 +12,6 @@ export const clues: PlotLook['clues'] = {
   'ticket-7'(g) {
     g.rotation.y = -0.3
     g.add(part(box(0.2, 0.012, 0.26), paint(0xf4d3dc, 0.35), [0, -0.02, 0]), part(box(0.1, 0.014, 0.025), paint(0xa8323f, 0.4), [0, -0.012, -0.06]), part(box(0.025, 0.014, 0.12), paint(0xa8323f, 0.4), [0.02, -0.012, 0], [0, -0.35, 0]))
-    // The tail of the roll, that came along.
     for (let i = 0; i < 4; i++) g.add(part(box(0.2, 0.012, 0.08), paint(0xf4d3dc, 0.3), [0.02 * i, -0.018 + (i % 2) * 0.02, 0.18 + i * 0.07], [(i % 2 ? 1 : -1) * 0.5, 0, 0]))
   },
   prescription(g) {
@@ -24,7 +23,6 @@ export const clues: PlotLook['clues'] = {
   chart(g) {
     g.rotation.y = 0.5
     g.add(part(box(0.28, 0.02, 0.38), paint(0x9a7046, 0.15), [0, -0.02, 0]), part(box(0.24, 0.014, 0.32), bone(), [0, -0.008, 0.015]), part(box(0.12, 0.03, 0.04), gold(), [0, 0, -0.17]))
-    // The fever went up, up, and gave up.
     for (const [x, z, r] of [[-0.07, 0.05, 0.9], [-0.02, 0, 0.6], [0.03, -0.05, 0.9], [0.075, 0.03, -1.35]]) g.add(part(box(0.08, 0.012, 0.012), paint(0xa8323f, 0.5), [x, 0.002, z], [0, r, 0]))
   },
   tag(g) {
@@ -38,6 +36,6 @@ export const clues: PlotLook['clues'] = {
     const bones = () => paint(0xbfe6f5, 0.8)
     g.add(part(box(0.025, 0.012, 0.3), bones(), [0, -0.012, 0.02]), part(ball(0.05), bones(), [0, -0.03, -0.15]))
     for (let i = 0; i < 4; i++) g.add(part(box(0.2 - Math.abs(i - 1) * 0.03, 0.012, 0.016), bones(), [0, -0.012, -0.06 + i * 0.045]))
-    g.add(part(box(0.05, 0.014, 0.05), paint(0xeab13c, 0.8), [0.03, -0.01, 0.13], [0, 0.6, 0])) // what is a rubber duck doing in there?
+    g.add(part(box(0.05, 0.014, 0.05), paint(0xeab13c, 0.8), [0.03, -0.01, 0.13], [0, 0.6, 0]))
   },
 }

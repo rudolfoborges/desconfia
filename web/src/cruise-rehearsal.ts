@@ -9,7 +9,7 @@ import type { Thing } from './types'
 
 // A provisional plot, to try the ship in blocks. It is out of the draw, and goes away once no saved room uses it.
 
-/** The board of the crew: one bell per cabin. */
+/** The board of the crew: one bell for each cabin. */
 function crewBoard(g: THREE.Group): Prop {
   g.add(part(box(1.2, 0.8, 0.05), dark()), part(box(1.08, 0.68, 0.055), paint(0x23365c, 0.15)))
   const bells = Array.from({ length: 8 }, (_, i) => {
@@ -26,7 +26,6 @@ function crewBoard(g: THREE.Group): Prop {
   }
 }
 
-/** A sailor asleep on the lower bunk, boots on. The object is at the edge of the bed. */
 function sailor(g: THREE.Group, o: Thing): Prop {
   const n = Number(o.id.split('-')[1])
   const skin = [0xe9b98f, 0xc98f63, 0x8a5a3c, 0xf2cdb0][(n * 3) % 4]
@@ -60,7 +59,6 @@ function sailor(g: THREE.Group, o: Thing): Prop {
   }
 }
 
-/** Nobody knows what is inside. It looks through the slit. */
 const cargo = carriedByTwo((body, lid) => {
   body.add(part(box(0.72, 0.46, 1.7), paint(0x9a7046), [0, 0.24, 0]))
   for (const z of [-0.7, 0, 0.7]) body.add(part(box(0.78, 0.5, 0.1), wood(), [0, 0.25, z]))

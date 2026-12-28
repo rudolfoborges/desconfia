@@ -4,8 +4,7 @@ import { squeak, type Squeak } from './squeak'
 import { carries } from './outbreak'
 import type { PlayerState, Spot } from './types'
 
-// A conversa dentro do jogo: cada par de pessoas fala direto, e o servidor só leva os recados que ligam uma à outra.
-// Quem tem o número menor sempre chama; quem chega depois avisa com "oi".
+// The conversation inside the game: each pair talks directly, and the server only carries the messages that connect them. The smaller number always calls; whoever arrives later says "hi".
 
 type Recado =
   | { k: 'oi' }
@@ -15,7 +14,7 @@ type Recado =
 interface Call {
   id: string
   pc: RTCPeerConnection
-  /** Um recado por vez, na ordem em que chegou. */
+  /** One message at a time, in the order it came. */
   queue: Promise<unknown>
   ear?: { src: AudioNode; gain: GainNode; muffle: BiquadFilterNode; pan: StereoPannerNode; meter: AnalyserNode; tag: HTMLAudioElement; thin?: Squeak; times?: number; parrot?: Squeak }
   heard: number
@@ -28,20 +27,20 @@ function failed(what: string, error: unknown) {
 
 const WANTED = 'desconfia:microfone'
 const LOUD = 0.012
-/** A partir daqui, o assassino ouve. Conversa baixinha fica bem abaixo; risada passa com folga. */
+/** From here on, the killer hears it. A quiet conversation is well below, and a laugh goes well over it. */
 const SHOUT = 0.06
 
 export class Voice {
   status: 'off' | 'on' | 'asking' | 'blocked' = 'off'
   private you = 0
-  /** Servidores que ajudam as vozes de casas diferentes a se encontrarem. */
+  /** Servers that help the voices of different houses find each other. */
   ice: RTCIceServer[] = []
   private calls = new Map<number, Call>()
   private greeted = new Set<number>()
   private mic?: MediaStreamTrack
   private ownMeter?: AnalyserNode
   private ownHeard = 0
-  /** O barulho desta pessoa: agora, o da sala dela em silêncio e há quanto tempo passa do limite. */
+  /** The noise of this person: the one of now, the one of the quiet room and for how long it has been over the limit. */
   private own = 0
   private hush = 0.004
   private over = 0
@@ -49,14 +48,14 @@ export class Voice {
 
   constructor(private sound: Sound, private send: (to: number, data: string) => void) {}
 
-  /** Entrou na sala, ou voltou para ela: as chamadas antigas não valem mais. */
+  /** Came into the room, or back to it: the old calls are not good anymore. */
   meet(you: number) {
     for (const id of [...this.calls.keys()]) this.drop(id)
     this.greeted.clear()
     this.you = you
   }
 
-  /** Liga para quem está na sala e desliga de quem saiu. */
+  /** Calls who is in the room and hangs up on who left. */
   sync(ids: number[]) {
     for (const id of [...this.calls.keys()]) if (!ids.includes(id)) this.drop(id)
     for (const id of [...this.greeted]) if (!ids.includes(id)) this.greeted.delete(id)
@@ -80,7 +79,7 @@ export class Voice {
     pc.onicecandidate = (e) => e.candidate && this.tell(id, { k: 'rota', call, ice: e.candidate.toJSON() })
     pc.ontrack = (e) => this.listen(c, e.track)
     pc.onconnectionstatechange = () => {
-      // Caiu no meio: quem chama tenta de novo.
+      // It dropped halfway: whoever calls tries again.
       if (pc.connectionState === 'failed' && this.calls.get(id) === c && this.you < id) setTimeout(() => this.calls.get(id) === c && void this.call(id), 1500)
     }
     return c
@@ -89,7 +88,7 @@ export class Voice {
   private async call(id: number) {
     const c = this.open(id, Math.random().toString(36).slice(2, 10))
     const line = c.pc.addTransceiver('audio', { direction: 'sendrecv' })
-    // A pessoa pode sair, ou a ligação com o servidor cair, no meio de cada espera.
+    // The person may leave, or the connection to the server may drop, in the middle of each wait.
     const over = () => this.calls.get(id) !== c
     if (this.mic) await line.sender.replaceTrack(this.mic)
     if (over()) return
@@ -107,7 +106,7 @@ export class Voice {
     if (m.k === 'oi') {
       this.greeted.add(from)
       if (this.you < from) void this.call(from)
-      else this.tell(from, { k: 'oi' }) // quem tem de chamar é o outro lado
+      else this.tell(from, { k: 'oi' }) // it is the other side that has to call
       return
     }
     if (m.k === 'chama') this.open(from, m.call)
@@ -135,7 +134,7 @@ export class Voice {
     if (!out) return
     const { ctx, bus } = out
     const stream = new MediaStream([track])
-    // O Chrome só entrega o som da chamada ao Web Audio se ela também estiver em um elemento de áudio.
+    // Chrome only gives the sound of the call to Web Audio if it is also in an audio element.
     const tag = new Audio()
     tag.muted = true
     tag.srcObject = stream
@@ -150,10 +149,7 @@ export class Voice {
     c.ear = { src, gain, muffle, pan, meter, tag }
   }
 
-  /**
-   * Põe o microfone em uma ligação que já existe. Ninguém espera a resposta: se a ligação for refeita no meio,
-   * o navegador nunca responde, e o botão do microfone ficaria travado.
-   */
+  /** Puts the microphone in a connection that already exists. Nobody waits for the answer: if the connection is made again halfway, the browser never answers, and the button of the microphone would be stuck. */
   private lend(c: Call) {
     c.pc.getTransceivers()[0]?.sender.replaceTrack(this.mic!).catch((e) => failed('voz', e))
   }
@@ -168,12 +164,12 @@ export class Voice {
     if (c.ear) c.ear.tag.srcObject = null
   }
 
-  /** Liga o microfone sozinho, a não ser que a pessoa já tenha preferido ficar muda. */
+  /** Turns the microphone on by itself, unless the person has already chosen to be mute. */
   async autoStart() {
     if (this.status === 'off' && !this.mic && localStorage.getItem(WANTED) !== '0') await this.toggle()
   }
 
-  /** Liga ou desliga o microfone. Devolve o que dizer quando não dá. */
+  /** Turns the microphone on or off. Returns what to say when it is not possible. */
   async toggle(): Promise<string | undefined> {
     if (this.status === 'asking') return
     if (this.mic) {
@@ -187,12 +183,12 @@ export class Voice {
       return 'A voz só funciona em endereço seguro, que começa com https.'
     }
     this.status = 'asking'
-    this.sound.talkMode(true) // antes de pedir: o Safari confere na hora
+    this.sound.talkMode(true) // before asking: Safari checks it right then
     try {
       const stream = await navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: true, noiseSuppression: true, autoGainControl: true } })
       this.mic = stream.getAudioTracks()[0]
       this.mic.onended = () => {
-        // Tiraram o fone ou outro aplicativo tomou o microfone.
+        // The headset was unplugged, or another app took the microphone.
         this.mic = undefined
         this.status = 'off'
         this.sound.talkMode(false)
@@ -235,10 +231,7 @@ export class Voice {
     return Math.sqrt(sum / this.samples.length)
   }
 
-  /**
-   * O barulho de quem está escondido: de 1 em diante, o assassino ouve. Sem microfone ligado, é undefined.
-   * O ventilador e a rua ficam de fora, porque o limite sobe junto com o som de fundo.
-   */
+  /** The noise of whoever is hidden: from 1 on, the killer hears it. Without a microphone, it is undefined. The fan and the street stay out of it, because the limit goes up with the background noise. */
   noise(dt: number) {
     if (this.status !== 'on' || !this.ownMeter) return undefined
     const now = this.power(this.ownMeter)
@@ -249,12 +242,12 @@ export class Voice {
     return level
   }
 
-  /** O barulho passou do limite e durou: um estalo ou uma batida na mesa não contam. */
+  /** The noise went over the limit and lasted: a click or a knock on the table do not count. */
   get gaveAway() {
     return this.over > 0.2
   }
 
-  /** Quem tomou a sopa da voz fina soa fininho para os outros, e o gás do riso afina a voz de quem está perto. 1 é a voz de sempre. */
+  /** Whoever had the soup of the high voice sounds high to the others, and the laughing gas makes the voice of whoever is near higher. 1 is the usual voice. */
   private pitch(c: Call, times: number) {
     const ear = c.ear!
     if (times === (ear.times ?? 1)) return
@@ -295,7 +288,7 @@ export class Voice {
     ear.parrot = { ...bird, stop: () => (bird.stop(), level.disconnect()) }
   }
 
-  /** Põe cada voz no lugar do corpo: longe fica baixa, e parede, piso e armário abafam. Só some para quem está com algodão no ouvido (deaf), porque os enigmas pedem conversa. */
+  /** Puts each voice where the body is: far away it is quiet, and a wall, a floor or a wardrobe muffles it. It only goes away for whoever has cotton in the ears (deaf), because the puzzles ask for conversation. */
   place(players: PlayerState[], me: Spot, yaw: number, inMatch: boolean, deaf = false) {
     const now = performance.now()
     const self = players.find((p) => p.id === this.you)

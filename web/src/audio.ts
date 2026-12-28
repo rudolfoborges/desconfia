@@ -1,6 +1,6 @@
 import { audio, hasAudio, openAudio } from './assets'
 
-/** Sons prontos vêm de /audio; os curtinhos são feitos aqui mesmo, sem arquivo. */
+/** Ready sounds come from /audio. The very short ones are made right here, without a file. */
 export type MusicName = 'musica-casa' | 'musica-hotel' | 'music-cruise' | 'music-hospital' | 'musica-perigo'
 
 /** The highest sound that an open ear lets in, in Hz. */
@@ -25,12 +25,12 @@ export class Sound {
   private plugged = false
   private steps?: { gain: GainNode; pan: StereoPannerNode }
   private glasses?: GainNode
-  /** Tudo desligado, até as pessoas. */
+  /** Everything off, even the people. */
   muted = localStorage.getItem('desconfia:mudo') === '1'
-  /** Só a música desligada: as pessoas, as falas e os efeitos continuam. */
+  /** Only the music off: the people, the lines and the effects go on. */
   noMusic = localStorage.getItem('desconfia:sem-musica') === '1'
 
-  /** Precisa nascer de um toque ou clique, senão o navegador bloqueia. */
+  /** It has to come from a touch or a click, or the browser blocks it. */
   start() {
     if (this.ctx) {
       void this.ctx.resume()
@@ -38,7 +38,7 @@ export class Sound {
     }
     this.talkMode(false)
     this.ctx = new AudioContext()
-    // O iPhone cala a página quando o microfone abre ou chega uma ligação, e às vezes só volta com um toque.
+    // The iPhone silences the page when the microphone opens or somebody calls, and sometimes only a touch brings it back.
     const wake = () => {
       if (this.ctx!.state !== 'running' && (!document.hidden || this.talk)) void this.ctx!.resume().catch(() => {})
     }
@@ -54,7 +54,7 @@ export class Sound {
     this.music.gain.value = this.noMusic ? 0 : 0.32
     this.music.connect(this.master)
     document.addEventListener('visibilitychange', () => {
-      // Com a aba escondida, o jogo se cala; a conversa, não.
+      // With the tab hidden, the game goes quiet, but the conversation does not.
       if (document.hidden && !this.talk) void this.ctx?.suspend()
       else void this.ctx?.resume()
       this.level(0.15)
@@ -68,7 +68,7 @@ export class Sound {
     this.ears.frequency.setTargetAtTime(on ? 260 : OPEN, this.ctx.currentTime, 0.15)
   }
 
-  /** Por onde saem as vozes de quem joga. */
+  /** Where the voices of the players come out. */
   voices() {
     if (!this.ctx) return undefined
     if (!this.talk) {
@@ -79,16 +79,12 @@ export class Sound {
     return { ctx: this.ctx, bus: this.talk }
   }
 
-  /**
-   * O Safari nega o microfone se a página não avisar antes que vai gravar e tocar ao mesmo tempo.
-   * Sem microfone, "playback" deixa ouvir a conversa mesmo com o iPhone no silencioso.
-   */
+  /** Safari refuses the microphone if the page does not say first that it will record and play at the same time. Without a microphone, "playback" lets the conversation be heard even with the iPhone on silent. */
   talkMode(on: boolean) {
     const session = (navigator as { audioSession?: { type: string } }).audioSession
     if (session) session.type = on ? 'play-and-record' : 'playback'
   }
 
-  /** Abaixa a música enquanto alguém fala. */
   duck(on: boolean) {
     if (on === this.ducked) return
     this.ducked = on
@@ -121,7 +117,7 @@ export class Sound {
     this.level(0.1)
   }
 
-  /** Toca um arquivo. pan vai de -1 (esquerda) a 1 (direita). */
+  /** `pan` goes from -1 (left) to 1 (right). */
   play(name: string, volume = 1, pan = 0) {
     const buffer = audio(name)
     if (!this.ctx || volume <= 0.01) return
@@ -141,10 +137,10 @@ export class Sound {
     src.start()
   }
 
-  /** O narrador fala uma coisa por vez e abaixa a música. `now` corta o que ele estiver dizendo; sem isso, a fala espera a vez. */
+  /** The narrator says one thing at a time and lowers the music. `now` cuts what is being said; without it, the line waits for its turn. */
   narrate(name: string, now = true) {
     if (!this.ctx || !hasAudio(name)) return
-    // Quem insiste no mesmo botão não ouve a mesma frase sem parar.
+    // Whoever insists on the same button does not hear the same line over and over.
     const time = performance.now()
     if (time - (this.said.get(name) ?? -Infinity) < 7000) return
     this.said.set(name, time)
@@ -153,7 +149,7 @@ export class Sound {
     if (!this.line) this.speakNext()
   }
 
-  /** Várias falas emendadas, na ordem. Corta o que o narrador estiver dizendo. */
+  /** Many lines in a row. It cuts what the narrator is saying. */
   narrateAll(names: string[]) {
     if (!this.ctx) return
     this.cut(names.filter(hasAudio))
@@ -215,7 +211,7 @@ export class Sound {
   }
 
   private goRound(track: NonNullable<Sound['track']>, buffer: AudioBuffer) {
-    // Emenda uma volta na outra com um cruzamento, porque mp3 tem silêncio nas pontas.
+    // Joins one round to the next with a crossfade, because an mp3 has silence at the ends.
     const cross = 1.6
     const ctx = this.ctx!
     const round = (t: number) => {
@@ -241,7 +237,7 @@ export class Sound {
     watch()
   }
 
-  /** Um som que não para, começando mudo. */
+  /** A sound that does not stop, and starts mute. */
   private loop(name: string) {
     const buffer = audio(name)
     if (!this.ctx || !buffer) return
@@ -256,7 +252,6 @@ export class Sound {
     return { gain, pan }
   }
 
-  /** Passos do assassino, mais altos quanto mais perto. */
   footsteps(volume: number, pan: number) {
     this.steps ??= this.loop('passos')
     if (!this.ctx || !this.steps) return
@@ -287,7 +282,6 @@ export class Sound {
     for (const name of this.hums.keys()) this.hum(name, 0)
   }
 
-  /** As taças da bandeja batendo uma na outra, de 0 a 1. */
   rattle(sway: number) {
     if (!sway && !this.glasses) return
     this.glasses ??= this.loop('balanco')?.gain
@@ -309,7 +303,6 @@ export class Sound {
     osc.stop(t + seconds)
   }
 
-  /** Um degrau acima a cada passo certo. */
   rise(step: number) { this.tone('triangle', 330 * 2 ** (step / 6), 350 * 2 ** (step / 6), 0.22, 0.22) }
   tick() { this.tone('square', 900, 500, 0.05, 0.12) }
   step(run: boolean) { this.tone('sine', run ? 110 : 85, 45, 0.09, run ? 0.16 : 0.09) }
@@ -320,12 +313,10 @@ export class Sound {
   spring() {
     for (let i = 0; i < 7; i++) this.tone('triangle', 260 + (i % 2) * 180, 200 + (i % 2) * 120, 0.09, 0.2 - i * 0.025, i * 0.07)
   }
-  /** The whistle of the ship, a bit out of tune. */
   horn() {
     for (const [f, volume] of [[98, 0.16], [124, 0.13], [147.5, 0.1]]) this.tone('sawtooth', f, f * 0.97, 1.9, volume)
     this.tone('sawtooth', 98, 92, 0.9, 0.12, 1.5)
   }
-  /** The hull complains. */
   groan() {
     this.tone('triangle', 74, 46, 2.6, 0.3)
     for (let i = 0; i < 5; i++) this.tone('square', 190 + (i % 3) * 60, 150 + (i % 2) * 70, 0.16, 0.022, 0.2 + i * 0.5)

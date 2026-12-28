@@ -1,6 +1,6 @@
 import type { Incoming } from './types'
 
-/** Onde fica o servidor. Vazio quer dizer no mesmo endereço da página, como em casa. */
+/** Where the server is. Empty means the same address as the page, as at home. */
 const api: string = import.meta.env.VITE_API ?? ''
 const socket = api ? api.replace(/^http/, 'ws') : `${location.protocol === 'https:' ? 'wss' : 'ws'}://${location.host}`
 
@@ -10,7 +10,7 @@ export async function createRoom(): Promise<string> {
   return (await res.json()).code
 }
 
-/** Servidores que ajudam as vozes a se encontrarem pela internet. Sem eles, a voz ainda funciona na mesma rede. */
+/** Servers that help the voices find each other over the internet. Without them, the voice still works on the same network. */
 export async function voiceServers(): Promise<RTCIceServer[]> {
   try {
     const { ice } = (await (await fetch(`${api}/api/voz`)).json()) as { ice: string[] }
@@ -20,9 +20,9 @@ export async function voiceServers(): Promise<RTCIceServer[]> {
   }
 }
 
-/** O token identifica a pessoa na sala, para ela cair e voltar ao mesmo lugar. */
+/** The token tells who the person is in the room, to fall and come back to the same place. */
 function tokenFor(code: string): string {
-  // ?eu=2 permite testar com várias abas do mesmo navegador.
+  // ?me=2 lets many tabs of the same browser play together.
   const key = `desconfia:${code}:${new URLSearchParams(location.search).get('eu') ?? ''}`
   let token = localStorage.getItem(key)
   if (!token) {
@@ -34,14 +34,14 @@ function tokenFor(code: string): string {
 
 const PLAYED = 'desconfia:enredos'
 
-/** Quantas vezes este aparelho já jogou cada enredo. O servidor escolhe o que o grupo jogou menos. */
+/** How many times this device has played each plot. The server picks the one the group has played the least. */
 export function plays(): Record<string, number> {
   const saved = localStorage.getItem(PLAYED)
   if (saved) return JSON.parse(saved)
-  // Quem já entrou em alguma sala antes de existir esta conta só pode ter jogado o primeiro enredo.
+  // Whoever was in a room before this count existed can only have played the first plot.
   const old = Object.keys(localStorage).some((k) => /^desconfia:[A-Z]{5}:/.test(k))
   const first: Record<string, number> = old ? { crime: 1 } : {}
-  localStorage.setItem(PLAYED, JSON.stringify(first)) // daqui em diante, entrar em uma sala não conta como já ter jogado
+  localStorage.setItem(PLAYED, JSON.stringify(first)) // from now on, being in a room does not count as having played
   return first
 }
 
@@ -63,7 +63,7 @@ export class Connection {
     private onStatus: (online: boolean) => void,
   ) {
     this.open()
-    // Celular congela a página em segundo plano: ao voltar, reconecta na hora.
+    // A phone freezes the page in the background: when it is back, it connects again at once.
     document.addEventListener('visibilitychange', () => {
       if (!document.hidden && !this.stopped && this.ws?.readyState !== WebSocket.OPEN) this.open()
     })
@@ -72,7 +72,7 @@ export class Connection {
   private open() {
     clearTimeout(this.timer)
     this.ws?.close()
-    const known = plays() // antes de guardar o token desta sala, que marcaria um aparelho novo como antigo
+    const known = plays() // before keeping the token of this room, that would make a new device look old
     const ws = new WebSocket(`${socket}/ws?sala=${this.code}`)
     this.ws = ws
     ws.onopen = () => {

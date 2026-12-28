@@ -5,9 +5,9 @@ import { blob, bone, dark, gold, ink, iron, letterBoard, lettering, note, onBarr
 import type { PlotLook, Prop } from './scenarios'
 import type { Thing } from './types'
 
-// O quarto enredo do hotel, O inspetor de hotéis: o que ele põe na casa e as seis pistas.
+// The plot `inspector` of the hotel: what it puts in the house and its six clues.
 
-/** A caixa registradora. Conta errada, ela cospe a gaveta e grita. */
+/** The cash register. With the wrong bill, it spits the drawer out. */
 function till(g: THREE.Group): Prop {
   const body = moving(g)
   const brass = () => paint(0xb98a34, 0.15)
@@ -37,7 +37,7 @@ function till(g: THREE.Group): Prop {
   }
 }
 
-/** O papagaio no poleiro, que sabe tudo e não vale nada. */
+/** The parrot on its perch. */
 function parrot(g: THREE.Group): Prop {
   g.add(part(tube(0.2, 0.24, 0.05, 10), wood(), [0, 0.025, 0]), part(tube(0.022, 0.028, 1.22, 6), wood(), [0, 0.63, 0]), part(tube(0.022, 0.022, 0.6, 6), pale(), [0, 1.22, 0], [0, 0, Math.PI / 2]))
   for (const s of [-1, 1]) g.add(part(tube(0.055, 0.04, 0.06, 8), gold(), [s * 0.29, 1.25, 0]))
@@ -67,7 +67,7 @@ function parrot(g: THREE.Group): Prop {
         talk = Math.max(0, talk - dt)
         const loud = Math.min(1, talk)
         jaw.rotation.x = Math.abs(Math.sin(time * 16)) * 0.7 * loud
-        head.rotation.y = loud ? Math.sin(time * 5) * 0.3 : Math.round(Math.sin(time * 0.9) * 1.4) * 0.5 // vira a cabeça aos trancos
+        head.rotation.y = loud ? Math.sin(time * 5) * 0.3 : Math.round(Math.sin(time * 0.9) * 1.4) * 0.5 // turns the head in jerks
         head.rotation.z = loud ? 0 : Math.round(Math.sin(time * 0.6 + 2)) * 0.35
         for (const { w, s } of wings) w.rotation.z = s * (0.08 + Math.abs(Math.sin(time * 13)) * 1.1 * loud)
         bird.position.y = 1.24 + Math.abs(Math.sin(time * 9)) * 0.05 * loud
@@ -76,7 +76,7 @@ function parrot(g: THREE.Group): Prop {
   }
 }
 
-/** O livro de hóspedes, em um púlpito no fim do corredor. */
+/** The guest book, on a stand at the end of the corridor. */
 function register(g: THREE.Group): Prop {
   g.add(part(box(0.5, 0.05, 0.42), dark(), [0, 0.025, 0]), part(box(0.16, 0.86, 0.14), wood(), [0, 0.46, 0]), part(box(0.7, 0.04, 0.5), pale(), [0, 0.92, 0], [0.12, 0, 0]))
   const book = new THREE.Group()
@@ -86,7 +86,7 @@ function register(g: THREE.Group): Prop {
   return { turn: -Math.PI / 2, y: 0 }
 }
 
-/** O letreiro do telhado, trazido para consertar. A palavra certa faz ele acender. */
+/** The sign of the roof, brought down to be fixed. The right word lights it up. */
 function roofSign(g: THREE.Group): Prop {
   const board = new THREE.Group()
   board.position.y = 1.18
@@ -107,20 +107,20 @@ function roofSign(g: THREE.Group): Prop {
       startle: () => gadget?.startle?.(),
       update(m) {
         gadget?.update(m)
-        // Até o conserto, ele só pisca quando quer.
+        // Until it is fixed, it only blinks now and then.
         bulbs.emissiveIntensity = m.done.has('tabuleiro') ? 1.2 + Math.sin(m.time * 8) * 0.5 : Math.sin(m.time * 2.3) * Math.sin(m.time * 7.1) > 0.7 ? 0.9 : 0.05
       },
     },
   }
 }
 
-/** Os carimbos ficam onde o dono largou. O do foguista, em cima de um barril. */
+/** The stamps are where their owner left them. The one of the stoker is on a barrel. */
 const stampSpot = (g: THREE.Group, o: Thing) => (o.id === 'carimbo-caldeira' ? onBarrel(rubberStamp) : rubberStamp)(g, o)
 
 const clues: PlotLook['clues'] = {
   'nota-fiscal'(g) {
     g.rotation.y = -0.3
-    // Comprida como a conta: desce pela frente do balcão.
+    // As long as the bill: it goes down the front of the counter.
     g.add(part(box(0.16, 0.012, 0.42), bone(), [0, -0.035, 0]), part(tube(0.03, 0.03, 0.16, 8), bone(), [0, -0.01, -0.22], [0, 0, Math.PI / 2]))
     for (let i = 0; i < 7; i++) g.add(part(box(0.1 - (i % 3) * 0.02, 0.006, 0.01), ink(), [-0.01, -0.026, -0.15 + i * 0.05]))
     g.add(part(tube(0.032, 0.032, 0.02, 9), gold(), [0.05, -0.02, 0.14]))
@@ -129,7 +129,6 @@ const clues: PlotLook['clues'] = {
     g.rotation.z = 0.08
     g.add(part(box(0.44, 0.3, 0.03), paint(0xe8c98f, 0.35)))
     for (const s of [-1, 1]) g.add(part(box(0.25, 0.014, 0.012), dark(), [s * 0.105, 0.07, 0.018], [0, 0, s * 0.62]), part(box(0.1, 0.05, 0.012), paint(0xf1e6cf, 0.3), [s * 0.2, 0.15, 0.018], [0, 0, -s * 0.7]))
-    // Um porquinho desenhado no lacre, com cara de quem sabe.
     blob(g, 0xe79ab0, 0, -0.02, 0.02, 0.06, 0.05, 0.02, 0.35)
     for (const s of [-1, 1]) g.add(part(ball(0.008), ink(), [s * 0.022, -0.005, 0.04]), part(ball(0.005), ink(), [s * 0.008, -0.025, 0.043]))
     for (let i = 0; i < 3; i++) g.add(part(box(0.11, 0.07, 0.008), paint(0x5f8f5a, 0.3), [-0.1 + i * 0.09, 0.19, 0.0], [0, 0, 0.2 - i * 0.2]))
@@ -155,7 +154,6 @@ const clues: PlotLook['clues'] = {
     g.rotation.y = 0.2
     g.add(part(box(0.18, 0.05, 0.26), paint(0xeab13c, 0.25), [0, -0.03, 0]), part(box(0.15, 0.012, 0.22), bone(), [0, 0, 0]), part(tube(0.05, 0.05, 0.02, 10), paint(0xb23350, 0.4), [0.03, 0.006, 0.05]))
     for (let i = 0; i < 3; i++) g.add(part(box(0.1, 0.006, 0.012), ink(), [-0.01, 0.008, -0.08 + i * 0.035]))
-    // Uma aranha fez casa na senha, de tanto esperar.
     g.add(part(ball(0.018), ink(), [-0.06, 0.02, 0.09]))
     for (let i = 0; i < 6; i++) g.add(part(box(0.05, 0.005, 0.005), ink(), [-0.06, 0.018, 0.09], [0, i * 0.55, 0.15]))
   },

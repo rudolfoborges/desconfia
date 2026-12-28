@@ -3,7 +3,7 @@ import { image } from './assets'
 
 const made = new Map<string, THREE.MeshLambertMaterial>()
 
-/** Material com uma imagem de public/img. O mesmo pedido devolve o mesmo material. */
+/** A material with an image of public/img. The same request gives back the same material. */
 export function surface(name: string, { repeat = true, tint = 0xffffff } = {}) {
   const key = `${name}:${repeat}:${tint}`
   let m = made.get(key)
@@ -19,7 +19,7 @@ export function surface(name: string, { repeat = true, tint = 0xffffff } = {}) {
   return m
 }
 
-/** Caixa com a textura em escala real: um ladrilho a cada tile metros. */
+/** A box with the texture to scale: one tile every `tile` meters. */
 export function tiledBox(w: number, h: number, d: number, tile: number) {
   const geo = new THREE.BoxGeometry(w, h, d)
   const uv = geo.attributes.uv

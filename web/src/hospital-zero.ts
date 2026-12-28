@@ -5,7 +5,7 @@ import { hiccupMark, scanDesk } from './hospital-hiccups'
 import { zeroClues } from './hospital-zero-clues'
 import type { PlotLook } from './scenarios'
 
-// O paciente zero: the vials, the hiccups, the blend and the quarantine. The rules are in hospital_zero.go.
+// The plot `patient-zero`: the vials, the hiccups, the blend and the quarantine. The rules are in hospital_zero.go.
 
 export const zero: PlotLook = {
   start: 'comeco-hospital',

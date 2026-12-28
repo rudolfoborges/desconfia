@@ -5,9 +5,9 @@ import { hospitalFurniture } from './hospital-furniture'
 import { hotelFurniture } from './hotel-furniture'
 import { ball, box, color, paint, part, tube } from './models'
 
-// Móveis que ficam parados. Cada um nasce com as costas para -z e a frente para +z; w é a largura e d, a fundura.
+// Furniture that stays still. Each piece has its back to -z and the front to +z; w is the width and d the depth.
 
-/** Chama das velas e lustres: uma só para a casa toda acender e apagar junto. */
+/** The flame of the candles and chandeliers: a single one, so that the whole house goes on and off together. */
 export const flame = new THREE.MeshLambertMaterial({ color: color.mustard, emissive: 0xffc765, emissiveIntensity: 1.2 })
 
 const wood = () => paint(color.wood)
@@ -25,7 +25,7 @@ function candle(g: THREE.Group, x: number, y: number, z: number) {
   g.add(stick, part(new THREE.ConeGeometry(0.03, 0.1, 5), flame, [x + 0.01, y + 0.375, z]))
 }
 
-/** O modelo esticado até a medida que a planta pede. Só serve para o que não tem nada redondo. */
+/** The model stretched to the size of the plan. Only for what has nothing round. */
 function stretched(name: string, x: number, z: number) {
   const o = piece(name)
   o.scale.set(x, 1, z)
@@ -62,13 +62,13 @@ function books(w: number, h: number, d: number, shelves: number, both: boolean) 
 
 const shelfRows = (h: number) => Math.floor(h / 0.5)
 
-/** A altura em que se apoia algo, na prateleira logo abaixo de y. */
+/** The height where something can stand, on the shelf right below y. */
 export function shelfBelow(h: number, y: number) {
   const step = (h - 0.1) / shelfRows(h)
   return 0.085 + Math.floor((y - 0.085) / step) * step
 }
 
-/** Estante com prateleiras vazias; `free` é a do meio da sala, com os dois lados à mostra. */
+/** A bookcase with empty shelves; `free` is the one in the middle of the room, open on both sides. */
 function shelves(w: number, h: number, d: number, g: THREE.Group, free: boolean) {
   const rows = shelfRows(h)
   g.add(part(box(w, h, d * 0.3), dark(), [0, h / 2, free ? 0 : -d * 0.3]))
@@ -83,12 +83,12 @@ export const makers: Record<string, Maker> = {
   ...hospitalFurniture,
 
   mesa(w, h, d, g) {
-    // Conforme a parede mais perto, o comprimento vem em w ou em d.
+    // The length comes in w or in d, depending on the closest wall.
     const along = w >= d
     const table = along ? stretched('mesa', w / 1.8, d / 1.2) : stretched('mesa', d / 1.8, w / 1.2)
     if (!along) table.rotation.y = Math.PI / 2
     g.add(table)
-    candle(g, w * 0.4, h, 0) // na ponta, para sobrar lugar para um livro
+    candle(g, w * 0.4, h, 0) // at the end, to leave room for a book
   },
 
   aparador(w, h, _d, g) {
@@ -108,13 +108,11 @@ export const makers: Record<string, Maker> = {
   lareira(w, h, d, g) {
     const stone = paint(0x5a5266)
     g.add(piece('lareira'), part(box(w, 0.08, d + 0.35), stone, [0, 0.04, 0.17]), part(box(w * 0.7, 3.2 - h, d * 0.7), stone, [0, h + (3.2 - h) / 2, -d * 0.1]))
-    // Fuligem no fundo da boca, na frente do rodapé da parede.
+    // Soot at the back of the mouth, in front of the skirting board.
     g.add(part(box(1.08, 1.6, 0.02), hole(), [-0.015, 0.8, -0.2]))
-    // Brasas que nunca apagam, porque ninguém achou o mordomo para perguntar.
     for (const [x, r] of [[-0.22, 0.3], [0.05, -0.4], [0.25, 0.15]]) g.add(part(tube(0.06, 0.06, 0.5, 6), dark(), [x, 0.14, 0], [Math.PI / 2, 0, r]))
     for (const x of [-0.18, 0, 0.2]) g.add(part(new THREE.IcosahedronGeometry(0.07, 0), paint(0xff7a3c, 0.9), [x, 0.2, 0.04]))
     candle(g, -0.67, h, 0)
-    // A meia pendurada não é da época.
     g.add(part(box(0.13, 0.26, 0.05), paint(color.wine), [0.62, 1.61, 0.2], [0, 0, 0.1]), part(box(0.2, 0.1, 0.05), paint(color.wine), [0.67, 1.47, 0.2], [0, 0, 0.1]))
   },
 
@@ -124,7 +122,7 @@ export const makers: Record<string, Maker> = {
     for (const x of [-1.6, -0.6, 0.6, 1.6]) {
       for (const z of [-1, 1]) {
         g.add(part(tube(0.17, 0.12, 0.03, 10), bone(), [x, h + 0.02, z * (d / 2 - 0.28)]))
-        // Cadeiras rentes à mesa: o encosto passa pouco do limite dela. Nenhuma ficou reta.
+        // Chairs close to the table: their backs go a little over its limit.
         const chair = piece('cadeira')
         chair.position.set(x, 0, z * (d / 2 - 0.18))
         chair.rotation.y = (z > 0 ? Math.PI : 0) + Math.sin(x * 9 + z) * 0.12
@@ -166,11 +164,10 @@ export const makers: Record<string, Maker> = {
   },
 
   banheira(_w, h, _d, g) {
-    // O contorno da louça na altura da água, em x e z.
+    // The outline of the bathtub at the height of the water, in x and z.
     const edge = [[0.95, 0], [0.74, 0.31], [0.39, 0.39], [0, 0.39], [-0.38, 0.38], [-0.81, 0.33], [-0.97, 0], [-0.85, -0.35], [-0.4, -0.4], [0, -0.41], [0.4, -0.4], [0.85, -0.35]]
     const water = new THREE.ShapeGeometry(new THREE.Shape(edge.map(([x, z]) => new THREE.Vector2(x, -z))))
     g.add(piece('banheira'), part(water, paint(0x3e6f74, 0.25), [0, h - 0.22, 0], [-Math.PI / 2, 0, 0]))
-    // O pato vigia a água.
     g.add(part(ball(0.11), paint(0xf2c230, 0.2), [-0.4, h - 0.14, 0.1]), part(ball(0.075), paint(0xf2c230, 0.2), [-0.32, h, 0.1]), part(new THREE.ConeGeometry(0.03, 0.08, 4), paint(0xe0702c), [-0.23, h, 0.1], [0, 0, -Math.PI / 2]))
   },
 
@@ -196,7 +193,6 @@ export const makers: Record<string, Maker> = {
   armadura: whole('armadura'),
 
   manequins(w, h, d, g) {
-    // Fantasias velhas em corpos sem cabeça. Um deles ganhou um abajur.
     const cloths = [color.wine, color.bottle, 0x3f3566, 0x8a6a2c]
     cloths.forEach((c, i) => {
       const x = -w / 2 + 0.28 + i * ((w - 0.56) / 3)
@@ -232,7 +228,6 @@ export const makers: Record<string, Maker> = {
 
   caldeira(_w, _h, _d, g) {
     g.add(piece('caldeira'))
-    // Os canos sobem dos tocos até o teto.
     for (const x of [-0.88, 0.88]) g.add(part(tube(0.1, 0.1, 3.2 - 1.56, 7), paint(0x6e4436), [x, 1.56 + (3.2 - 1.56) / 2, -0.1]))
   },
 
@@ -244,7 +239,7 @@ export const makers: Record<string, Maker> = {
   },
 
   corrimao(w, h, d, g) {
-    // O corrimão corre pelo lado comprido, seja qual for.
+    // The handrail runs along the longer side.
     const along = w > d
     const size = Math.max(w, d)
     g.add(part(along ? box(w, 0.08, 0.1) : box(0.1, 0.08, d), light(), [0, h - 0.04, 0]), part(along ? box(w, 0.06, 0.08) : box(0.08, 0.06, d), wood(), [0, 0.03, 0]))

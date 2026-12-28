@@ -1,4 +1,4 @@
-/** Junta teclado, mouse e toque em um só formato: para onde andar, para onde olhar e qual ação. */
+/** Turns keyboard, mouse and touch into a single format: where to walk, where to look and which action. */
 
 export const isTouch = matchMedia('(pointer: coarse)').matches || navigator.maxTouchPoints > 1
 
@@ -6,19 +6,19 @@ export interface Actions {
   press(): void
   release(): void
   point(): void
-  /** Larga a casca de banana. */
+  /** Drops the banana peel. */
   drop(): void
   /** Puts the ghost sheet on. */
   sheet(): void
   close(): void
-  /** Escolhe qual enigma aparece em detalhe, de 0 em diante. */
+  /** Chooses which puzzle shows its details, from 0 on. */
   pick(index: number): void
   mute(): void
   music(): void
   steady(): void
   map(): void
   fill(): void
-  /** Abre ou fecha o caderno de pistas. */
+  /** Opens or closes the notebook. */
   notebook(): void
 }
 
@@ -36,7 +36,7 @@ const RUN_UNTIL = 1.35
 export class Input {
   yaw = 0
   pitch = 0
-  /** Falso quando há um painel aberto ou a partida não está rolando. */
+  /** False when a panel is open or the match is not running. */
   enabled = false
   private keys = new Set<string>()
   private stick = { x: 0, y: 0, run: false }
@@ -55,7 +55,7 @@ export class Input {
     canvas.addEventListener('pointermove', (e) => this.moved(e))
     for (const type of ['pointerup', 'pointercancel'] as const) canvas.addEventListener(type, (e) => this.up(e))
     canvas.addEventListener('contextmenu', (e) => e.preventDefault())
-    // Com o mouse preso, o movimento chega no documento.
+    // With the mouse locked, the movement comes to the document.
     document.addEventListener('mousemove', (e) => {
       if (this.locked && this.enabled) this.look(e.movementX, e.movementY, 0.0022)
     })
@@ -89,18 +89,18 @@ export class Input {
     }
   }
 
-  /** Prende o mouse quando o navegador deixa; se não deixar, dá para olhar arrastando. */
+  /** Locks the mouse when the browser allows it; when it does not, dragging still looks around. */
   grab() {
     if (isTouch || this.locked) return
     try {
       const wait = this.canvas.requestPointerLock() as unknown as Promise<void> | undefined
       wait?.catch(() => {})
     } catch {
-      // Segue com o arrastar.
+      // Goes on with dragging.
     }
   }
 
-  /** x para a direita e y para a frente, de -1 a 1. */
+  /** x to the right and y ahead, from -1 to 1. */
   walk(): { x: number; y: number; run: boolean } {
     if (!this.enabled) return { x: 0, y: 0, run: false }
     let { x, y, run } = this.stick

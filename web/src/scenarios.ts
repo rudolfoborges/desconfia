@@ -11,18 +11,18 @@ import type { PanelText } from './toys'
 import type { Kind, Rect, Thing, Toy } from './types'
 import type { Swell } from './wave'
 
-/** O que se vê de dentro de um armário ou esconderijo. */
+/** What is seen from inside a wardrobe or a hiding place. */
 export interface Nook {
   yaw: number
-  /** Altura dos olhos a partir do piso. */
+  /** The height of the eyes from the floor. */
   y?: number
-  /** Quanto os olhos avançam na direção do olhar. */
+  /** How far the eyes go ahead in the direction of the look. */
   ahead?: number
-  /** O cômodo do esconderijo: uma chave de `rooms`. Armário não tem. */
+  /** The room of the hiding place: a key of `rooms`. A wardrobe has none. */
   room?: string
 }
 
-/** O nome de um cômodo no mapa, e onde escrever. */
+/** The name of a room on the map, and where to write it. */
 export interface Place {
   f: number
   x: number
@@ -30,49 +30,49 @@ export interface Place {
   name: string
 }
 
-/** Os desenhos de um enredo. */
+/** The drawings of a plot. */
 export interface PlotLook {
-  /** A fala que abre a partida: `dica-<start>` de lines.json. */
+  /** The line that opens the match: `hint-<start>` in lines.json. */
   start: string
-  /** De onde vem a carta que confirma uma pista, e o que precisa acontecer antes da votação. */
+  /** Where the letter that confirms a clue comes from, and what has to happen before the vote. */
   letter: { from: string; after: string }
-  /** Quem responde na bola: a voz dele em lines.json. Sem isso, o fantasma. */
+  /** Who answers in the crystal ball: the voice in lines.json. Without it, the ghost. */
   oracle?: string
-  /** O barulho do bicho que foge. */
+  /** The noise of the animal that runs away. */
   pet?: string
-  /** Uma por pista do crime, de frente para +z e centrada no ponto dela. */
+  /** One for each clue of the crime, facing +z and centered at its point. */
   clues: Record<string, (g: Group) => void>
-  /** O que só existe neste enredo, com a base no chão ou no tampo, pelo tipo do objeto. */
+  /** What only exists in this plot, with the base on the floor or on the furniture, by the kind of the object. */
   props: Partial<Record<Kind, (g: Group, o: Thing) => Prop>>
-  /** O que se lê no painel de cada enigma. */
+  /** What is written in the panel of each puzzle. */
   panels?: Partial<Record<Toy, PanelText>>
-  /** O que dizer no botão de ação, quando o que a casa já diz não serve. */
+  /** What the action button says, when what the house says does not fit. */
   verbs?: Partial<Record<Kind, string>>
   /** Who wakes up when the bell rings, just before the number. Without it, the best man of the wedding. */
   sleeper?: string
-  /** O que balança na bandeja deste enredo, e o nome do que se leva em dupla. Os dois com o artigo. */
+  /** What swings on the tray of this plot, and the name of what is carried by two. Both with the article. */
   carry?: { tray?: { name: string; serving: Serving }; load?: string }
   /** Where the floor leans to the side the group is on. The view leans with it. */
   crooked?: Rect & { f: number }
 }
 
-/** Uma peça de enredo no lugar. `turn` é para onde ela vira; sem isso, fica de costas para a parede mais perto. */
+/** A piece of a plot in its place. `turn` is where it faces; without it, the back is to the closest wall. */
 export interface Prop {
   turn?: number
-  /** A altura da base, contada do piso; sem isso, a do móvel embaixo dela. */
+  /** The height of the base, from the floor; without it, the one of the furniture below. */
   y?: number
   gadget?: Gadget
-  /** Anda pela casa: vai para onde o servidor disser que está a peça de mesmo id. */
+  /** Goes around the house: to where the server says that the piece with the same id is. */
   roams?: boolean
   /** Goes fast, and has to be right where the server says. */
   quick?: boolean
 }
 
-/** A cara de um cenário: acabamento, enfeites, luzes e pontos de vista. */
+/** The look of a place: finishes, decorations, lights and points of view. */
 export interface Scenery {
-  /** O lugar no meio de uma frase: "na mansão". */
+  /** The place in the middle of a sentence: "na mansão". */
   inside: string
-  /** O que tem no caldeirão da cozinha. */
+  /** What is in the cauldron of the kitchen. */
   soup: string
   music: MusicName
   /** Darker, with shadows and a wet floor (gloom.ts). */
@@ -85,19 +85,19 @@ export interface Scenery {
   /** Lets go of what it still holds, when the group leaves. */
   strike?(): void
   nooks: Record<string, Nook>
-  /** O nome de cada cômodo com esconderijo. A voz que anuncia cada um é a fala `lugar-<chave>` de lines.json. */
+  /** The name of each room with a hiding place. The voice that announces it is the line `place-<key>` in lines.json. */
   rooms: Record<string, string>
-  /** Os nomes no mapa grande. Andar de um cômodo só não precisa, porque já tem o nome do andar. */
+  /** The names on the big map. A floor with a single room does not need one, because it already has the name of the floor. */
   places: Place[]
-  /** O que cada enredo põe na casa, pelo id dele. */
+  /** What each plot puts in the house, by its id. */
   plots: Record<string, PlotLook>
-  /** Os painéis que são da casa, e não de um enredo. */
+  /** The panels of the house, and not of a plot. */
   panels?: Partial<Record<Toy, PanelText>>
-  /** O barulho de cada entrada do assassino, para quem joga sem som. */
+  /** The noise of each way in of the killer, for whoever plays without sound. */
   noises: Record<string, string>
-  /** A cena da sala de espera e da festa do fim, no térreo. */
+  /** The scene of the party at the end, on the ground floor. */
   lobby: { camera: [number, number, number]; look: [number, number, number]; seats: [x: number, z: number][] }
 }
 
-/** Os cenários, pelo mesmo id de server/internal/game/scenario.go. */
+/** The places, by the same id as server/internal/game/scenario.go. */
 export const sceneries: Record<string, Scenery> = { mansao: mansion, hotel, cruise, hospital }

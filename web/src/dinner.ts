@@ -2,19 +2,19 @@ import { image } from './assets'
 import { button, el } from './dom'
 import { guestFace } from './mansion-dinner'
 
-// Os painéis do Jantar do general: o plano da mesa, o gramofone e o piano.
+// The panels of the plot `dinner`: the seating plan, the gramophone and the piano.
 
-/** Como se escreve cada bicho, para quem joga sem som. Os ids são os de beasts, em band.go. */
+/** How each animal is written, for whoever plays without sound. The ids are the ones of beasts, in band.go. */
 const noises: Record<string, string> = { vaca: 'Muuu!', galo: 'Cocoricó!', porco: 'Oinc!', pato: 'Quac!', gato: 'Miau!', burro: 'Ió, ió!' }
 
 export interface SeatsCard {
   card: HTMLElement
-  /** Copia a ordem de quem está mexendo. */
+  /** Copies the order of whoever is handling it. */
   mirror(code: string): void
   riot(): void
 }
 
-/** Uma cadeira por convidado. Tocar em dois troca um pelo outro. `order` é de quem abriu e continua valendo depois. */
+/** One chair for each guest. Touching two of them swaps one for the other. `order` belongs to who opened the panel, and is still good afterwards. */
 export function seatsCard(names: string[], order: number[], actions: { side(heading: string, text: string): HTMLElement; tap(): void; serve(code: string): void; draft(code: string): void }): SeatsCard {
   const row = el('div', 'chairs')
   let picked = -1
@@ -68,7 +68,7 @@ export interface DiscCard {
   stop(): void
 }
 
-/** O disco: toca os bichos um por um, só para quem está na manivela. Sem som, os ruídos já aparecem escritos. */
+/** The record plays the animals one by one, only for whoever is at the crank. Without sound, the noises are already written. */
 export function discCard(close: HTMLElement, sound: (beast: string) => void, silent: boolean): DiscCard {
   const row = el('ol', 'tune')
   row.setAttribute('aria-live', 'polite')
@@ -109,12 +109,12 @@ export function discCard(close: HTMLElement, sound: (beast: string) => void, sil
 export interface PianoCard {
   card: HTMLElement
   echo(beast: string): void
-  /** Mostra a tecla que a pessoa que está tocando apertou. */
+  /** Shows the key that the person at the piano pressed. */
   mirror(code: string): void
   update(holder: string): void
 }
 
-/** As teclas não têm nome: só apertando se descobre o bicho de cada uma. */
+/** The keys have no names: only pressing them tells which animal each one is. */
 export function pianoCard(size: number, close: HTMLElement, press: (key: number) => void): PianoCard {
   const status = el('p', 'status')
   status.setAttribute('aria-live', 'polite')

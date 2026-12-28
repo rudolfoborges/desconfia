@@ -4,12 +4,11 @@ import { isTouch } from './input'
 import type { Place } from './scenarios'
 import type { Box, Floor, House, PlayerState, Spot } from './types'
 
-// O mapa: um pequeno no canto, só com o andar da pessoa, e um grande com a casa inteira. O assassino aparece
-// enquanto está na casa. Na contagem, só o barulho diz de onde ele vem.
+// The map: a small one in the corner, only with the floor of the person, and a big one with the whole house. The killer shows up while he is in the house. During the countdown, only the noise tells where he comes from.
 
 export type Marked = PlayerState & { talking: boolean }
 
-/** O assassino solto na casa, com a borda do que ele enxerga. Sem enxergar ninguém, a borda vem vazia. */
+/** The killer loose in the house, with the edge of what he sees. When he sees nobody, the edge is empty. */
 export interface Hunter extends Spot {
   fall: boolean
   edge: { x: number; z: number }[]
@@ -19,14 +18,14 @@ const css = getComputedStyle(document.documentElement)
 const ink = (name: string) => css.getPropertyValue(name).trim()
 const TAU = Math.PI * 2
 
-/** O contorno do marcador, igual ao da lista de nomes. */
+/** The outline of the marker, the same as in the list of names. */
 const gem = [[0.5, 0], [1, 0.4], [0.78, 1], [0.18, 0.92], [0, 0.34]]
 
-/** A cabeça do assassino: a copa e a aba do chapéu e a máscara de bico. */
+/** The head of the killer: the top and the brim of the hat, and the beaked mask. */
 const hat = [[[0.27, 0], [0.73, 0], [0.78, 0.36], [0.22, 0.36]], [[0, 0.34], [1, 0.34], [0.8, 0.5], [0.2, 0.5]]]
 const beak = [[0.26, 0.46], [0.74, 0.46], [0.7, 0.66], [0.5, 1.08], [0.3, 0.66]]
 const danger = '#ff5a3c'
-/** O aviso de que ele está em outro andar, no canto do mapa pequeno. */
+/** The warning that he is on another floor, in the corner of the small map. */
 const tag = { w: 50, h: 34 }
 
 function shape(c: CanvasRenderingContext2D, x: number, y: number, size: number, points: number[][]) {
@@ -35,14 +34,14 @@ function shape(c: CanvasRenderingContext2D, x: number, y: number, size: number, 
   c.closePath()
 }
 
-/** Um pedaço da casa em um canto da tela: x e y são onde cai o começo do andar. */
+/** A piece of the house on the screen: x and y are where the start of the floor lands. */
 interface Sheet {
   floor: Floor
   x: number
   y: number
 }
 
-/** Um desenho da casa em um canvas. O fundo só é refeito quando uma porta abre ou o tamanho muda. */
+/** A drawing of the house on a canvas. The background is only made again when a door opens or the size changes. */
 class Drawing {
   readonly canvas = el('canvas')
   private under = document.createElement('canvas')
@@ -53,7 +52,7 @@ class Drawing {
 
   draw(sheets: Sheet[], unit: number, width: number, height: number, players: Marked[], you: number, hunter: Hunter | undefined, isOpen: (door: string) => boolean) {
     const now = performance.now()
-    if (now - this.at < 60) return // 16 vezes por segundo bastam, e o celular agradece
+    if (now - this.at < 60) return // 16 times a second are enough, and the phone is grateful
     this.at = now
     const dpr = Math.min(devicePixelRatio, 2)
     const open = this.house.boxes.filter((b) => b.id && isOpen(b.id)).map((b) => b.id)
@@ -81,7 +80,7 @@ class Drawing {
       const spot = at(p)
       return spot ? [{ p, ...spot }] : []
     })
-    seen.sort((a, b) => Number(a.p.id === you) - Number(b.p.id === you)) // a própria pessoa fica por cima
+    seen.sort((a, b) => Number(a.p.id === you) - Number(b.p.id === you)) // this person goes on top
     for (const { p, x, y } of seen) this.mark(c, p, x, y, p.id === you, now / 1000)
     if (hunter && prowl) this.head(c, prowl.x, prowl.y, hunter.fall, now / 1000)
     else if (hunter) {
@@ -94,7 +93,7 @@ class Drawing {
     this.names(c, labels)
   }
 
-  /** O chão que ele está vendo: quem pisar ali é pego. */
+  /** The floor he is seeing: whoever steps there gets caught. */
   private sight(c: CanvasRenderingContext2D, { x, y }: { x: number; y: number }, h: Hunter, unit: number) {
     if (!h.edge.length) return
     c.fillStyle = 'rgb(255 90 60 / 0.42)'
@@ -132,7 +131,7 @@ class Drawing {
     c.restore()
   }
 
-  /** Ele está em outro andar: a cabeça fica no canto mais longe da pessoa, com uma seta para cima ou para baixo. */
+  /** He is on another floor: the head goes to the corner farthest from the person, with an arrow up or down. */
   private elsewhere(c: CanvasRenderingContext2D, left: number, above: boolean, time: number) {
     const [x, y] = [left + 17, tag.h / 2]
     c.fillStyle = 'rgb(29 20 38 / 0.85)'
@@ -185,7 +184,7 @@ class Drawing {
     c.lineJoin = 'round'
     c.lineWidth = this.big ? 2.5 : 2
     if (p.bell) this.ring(c, x, y, size * (0.6 + (time % 1) * 0.9), `rgb(234 177 60 / ${1 - (time % 1)})`)
-    if (p.closet) { // atrás das grades, piscando, para o grupo ver de longe
+    if (p.closet) { // behind bars and blinking, for the group to see from afar
       const s = size * 1.35
       const blink = Math.floor(time * 2.5) % 2 === 0
       c.fillStyle = blink ? '#ff8d78' : ink('--wine')
@@ -198,7 +197,7 @@ class Drawing {
       c.globalAlpha = p.hide ? 0.5 : 1
       c.fillStyle = tint
       c.strokeStyle = self ? ink('--bone') : ink('--night')
-      if (self) { // uma seta, para onde a pessoa olha
+      if (self) { // an arrow, to where the person looks
         c.save()
         c.translate(x, y)
         c.rotate(-p.yaw)
@@ -229,7 +228,7 @@ class Drawing {
     c.stroke()
   }
 
-  /** Os nomes no mapa grande. Quem está colado em outra pessoa desce uma linha. */
+  /** The names on the big map. Whoever is right against somebody goes down one line. */
   private names(c: CanvasRenderingContext2D, labels: { text: string; x: number; y: number; color: string }[]) {
     const line = 15
     const used: { x: number; y: number; w: number }[] = []
@@ -255,7 +254,7 @@ const titleSize = Math.min(innerWidth, innerHeight) < 500 ? 17 : 24
 const isWall = (b: Box) => b.kind === 'parede' || b.kind === 'bulwark'
 
 export class HouseMap {
-  /** O do canto: tocar nele abre o grande. */
+  /** The one in the corner: a touch opens the big one. */
   readonly corner = button('', 'minimap', () => this.toggle())
   private small?: Drawing
   private large?: Drawing
@@ -273,7 +272,7 @@ export class HouseMap {
     this.corner.replaceChildren(isTouch ? '' : el('kbd', '', 'M'), this.small.canvas)
   }
 
-  /** O painel com a casa inteira. */
+  /** The panel with the whole house. */
   card(close: HTMLElement) {
     const key = (cls: string, text: string) => el('li', cls, text)
     this.side.replaceChildren(
@@ -294,14 +293,14 @@ export class HouseMap {
       const width = innerHeight < 430 || innerWidth < 430 ? 116 : 188
       const unit = (width - 8) / wide
       const height = Math.round(tall * unit + 8)
-      // Todos os andares na mesma escala, cada um no meio do quadro.
+      // All the floors on the same scale, each one in the middle of its space.
       const sheet = { floor, x: (width - (floor.x2 - floor.x1) * unit) / 2, y: (height - (floor.z2 - floor.z1) * unit) / 2 }
       this.small!.draw([sheet], unit, width, height, players, you, hunter, isOpen)
     }
     if (open) this.atlas(floors, players, you, hunter, isOpen)
   }
 
-  /** Os andares em duas colunas, de cima para baixo: os maiores de um lado, os menores do outro. */
+  /** The floors in two columns, from top to bottom: the bigger ones on one side, the smaller ones on the other. */
   private atlas(floors: Floor[], players: Marked[], you: number, hunter: Hunter | undefined, isOpen: (door: string) => boolean) {
     const size = (f: Floor) => (f.x2 - f.x1) * (f.z2 - f.z1)
     const half = Math.ceil(floors.length / 2)

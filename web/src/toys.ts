@@ -7,39 +7,39 @@ import { islandCards } from './toys-island'
 import { shipCards } from './toys-ship'
 import type { Kind, PlayerState, Show, Thing, ThingState, Toy } from './types'
 
-// Os painéis dos enigmas que servem a mais de um enredo. O nome e a explicação de cada um vêm do enredo, em `panels`.
+// The panels of the puzzles that work for more than one plot. The name and the explanation of each one come from the plot, in `panels`.
 
-/** O que um enredo diz no painel. */
+/** What a plot says in the panel. */
 export interface PanelText {
   title: string
   text: string
-  /** O que está escrito no botão que fecha. */
+  /** What is written on the button that closes it. */
   leave: string
   /** What is written over the number of whoever has to wake up. */
   call?: string
-  /** O álbum é de gente que já morreu. */
+  /** The album is of people who are already dead. */
   dead?: boolean
 }
 
 export interface ToyTools {
   words: PanelText
-  /** O lado do painel com o nome, a explicação, o que a pessoa já leu e o botão de sair. */
+  /** The side of the panel with the name, the explanation, what the person has already read and the button to leave. */
   side(kinds: Kind[], ...rest: HTMLElement[]): HTMLElement
   tap(): void
   send(message: Record<string, unknown>): void
-  /** Mostra à plateia o que já está escolhido, só com algarismos, vírgula e menos. */
+  /** Shows the audience what is already chosen, only with digits, commas and minus signs. */
   draft(code: string): void
-  /** Os objetos do enredo, para o painel saber onde cada um fica. */
+  /** The objects of the plot, for the panel to know where each one is. */
   objects: Thing[]
 }
 
 export interface ToyCard {
   card: HTMLElement
-  /** O servidor mandou o que mostrar. */
+  /** The server sent what to show. */
   show?(m: Show): void
-  /** Copia o que a pessoa que está mexendo já escolheu. */
+  /** Copies what the person who is handling it has already chosen. */
   mirror?(code: string): void
-  /** A cada quadro, com as peças que se mexem na casa. */
+  /** At each frame, with the pieces that move in the house. */
   tick?(dt: number, things: ThingState[], players: PlayerState[]): void
   /** Something in the house pushed the hand of whoever has the panel. */
   jolt?(kind: string, dx?: number, dy?: number): void
@@ -65,7 +65,7 @@ const picture = (name: string, alt: string) => {
 
 const symbolNames = ['Dentadura', 'Abacaxi', 'Pato', 'Meia furada', 'Bigode', 'Coroa', 'Caveira', 'Guarda-chuva']
 
-/** O pedido do serviço de quarto: o telefone ouve o texto, e a cozinha só vê os desenhos `prato-<parte><opção>`. */
+/** The order of the room service: the phone hears the text, and the kitchen only sees the drawings `plate-<part><option>`. */
 const dishes: { name: string; options: string[] }[] = [
   { name: 'Prato', options: ['um ovo frito de óculos', 'um peixe com cara de susto', 'um macarrão penteado', 'uma coxa de frango de meia', 'um hambúrguer banguela'] },
   { name: 'Bebida', options: ['um café com guarda-chuvinha', 'um leite de bigode', 'um suco verde soltando bolha', 'uma água com peixe dentro', 'um chá de cachecol'] },
@@ -77,7 +77,7 @@ export const socks = ['de bolinhas', 'listrada', 'furada no dedão', 'de abacaxi
 
 const turnNames = ['de frente para a câmera', 'de costas', 'de perfil, com o nariz para a sua direita', 'de perfil, com o nariz para a sua esquerda']
 
-/** Um teclado de números. `done` recebe o código quando ele fica completo. */
+/** A keypad. `done` gets the code when it is complete. */
 function keypad(size: number, tools: ToyTools, done: (code: string) => void) {
   let typed = ''
   const slots = el('div', 'slots')
@@ -185,7 +185,7 @@ export const toyCards: Record<Toy, Builder> = {
       mirror: (code) => names[Number(code)] && choose(Number(code)),
       show({ k, nums = [] }) {
         if (k === 'ofendido') {
-          // Outro falecido assumiu: o que já foi respondido não vale mais.
+          // Another ghost took over: what was already answered is not good anymore.
           answer.textContent = ''
           for (const s of said) s.textContent = ''
           return
@@ -201,7 +201,7 @@ export const toyCards: Record<Toy, Builder> = {
     const mood = live('status')
     mood.textContent = 'Ninguém perguntou nada ainda.'
     const grid = el('div', 'album')
-    /** Os retratos riscados. */
+    /** The crossed out pictures. */
     let out = new Set<number>()
     const cross = () => [...grid.children].forEach((b, i) => b.setAttribute('aria-pressed', String(out.has(i))))
     return {
@@ -276,7 +276,7 @@ export const toyCards: Record<Toy, Builder> = {
     card.addEventListener('keyup', (e) => keys.delete(e.code))
     const push = (): [number, number] => {
       if (aim) {
-        // Quanto mais longe o dedo, mais forte; em cima do ponteiro, ele para.
+        // The farther the finger, the stronger; over the pointer, it stops.
         const [dx, dz] = [aim[0] - spot.x, aim[1] - spot.z]
         const d = Math.hypot(dx, dz)
         return d < 0.12 ? [0, 0] : [dx / Math.max(1, d), dz / Math.max(1, d)]
@@ -436,7 +436,7 @@ export const toyCards: Record<Toy, Builder> = {
   caldeira(tools) {
     const dial = el('div', 'gauge')
     const status = live('status')
-    // O ponteiro vai da esquerda para a direita, por cima. O fim da escala fica um pouco depois do limite.
+    // The needle goes from left to right, over the top. The end of the scale is a bit after the limit.
     const angle = (n: number, top: number) => -120 + Math.min(1, n / top) * 240
     const arc = (from: number, to: number, tint: string) => {
       const p = (a: number) => `${100 + 78 * Math.sin((a * Math.PI) / 180)} ${100 - 78 * Math.cos((a * Math.PI) / 180)}`
@@ -491,7 +491,7 @@ export const toyCards: Record<Toy, Builder> = {
 
   camera(tools) {
     const [pose, pips] = [el('ul', 'pose'), el('div', 'dots')]
-    // As marcas, do jeito que quem fotografa vê: a de trás em cima, e a da esquerda na esquerda.
+    // The marks as the photographer sees them: the back one on top, and the left one on the left.
     const eye = tools.objects.find((o) => o.kind === 'camera')
     const marks = tools.objects.filter((o) => o.kind === 'posicao').map((o) => ({ n: Number(o.id.split('-')[1]), x: o.x, z: o.z }))
     const middle = { x: marks.reduce((s, m) => s + m.x, 0) / marks.length, z: marks.reduce((s, m) => s + m.z, 0) / marks.length }
@@ -545,7 +545,7 @@ export const toyCards: Record<Toy, Builder> = {
 const body = '<path d="M12 30Q20 24 28 30L31 48H9Z" fill="#eab13c" stroke="#2a1a2e" stroke-width="2"/><path d="M15 48V58M25 48V58" stroke="#2a1a2e" stroke-width="4"/>'
 const skull = '<circle cx="20" cy="15" r="11" fill="#e9b98f" stroke="#2a1a2e" stroke-width="2"/>'
 const side = (s: number) => `${body}<path d="M${20 + s * 9} 12L${20 + s * 18} 17L${20 + s * 9} 20Z" fill="#e9b98f" stroke="#2a1a2e" stroke-width="2"/>${skull}<circle cx="${20 + s * 5}" cy="12" r="2" fill="#2a1a2e"/>`
-/** De frente, de costas, de perfil para a direita e para a esquerda de quem fotografa. */
+/** Facing the photographer, from the back, and in profile to their right and to their left. */
 const poses = [
   `${body}${skull}<circle cx="16" cy="13" r="2" fill="#2a1a2e"/><circle cx="24" cy="13" r="2" fill="#2a1a2e"/><path d="M14 19Q20 24 26 19" fill="none" stroke="#2a1a2e" stroke-width="2"/>`,
   `${body}<circle cx="20" cy="15" r="11" fill="#4a2a22" stroke="#2a1a2e" stroke-width="2"/>`,

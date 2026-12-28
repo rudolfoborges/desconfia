@@ -5,23 +5,20 @@ import { ball, box, color, paint, part, tube } from './models'
 import { bone, dark, gold, lettering } from './props'
 import { surface, tiledBox } from './surfaces'
 
-// Os móveis do hotel na neve. Costas para -z e frente para +z; w é a largura e d, a fundura.
+// The furniture of the snow hotel. Back to -z and front to +z; w is the width and d the depth.
 
 export const hotelFurniture: Record<string, Maker> = {
   balcao(_w, h, _d, g) {
     g.add(piece('balcao'))
-    // A recepção volta já desde 1987.
     const sign = lettering('Volto já\n(desde 1987)', 0.42, 0.2)
     sign.position.set(-0.62, h + 0.11, 0.2)
     sign.rotation.x = -0.25
     g.add(sign, part(box(0.44, 0.22, 0.02), dark(), [-0.62, h + 0.11, 0.185], [-0.25, 0, 0]))
-    // Uma pilha de cartas de reclamação, e o peso de papel que é uma dentadura.
     for (let i = 0; i < 6; i++) g.add(part(box(0.22, 0.012, 0.16), bone(), [-1.05 + (i % 2) * 0.02, h + 0.008 + i * 0.012, 0], [0, i * 0.3, 0]))
     g.add(part(new THREE.TorusGeometry(0.05, 0.018, 4, 8, Math.PI), paint(0xd9576b, 0.25), [-1.05, h + 0.1, -0.02], [Math.PI / 2, 0, 0]))
   },
 
   'lareira-hotel'(w, _h, d, g) {
-    // O alce não morreu: ficou preso do outro lado da parede. Ganhou um gorro.
     g.add(piece('lareira-hotel'), part(box(w, 0.1, d + 0.5), paint(0x5c5462), [0, 0.05, 0.25]))
     for (const [x, y, r] of [[-0.2, 0.17, 0.3], [0.16, 0.17, -0.25], [0, 0.3, 0.05]]) g.add(part(tube(0.07, 0.08, 0.72, 7), dark(), [x * 0.6, y, 0.02], [0.2, 0, Math.PI / 2 + r]))
     for (const [x, y, s] of [[-0.24, 0.42, 0.17], [0.02, 0.5, 0.24], [0.24, 0.4, 0.15]]) g.add(part(new THREE.ConeGeometry(s * 0.6, s * 2, 5), paint(0xff8a3c, 1), [x, y, 0.02]), part(new THREE.ConeGeometry(s * 0.32, s * 1.2, 5), paint(0xffd873, 1.2), [x, y - 0.06, 0.08]))
@@ -52,12 +49,12 @@ export const hotelFurniture: Record<string, Maker> = {
 
   comoda(_w, _h, d, g) {
     g.add(piece('comoda'))
-    // O espelho pende da parede, em cima.
+    // The mirror hangs from the wall, above.
     g.add(part(box(0.62, 0.8, 0.04), gold(), [0, 1.6, -d / 2 + 0.03], [0, 0, 0.03]), part(box(0.52, 0.7, 0.045), paint(0x9fb8c9, 0.22), [0, 1.6, -d / 2 + 0.032], [0, 0, 0.03]))
   },
 
   malas(w, _h, _d, g) {
-    const pile = piece('malas') // uma delas tem dono, e ele não saiu
+    const pile = piece('malas')
     pile.scale.x = w / 2
     g.add(pile)
   },
@@ -85,7 +82,7 @@ export const hotelFurniture: Record<string, Maker> = {
   varal: whole('varal'),
 }
 
-/** Uma parede de toras vista de perto: tábuas com a textura em escala. */
+/** A wall of logs seen up close: boards with the texture to scale. */
 export function planks(w: number, h: number) {
   return part(tiledBox(w, h, 0.05, 2.2), surface('parede-toras'))
 }

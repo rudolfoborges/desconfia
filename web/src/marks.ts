@@ -5,7 +5,7 @@ import type { Plan } from './plan'
 import { scene, strike } from './stage'
 import type { PlayerState, Spot, State } from './types'
 
-// Avisos que atravessam parede: o que alguém apontou e os esconderijos que valem no apagão.
+// Notices that go through walls: what somebody pointed at and the hiding places of this blackout.
 
 function gem(tint: THREE.ColorRepresentation, size: number) {
   const m = new THREE.Mesh(
@@ -24,7 +24,7 @@ function label(text: string, tint: string, y: number) {
   return tag
 }
 
-/** Um por pessoa: apontar de novo leva a marca junto. */
+/** One for each person: pointing again takes the mark along. */
 export class Pointers {
   private marks = new Map<number, { group: THREE.Group; until: number }>()
 
@@ -52,7 +52,7 @@ export class Pointers {
   }
 }
 
-/** Mostra os esconderijos abertos deste andar, através das paredes. A direção até eles fica na tela, em Ui.updateShelters. */
+/** Shows the open hiding places of this floor, through the walls. The way to them is on the screen, in Ui.updateShelters. */
 export class HideMarks {
   private marks = new Map<string, { at: Spot; g: THREE.Group; stone: THREE.Mesh }>()
 
@@ -78,14 +78,14 @@ export class HideMarks {
     for (const [id, { at, g, stone }] of this.marks) {
       g.visible = s.phase === 'playing' && at.f === me.f && s.hides.includes(id) && !s.players.some((p) => p.hide === id)
       if (!g.visible) continue
-      // De longe a placa cresce, senão ninguém lê no celular.
+      // From afar the sign grows, or nobody could read it on a phone.
       g.scale.setScalar(Math.max(1, Math.hypot(at.x - me.x, at.z - me.z) / 5))
       stone.rotation.y += dt * 2.4
     }
   }
 }
 
-/** "embaixo da cama" vira "Cama". */
+/** "embaixo da cama" becomes "Cama". */
 export function shelterName(o: { label: string }) {
   const name = o.label.replace(/^(embaixo|atrás|dentro|entre) (da|do|os) /, '')
   return name.charAt(0).toUpperCase() + name.slice(1)

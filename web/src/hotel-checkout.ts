@@ -6,9 +6,8 @@ import { blob, bone, dark, gold, ink, iron, lettering, note, pale, pictureFrame,
 import type { PlotLook, Prop } from './scenarios'
 import type { Thing } from './types'
 
-// O primeiro enredo do hotel, O último check-out: o que ele põe na casa e as seis pistas.
+// The plot `checkout` of the hotel: what it puts in the house and its six clues.
 
-/** O telefone da recepção, que não para de tocar. */
 function telephone(g: THREE.Group): Prop {
   const red = () => paint(0xb23350, 0.2)
   const body = moving(g)
@@ -18,7 +17,7 @@ function telephone(g: THREE.Group): Prop {
   horn.add(part(tube(0.022, 0.022, 0.26, 6), red(), [0, 0.01, 0], [0, 0, Math.PI / 2]))
   for (const s of [-1, 1]) horn.add(part(tube(0.05, 0.04, 0.05, 8), red(), [s * 0.14, -0.012, 0]))
   return {
-    turn: Math.PI, // o disco fica para quem está atrás do balcão
+    turn: Math.PI, // the dial is for whoever is behind the counter
     gadget: {
       update({ time, done }) {
         const ring = !done.has('servico') && time % 3 < 1.2 ? 1 : 0
@@ -30,14 +29,14 @@ function telephone(g: THREE.Group): Prop {
   }
 }
 
-/** A bandeja do serviço de quarto, à espera do pedido. Some quando alguém a leva. */
+/** The tray of the room service, waiting for the order. It is gone when somebody takes it. */
 function counterTray(g: THREE.Group): Prop {
   const tray = new Tray()
   g.add(tray.root, part(box(0.62, 0.008, 0.42), bone(), [0, 0.004, 0]))
   return { gadget: { update: ({ done, tray: out }) => void (tray.root.visible = !out && !done.has('servico')) } }
 }
 
-/** O gancho ao lado de cada porta, e a plaquinha que alguém pendurou. */
+/** The hook next to each door, and the sign that somebody hung. */
 function hook(g: THREE.Group, o: Thing): Prop {
   g.add(part(box(0.1, 0.14, 0.02), dark(), [0, 0.18, 0]), part(tube(0.01, 0.01, 0.07, 5), gold(), [0, 0.17, 0.04], [1.2, 0, 0]))
   const tag = moving(g, 0, 0.17, 0.05)
@@ -74,7 +73,7 @@ function buzzer(g: THREE.Group): Prop {
 }
 
 const linens: ((g: THREE.Group) => void)[] = [
-  // Coração, listras, bolinhas e xadrez: fáceis de dizer em voz alta.
+  // A heart, stripes, dots and checks: easy to say out loud.
   (g) => {
     g.add(part(box(1.62, 0.08, 1.4), paint(0xb23350, 0.12), [0, 0.04, 0]))
     for (const s of [-1, 1]) g.add(part(tube(0.2, 0.2, 0.012, 12), paint(0xf4d3dc, 0.25), [s * 0.15, 0.085, -0.12]))
@@ -95,7 +94,7 @@ const linens: ((g: THREE.Group) => void)[] = [
 ]
 
 const lamps: ((g: THREE.Group) => void)[] = [
-  // Cone, bola, abacaxi e pato.
+  // Cone, ball, pineapple and duck.
   (g) => void g.add(part(tube(0.05, 0.17, 0.2, 9), paint(0xe0533d, 0.75), [0, 0.34, 0])),
   (g) => void g.add(part(ball(0.13), paint(0xf4f7ff, 0.85), [0, 0.35, 0])),
   (g) => {
@@ -111,7 +110,7 @@ const lamps: ((g: THREE.Group) => void)[] = [
 ]
 
 const vases: ((g: THREE.Group) => void)[] = [
-  // Girassol, cacto, desentupidor e peixe.
+  // Sunflower, cactus, plunger and fish.
   (g) => {
     g.add(part(tube(0.015, 0.015, 0.36, 5), paint(0x4f8f3a, 0.15), [0, 0.34, 0]), part(tube(0.06, 0.06, 0.03, 10), paint(0x4a2417), [0, 0.52, 0.03], [Math.PI / 2 - 0.2, 0, 0]))
     for (let i = 0; i < 9; i++) g.add(part(new THREE.ConeGeometry(0.035, 0.1, 4), paint(0xf2c230, 0.45), [Math.cos(i * 0.698) * 0.1, 0.52 + Math.sin(i * 0.698) * 0.1, 0.02], [0, 0, i * 0.698 - Math.PI / 2]))
@@ -131,7 +130,7 @@ const vases: ((g: THREE.Group) => void)[] = [
 
 const paintings = ['quadro-montanha', 'quadro-yeti', 'quadro-cozinheira', 'quadro-gerente']
 
-/** Um enfeite dos quartos iguais: `<enfeite>-<andar>-<quarto>-<variação>`. */
+/** A decoration of the twin rooms: `<decoration>-<floor>-<room>-<variation>`. */
 function decor(g: THREE.Group, o: Thing): Prop {
   const [what, , , look] = o.id.split('-')
   const n = Number(look)
@@ -153,10 +152,10 @@ function decor(g: THREE.Group, o: Thing): Prop {
   return { turn: Math.PI / 2 }
 }
 
-/** A porta de vidro de uma máquina de lavar. Aberta, mostra o tambor; com a meia de volta, ganha um laço. */
+/** The glass door of a washing machine. Open, it shows the drum; with the sock back, it gets a bow. */
 function washer(g: THREE.Group, o: Thing): Prop {
   const n = Number(o.id.split('-')[1])
-  const row = n < 7 // a fileira da parede do oeste
+  const row = n < 7 // the row by the west wall
   const dial = moving(g, 0, 0.3, -0.05)
   dial.add(part(new THREE.OctahedronGeometry(0.035), paint(color.mustard, 0.9)))
   const door = moving(g, -0.24, -0.16, -0.055)
@@ -180,7 +179,7 @@ function washer(g: THREE.Group, o: Thing): Prop {
   }
 }
 
-/** O ponteiro da caldeira, no meio dela. Quando apita, treme tudo. */
+/** The needle of the boiler. When it whistles, everything shakes. */
 function gauge(g: THREE.Group): Prop {
   g.add(part(tube(0.27, 0.27, 0.06, 16), gold(), [0, 0, 0], [Math.PI / 2, 0, 0]), part(tube(0.23, 0.23, 0.065, 16), bone(), [0, 0, 0.003], [Math.PI / 2, 0, 0]))
   for (let i = 0; i < 9; i++) {
@@ -217,7 +216,7 @@ function gauge(g: THREE.Group): Prop {
   }
 }
 
-/** Um aquecedor de ferro com uma válvula. Aberto, esquenta e solta vapor. */
+/** An iron radiator with a valve. Open, it gets hot and lets out steam. */
 function radiator(g: THREE.Group, o: Thing): Prop {
   for (let i = 0; i < 6; i++) g.add(part(box(0.09, 0.62, 0.13), paint(0xcfc5c4, 0.05), [-0.3 + i * 0.12, 0.42, 0]))
   g.add(part(box(0.76, 0.05, 0.08), paint(0xb5abaa), [0, 0.16, 0]), part(box(0.76, 0.05, 0.08), paint(0xb5abaa), [0, 0.68, 0]), part(tube(0.025, 0.025, 0.2, 6), iron(), [0.44, 0.16, 0], [0, 0, Math.PI / 2]))
@@ -269,7 +268,6 @@ const clues: PlotLook['clues'] = {
     g.rotation.y = -0.5
     g.add(part(new THREE.TorusGeometry(0.055, 0.015, 5, 9), gold(), [-0.12, 0, 0], [Math.PI / 2, 0, 0]), part(tube(0.013, 0.013, 0.2, 6), gold(), [0.03, 0, 0], [0, 0, Math.PI / 2]))
     for (const x of [0.08, 0.12]) g.add(part(box(0.018, 0.012, 0.05), gold(), [x, 0, 0.03]))
-    // O chaveiro é maior que a chave, para ninguém levar para casa. Levaram.
     const tag = lettering('203', 0.26, 0.17, { back: '#b23350', front: '#f1e6cf' })
     tag.position.set(-0.33, 0.0, 0.02)
     tag.rotation.set(-Math.PI / 2, 0, 0.2)
@@ -282,11 +280,11 @@ const clues: PlotLook['clues'] = {
     g.add(part(box(0.11, 0.1, 0.03), paint(0x2c4158, 0.12), [0.09, 0.08, 0.035]), part(box(0.09, 0.14, 0.012), bone(), [0.09, 0.15, 0.03], [0, 0, 0.15]))
   },
   'etiqueta-roupa'(g) {
-    g.rotation.y = 0 // no varal, vira para quem entra
+    g.rotation.y = 0 // on the clothesline, it turns to whoever comes in
     g.add(part(box(0.32, 0.4, 0.02), paint(0xe79ab0, 0.15), [0, 0, 0]), part(box(0.17, 0.22, 0.012), bone(), [0.03, -0.05, 0.02], [0, 0, -0.08]))
     for (const s of [-1, 1]) g.add(part(box(0.13, 0.16, 0.02), paint(0xe79ab0, 0.15), [s * 0.2, 0.12, 0], [0, 0, s * 0.5]), part(box(0.03, 0.08, 0.04), pale(), [s * 0.12, 0.21, 0]))
     for (let i = 0; i < 3; i++) g.add(part(box(0.11 - i * 0.02, 0.01, 0.01), ink(), [0.03, 0 - i * 0.045, 0.028], [0, 0, -0.08]))
-    for (const o of g.children) o.position.z -= 0.09 // encosta no lençol
+    for (const o of g.children) o.position.z -= 0.09
   },
 }
 

@@ -5,9 +5,9 @@ import { stroke } from './paper'
 import { blob, bone, carriedByTwo, dark, easel, gold, ink, iron, lettering, locket, onBarrel, pale, registry, rubberStamp, runaway, wood } from './props'
 import type { PlotLook, Prop } from './scenarios'
 
-// O terceiro enredo da mansão, O testamento da condessa: o que ele põe na casa e as seis pistas.
+// The plot `will` of the mansion: what it puts in the house and its six clues.
 
-/** O poodle da condessa, tosado por alguém que a odiava. */
+/** The poodle of the countess. */
 const poodle = runaway((body) => {
   const fur = 0xf3d9e4
   const skin = 0xe3a9bd
@@ -35,7 +35,7 @@ const poodle = runaway((body) => {
   return { legs, head, tail, waddle: 0.07 }
 })
 
-/** O caixão, com a condessa dentro e uma mão que não coube. */
+/** The coffin, with the countess inside and a hand that did not fit. */
 const coffin = carriedByTwo((body, lid) => {
   const shape = (scale: number) => {
     const s = new THREE.Shape()
@@ -51,12 +51,11 @@ const coffin = carriedByTwo((body, lid) => {
   plate.position.set(0, 0.462, -0.12)
   plate.rotation.set(-Math.PI / 2, 0, 0)
   lid.add(plate)
-  // A mão dela ficou para fora, e ainda segura uma xícara de chá.
   blob(body, 0xd9d3c4, -0.33, 0.35, -0.2, 0.06, 0.03, 0.05)
   body.add(part(tube(0.045, 0.03, 0.06, 8), paint(0x8fa3e8, 0.3), [-0.4, 0.36, -0.2]), part(new THREE.TorusGeometry(0.022, 0.007, 4, 7), paint(0x8fa3e8, 0.3), [-0.4, 0.36, -0.145], [0, Math.PI / 2, 0]))
 })
 
-/** Dois cavaletes baixos à espera do caixão, com velas e uma faixa. */
+/** Two low trestles waiting for the coffin, with candles and a ribbon. */
 function bier(g: THREE.Group): Prop {
   for (const s of [-1, 1]) {
     g.add(part(box(0.1, 0.06, 0.8), pale(), [s * 0.55, 0.46, 0]))
@@ -85,7 +84,6 @@ const clues: PlotLook['clues'] = {
     const glass = part(tube(0.29, 0.29, 0.06, 14), paint(0xa9c4d6, 0.35), [0, 0, 0.003], [Math.PI / 2, 0, 0])
     glass.scale.set(0.85, 1, 1.15)
     g.add(rim, glass)
-    // Batom, com direito a beijo no fim.
     for (const [w, x, y, t] of [[0.3, -0.02, 0.16, 0.05], [0.34, 0.01, 0.07, -0.03], [0.26, -0.03, -0.02, 0.06]]) g.add(part(box(w, 0.028, 0.012), paint(0xd1304b, 0.6), [x, y, 0.038], [0, 0, t]))
     for (const s of [-1, 1]) g.add(part(ball(0.035), paint(0xd1304b, 0.6), [0.06 + s * 0.025, -0.15, 0.03], [0, 0, s * 0.5]))
   },
@@ -122,7 +120,7 @@ const clues: PlotLook['clues'] = {
   },
 }
 
-/** Os avisos que o jogo sorteia caem em cima de móveis; este fica sempre na parede do hall. */
+/** The notices that the game draws land on furniture; this one is always on the wall of the hall. */
 export const will: PlotLook = {
   start: 'comeco-testamento',
   letter: { from: 'do verso do testamento', after: 'registrarem o testamento' },

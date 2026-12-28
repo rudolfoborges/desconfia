@@ -1,9 +1,9 @@
-// Os rostos montados por partes: o retrato falado, o álbum dos falecidos e o livro de hóspedes.
+// Faces put together from parts: the police sketch, the album of the dead and the guest book.
 
 const ink = '#2a1a2e'
 const line = `stroke="${ink}" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"`
 
-/** Um desenho em um quadro de `box`, só com o que está escrito neste projeto. */
+/** A drawing in a square of `box`, only with what is written in this project. */
 export function sketch(markup: string, box: string, label = '') {
   const holder = document.createElement('div')
   holder.innerHTML = `<svg viewBox="${box}" ${label ? `role="img" aria-label="${label}"` : 'aria-hidden="true"'}>${markup}</svg>`
@@ -16,11 +16,11 @@ const ball = (x: number, y: number, r: number, px = 0, py = 0, pupil = 3.5) => `
 
 interface Part {
   name: string
-  /** O nome de cada variação e o desenho dela. */
+  /** The name of each variation and its drawing. */
   options: [string, (skin: string) => string][]
 }
 
-/** As partes, na ordem dos algarismos do retrato. Um grupo pequeno só usa as quatro primeiras. */
+/** The parts, in the order of the digits of the sketch. A small group only uses the first four. */
 export const parts: Part[] = [
   {
     name: 'Cabelo',
@@ -86,17 +86,17 @@ export const parts: Part[] = [
 
 const head = (skin: string, coat: string) => `<path d="M14 152Q18 122 46 118H74Q102 122 106 152Z" fill="${coat}" ${line}/><path d="M50 102h20v22H50z" fill="${skin}"/><ellipse cx="24" cy="72" rx="7" ry="10" fill="${skin}" ${line}/><ellipse cx="96" cy="72" rx="7" ry="10" fill="${skin}" ${line}/><ellipse cx="60" cy="70" rx="35" ry="43" fill="${skin}" ${line}/>`
 
-/** Um rosto com a variação de cada parte. As que faltam ficam como `spare`, igual para todos. */
+/** A face with the variation of each part. The missing ones stay as `spare`, the same for everybody. */
 export function face(picked: number[], coat = '#8e2740') {
   const skin = '#e9b98f'
   const draw = (i: number) => (picked[i] === undefined ? '' : parts[i].options[picked[i]][1](skin))
-  // A barba fica embaixo da boca, e o nariz por cima dela.
+  // The beard goes under the mouth, and the nose over it.
   return sketch(head(skin, coat) + [5, 0, 4, 3, 1, 2].map(draw).join(''), '0 0 120 150')
 }
 
 export const traits = ['chapéu', 'óculos', 'bigode', 'gravata', 'brinco', 'dente de ouro']
 
-/** O retrato de alguém do álbum: um bit de `mask` por traço, na ordem de `traits`. */
+/** The picture of somebody in the album: one bit of `mask` for each trait, in the order of `traits`. */
 export function snapshot(mask: number, who: number, dead: boolean) {
   const has = (i: number) => (mask >> i) & 1
   const skin = dead ? ['#b9cfe6', '#c9d8ea', '#a9bfe0'][who % 3] : ['#e9b98f', '#c98c5c', '#f2cba8', '#8f5b3c'][who % 4]

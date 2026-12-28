@@ -3,7 +3,7 @@ import { MeshoptDecoder } from 'three/addons/libs/meshopt_decoder.module.js'
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js'
 import lines from './lines.json'
 
-/** Tudo o que existe em public/audio, public/img e public/models, com o tamanho em bytes. Vem do vite.config.ts. */
+/** Everything in public/audio, public/img and public/models, with its size in bytes. It comes from vite.config.ts. */
 declare const __ASSETS__: Record<string, number>
 
 const images = new Map<string, HTMLImageElement>()
@@ -17,7 +17,7 @@ const opened = new Map<string, Promise<AudioBuffer | undefined>>()
 const OPEN = 4
 
 const gltf = new GLTFLoader().setMeshoptDecoder(MeshoptDecoder)
-const decoder = new OfflineAudioContext(1, 1, 44100) // decodifica antes do primeiro toque, sem precisar de permissão
+const decoder = new OfflineAudioContext(1, 1, 44100) // decodes before the first touch, with no need of permission
 
 function need<T>(map: Map<string, T>, name: string) {
   const found = map.get(name)
@@ -26,9 +26,9 @@ function need<T>(map: Map<string, T>, name: string) {
 }
 
 export const image = (name: string) => need(images, name)
-/** O original, com a pose parada. Quem for animar trabalha em uma cópia. */
+/** The original, in the rest pose. Whoever animates it works on a copy. */
 export const model = (name: string) => need(models, name)
-/** Uma peça do modelo, pelo nome que ela tem no GLB. Os móveis já vêm em metros, de frente para +z. */
+/** A piece of the model, by its name in the GLB. The furniture is already in meters, with the front to +z. */
 export function piece(file: string, name = file) {
   // The loader renames a piece that has the name of the file, and leaves the original name in userData.
   let found: THREE.Object3D | undefined
@@ -36,7 +36,7 @@ export function piece(file: string, name = file) {
   if (!found) throw new Error(`${file}.glb não tem a peça ${name}`)
   return found.clone()
 }
-/** Móvel que é só o modelo. */
+/** A piece of furniture that is only the model. */
 export const whole = (name: string) => (_w: number, _h: number, _d: number, g: THREE.Object3D) => void g.add(piece(name))
 
 export const hasModel = (name: string) => models.has(name)
@@ -72,7 +72,7 @@ const keep: Record<string, (name: string, data: ArrayBuffer) => Promise<unknown>
       if (!(o instanceof THREE.Mesh)) return
       const { map, side } = o.material as THREE.MeshStandardMaterial
       o.material = new THREE.MeshLambertMaterial({ map, side, flatShading: true })
-      o.frustumCulled = false // a caixa do modelo é a da pose parada e sumiria com ele em plena queda
+      o.frustumCulled = false // the box of the model is the one of the rest pose, and would hide it in the middle of a fall
     })
     models.set(name, scene)
   },
@@ -92,8 +92,7 @@ async function download(url: string, onBytes: (n: number) => void) {
 
 const done = new Set<string>()
 
-/** As falas compridas do mordomo, do falecido e do papagaio: chegam depois, por trás. Sem elas, a legenda já conta tudo.
- * As que abrem a partida e as do apagão não esperam. */
+/** The long lines of the butler, the ghost and the parrot come later, in the background. Without them, the captions already tell everything. The ones that open the match and the ones of the blackout do not wait. */
 const late = (url: string) => /^\/audio\/(dica-(?!apagao|falta-lugar|comeco|sabotador)|fantasma-|papagaio-|gripe-|owner-|inspector-|pilot-)/.test(url)
 
 async function loadLate() {
@@ -105,14 +104,14 @@ async function loadLate() {
         await keep[kind](name, await download(url, () => {}))
         done.add(url)
       } catch {
-        await new Promise((r) => setTimeout(r, 3000)) // uma fala a menos não para o jogo
+        await new Promise((r) => setTimeout(r, 3000)) // one line less does not stop the game
       }
     }
   }
   await Promise.all([worker(), worker()])
 }
 
-/** Baixa e prepara tudo. Se algum arquivo falhar três vezes, desiste; chamar de novo continua de onde parou. */
+/** Downloads and prepares everything. It gives up if a file fails three times, and calling it again goes on from there. */
 export async function loadAll(onProgress: (part: number) => void) {
   const total = Object.entries(__ASSETS__).reduce((sum, [url, size]) => sum + (late(url) ? 0 : size), 0)
   let failed = false
@@ -127,7 +126,7 @@ export async function loadAll(onProgress: (part: number) => void) {
         const data = await download(url, (n) => {
           got += n
           bytes += n
-          if (!failed) onProgress(Math.min(1, bytes / total)) // os downloads que sobraram não apagam o aviso de falha
+          if (!failed) onProgress(Math.min(1, bytes / total)) // the downloads still running do not erase the warning of the failure
         })
         await keep[kind](name, data)
         done.add(url)

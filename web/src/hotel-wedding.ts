@@ -4,9 +4,9 @@ import { ball, box, paint, part, tube } from './models'
 import { blob, bone, danceTile, dark, easel, gold, groomsman, ink, iron, lettering, locket, note, openBook, pale, tableSpot, waitingTray, wood } from './props'
 import type { PlotLook, Prop } from './scenarios'
 
-// O terceiro enredo do hotel, O casamento da nevasca: o que ele põe na casa e as seis pistas.
+// The plot `wedding` of the hotel: what it puts in the house and its six clues.
 
-/** O quadro de chaves atrás da recepção: doze ganchos, e o do quarto da vez não para quieto. */
+/** The board of keys behind the reception: twelve hooks, and the one of the next room does not keep still. */
 function keyBoard(g: THREE.Group): Prop {
   g.add(part(box(1.2, 0.8, 0.05), dark(), [0, 0, 0]), part(box(1.08, 0.68, 0.055), paint(0x1f3d37, 0.15), [0, 0, 0]))
   const keys = Array.from({ length: 12 }, (_, i) => {
@@ -27,16 +27,15 @@ function keyBoard(g: THREE.Group): Prop {
   }
 }
 
-/** O carrinho de serviço em que o bolo espera, no frio do depósito. */
+/** The trolley where the cake waits, in the cold of the storage room. */
 const cakeCart = waitingTray('brinde', 0.52, (g) => {
   for (const y of [0.16, 0.5]) g.add(part(box(0.7, 0.03, 0.5), paint(0xb9b3c9, 0.15), [0, y, 0]))
   for (const x of [-1, 1]) for (const z of [-1, 1]) g.add(part(tube(0.016, 0.016, 0.44, 5), iron(), [x * 0.32, 0.3, z * 0.22]), part(tube(0.05, 0.05, 0.03, 9), ink(), [x * 0.32, 0.05, z * 0.22], [Math.PI / 2, 0, 0]))
   g.add(part(tube(0.016, 0.016, 0.5, 5), iron(), [-0.4, 0.62, 0], [Math.PI / 2, 0, 0]))
-  // Embaixo, os pratinhos, contados errado.
   for (let i = 0; i < 4; i++) g.add(part(tube(0.12, 0.09, 0.02, 10), bone(), [0.1, 0.19 + i * 0.022, 0.02]))
 })
 
-/** O livro de valsas em uma estante de partitura, marcando o compasso sozinho. */
+/** The book of waltzes on a music stand, that keeps the beat by itself. */
 function waltzBook(g: THREE.Group): Prop {
   for (const a of [0.5, 2.6, 4.7]) g.add(part(tube(0.016, 0.022, 0.34, 5), gold(), [Math.cos(a) * 0.13, 0.08, Math.sin(a) * 0.13], [Math.sin(a) * 1.1, 0, -Math.cos(a) * 1.1]))
   g.add(part(tube(0.018, 0.018, 0.86, 6), gold(), [0, 0.52, 0]))
@@ -82,13 +81,11 @@ const clues: PlotLook['clues'] = {
     cloth.scale.z = 0.4
     g.add(cloth, part(new THREE.TorusGeometry(0.1, 0.02, 4, 10), gold(), [0, 0.16, 0.02], [Math.PI / 2, 0, 0]))
     for (let i = 0; i < 6; i++) g.add(part(ball(0.03), paint([0xf1e6cf, 0xe79ab0][i % 2], 0.35), [Math.cos(i * 1.05) * 0.1, 0.19, 0.02 + Math.sin(i * 1.05) * 0.1]))
-    // Rasgado de fugir correndo.
     g.add(note(0.12, 0.16, 3, [0.12, -0.5, 0.15], 0.2))
   },
   'topo-bolo'(g) {
     g.add(part(tube(0.13, 0.15, 0.04, 12), paint(0xf6e7ee, 0.3), [0, -0.02, 0]))
     g.add(part(new THREE.ConeGeometry(0.07, 0.17, 9), paint(0xffffff, 0.3), [-0.055, 0.085, 0]), part(ball(0.032), paint(0xe9b98f, 0.2), [-0.055, 0.19, 0]), part(ball(0.028), paint(0x4a2417), [-0.055, 0.21, -0.012]))
-    // O noivo perdeu a cabeça, e ela está no chão do bolo.
     g.add(part(tube(0.035, 0.03, 0.16, 7), ink(), [0.055, 0.08, 0]), part(ball(0.032), paint(0xe9b98f, 0.2), [0.1, 0.03, 0.09]), part(tube(0.022, 0.024, 0.035, 8), ink(), [0.125, 0.045, 0.11], [0.9, 0, -0.9]))
   },
   guardanapo(g) {

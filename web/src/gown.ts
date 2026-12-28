@@ -4,8 +4,7 @@ import { characterOf } from './characters'
 import { ball, box, part } from './models'
 import { Rig } from './rig'
 
-// The gown of the hospital, for whoever has just left a wardrobe. It does not close at the back, and everybody knows what
-// that means. The rule is in gown.go.
+// The gown of the hospital, for whoever has just left a wardrobe. It does not close at the back. The rule is in gown.go.
 
 /** How far from the body the cloth hangs, and half of the opening at the back, from the shoulders to the hem. */
 const cloth = { slack: [0.03, 0.045, 0.06, 0.085, 0.12, 0.15], open: [0.2, 0.28, 0.45, 0.62, 0.72, 0.78] }

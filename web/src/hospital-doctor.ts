@@ -5,7 +5,7 @@ import { sleepwalker } from './hospital-sleepwalker'
 import { tubeBend, tubeStation, tubeSwitch } from './hospital-tube'
 import type { PlotLook } from './scenarios'
 
-// O doutor da vez: cotton in the ears, the tube mail, the sleepwalker and the mummy. The rules are in hospital_doctor.go.
+// The plot `doctor`: cotton in the ears, the tube mail, the sleepwalker and the mummy. The rules are in hospital_doctor.go.
 
 export const doctor: PlotLook = {
   start: 'comeco-hospital',

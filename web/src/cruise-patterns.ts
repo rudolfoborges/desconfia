@@ -25,7 +25,6 @@ const fill = (c: CanvasRenderingContext2D, tint: string, x = 0, y = 0, w = 256, 
   c.fillRect(x, y, w, h)
 }
 
-/** Wide stripes with a thin line between them, like the wallpaper of who paid too much for the trip. */
 export const stripes = (base: string, other: string, line: string) => pattern(`stripes:${base}`, (c) => {
   fill(c, base)
   for (let x = 0; x < 256; x += 64) {
@@ -35,7 +34,6 @@ export const stripes = (base: string, other: string, line: string) => pattern(`s
   }
 })
 
-/** Wet sand, combed by the wind, with a bit of shell here and there. */
 export const ripples = (base: string, dark: string, light: string) => pattern(`ripples:${base}`, (c) => {
   fill(c, base)
   c.lineWidth = 3
@@ -50,7 +48,6 @@ export const ripples = (base: string, dark: string, light: string) => pattern(`r
   for (let i = 0; i < 90; i++) fill(c, i % 3 ? dark : light, (i * 97) % 256, (i * 61) % 256, 3, 3)
 })
 
-/** Little fish, and one of them goes the wrong way. */
 export const fishes = (base: string, fish: string) => pattern(`fishes:${base}`, (c) => {
   fill(c, base)
   c.fillStyle = fish
@@ -70,7 +67,6 @@ export const fishes = (base: string, fish: string) => pattern(`fishes:${base}`, 
   }
 })
 
-/** Long boards, with the joints out of step. */
 export const planks = (base: string, dark: string, light: string) => pattern(`planks:${base}`, (c) => {
   fill(c, base)
   for (let i = 0; i < 8; i++) {
@@ -90,7 +86,6 @@ export const diamonds = (base: string, other: string) => pattern(`diamonds:${bas
   }
 })
 
-/** Metal plates with rivets. */
 export const plates = (base: string, line: string) => pattern(`plates:${base}`, (c) => {
   fill(c, base)
   for (const at of [0, 128]) {

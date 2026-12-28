@@ -41,7 +41,7 @@ function rooms(): Room[] {
   ]
 }
 
-/** The coloured lines on the floor that lead to somewhere. The red one leads back to itself. */
+/** The coloured lines on the floor. */
 function line(view: HouseView, f: number, tint: number, points: [number, number][]) {
   for (let i = 1; i < points.length; i++) {
     const [[x1, z1], [x2, z2]] = [points[i - 1], points[i]]
@@ -49,11 +49,11 @@ function line(view: HouseView, f: number, tint: number, points: [number, number]
   }
 }
 
-/** A bottle on a stick. In a hospital there is always one in the way. */
+/** A bottle on a stick. */
 function drip(view: HouseView, f: number, x: number, z: number) {
   const stand = piece('iv-stand')
   stand.position.set(x, 0, z)
-  stand.rotation.y = x * 2.3 // each one was left in its own way
+  stand.rotation.y = x * 2.3
   view.add(f, stand)
 }
 
@@ -100,7 +100,7 @@ function groundFloor(view: HouseView) {
   for (const x of [19.4, 22.2]) moonWindow(view, 0, x, 13.83, S)
   moonWindow(view, 0, 24, 0.17, N)
   backDoor(view, 0, 0.2, 8.4, W, 0x5f8f86)
-  // The garage door, that came down in 1994 with the ambulance inside
+  // The garage door, with the ambulance inside
   for (let i = 0; i < 11; i++) view.add(0, part(box(3, 0.22, 0.06), paint(i % 2 ? 0x59625e : 0x6d7772), [30.2, 0.13 + i * 0.24, 13.82]))
   backDoor(view, 0, 27.95, 13.8, S, 0x59625e)
   line(view, 0, 0xd6b24a, [[7.4, 6.6], [23.7, 6.6], [23.7, 4.6]])
@@ -156,7 +156,7 @@ function basement(view: HouseView) {
   sign(view, -1, 'Cadeiras em\nmanutenção desde...', 4.18, 2.2, 9.6, W, 1.2, 0.42, PAPER)
   pipes(view, -1, 4.2, 31.8, 7.5)
   pipes(view, -1, 16.7, 25.3, 9.6)
-  // Sheets on a line, that nobody hung this century
+  // Sheets on a line
   view.add(-1, part(tube(0.01, 0.01, 6, 4), paint(color.iron), [20, 2.5, 12.3], [0, 0, Math.PI / 2]))
   for (const [x, w] of [[18, 0.9], [19.3, 1.2], [21.4, 1]]) view.add(-1, part(box(w, 1.3, 0.02), paint(0xcfd2c6), [x, 1.86, 12.3], [0.03, 0, 0.02]))
 }

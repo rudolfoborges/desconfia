@@ -5,7 +5,7 @@ import { drain, runawayMelon } from './cruise-melon'
 import { launcher, searchlight } from './cruise-rescue'
 import type { PlotLook } from './scenarios'
 
-// Homem ao mar: the rescue, the melon, the leak and the helm. The rules are in cruise_overboard.go.
+// The plot `overboard`: the rescue, the melon, the leak and the helm. The rules are in cruise_overboard.go.
 
 export const overboard: PlotLook = {
   start: 'comeco-overboard',

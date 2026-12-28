@@ -27,7 +27,6 @@ function ring(g: THREE.Object3D, r = 0.3) {
   for (let i = 0; i < 8; i++) g.add(part(new THREE.TorusGeometry(r, r * 0.3, 6, 4, Math.PI / 4), paint(i % 2 ? 0xe9e4ee : 0xe0533d, 0.4), [0, 0, 0], [0, 0, (i * Math.PI) / 4]))
 }
 
-/** The training doll. It has been waving since the last drill. */
 function dummy(g: THREE.Group) {
   const orange = () => paint(0xf07a2c, 0.6)
   g.add(part(tube(0.26, 0.3, 0.7, 8), orange(), [0, 0.05, 0]), part(ball(0.23, 2), paint(0xf1d9b0, 0.5), [0, 0.62, 0]), part(tube(0.24, 0.2, 0.09, 9), orange(), [0, 0.79, 0]))
@@ -44,7 +43,6 @@ function dummy(g: THREE.Group) {
   g.add(tag)
 }
 
-/** She swims here every night, and has the cap to prove it. */
 function swimmer(g: THREE.Group) {
   const skin = () => paint(0xe9b98f, 0.5)
   g.add(part(ball(0.24, 2), skin(), [0, 0.28, 0]), part(tube(0.2, 0.28, 0.3, 8), paint(0x7a4a9c, 0.4), [0, 0, 0]))
@@ -60,7 +58,6 @@ function swimmer(g: THREE.Group) {
   g.add(part(box(0.1, 0.03, 0.02), paint(0xb23350, 0.5), [0, 0.2, 0.23]))
 }
 
-/** The mermaid of the eleven o'clock show, rehearsing. */
 function mermaid(g: THREE.Group) {
   const skin = () => paint(0xc98f63, 0.5)
   g.add(part(ball(0.22, 2), skin(), [0, 0.62, 0]), part(tube(0.17, 0.22, 0.5, 8), skin(), [0, 0.2, 0]))
@@ -77,7 +74,6 @@ function mermaid(g: THREE.Group) {
   g.add(part(tube(0.025, 0.025, 0.3, 6), iron(), [0.2, 0.42, 0.24], [0.7, 0, 0.5]), part(ball(0.065), gold(), [0.1, 0.55, 0.32])) // the microphone
 }
 
-/** Three days without a bite. */
 function fisherman(g: THREE.Group) {
   const raft = part(new THREE.TorusGeometry(0.62, 0.2, 7, 12), paint(0xf2c230, 0.45), [0, 0, 0], [Math.PI / 2, 0, 0])
   g.add(raft, part(tube(0.24, 0.3, 0.6, 8), paint(0x3f6f5a, 0.4), [0, 0.35, 0]), part(ball(0.21, 2), paint(0xe9b98f, 0.5), [0, 0.8, 0]))

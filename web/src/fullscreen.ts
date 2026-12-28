@@ -1,16 +1,13 @@
 const page = document.documentElement
 
-/**
- * Tela cheia, e deitada onde o aparelho deixa. O iPhone não deixa nenhuma das duas.
- * O pedido do microfone derruba a tela cheia. Só um toque da pessoa pode pedir de novo, então o próximo que vier já serve.
- */
+/** Full screen, and landscape where the device allows it. The iPhone allows neither. Asking for the microphone takes the page out of the full screen, and only a touch may ask for it again, so the next one does. */
 export class FullScreen {
   /** On an iPhone, only the icon on the Home Screen opens the game without the browser bar. */
   readonly byIcon = !document.fullscreenEnabled && (navigator as { standalone?: boolean }).standalone === false
   readonly possible = document.fullscreenEnabled === true
   private lost = false
 
-  /** `asking` diz se o navegador está pedindo o microfone; `changed` recebe se a tela está cheia. */
+  /** `asking` tells if the browser is asking for the microphone; `changed` gets whether the screen is full. */
   constructor(asking: () => boolean, changed: (on: boolean) => void) {
     if (!this.possible) return
     document.addEventListener('fullscreenchange', () => {

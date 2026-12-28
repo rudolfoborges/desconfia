@@ -11,9 +11,9 @@ import type { Scenery } from './scenarios'
 import { raise, type Room } from './shell'
 import { surface } from './surfaces'
 
-// A cara do hotel na neve. A planta vem do servidor, de hotel_house.go.
+// The look of the snow hotel. The plan comes from the server, from hotel_house.go.
 
-const WIDE = 26 / 6 // a largura de um quarto
+const WIDE = 26 / 6 // the width of a room
 
 function rooms(): Room[] {
   const wood = surface('piso', { tint: 0xd8b28c })
@@ -42,7 +42,7 @@ function rooms(): Room[] {
 
 const snow = 0xf4f7ff
 
-/** A janela da mansão, com neve no parapeito e uns pingentes de gelo. */
+/** The window of the mansion, with snow on the sill and some icicles. */
 function snowWindow(view: HouseView, f: number, x: number, z: number, turn: number, options: Parameters<typeof moonWindow>[5] = {}) {
   moonWindow(view, f, x, z, turn, options)
   const g = new THREE.Group()
@@ -82,9 +82,9 @@ function ground(view: HouseView) {
   backDoor(view, 0, 0.2, 6.6, W, 0x8e2740)
   backDoor(view, 0, 25.8, 7.05, E, 0x3f6f8a)
   backDoor(view, 0, 25.8, 12.6, E, 0x5d6f58)
-  // A neve entra por baixo das portas da rua.
+  // The snow comes in under the doors to the street.
   for (const [x, z, s] of [[0.35, 6.6, 1], [25.65, 7.05, -1], [25.65, 12.6, -1]]) for (let i = 0; i < 4; i++) blob(view.floorOf(0), snow, x + s * (i % 2) * 0.14, 0.01, z - 0.45 + i * 0.3, 0.24, 0.05, 0.2, 0.3)
-  // Panelas de fondue penduradas em cima da bancada
+  // Pans hanging over the counter
   view.add(0, part(tube(0.02, 0.02, 2.2, 5), paint(color.iron), [15.9, 2.35, 13.4], [0, 0, Math.PI / 2]))
   ;[0.16, 0.2, 0.14, 0.18].forEach((r, i) => {
     const x = 15.1 + i * 0.52
@@ -109,17 +109,17 @@ function bedrooms(view: HouseView, f: number) {
 }
 
 function service(view: HouseView) {
-  // A porta de entregas, por onde só chega encomenda estranha.
+  // The delivery door.
   backDoor(view, -1, 25.8, 2.4, E, 0x6e4436)
   sign(view, -1, 'Lavanderia', 7.6, 2.4, 5.68, N, 0.8, 0.24)
   sign(view, -1, 'Caldeira:\nnão irritar', 15.82, 2.5, 9.3, E, 0.8, 0.34)
   sign(view, -1, 'Depósito', 12.8, 2.3, 0.18, N, 0.7, 0.22)
-  // Canos do teto, que juntam a caldeira ao hotel inteiro
+  // The pipes on the ceiling
   const pipe = paint(0x6e4436)
   view.add(-1, part(tube(0.07, 0.07, 14, 7), pipe, [14, 2.9, 7], [0, 0, Math.PI / 2]), part(tube(0.05, 0.05, 10, 6), pipe, [7.4, 2.85, 10.6], [Math.PI / 2, 0, 0]), part(tube(0.05, 0.05, 6, 6), pipe, [23.4, 2.85, 8.6], [Math.PI / 2, 0, 0]))
-  // Uma pilha de toalhas dobradas, em forma de cisne arrependido
+  // A pile of folded towels, in the shape of a swan
   for (let i = 0; i < 4; i++) view.add(-1, part(box(0.5, 0.09, 0.36), paint(i % 2 ? 0xf4f1fa : 0xcfe0ee, 0.12), [6.5, 1 + i * 0.09, 10.4], [0, i * 0.12, 0]))
-  // Carvão ao lado da caldeira
+  // Coal next to the boiler
   for (let i = 0; i < 9; i++) view.add(-1, part(new THREE.IcosahedronGeometry(0.13 + (i % 3) * 0.04, 0), paint(0x1d1722), [22.6 + (i % 3) * 0.22, 0.1 + Math.floor(i / 6) * 0.17, 6 + Math.floor(i / 3) * 0.22]))
 }
 
@@ -177,7 +177,7 @@ export const hotel: Scenery = {
   lobby: {
     camera: [9.6, 1.4, 6.9],
     look: [9.5, 0.95, 2.6],
-    // Do meio para as pontas, na frente da lareira e do elevador.
+    // From the middle to the ends, in front of the fireplace and of the lift.
     seats: [[9.9, 3.1], [8.9, 2.9], [10.9, 3.2], [7.9, 2.7], [11.9, 3.1], [12.8, 2.9]],
   },
 }

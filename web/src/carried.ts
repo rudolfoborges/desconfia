@@ -6,14 +6,14 @@ import { peelModel } from './pranks'
 import { lettering } from './props'
 import { camera } from './stage'
 
-// O que se leva nas mãos: a casca de banana, os ingredientes da sopa e a bandeja de taças do brinde.
+// What goes in the hands: the banana peel, the ingredients of the soup and the tray of the toast.
 
 const gold = () => paint(color.mustard, 0.25)
 const bone = () => paint(color.bone, 0.25)
 const dark = () => paint(0x20141f, 0.1)
 const cone = (r: number, h: number, sides = 6) => new THREE.ConeGeometry(r, h, sides)
 
-/** Os ingredientes, com uns 40 cm e a base no zero, pelo id do servidor. */
+/** The ingredients, some 40 cm big and with the base at zero, by their id. */
 const drawings: Record<string, (g: THREE.Group) => void> = {
   dentadura(g) {
     const gum = () => paint(0xd9576b, 0.25)
@@ -53,7 +53,6 @@ const drawings: Record<string, (g: THREE.Group) => void> = {
     g.add(part(tube(0.075, 0.07, 0.24, 7), red(), [0, 0.24, -0.06]), part(ball(0.08), red(), [0, 0.09, -0.04]), part(tube(0.07, 0.06, 0.2, 7), red(), [0, 0.075, 0.07], [Math.PI / 2, 0, 0]), part(ball(0.065), bone(), [0, 0.07, 0.17]))
     for (const y of [0.2, 0.29]) g.add(part(tube(0.078, 0.076, 0.03, 7), bone(), [0, y, -0.06]))
     g.add(part(tube(0.085, 0.085, 0.04, 7), bone(), [0, 0.36, -0.06]))
-    // O dedo saiu pelo buraco.
     g.add(part(ball(0.034), paint(0xe0a88a, 0.25), [0.02, 0.09, 0.235]), part(box(0.05, 0.05, 0.02), paint(0x2c5a49, 0.2), [0.05, 0.13, 0.02], [0.5, 0.4, 0.3]))
   },
   bigode(g) {
@@ -66,7 +65,7 @@ const drawings: Record<string, (g: THREE.Group) => void> = {
         y += dy
       }
     }
-    g.add(part(box(0.2, 0.05, 0.1), paint(color.wood), [0, 0.025, 0]), part(tube(0.012, 0.012, 0.09, 5), paint(color.wood), [0, 0.07, -0.02])) // um bigode desses merece pedestal
+    g.add(part(box(0.2, 0.05, 0.1), paint(color.wood), [0, 0.025, 0]), part(tube(0.012, 0.012, 0.09, 5), paint(color.wood), [0, 0.07, -0.02]))
   },
   coroa(g) {
     g.add(part(new THREE.CylinderGeometry(0.17, 0.15, 0.12, 10, 1, true), both(color.mustard), [0, 0.08, 0]), part(tube(0.165, 0.165, 0.035, 10), gold(), [0, 0.02, 0]), part(ball(0.13), paint(0x7a2038, 0.15), [0, 0.11, 0]))
@@ -83,7 +82,6 @@ const drawings: Record<string, (g: THREE.Group) => void> = {
     for (const s of [-1, 1]) g.add(part(ball(0.045), dark(), [s * 0.06, 0.21, 0.13]))
     g.add(part(cone(0.02, 0.04, 3), dark(), [0, 0.15, 0.16]))
     for (const x of [-0.05, -0.017, 0.017, 0.05]) g.add(part(box(0.006, 0.05, 0.01), dark(), [x, 0.07, 0.123]))
-    // Levou o regime longe demais: ainda está com a fita métrica.
     g.add(part(tube(0.163, 0.163, 0.03, 10), paint(0x58b7a4, 0.25), [0, 0.29, 0], [0.15, 0, 0.1]))
   },
   'guarda-chuva'(g) {
@@ -102,7 +100,6 @@ const soft = (g: THREE.Group, x: number, y: number, z: number, sx: number, sy: n
   g.add(m)
 }
 Object.assign(drawings, {
-  // O papel do cartório, já com carimbo, mancha de café e um canto mastigado.
   papelada(g) {
     g.add(part(box(0.3, 0.4, 0.014), bone(), [0, 0.24, 0], [-0.2, 0, 0.04]), part(box(0.3, 0.4, 0.012), paint(0xd8cbb0, 0.2), [0.02, 0.23, -0.02], [-0.2, 0, -0.06]))
     for (let i = 0; i < 5; i++) g.add(part(box(0.2 - (i % 2) * 0.05, 0.014, 0.01), dark(), [-0.02, 0.36 - i * 0.045, 0.028 + i * 0.009], [-0.2, 0, 0.04]))
@@ -116,7 +113,7 @@ Object.assign(drawings, {
   chocolate(g) {
     g.add(part(box(0.24, 0.34, 0.035), paint(0x4a2417, 0.25), [0, 0.2, 0], [-0.15, 0, 0.08]), part(box(0.26, 0.17, 0.05), paint(0x8e2740, 0.3), [0.01, 0.1, 0.004], [-0.15, 0, 0.08]), part(box(0.27, 0.03, 0.055), gold(), [0.005, 0.185, 0], [-0.15, 0, 0.08]))
     for (let i = 0; i < 6; i++) g.add(part(box(0.065, 0.045, 0.02), paint(0x5f3120, 0.3), [-0.085 + (i % 3) * 0.075, 0.24 + Math.floor(i / 3) * 0.06, 0.015], [-0.15, 0, 0.08]))
-    g.add(part(ball(0.04), dark(), [0.12, 0.37, 0])) // alguém já provou
+    g.add(part(ball(0.04), dark(), [0.12, 0.37, 0]))
   },
   luva(g) {
     const wool = () => paint(0x3f7fb0, 0.25)
@@ -127,7 +124,6 @@ Object.assign(drawings, {
   cenoura(g) {
     g.add(part(cone(0.075, 0.36, 8), paint(0xe8792c, 0.25), [0, 0.2, 0], [Math.PI, 0, 0.15]))
     for (let i = 0; i < 5; i++) g.add(part(cone(0.022, 0.16, 4), paint(0x4f8f3a, 0.2), [Math.cos(i * 1.26) * 0.03 - 0.03, 0.44, Math.sin(i * 1.26) * 0.03], [Math.sin(i * 1.26) * 0.4, 0, -Math.cos(i * 1.26) * 0.4]))
-    // Era o nariz do boneco de neve, que veio junto.
     soft(g, 0.02, 0.05, 0, 0.13, 0.07, 0.12, 0xf4f7ff)
   },
   peixe(g) {
@@ -146,7 +142,7 @@ Object.assign(drawings, {
     soft(g, 0, 0.09, 0.03, 0.1, 0.08, 0.19, 0xe79ab0)
     g.add(part(tube(0.075, 0.085, 0.05, 8), bone(), [0, 0.15, -0.06]))
     for (const s of [-1, 1]) {
-      soft(g, s * 0.045, 0.23, 0.12, 0.025, 0.09, 0.018, 0xe79ab0) // orelhas de coelho
+      soft(g, s * 0.045, 0.23, 0.12, 0.025, 0.09, 0.018, 0xe79ab0)
       g.add(part(ball(0.018), dark(), [s * 0.045, 0.13, 0.19]))
     }
     g.add(part(ball(0.02), paint(0xb23350, 0.4), [0, 0.1, 0.22]))
@@ -157,7 +153,7 @@ Object.assign(drawings, {
   },
 } satisfies typeof drawings)
 
-/** A silver tray, polished until it works as a mirror. It shows its face to where the person looks. */
+/** A silver tray, that shows its face to where the person looks. */
 function silver(root: THREE.Group) {
   const g = new THREE.Group()
   g.scale.setScalar(0.74)
@@ -193,7 +189,6 @@ function tornMap(g: THREE.Group) {
 }
 for (let i = 1; i <= 7; i++) drawings[`torn-${i}`] = tornMap
 
-// The parts of the engine
 Object.assign(drawings, {
   'spark-plug'(g) {
     g.add(part(tube(0.05, 0.05, 0.16, 9), bone(), [0, 0.28, 0]), part(tube(0.022, 0.022, 0.08, 7), paint(0xb9b3c9, 0.3), [0, 0.4, 0]), part(tube(0.085, 0.085, 0.07, 6), gold(), [0, 0.17, 0]), part(tube(0.055, 0.05, 0.12, 9), paint(0x8b8fa3, 0.25), [0, 0.08, 0]), part(new THREE.TorusGeometry(0.03, 0.009, 4, 8, Math.PI), paint(0x8b8fa3, 0.25), [0.012, 0.015, 0], [0, 0, Math.PI]))
@@ -214,7 +209,6 @@ Object.assign(drawings, {
 } satisfies typeof drawings)
 
 const sides = new Map<number, THREE.MeshLambertMaterial>()
-/** Folha fina, pintada dos dois lados. */
 function both(c: number) {
   let m = sides.get(c)
   if (!m) {
@@ -225,7 +219,7 @@ function both(c: number) {
   return m
 }
 
-/** Um ingrediente. O que não tiver desenho vira uma caixinha, para nunca sumir da casa. */
+/** An ingredient. Without a drawing it is a small box, so that it is never missing from the house. */
 export function itemModel(id: string) {
   const g = new THREE.Group()
   if (drawings[id]) drawings[id](g)
@@ -234,7 +228,7 @@ export function itemModel(id: string) {
   return g
 }
 
-/** O que vai em cima da bandeja, em pedaços que balançam cada um por si. */
+/** What goes on the tray, in pieces that swing each on its own. */
 export type Serving = 'tacas' | 'jantar' | 'bolo'
 
 const servings: Record<Serving, () => { g: THREE.Group; at: [number, number, number] }[]> = {
@@ -257,16 +251,16 @@ const servings: Record<Serving, () => { g: THREE.Group; at: [number, number, num
       for (let k = 0; k < 8 - i * 2; k++) g.add(part(ball(0.022), paint(0xffffff, 0.3), [Math.cos((k / (8 - i * 2)) * 6.283) * r, h * 0.96, Math.sin((k / (8 - i * 2)) * 6.283) * r]))
       return { g, at: [0, 0.025 + [0, 0.13, 0.25][i], 0] as [number, number, number] }
     })
-    const top = new THREE.Group() // o noivo já está meio de lado
+    const top = new THREE.Group()
     top.add(part(tube(0.012, 0.035, 0.1, 7), bone(), [-0.025, 0.05, 0]), part(ball(0.02), paint(0xe0a88a, 0.3), [-0.025, 0.115, 0]), part(tube(0.018, 0.022, 0.09, 6), dark(), [0.03, 0.045, 0], [0, 0, -0.45]), part(ball(0.02), paint(0xe0a88a, 0.3), [0.062, 0.1, 0]))
     return [...tiers, { g: top, at: [0, 0.385, 0] }]
   },
 }
 
-/** O que a bandeja deste enredo leva. Quem troca é setPlot, em main.ts. */
+/** What the tray of this plot carries. setPlot, in main.ts, changes it. */
 export const menu: { serving: Serving } = { serving: 'tacas' }
 
-/** A bandeja, com o que ela leva. `tilt` a entorta conforme ela balança, de 0 a 1. */
+/** The tray, with what it carries. `tilt` leans it as it sways, from 0 to 1. */
 export class Tray {
   readonly serving = menu.serving
   root = new THREE.Group()
@@ -299,20 +293,20 @@ export class Tray {
     const high = this.serving === 'bolo'
     this.pieces.forEach((g, i) => {
       const home = g.userData.home as THREE.Vector3
-      const reach = high ? 0.3 + home.y * 3 : 1 // no bolo, o andar de cima escorrega mais
+      const reach = high ? 0.3 + home.y * 3 : 1 // the upper layer of the cake slides more
       g.position.set(home.x - Math.sin(this.clock) * 0.07 * s * reach, home.y, home.z + Math.sin(this.clock * 0.77 + 1) * 0.05 * s * reach)
       g.rotation.z = Math.sin(this.clock * 1.3 + i * 1.7) * (high ? 0.1 : 0.3) * s
     })
   }
 }
 
-/** O que uma pessoa tem nas mãos agora. */
+/** What somebody has in the hands now. */
 export interface Load {
   peel: boolean
   item?: string
   tray?: boolean
   sway?: number
-  /** Segura uma ponta do que se leva em dupla. */
+  /** Holds one end of what is carried by two. */
   load?: boolean
   /** The number of the suspect, for the photo of the police. */
   slate?: number
@@ -320,7 +314,6 @@ export interface Load {
 
 export const emptyHands: Load = { peel: false }
 
-/** The slate that a suspect holds, with the number to the front. */
 function slate(n: number) {
   const g = new THREE.Group()
   g.add(part(box(0.4, 0.29, 0.03), paint(color.woodLight, 0.1), [0, 0, 0]))
@@ -331,7 +324,7 @@ function slate(n: number) {
   return g
 }
 
-/** As mãos de alguém: guarda os modelos e mostra só o que a pessoa leva. */
+/** The hands of somebody: keeps the models and shows only what is being carried. */
 export class Hands {
   root = new THREE.Group()
   private peel = peelModel()
@@ -372,7 +365,7 @@ export class Hands {
   }
 }
 
-/** As mãos de quem está olhando, na frente da câmera. */
+/** The hands of whoever is looking, in front of the camera. */
 export class OwnHands {
   private hands = new Hands()
 
@@ -394,7 +387,6 @@ export class OwnHands {
       root.rotation.set(-0.7, 0, 0.12)
       root.scale.setScalar(0.5)
     } else if (load.item === HEART) {
-      // It looks back at whoever holds it, and it does not like what it sees.
       root.position.set(0.25 + (beating.size - 1) * 0.06, -0.33 + breath, -0.55)
       root.rotation.set(0.1, -0.35 + Math.sin(performance.now() / 260) * 0.12, 0)
       root.scale.setScalar(0.46)

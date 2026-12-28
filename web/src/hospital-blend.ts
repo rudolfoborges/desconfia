@@ -46,9 +46,8 @@ export function dish(g: THREE.Group, o: Thing): Prop {
   }
 }
 
-/** A microscope as big as the problem. */
 export function microscope(root: THREE.Group): Prop {
-  const g = moving(root) // it looks at whoever comes in, like a hungry animal
+  const g = moving(root)
   const [body, steel] = [paint(0xc3cbbf, 0.06), iron()]
   g.add(part(box(0.42, 0.05, 0.5), ink(), [0, 0.025, 0]), part(box(0.1, 0.62, 0.12), body, [0, 0.33, -0.18]), part(box(0.1, 0.1, 0.4), body, [0, 0.6, -0.02]))
   g.add(part(box(0.3, 0.03, 0.28), steel, [0, 0.2, 0.05]), part(tube(0.055, 0.055, 0.4, 10), body, [0, 0.58, 0.1], [0.25, 0, 0]), part(tube(0.07, 0.06, 0.08, 10), ink(), [0, 0.79, 0.15], [0.25, 0, 0]), part(tube(0.03, 0.02, 0.14, 8), steel, [0, 0.34, 0.04], [0.25, 0, 0]))

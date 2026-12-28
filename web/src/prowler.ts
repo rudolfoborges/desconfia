@@ -6,12 +6,12 @@ import type { Plan } from './plan'
 import { scene, towards } from './stage'
 import type { KillerState, Spot } from './types'
 
-// Os mesmos números de server/internal/game/killer.go.
+// The same numbers as server/internal/game/killer.go.
 const SIGHT = 7
 const HALF = (110 / 2) * (Math.PI / 180)
 const RAYS = 30
 
-/** A borda do que ele enxerga, com as paredes já descontadas; d é a distância até ele. */
+/** The edge of what he sees, with the walls already taken out; d is the distance to it. */
 function sightEdge(plan: Plan, spot: Spot, yaw: number) {
   return Array.from({ length: RAYS + 1 }, (_, i) => {
     const a = yaw - HALF + (2 * HALF * i) / RAYS
@@ -21,10 +21,10 @@ function sightEdge(plan: Plan, spot: Spot, yaw: number) {
   })
 }
 
-/** O assassino solto na casa: corpo, resmungos e o leque no chão que mostra até onde ele enxerga. */
+/** The killer loose in the house: the body, the mumbling and the fan on the floor that shows how far he sees. */
 export class Prowler {
   readonly killer = new Killer()
-  /** Onde ele está e até onde enxerga, para o mapa. Fora da casa, não existe. */
+  /** Where he is and how far he sees, for the map. Out of the house, he does not exist. */
   hunter?: Hunter
   private lift = new THREE.Group()
   private fan: THREE.Mesh<THREE.BufferGeometry, THREE.MeshBasicMaterial>

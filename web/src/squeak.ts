@@ -1,4 +1,4 @@
-/** Segundos de som que cada volta da fita cobre. Menos que isso picota; mais, vira eco. */
+/** How many seconds of sound each turn of the tape covers. Less than this chops it, and more becomes an echo. */
 const LOOP = 0.09
 
 export interface Squeak {
@@ -7,10 +7,7 @@ export interface Squeak {
   stop(): void
 }
 
-/**
- * Afina uma voz ao vivo sem mexer na velocidade dela, como quem respirou gás de balão.
- * São duas fitas atrasadas que correm mais rápido que o som. Quando uma chega ao fim e volta, só a outra está audível.
- */
+/** Makes a voice higher, live, without changing its speed, as if by helium. Two late tapes run faster than the sound. When one gets to the end and goes back, only the other one can be heard. */
 export function squeak(ctx: AudioContext, times: number): Squeak {
   const [input, output] = [ctx.createGain(), ctx.createGain()]
   const size = Math.round(LOOP * ctx.sampleRate)

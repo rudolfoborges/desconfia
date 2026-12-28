@@ -17,7 +17,6 @@ const ROCKS = 14
 let sighted: { m: Lookout; at: number } | undefined
 export const sight = (m: Lookout) => void (sighted = { m, at: performance.now() })
 
-/** Every rock has been hit before. One of them kept a souvenir. */
 function rock(g: THREE.Group, i: number) {
   const stone = new THREE.MeshLambertMaterial({ color: [0x6a5f86, 0x5d6488, 0x77688c][i % 3], emissive: 0x4a4470, emissiveIntensity: 0.75, flatShading: true, fog: false })
   const foam = new THREE.MeshBasicMaterial({ color: 0xd8f1f5, transparent: true, opacity: 0.7, fog: false, depthWrite: false })
@@ -26,7 +25,6 @@ function rock(g: THREE.Group, i: number) {
   g.add(bulk, part(new THREE.ConeGeometry(0.5, 1.2, 5), stone, [0.24, 0.85, -0.2], [0.1, i, -0.15]), part(new THREE.RingGeometry(0.85, 1.12, 14), foam, [0, 0.02, 0], [-Math.PI / 2, 0, 0]))
   const white = new THREE.MeshBasicMaterial({ color: 0xf6efdc, fog: false })
   const black = new THREE.MeshBasicMaterial({ color: 0x120b18, fog: false })
-  // It looks at whoever is coming.
   for (const s of [-1, 1]) g.add(part(ball(0.17, 2), white, [0.88, 0.5, s * 0.24]), part(ball(0.08), black, [1.02, 0.46, s * 0.24]), part(box(0.06, 0.07, 0.36), stone, [0.98, 0.66, s * 0.24], [s * 0.3, 0, 0]))
   if (i % 4 !== 1) return
   const sign = lettering('Aqui jaz o\nInafundável I', 1.1, 0.42, { back: '#f1e6cf', front: '#b23350' })
@@ -35,7 +33,7 @@ function rock(g: THREE.Group, i: number) {
   g.add(sign)
 }
 
-/** The gulls were thorough: splats and drips on a pane, painted because they are flat. */
+/** Splats and drips on a pane, painted because they are flat. */
 function splattered(seed: number) {
   const c = document.createElement('canvas')
   ;[c.width, c.height] = [512, 320]
@@ -50,7 +48,6 @@ function splattered(seed: number) {
       p.lineTo(x + Math.cos(a) * far, y + Math.sin(a) * far * 0.9)
     }
     p.fill()
-    // It ran down the glass.
     for (let i = 0; i < 4; i++) {
       const [w, down, dx] = [r * (0.1 + roll(n + i + 40) * 0.12), r * (0.9 + roll(n + i + 50) * 1.9), (i - 1.5) * r * 0.42]
       p.fillRect(x + dx - w / 2, y, w, down)

@@ -84,7 +84,6 @@ export function ticketMachine(g: THREE.Group): Prop {
 const line = [[7.95, 3.35], [7.95, 4.15], [7.95, 4.95]]
 const COUNTER = [5, 1.85]
 
-/** Somebody who has been standing here for thirty-two years. */
 function patient(i: number) {
   const g = new THREE.Group()
   const [x, z] = line[i]
@@ -101,7 +100,7 @@ function patient(i: number) {
   // Each one has something to pass the time
   if (i === 0) head.add(part(tube(0.17, 0.17, 0.02, 12), paint(0x6d4a7d, 0.2), [0, 0.2, 0]), part(tube(0.1, 0.13, 0.12, 12), paint(0x6d4a7d, 0.2), [0, 0.27, 0]), part(ball(0.035, 1), paint(0xff8fb0, 0.5), [0.1, 0.27, 0.05]))
   if (i === 1) for (let k = 0; k < 5; k++) head.add(part(tube(0.032, 0.032, 0.09, 7), paint(0xff8fb0, 0.4), [-0.09 + k * 0.045, 0.24 - Math.abs(k - 2) * 0.02, 0], [0, 0, Math.PI / 2]))
-  if (i === 2) head.add(part(tube(0.015, 0.09, 0.32, 8), paint(0x4f8fae, 0.4), [0, 0.38, 0]), part(ball(0.03, 1), paint(0xffd25e, 0.8), [0, 0.55, 0])) // it was his birthday
+  if (i === 2) head.add(part(tube(0.015, 0.09, 0.32, 8), paint(0x4f8fae, 0.4), [0, 0.38, 0]), part(ball(0.03, 1), paint(0xffd25e, 0.8), [0, 0.55, 0]))
   const arms = [-1, 1].map((s) => {
     const arm = moving(spine, s * 0.17, 0.52, 0)
     arm.add(part(tube(0.02, 0.02, 0.3, 5), bones(), [0, -0.15, 0]), part(ball(0.032, 0), bones(), [0, -0.3, 0]))
@@ -167,7 +166,7 @@ export function ticketWindow(g: THREE.Group): Prop {
   const { mesh, say } = board(0.95, 0.46)
   mesh.position.set(0, 2.36, 0)
   g.add(alone(g, mesh), part(box(1.05, 0.56, 0.08), ink(), [0, 2.36, -0.05]))
-  // The clerk: glasses, a bun and no hurry
+  // The clerk
   const clerk = moving(g, 0, 0.72, -0.72)
   const body = skeleton('fed-up')
   clerk.add(body)

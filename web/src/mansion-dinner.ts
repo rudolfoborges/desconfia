@@ -6,14 +6,14 @@ import { paper, stroke } from './paper'
 import { bone, dark, gold, ink, tableSpot, waitingTray, wood } from './props'
 import type { PlotLook, Prop } from './scenarios'
 
-// O segundo enredo da mansão, O jantar do general: o que ele põe na casa e as seis pistas.
+// The plot `dinner` of the mansion: what it puts in the house and its six clues.
 
-/** Os convidados, na ordem das opções do crime. O retrato é web/public/img/convidado-<id>.jpg. */
+/** The guests, in the order of the options of the crime. The picture is web/public/img/guest-<id>.jpg. */
 export const guestFace: Record<string, string> = {
   'o general': 'general', 'a soprano': 'soprano', 'o dentista': 'dentista', 'a sogra': 'sogra', 'o bispo': 'bispo', 'o mágico': 'magico',
 }
 
-/** O plano da mesa: a maquete com uma ficha para cada convidado. */
+/** The seating plan: the model of the table, with a piece for each guest. */
 function seatingPlan(g: THREE.Group): Prop {
   g.add(part(box(0.86, 0.03, 0.5), dark(), [0, 0.015, 0]), part(box(0.8, 0.012, 0.44), paint(color.bottle, 0.15), [0, 0.034, 0]), part(box(0.62, 0.05, 0.13), wood(), [0, 0.06, -0.06]))
   Object.values(guestFace).forEach((id, i) => {
@@ -22,19 +22,19 @@ function seatingPlan(g: THREE.Group): Prop {
     map.needsUpdate = true
     const face = new THREE.MeshLambertMaterial({ map, emissive: 0xffffff, emissiveMap: map, emissiveIntensity: 0.25 })
     const x = -0.3 + i * 0.12
-    const lean = (i % 3) * 0.12 - 0.1 // ninguém para quieto na cadeira
+    const lean = (i % 3) * 0.12 - 0.1
     g.add(part(box(0.1, 0.012, 0.05), gold(), [x, 0.045, 0.1], [0, lean, 0]), part(box(0.1, 0.12, 0.012), dark(), [x, 0.108, 0.1], [-0.25, lean, 0]), part(new THREE.PlaneGeometry(0.09, 0.11), face, [x, 0.109, 0.108], [-0.25, lean, 0]))
   })
-  return { y: 0.8, turn: Math.PI } // de frente para quem entra no quarto
+  return { y: 0.8, turn: Math.PI } // facing whoever comes into the room
 }
 
-/** O gramofone gira e treme a corneta enquanto alguém roda a manivela. */
+/** The gramophone turns and shakes the horn while somebody turns the crank. */
 function gramophone(g: THREE.Group): Prop {
   g.add(part(box(0.5, 0.2, 0.44), wood(), [0, 0.1, 0]), part(box(0.56, 0.04, 0.5), paint(color.woodLight), [0, 0.02, 0]), part(box(0.54, 0.03, 0.48), paint(color.woodLight), [0, 0.21, 0]))
   for (const x of [-0.14, 0.14]) g.add(part(ball(0.022, 0), gold(), [x, 0.1, 0.225]))
   const disc = moving(g, -0.03, 0.235, 0.02)
   disc.add(part(tube(0.19, 0.19, 0.012, 18), paint(0x17101c, 0.1), [0, 0, 0]), part(tube(0.07, 0.07, 0.016, 12), paint(color.wine, 0.3), [0, 0, 0]), part(box(0.05, 0.018, 0.012), bone(), [0.035, 0, 0]), part(ball(0.012, 0), gold(), [0, 0.014, 0]))
-  // Para dar para ver que gira.
+  // To show that it turns.
   for (const a of [0.4, 2.5, 4.4]) disc.add(part(box(0.1, 0.014, 0.006), paint(0x3a2f45, 0.2), [Math.cos(a) * 0.13, 0, Math.sin(a) * 0.13], [0, -a, 0]))
   g.add(part(tube(0.016, 0.02, 0.3, 6), gold(), [0.17, 0.36, -0.17]))
   const horn = moving(g, 0.17, 0.5, -0.17)
@@ -65,7 +65,7 @@ function gramophone(g: THREE.Group): Prop {
   }
 }
 
-/** Do piano, que é móvel da casa, saem as notas. */
+/** The notes that come out of the piano, which is furniture of the house. */
 function pianoNotes(g: THREE.Group): Prop {
   const tints = [0xeab13c, 0x58b7a4, 0xe0533d, 0x8c9dff]
   const notes = Array.from({ length: 4 }, (_, i) => {
@@ -102,7 +102,6 @@ const clues: PlotLook['clues'] = {
     card.rotation.x = -0.5
     card.add(part(box(0.34, 0.2, 0.012), bone(), [0, 0.08, 0]), part(box(0.34, 0.2, 0.012), paint(0xd8cbb0, 0.2), [0, 0.06, -0.1], [0.9, 0, 0]))
     for (const [w, y] of [[0.2, 0.12], [0.24, 0.08], [0.14, 0.04]]) card.add(part(box(w, 0.014, 0.008), paint(color.wine, 0.4), [-0.02, y, 0.01]))
-    // O canto que falta foi rasgado com os dentes.
     for (const [x, y] of [[0.15, 0.17], [0.11, 0.18], [0.165, 0.13]]) card.add(part(ball(0.035, 0), ink(), [x, y, 0.004]))
     g.add(card)
   },

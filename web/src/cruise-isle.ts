@@ -4,7 +4,7 @@ import { moving } from './gadgets'
 import { ball, box, paint, part, tube } from './models'
 import { blob, bone, ink, lettering } from './props'
 
-// The island where the ship ran aground. It is on no map, and somebody has been waiting there for a while.
+// The island where the ship ran aground.
 
 const [X, Z] = [15.5, 23.5]
 
@@ -29,7 +29,7 @@ function palm(g: THREE.Object3D, x: number, z: number, tall: number, lean: numbe
   return crown
 }
 
-/** Who lives there, on a beach chair, with sunglasses on. It waves at the ship. */
+/** Who lives there, on a beach chair. */
 function resident(g: THREE.Object3D) {
   const body = moving(g, 1.6, 0.95, -4)
   body.rotation.y = Math.PI
@@ -67,7 +67,7 @@ export function isle(g: THREE.Group, o: { x: number; z: number }) {
   return (dt: number, time: number, gone: boolean) => {
     // The sea and the land stay level: it is the ship that leans.
     const { y, angle } = seaLevel(Z)
-    // Once the ship is free, the island goes back to where nobody can find it, and who lives there keeps waving.
+    // Once the ship is free, the island sinks.
     sunk = gone ? Math.min(9, sunk + dt * 1.1) : 0
     land.visible = sunk < 9
     land.position.y = y - 2 * 3.4 - sunk

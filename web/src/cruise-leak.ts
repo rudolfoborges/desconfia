@@ -55,7 +55,6 @@ export function hole(g: THREE.Group, o: Thing): Prop {
   }
 }
 
-/** The pump, older than the ship, and all the water it has to take out. */
 export function pump(g: THREE.Group, o: Thing): Prop {
   const body = new THREE.Group()
   body.rotation.y = -Math.PI / 2 // its back is to the wall of the hold

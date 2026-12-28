@@ -47,7 +47,6 @@ export function drain(g: THREE.Group): Prop {
     sign.rotation.set(-Math.PI / 2, 0, turn)
     g.add(sign)
   }
-  // What the drain has been trying to swallow
   const swirl = moving(g, 0, 0.03, 0)
   for (let i = 0; i < 9; i++) swirl.add(part(box(0.09 - i * 0.006, 0.008, 0.03), paint(0x4fc4ac, 0.7), [Math.cos(i * 0.75) * (0.3 - i * 0.03), 0, Math.sin(i * 0.75) * (0.3 - i * 0.03)], [0, -i * 0.75 - Math.PI / 2, 0]))
   let speed = 0

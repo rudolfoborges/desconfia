@@ -1,7 +1,7 @@
 import { button, el } from './dom'
 import type { Clue, ClueState, Kind, Memo, Notebook, Puzzle, Question } from './types'
 
-/** O que o caderno precisa saber para se desenhar. */
+/** What the notebook needs to know to draw itself. */
 export interface CaseView {
   questions: Question[]
   clues: Clue[]
@@ -9,9 +9,9 @@ export interface CaseView {
   book: Notebook
   you: number
   players: { id: number; name: string; on: boolean }[]
-  /** De onde vem a carta que confirma uma pista, e o que precisa acontecer antes da votação. */
+  /** Where the letter that confirms a clue comes from, and what has to happen before the vote. */
   letter: { from: string; after: string }
-  /** undefined quando a partida não tem sabotador. */
+  /** undefined when the match has no saboteur. */
   saboteur?: boolean
 }
 
@@ -24,13 +24,13 @@ export interface CaseActions {
 
 type Page = 'notas' | 'pistas' | 'resposta'
 
-/** O poema dá a ordem dos outros, então vem primeiro; o bilhete do cofre já é passado. */
+/** The poem gives the order of the others, so it comes first; the note of the safe is already in the past. */
 const memoOrder: Kind[] = ['quadro', 'livro', 'carta', 'marca', 'cofre', 'torn']
 
-/** O que a pessoa já leu, para consultar sem ter que voltar até o lugar. Sem tipos, mostra tudo. */
+/** What the person has already read, to look up without going back there. Without kinds, it shows everything. */
 export function memoList(memos: Memo[], kinds: Kind[] = memoOrder) {
   const list = el('ul', 'memos')
-  list.tabIndex = 0 // rola pelo teclado
+  list.tabIndex = 0 // scrolls with the keyboard
   list.setAttribute('aria-label', 'Suas anotações')
   for (const kind of memoOrder.filter((k) => kinds.includes(k))) {
     for (const m of memos) if (m.kind === kind) list.append(el('li', '', el('b', '', m.title), ...m.text.split('\n\n').map((t) => el('p', '', t))))
@@ -38,15 +38,15 @@ export function memoList(memos: Memo[], kinds: Kind[] = memoOrder) {
   return list
 }
 
-/** O que o sabotador pode contar no lugar da pista. */
+/** What the saboteur may tell instead of the clue. */
 export function lieNote(lie: string) {
   return el('div', 'lie', el('b', '', 'Sua mentira'), ...lie.split('\n\n').map((t) => el('p', '', t)))
 }
 
-/** As linhas riscadas sobrevivem a uma queda de conexão, mas não a uma partida nova. */
+/** The crossed out lines survive a lost connection, but not a new match. */
 const STORE = 'desconfia:riscos'
 
-/** O caderno: o que a pessoa leu, as pistas do crime e a resposta que ela vai montando. */
+/** The notebook: what the person has read, the clues of the crime and the answer that is being put together. */
 export class NotebookPanel {
   card = el('div', 'card notebook')
   private page: Page = 'notas'
@@ -60,7 +60,7 @@ export class NotebookPanel {
     this.struck = new Set(JSON.parse(sessionStorage.getItem(STORE) ?? '[]') as string[])
   }
 
-  /** Partida nova, caderno em branco. */
+  /** A new match, a blank notebook. */
   reset() {
     this.struck.clear()
     this.choice = []
@@ -77,14 +77,14 @@ export class NotebookPanel {
   open(view: CaseView) {
     const mine = view.book.clues.filter((c) => c.owner === view.you).length
     if (view.book.voting) this.page = 'resposta'
-    else if (mine > this.held) this.page = 'pistas' // acabou de pegar uma: é ela que quer reler
+    else if (mine > this.held) this.page = 'pistas' // has just got one: it is the one to read again
     this.held = mine
     this.update(view)
     return this.card
   }
 
   update(view: CaseView) {
-    // Quem volta depois de cair reencontra o voto.
+    // Whoever comes back after a fall finds the vote again.
     if (view.book.mine && !this.choice.length) this.choice = [...view.book.mine]
     this.view = view
     this.paint()
@@ -108,7 +108,7 @@ export class NotebookPanel {
     const side = el('div', 'book-side', el('div', 'tabs', tab('notas', 'Anotações'), tab('pistas', 'Pistas'), tab('resposta', 'Resposta')), ...(this.page === 'resposta' ? this.ballot() : [this.advice()]), close)
     this.card.classList.toggle('voting', book.voting)
     this.card.replaceChildren(this.page === 'notas' ? this.notes() : this.page === 'pistas' ? this.clueList() : this.options(), side)
-    // Quem usa só o teclado continua onde estava.
+    // Whoever only uses the keyboard stays where they were.
     if (focused) [...this.card.querySelectorAll('button')].find((b) => name(b) === focused)?.focus({ preventScroll: true })
   }
 
@@ -214,7 +214,7 @@ export class NotebookPanel {
   }
 }
 
-/** A carta do último enigma: o grupo escolhe uma pista para todos lerem o original. */
+/** The letter of the last puzzle: the group chooses a clue for everybody to read the original. */
 export function letterCard({ clues, questions, book, you, players }: CaseView, actions: CaseActions) {
   const found = clues.filter((c) => book.clues.some((s) => s.id === c.id && s.owner && !s.open))
   const close = button('Decidir depois', 'quiet', () => actions.close())

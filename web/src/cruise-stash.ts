@@ -64,7 +64,6 @@ function smallCheese(g: THREE.Object3D) {
   const rind = () => paint(0xf2c14a, 0.35)
   g.add(part(new THREE.CylinderGeometry(0.2, 0.2, 0.15, 12, 1, false, 0, 5.2), rind(), [0, 0.1, 0]))
   for (const [x, z, r] of [[-0.09, 0.05, 0.035], [0.06, 0.1, 0.028], [0.08, -0.08, 0.036]]) g.add(part(tube(r, r, 0.01, 8), paint(0xc98a24, 0.2), [x, 0.18, z]))
-  // It is offended, and it shows.
   for (const s of [-1, 1]) g.add(part(ball(0.026), ink(), [s * 0.06, 0.12, 0.19]), part(box(0.07, 0.014, 0.012), ink(), [s * 0.06, 0.165, 0.2], [0, 0, s * 0.5]))
 }
 

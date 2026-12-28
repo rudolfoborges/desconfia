@@ -3,7 +3,7 @@ import { ball, color, paint, part, tube } from './models'
 
 const brass = () => paint(0xd9952b, 0.22)
 
-/** O sino de mesa que fica escondido na casa, com o cabo para cima e a base no zero. */
+/** The table bell hidden in the house, with the handle up and the base at zero. */
 export function handBell() {
   const g = new THREE.Group()
   g.add(
@@ -16,7 +16,7 @@ export function handBell() {
   return g
 }
 
-/** O guizo na coleira de quem perdeu a votação. Grande demais, para ver de longe. */
+/** The bell on the collar of whoever lost the vote. Too big, to be seen from afar. */
 export function collarBell() {
   const g = new THREE.Group()
   g.add(

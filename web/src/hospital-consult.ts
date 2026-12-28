@@ -11,7 +11,7 @@ export function consultDesk(g: THREE.Group): Prop {
   const plate = lettering('Doutor da vez', 0.95, 0.22, { back: '#eab13c', front: '#20141f' })
   plate.position.set(0, -0.36, 0.6)
   g.add(plate)
-  // A jar of cotton that nobody has counted
+  // The jar of cotton
   g.add(part(tube(0.1, 0.09, 0.2, 10), paint(0x9fd0c4, 0.25), [-0.36, -0.04, 0.42]))
   for (const [x, y, z] of [[-0.38, 0.07, 0.4], [-0.32, 0.08, 0.45], [-0.36, 0.12, 0.42], [-0.18, -0.11, 0.32]]) blob(g, 0xf4f1ea, x, y, z, 0.055)
   g.add(part(box(0.26, 0.012, 0.34), bone(), [0.12, -0.14, 0.12], [0, 0.2, 0]), part(box(0.02, 0.02, 0.2), gold(), [0.32, -0.13, 0.12], [0, -0.5, 0]))

@@ -6,8 +6,7 @@ import type { Prop } from './scenarios'
 import { surface } from './surfaces'
 import type { Thing } from './types'
 
-// Peças de enigma que servem a mais de um enredo. Frente para +z, base no zero.
-// As que andam pela casa olham para -z, como as pessoas.
+// Pieces of puzzles for more than one plot. Front to +z, base at zero. The ones that go around the house look to -z, like the people.
 
 export const gold = () => paint(color.mustard, 0.2)
 export const bone = () => paint(color.bone, 0.3)
@@ -17,7 +16,7 @@ export const dark = () => paint(color.woodDark)
 export const ink = () => paint(0x20141f)
 export const iron = () => paint(color.iron)
 
-/** Uma bola achatada ou esticada. */
+/** A flat or stretched ball. */
 export function blob(g: THREE.Object3D, tint: number, x: number, y: number, z: number, sx: number, sy = sx, sz = sx, glow = 0.15) {
   const m = part(ball(1), paint(tint, glow), [x, y, z])
   m.scale.set(sx, sy, sz)
@@ -26,7 +25,7 @@ export function blob(g: THREE.Object3D, tint: number, x: number, y: number, z: n
 }
 
 const written = new Map<string, THREE.MeshLambertMaterial>()
-/** Uma plaquinha com letras. O mesmo texto usa sempre a mesma textura. */
+/** A small sign with letters. The same text always uses the same texture. */
 export function lettering(text: string, w: number, h: number, { back = '#f1e6cf', front = '#000', grid = 0 } = {}) {
   const key = `${text}:${w}:${h}:${back}:${front}:${grid}`
   let m = written.get(key)
@@ -43,7 +42,7 @@ export function lettering(text: string, w: number, h: number, { back = '#f1e6cf'
     const lines = text.split('\n')
     const size = Math.min((c.height * 0.8) / lines.length, 460 / Math.max(...lines.map((l) => l.length)))
     p.font = `400 ${size}px Rakkas, serif`
-    // Em grade, cada letra fica no meio da casa dela, e o ponteiro para em cima.
+    // In a grid, each letter is in the middle of its cell, and the pointer stops over it.
     if (grid) lines.forEach((l, i) => [...l].forEach((ch, k) => p.fillText(ch, ((k + 0.5) / grid) * c.width, ((i + 0.55) / lines.length) * c.height)))
     else lines.forEach((l, i) => p.fillText(l, 128, c.height / 2 + (i - (lines.length - 1) / 2) * size * 1.05, 240))
     const map = new THREE.CanvasTexture(c)
@@ -54,7 +53,7 @@ export function lettering(text: string, w: number, h: number, { back = '#f1e6cf'
   return part(new THREE.PlaneGeometry(w, h), m)
 }
 
-/** O medalhão aberto em um suporte, com o retrato virado para quem chega. */
+/** The open locket on a stand, with the picture turned to whoever comes. */
 export function locket(tint = 0x1d5a55) {
   return (g: THREE.Group): Prop => {
     g.add(part(tube(0.11, 0.14, 0.03, 10), dark(), [0, 0.015, 0]), part(tube(0.012, 0.012, 0.14, 5), gold(), [0, 0.09, -0.02]))
@@ -74,7 +73,7 @@ export function locket(tint = 0x1d5a55) {
   }
 }
 
-/** O cavalete, com um retrato que ninguém terminou. Vaiado, ele treme de vergonha. */
+/** The easel, with an unfinished portrait. Booed, it shakes. */
 export function easel(g: THREE.Group, o: Thing): Prop {
   for (const s of [-1, 1]) g.add(part(box(0.06, 1.75, 0.05), pale(), [s * 0.3, 0.85, 0], [-0.08, 0, s * 0.12]))
   g.add(part(box(0.05, 1.7, 0.05), wood(), [0, 0.82, -0.28], [0.22, 0, 0]), part(box(0.86, 0.06, 0.12), pale(), [0, 0.74, 0.06]))
@@ -84,7 +83,6 @@ export function easel(g: THREE.Group, o: Thing): Prop {
   blob(canvas, 0xe9b98f, 0, 0.45, 0.022, 0.19, 0.25, 0.02, 0.3)
   for (const [x, r] of [[-0.075, 0.05], [0.08, 0.036]]) canvas.add(part(tube(r, r, 0.01, 10), paint(0xffffff, 0.3), [x, 0.52, 0.045], [Math.PI / 2, 0, 0]), part(tube(0.014, 0.014, 0.012, 7), ink(), [x + 0.01, 0.515, 0.05], [Math.PI / 2, 0, 0]))
   canvas.add(part(box(0.13, 0.02, 0.01), paint(color.wine, 0.4), [0.01, 0.33, 0.045], [0, 0, 0.25]), part(box(0.22, 0.05, 0.01), paint(0xd1592c, 0.3), [-0.05, 0.7, 0.04], [0, 0, 0.3]))
-  // Os pingos de tinta no chão são de quem desistiu.
   for (const [x, z, c] of [[0.4, 0.3, 0xe0533d], [-0.35, 0.36, 0x58b7a4], [0.1, 0.44, 0xeab13c]]) g.add(part(tube(0.05, 0.05, 0.008, 7), paint(c, 0.2), [x, 0.008, z]))
   let shame = 0
   return {
@@ -99,7 +97,7 @@ export function easel(g: THREE.Group, o: Thing): Prop {
   }
 }
 
-/** Um carimbo do tamanho de um pulso, com o dono na plaquinha. */
+/** A stamp as big as a fist, with its owner on the sign. */
 export function rubberStamp(g: THREE.Group, o: Thing): Prop {
   const tints = [0xe0533d, 0x58b7a4, 0x8c9dff, 0xeab13c, 0xc77dbb, 0x8fbf5a]
   const tint = tints[[...o.id].reduce((n, c) => n + c.charCodeAt(0), 0) % tints.length]
@@ -117,7 +115,7 @@ export function rubberStamp(g: THREE.Group, o: Thing): Prop {
       startle: () => (hit = 0.6),
       update({ dt, time, done }) {
         hit = Math.max(0, hit - dt)
-        // Pula alto e volta com tudo; parado, só respira, para chamar atenção.
+        // Jumps high and comes back hard; still, it only breathes, to call attention.
         const t = 1 - hit / 0.6
         stamp.position.y = 0.04 + (hit ? Math.sin(Math.min(1, t * 1.6) * Math.PI) * 0.26 : done.has('cartorio') ? 0 : Math.max(0, Math.sin(time * 2 + o.x)) * 0.02)
       },
@@ -125,7 +123,7 @@ export function rubberStamp(g: THREE.Group, o: Thing): Prop {
   }
 }
 
-/** A mesa em que se registra: pilha de papel, senha e uma campainha que ninguém atende. */
+/** The table of the registry: a pile of paper, a ticket and a bell. */
 export function registry(sign: string) {
   return (g: THREE.Group): Prop => {
     for (let i = 0; i < 5; i++) g.add(part(box(0.24, 0.018, 0.32), i % 2 ? bone() : paint(0xd8cbb0, 0.2), [-0.32 + (i % 3) * 0.012, 0.01 + i * 0.018, 0], [0, i * 0.35, 0]))
@@ -140,7 +138,7 @@ export function registry(sign: string) {
   }
 }
 
-/** Um livro grande aberto, com o papel cheio de rabiscos. */
+/** A big open book, with the paper full of scribbles. */
 export function openBook(g: THREE.Object3D, cover: number, w = 0.5, d = 0.36) {
   g.add(part(box(w + 0.04, 0.02, d + 0.03), paint(cover, 0.15), [0, 0.01, 0]))
   for (const s of [-1, 1]) {
@@ -149,7 +147,7 @@ export function openBook(g: THREE.Object3D, cover: number, w = 0.5, d = 0.36) {
   }
 }
 
-/** O álbum de gente: páginas com retratos colados tortos. */
+/** The album of people: pages with crooked pictures. */
 export function photoBook(cover: number) {
   return (g: THREE.Group): Prop => {
     const book = new THREE.Group()
@@ -167,7 +165,7 @@ export function photoBook(cover: number) {
   }
 }
 
-/** Um dos oito desenhos do tapete de dança. Acende quando alguém acerta. */
+/** One of the eight drawings of the dance carpet. It lights up when somebody gets it right. */
 export function danceTile(g: THREE.Group, o: Thing): Prop {
   const m = surface(`simbolo-${o.id.split('-')[1]}`, { repeat: false }).clone()
   m.emissive.set(0xffffff)
@@ -189,7 +187,7 @@ export function danceTile(g: THREE.Group, o: Thing): Prop {
   }
 }
 
-/** O tabuleiro de letras, com o ponteiro onde o grupo o deixou. `flat` deita na mesa; sem isso, fica em pé na parede. */
+/** The letter board, with the pointer where the group left it. `flat` lays it on the table; without it, it stands on the wall. */
 export function letterBoard({ w, h, flat, back, front, pointer }: { w: number; h: number; flat: boolean; back: string; front: string; pointer: number }) {
   return (g: THREE.Group): Prop => {
     const board = new THREE.Group()
@@ -220,7 +218,7 @@ export function letterBoard({ w, h, flat, back, front, pointer }: { w: number; h
   }
 }
 
-/** O que vai de uma ponta à outra nas mãos de duas pessoas: sobe quando as duas seguram, e chacoalha quando correm. */
+/** What goes from one end to the other in the hands of two people: it goes up when both hold it, and rattles when they run. */
 export function carriedByTwo(build: (body: THREE.Group, lid: THREE.Group) => void) {
   return (g: THREE.Group): Prop => {
     const body = moving(g)
@@ -248,7 +246,7 @@ export function carriedByTwo(build: (body: THREE.Group, lid: THREE.Group) => voi
   }
 }
 
-/** Um bicho que foge. `build` recebe o corpo, já virado para -z, e devolve o que balança. */
+/** An animal that runs away. `build` gets the body, already turned to -z, and returns what swings. */
 export function runaway(build: (body: THREE.Group) => { legs: THREE.Object3D[]; head: THREE.Object3D; tail?: THREE.Object3D; waddle: number }) {
   return (g: THREE.Group): Prop => {
     const body = moving(g)
@@ -267,7 +265,7 @@ export function runaway(build: (body: THREE.Group) => { legs: THREE.Object3D[]; 
           body.position.y = Math.abs(Math.sin(phase)) * (go ? 0.13 : caught ? 0.1 : 0)
           body.rotation.z = Math.sin(phase) * waddle * (go || caught ? 1 : 0.12) + (n === 2 ? Math.sin(time * 38) * 0.05 : 0)
           legs.forEach((l, i) => (l.rotation.x = Math.sin(phase + (i % 2) * Math.PI) * 0.8 * go))
-          // Encurralado, olha para um lado e para o outro sem saber de quem ter mais medo.
+          // Cornered, it looks to both sides.
           head.rotation.y = n === 2 ? Math.sign(Math.sin(time * 7)) * 0.8 : Math.sin(time * 0.9) * 0.4 * (1 - go)
           head.rotation.x = caught ? -0.2 : 0
           if (tail) tail.rotation.z = Math.sin(time * (caught ? 26 : 11)) * 0.45
@@ -277,7 +275,7 @@ export function runaway(build: (body: THREE.Group) => { legs: THREE.Object3D[]; 
   }
 }
 
-/** Um bilhete com riscos no lugar das letras, já no ponto em que vai. */
+/** A note with lines instead of letters, already at its point. */
 export function note(w: number, h: number, lines: number, at: [number, number, number] = [0, 0, 0], tilt = 0, tint: number = color.bone) {
   const g = new THREE.Group()
   g.position.set(...at)
@@ -287,20 +285,20 @@ export function note(w: number, h: number, lines: number, at: [number, number, n
   return g
 }
 
-/** Um quadro com moldura dourada. */
+/** A picture with a golden frame. */
 export function pictureFrame(name: string, size: number) {
   const g = new THREE.Group()
   g.add(part(box(size + 0.12, size + 0.12, 0.05), paint(color.mustard, 0.1)), part(new THREE.PlaneGeometry(size, size), surface(name, { repeat: false }), [0, 0, 0.03]))
   return g
 }
 
-/** Um hóspede na cama, com a cabeça no travesseiro. Quando batem na porta, ele senta de susto. */
+/** A guest in bed, with the head on the pillow. When somebody knocks on the door, the guest sits up. */
 function bedded(dress: (head: THREE.Group, n: number) => void) {
   return (g: THREE.Group, o: Thing): Prop => {
     const n = Number(o.id.split('-')[1])
-    const pick = (n % 100) + Math.floor(n / 100) * 6 // cada quarto, uma cara
+    const pick = (n % 100) + Math.floor(n / 100) * 6 // each room, a different face
     blob(g, [0x46568a, 0x7a3a5c, 0x3f6f5a, 0x8a6a2c][pick % 4], 0.17, 0.1, 0.5, 0.36, 0.17, 0.78, 0.08)
-    for (const s of [-1, 1]) blob(g, 0xe9b98f, 0.17 + s * 0.1, 0.1, -0.36, 0.05, 0.1, 0.045) // os pés sempre ficam para fora
+    for (const s of [-1, 1]) blob(g, 0xe9b98f, 0.17 + s * 0.1, 0.1, -0.36, 0.05, 0.1, 0.045)
     const head = moving(g, 0.17, 0.17, 1.14)
     blob(head, [0xe9b98f, 0xc98f63, 0x8a5a3c, 0xf2cdb0][(pick * 3) % 4], 0, 0, 0.1, 0.13, 0.12, 0.14, 0.15)
     head.add(part(ball(0.035), paint(0xd98a72, 0.2), [0, 0.11, 0.06]))
@@ -338,13 +336,12 @@ export const sleeper = bedded((head, n) => {
   head.add(part(new THREE.ConeGeometry(0.13, 0.3, 8), paint(tint, 0.15), [0.05, 0.01, 0.28], [1.4, 0, -0.35]), part(ball(0.04), bone(), [0.1, 0.02, 0.42]))
 })
 
-/** O padrinho dormiu de cartola e gravata. */
 export const groomsman = bedded((head) => {
   head.add(part(tube(0.17, 0.17, 0.015, 12), ink(), [0, 0, 0.22], [Math.PI / 2, 0, 0]), part(tube(0.11, 0.12, 0.17, 12), ink(), [0, 0, 0.31], [Math.PI / 2, 0, 0]), part(tube(0.122, 0.122, 0.035, 12), paint(0xb23350, 0.2), [0, 0, 0.245], [Math.PI / 2, 0, 0]))
   for (const s of [-1, 1]) head.add(part(new THREE.ConeGeometry(0.045, 0.09, 4), paint(0xb23350, 0.3), [s * 0.05, 0.06, -0.07], [0, 0, s * Math.PI / 2]))
 })
 
-/** Um barril para o carimbo que ficou longe de qualquer móvel. O objeto fica em cima, a h do chão. */
+/** A barrel for the stamp that is far from any furniture. The object goes on top, at h from the floor. */
 export function onBarrel(draw: (g: THREE.Group, o: Thing) => Prop) {
   return (g: THREE.Group, o: Thing): Prop => {
     const h = o.y
@@ -353,7 +350,7 @@ export function onBarrel(draw: (g: THREE.Group, o: Thing) => Prop) {
   }
 }
 
-/** O que vai na bandeja, à espera de quem a leve. Some quando sai do lugar. */
+/** What goes on the tray, waiting for whoever takes it. It is gone when it leaves its place. */
 export function waitingTray(done: string, y: number, build?: (g: THREE.Group) => void) {
   return (g: THREE.Group): Prop => {
     build?.(g)
@@ -364,7 +361,7 @@ export function waitingTray(done: string, y: number, build?: (g: THREE.Group) =>
   }
 }
 
-/** O lugar da bandeja na mesa: uma toalhinha, e o que ela trouxe, depois de servido. */
+/** The place of the tray on the table: a small cloth and, once it is served, what it brought. */
 export function tableSpot(done: string, y: number, x: number, z: number) {
   return (g: THREE.Group): Prop => {
     g.add(part(tube(0.3, 0.3, 0.008, 12), bone(), [x, 0.006, z]))
@@ -379,7 +376,7 @@ export function tableSpot(done: string, y: number, x: number, z: number) {
       gadget: {
         update({ time, done: solved, tray: out }) {
           tray.root.visible = solved.has(done)
-          star.visible = out && !tray.root.visible // só chama atenção quando a bandeja está a caminho
+          star.visible = out && !tray.root.visible // only calls attention when the tray is on its way
           star.rotation.y = time * 2
           star.position.y = 0.3 + Math.sin(time * 3) * 0.04
         },

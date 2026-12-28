@@ -6,8 +6,8 @@ import { carries } from './outbreak'
 import { elbow, Rig } from './rig'
 
 const HEIGHT = 2.5
-const STRIDE = 1.7 // metros andados até o mesmo pé pousar de novo
-const PLANTED = 0.62 // parte do ciclo em que o pé fica no chão
+const STRIDE = 1.7 // meters walked until the same foot lands again
+const PLANTED = 0.62 // the part of the cycle with the foot on the floor
 
 /** Seconds. The same as killerSneeze and killerNap, in outbreak.go. */
 const [SNEEZE, NAP] = [1.1, 2.6]
@@ -46,14 +46,14 @@ export class Killer {
       part(tube(0.16, 0.16, 0.04, 6), iron, [0, -0.45, 0]),
       part(new THREE.TorusGeometry(0.08, 0.014, 4, 8), paint(color.mustard), [0, -0.07, 0]),
     )
-    this.root.rotation.order = 'YXZ' // cai para onde está olhando
+    this.root.rotation.order = 'YXZ' // falls to where he is looking
     this.crown.scale.setScalar(1.25)
     this.body.add(this.crown)
     this.root.add(this.body, this.lantern, this.lamp)
     this.visible = false
   }
 
-  /** Veste o modelo. Só depois do carregamento. */
+  /** Puts the model on. Only after the loading. */
   dress() {
     this.rig = new Rig('assassino', HEIGHT)
     this.hat = this.rig.top().sub(this.rig.rest('Head'))
@@ -84,13 +84,13 @@ export class Killer {
     return this.body.visible
   }
 
-  /** A luz fica sempre na cena, só apagada: se ela entrasse junto com ele, a casa inteira travaria para refazer a iluminação. */
+  /** The light is always in the scene, only turned off: if it came in with him, the whole house would freeze to build the lights again. */
   set visible(on: boolean) {
     this.body.visible = this.lantern.visible = on
     this.lamp.intensity = on ? 16 : 0
   }
 
-  /** `speed` é a velocidade real, em metros por segundo: o passo acompanha o chão e o pé não desliza. */
+  /** `speed` is the real one, in meters per second: the step follows the floor and the foot does not slide. */
   update(dt: number, speed: number, fallen: boolean, sniffing = false, sick = false) {
     const rig = this.rig
     if (!rig) return
@@ -101,16 +101,15 @@ export class Killer {
     this.lean += ((sniffing ? 1 : 0) - this.lean) * Math.min(1, dt * 5)
     this.queasy += ((sick ? 1 : 0) - this.queasy) * Math.min(1, dt * 4)
     const { clock, tip, lean, queasy } = this
-    const snort = Math.max(0, Math.sin(clock * 11)) * lean // cada fungada puxa a cabeça
+    const snort = Math.max(0, Math.sin(clock * 11)) * lean // each sniff pulls the head
     const up = 1 - tip
     const walk = this.walk * up
     const beat = (lag: number, times = 1) => Math.cos((this.cycle - lag) * Math.PI * 2 * times)
 
-    // O quadril desce o bastante para as pernas compridas alcançarem o passo e sobe quando passa por cima do pé.
+    // The hips go down enough for the long legs to reach the step, and up when they pass over the foot.
     const drop = (0.03 + walk * (0.13 - beat(PLANTED / 2, 2) * 0.035)) * up
     this.body.position.y = -drop
 
-    // The diseases of the hospital.
     this.wobble += ((carries(this.ill, 'jelly') ? 1 : 0) - this.wobble) * Math.min(1, dt * 4)
     this.body.position.x = Math.sin(clock * 3.6 + 0.8) * 0.16 * this.wobble * up
     this.body.rotation.z = Math.sin(clock * 3.6) * 0.16 * this.wobble * up
@@ -121,13 +120,13 @@ export class Killer {
     const nod = Math.min(1, this.nap * 4, (NAP - this.nap) * 2.5) * (1 + Math.sin(clock * 3) * 0.12)
     this.legs.pose(this.cycle, STRIDE, walk, drop, tip)
 
-    // O tronco gira contra as pernas, e o peso cai para o lado do pé que está no chão.
+    // The trunk turns against the legs, and the weight falls to the side of the foot on the floor.
     rig.turn('Waist', -0.12 * up - lean * 0.75 - queasy * (0.3 - lean * 0.2) - achoo * 0.75 - nod * 0.3, beat(0) * 0.1 * walk, beat(PLANTED / 2) * 0.05 * walk)
     rig.turn('Spine02', -0.12 * up - lean * 0.3 + tip * 0.25 + beat(0.1, 2) * 0.03 * walk, beat(0.04) * 0.08 * walk)
-    // A cabeça vasculha devagar e o bico chega sempre um pouco depois.
+    // The head searches slowly, and the beak always gets there a bit later.
     rig.turn('Head', 0.16 * up - achoo * 0.4 - nod * 0.85 + lean * 0.55 + snort * 0.14 + tip * 1.15 - beat(0.18, 2) * 0.05 * walk, Math.sin(clock * (0.9 + lean * 1.6)) * (0.6 - lean * 0.3) * up - beat(0.04) * 0.14 * walk, Math.sin(clock * 1.7) * 0.07)
 
-    // Uma mão tateia o escuro; a outra leva o lampião. Na queda, as duas voam.
+    // One hand gropes in the dark, and the other carries the lantern. In a fall, both fly.
     // Seasick, the free hand holds what is left of the shrimp.
     rig.turn('L_Upperarm', (0.7 + queasy * 0.45 - beat(0.05) * 0.3 * walk) * up + tip * 2.5, 0, (0.3 + Math.sin(clock * 1.3) * 0.1) * up - tip * 0.4)
     rig.bend('L_Forearm', elbow.L, (0.85 + queasy * 1.1 - beat(0.12) * 0.25 * walk + Math.sin(clock * 2.1) * 0.08) * up + 0.1)

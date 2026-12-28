@@ -46,7 +46,7 @@ export const clues: PlotLook['clues'] = {
   setlist(g) {
     const sheet = note(0.26, 0.36, 6)
     sheet.rotation.set(-Math.PI / 2, 0, 0.3)
-    g.add(sheet, part(tube(0.1, 0.1, 0.004, 12), paint(0xc79257, 0.1), [0.05, 0.012, 0.09])) // a coffee was here
+    g.add(sheet, part(tube(0.1, 0.1, 0.004, 12), paint(0xc79257, 0.1), [0.05, 0.012, 0.09]))
   },
   coaster(g) {
     g.add(part(tube(0.13, 0.13, 0.016, 14), paint(0xc79257, 0.3), [0, -0.02, 0]), part(tube(0.1, 0.1, 0.018, 14), bone(), [0, -0.018, 0]))
@@ -90,7 +90,6 @@ export const clues: PlotLook['clues'] = {
     g.rotation.y = 0.4
     g.add(part(box(0.22, 0.012, 0.18), paint(0xe8d3a0, 0.35), [0, -0.02, 0]), part(box(0.09, 0.012, 0.012), paint(0xb23350, 0.5), [-0.03, -0.01, 0.02], [0, 0.6, 0]), part(box(0.07, 0.012, 0.012), paint(0xb23350, 0.5), [0.03, -0.01, -0.02], [0, -0.5, 0]))
     for (const r of [0.78, -0.78]) g.add(part(box(0.05, 0.013, 0.012), ink(), [0.07, -0.008, -0.05], [0, r, 0]))
-    // Its author is still around.
     g.add(part(ball(0.05), paint(0x8b8fa3, 0.2), [-0.17, 0.005, 0.02]), part(ball(0.034), paint(0x8b8fa3, 0.2), [-0.17, 0.02, 0.08]), part(box(0.012, 0.03, 0.02), paint(0xb23350, 0.5), [-0.17, -0.01, 0.105]), part(tube(0.006, 0.004, 0.16, 4), paint(0xe79ab0, 0.3), [-0.17, -0.02, -0.1], [Math.PI / 2, 0, 0]))
     for (const s of [-1, 1]) g.add(part(ball(0.018), paint(0xe79ab0, 0.3), [-0.17 + s * 0.028, 0.05, 0.075]))
   },
@@ -121,7 +120,6 @@ export const clues: PlotLook['clues'] = {
   'old-compass'(g) {
     g.rotation.y = 0.5
     g.add(part(tube(0.14, 0.14, 0.04, 14), gold(), [0, 0, 0]), part(tube(0.115, 0.115, 0.044, 14), bone(), [0, 0.001, 0]), part(tube(0.14, 0.14, 0.025, 14), gold(), [0, 0.12, -0.17], [1.1, 0, 0]), part(new THREE.TorusGeometry(0.035, 0.01, 4, 9), gold(), [0, 0.01, 0.17], [Math.PI / 2, 0, 0]))
-    // The needle bent and points to the ceiling.
     g.add(part(new THREE.ConeGeometry(0.014, 0.12, 4), paint(0xe0533d, 0.6), [0.02, 0.07, 0], [0, 0, -0.4]), part(box(0.012, 0.01, 0.17), ink(), [0.03, 0.025, 0.02], [0, 0.7, 0]), part(box(0.012, 0.01, 0.08), ink(), [-0.03, 0.025, 0.03], [0, -0.5, 0]))
   },
   feather(g) {

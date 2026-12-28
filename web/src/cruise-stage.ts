@@ -70,7 +70,6 @@ export function machine(g: THREE.Group, o: Thing): Prop {
   }
 }
 
-/** Installed far from the stage, to save cable. */
 export function prompter(g: THREE.Group, o: Thing): Prop {
   const set = moving(g)
   // The back to the bow: who reads looks ahead.

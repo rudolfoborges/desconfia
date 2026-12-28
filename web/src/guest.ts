@@ -14,7 +14,7 @@ import { carries } from './outbreak'
 import { elbow, Rig } from './rig'
 import type { Soup } from './types'
 
-/** Uma mola frouxa: passa do ponto e volta, que é o que faz o corpo parecer mole. */
+/** A loose spring: it goes past the point and comes back, and that is what makes the body look soft. */
 class Spring {
   value = 0
   private speed = 0
@@ -31,7 +31,7 @@ const sideways = new THREE.Vector3(1, 0, 0)
 const SNEEZE = 0.9
 const near = (from: number, to: number, rate: number) => from + (to - from) * Math.min(1, rate)
 
-/** Personagem de quem joga: pernas que pisam de verdade e, da cintura para cima, um boneco de pano. */
+/** The character of a player: legs that really step and, from the waist up, a rag doll. */
 export class Guest {
   root = new THREE.Group()
   private body = new THREE.Group()
@@ -48,7 +48,7 @@ export class Guest {
   private tip = 0
   private pointing = 0
   private jump = 0
-  /** Quanto a cabeça inchou e quanto o corpo afinou, de 0 a 1. */
+  /** How much the head swelled and the body shrank, from 0 to 1. */
   private big = new Spring()
   private thin = new Spring()
   private soup: Soup = ''
@@ -90,12 +90,12 @@ export class Guest {
     this.belt = this.rig.belt()
     this.legs = new Legs(this.rig, { planted: 0.52, lift: 0.17 })
     this.body.add(this.rig.model)
-    this.root.rotation.order = 'YXZ' // cai para onde está olhando
+    this.root.rotation.order = 'YXZ' // falls to where it is looking
     this.bell.visible = false
     this.root.add(this.body, this.hands.root, this.bell, this.crown)
   }
 
-  /** O que muda no corpo: o que está nas mãos, o efeito da sopa e o sino no pescoço. */
+  /** What changes in the body: what is in the hands, the effect of the soup and the bell on the neck. */
   dress(load: Load, soup: Soup, bell: boolean, ill = '', shape = '', build = '') {
     this.ill = ill
     this.shape = shape
@@ -118,7 +118,6 @@ export class Guest {
     if (pair) this.band.material = paint(bracelets[pair].tint, 0.9)
   }
 
-  /** One of the gestures of the consultation. */
   act(gesture: number) {
     this.mime.start(gesture)
   }
@@ -144,7 +143,6 @@ export class Guest {
     this.tied = seconds
     if (!this.ties) {
       const { at, x, z } = this.belt
-      // From the hips to the shoulders, each turn a bit crooked
       const turns = [-0.13, -0.01, 0.11, 0.23].map((y, i) => new THREE.CylinderGeometry(1, 1, 0.1, 14).scale(x + 0.09 - i * 0.008, 1, z + 0.09 - i * 0.008).rotateZ(i % 2 ? 0.16 : -0.13).translate(0, y, 0))
       this.ties = part(mergeGeometries(turns), paint(bandages[0].tint, 0.35), [at.x, at.y, at.z])
       this.body.add(this.ties)
@@ -152,7 +150,6 @@ export class Guest {
     this.ties.material = paint(bandages[end].tint, 0.35)
   }
 
-  /** The gown of whoever has been admitted to the hospital. */
   admit(on: boolean) {
     if (on && !this.gown) this.body.add((this.gown = gownFor(this.id)))
     if (this.gown) this.gown.visible = on
@@ -162,7 +159,7 @@ export class Guest {
     this.crown.visible = on
   }
 
-  /** Quanto o nome precisa subir para não entrar na cabeça inchada nem na coroa. */
+  /** How much higher the name has to go, to stay out of the swollen head and of the crown. */
   get tall() {
     const [head, height] = this.grown.map((s) => s.value)
     return this.big.value * 0.75 + Math.max(0, head) * 0.55 + height * (height > 0 ? 0.62 : 0.55) + (this.crown.visible ? 0.2 : 0)
@@ -172,7 +169,6 @@ export class Guest {
     this.nose = SNEEZE
   }
 
-  /** O pulo do soluço. */
   hop() {
     this.jump = 0.42
   }
@@ -192,10 +188,10 @@ export class Guest {
     const speed = Math.min(moving, 4.5)
     this.clock += dt
 
-    // Velocidade no eixo do próprio corpo. Quem anda de costas pisa para trás.
+    // The speed along the axes of the body. Whoever walks backwards steps back.
     const v = this.local.copy(this.root.position).sub(this.last).applyAxisAngle(THREE.Object3D.DEFAULT_UP, -this.root.rotation.y).divideScalar(Math.max(dt, 0.001))
     this.last.copy(this.root.position)
-    const moved = v.length() > 8 // mudou de lugar sem andar
+    const moved = v.length() > 8 // changed places without walking
     const ahead = moved ? 0 : -v.z
     const right = moved ? 0 : v.x
     let spin = this.root.rotation.y - this.lastYaw
@@ -213,14 +209,14 @@ export class Guest {
     const up = 1 - tip
     const beat = (lag: number, times = 1) => Math.cos((this.cycle - lag) * Math.PI * 2 * times)
 
-    // O tronco puxa e o resto chega atrasado.
+    // The trunk pulls, and the rest comes late.
     const drag = springs.ahead.step(dt, -ahead * 0.17, 48, 2.8)
     const sway = springs.side.step(dt, right * 0.15 + beat(0.1) * 0.22 * walk + Math.sin(clock * 0.9) * 0.07 * (1 - walk), 48, 2.8)
     const twist = springs.twist.step(dt, -turning * 0.13 + beat(0.05) * 0.2 * walk, 45, 3.2)
     const hop = springs.hop.step(dt, beat(0.12, 2) * 0.3 * walk, 130, 6)
     const nod = springs.head.step(dt, drag * 0.5 + hop * 0.6 + tip * 0.8, 80, 5)
 
-    // A sopa muda o corpo aos trancos, porque a mola passa do ponto antes de assentar.
+    // The soup changes the body in jolts, because the spring goes past the point before it settles.
     const step = Math.min(dt, 0.03)
     const big = this.big.step(step, this.soup === 'cabeca' ? 1 : 0, 90, 6)
     const thin = this.thin.step(step, this.soup === 'fina' ? 1 : 0, 90, 6)
@@ -237,7 +233,6 @@ export class Guest {
     const drop = (0.02 + walk * (0.075 - beat(0.26, 2) * 0.03) + this.seat * this.legs.length * 0.45) * up
     this.body.position.y = air + mime.air - drop
 
-    // The diseases of the hospital.
     const jelly = this.wobble.step(step, carries(this.ill, 'jelly') ? 1 : 0, 60, 6) * up
     this.drowse = near(this.drowse, this.ill === 'drowsy' ? 1 : 0, dt * 2)
     this.nose = Math.max(0, this.nose - dt)
@@ -253,7 +248,7 @@ export class Guest {
     this.body.scale.x *= 1 + paper * 0.35
     this.body.rotation.y = Math.sin(clock * 3.1) * 0.12 * paper + mime.spin
     this.legs.pose(this.cycle, stride, walk, drop, tip)
-    if (tip > 0.5) rig.turn('L_Foot', Math.sin(clock * 16) * 0.5 - tip * 0.6) // caído, o pé de cima ainda treme
+    if (tip > 0.5) rig.turn('L_Foot', Math.sin(clock * 16) * 0.5 - tip * 0.6)
 
     const breath = Math.sin(clock * 1.9) * 0.03
     rig.turn('Waist', (-0.05 - ahead * 0.035) * up - drag * 0.12 - achoo * 0.55 - nap * 0.15 - mime.bow, twist * 0.35 + beat(0) * 0.1 * walk, sway * 0.4 + Math.sin(clock * 0.8) * 0.03)
@@ -261,7 +256,7 @@ export class Guest {
     rig.turn('Head', nod * (0.7 + big * 0.5) + breath + tip * 0.6 - achoo * 0.6 - nap * 0.75, twist * 0.7 + Math.sin(clock * 0.6) * 0.3 * (1 - walk) * up, -sway * 0.8 + Math.sin(clock * 1.1) * 0.05)
 
     for (const [side, out, lag] of [['L', 1, 0.5], ['R', -1, 0]] as const) {
-      const wave = Math.sin(clock * 13 + lag * 7) // na correria, os braços abrem para o alto, por fora da cabeça, e sacodem
+      const wave = Math.sin(clock * 13 + lag * 7) // in a hurry, the arms open upwards, out of the way of the head, and shake
       const swing = beat(lag + 0.06) * 0.5 * walk
       const loose = drag * 1.3 + swing + hop * 0.4
       let x = loose * (1 - panic) + (0.1 + wave * 0.35) * panic
@@ -289,7 +284,7 @@ export class Guest {
     this.root.position.y = tip * 0.22
     if (this.bell.visible) {
       rig.bone('Head')?.getWorldPosition(this.grip)
-      this.bell.position.copy(this.root.worldToLocal(this.grip)).y -= 0.13 // o osso da cabeça começa no queixo
+      this.bell.position.copy(this.root.worldToLocal(this.grip)).y -= 0.13 // the bone of the head starts at the chin
       this.bell.rotation.set(-drag * 0.4, 0, sway * 0.9 + hop * 0.5)
     }
     if (this.crown.visible) {
@@ -309,7 +304,7 @@ export class Guest {
     this.carry(dt, sway, drag)
   }
 
-  /** Leva a carga até a mão, ou entre as duas, se for a bandeja. */
+  /** Takes the load to the hand, or between the two of them if it is the tray. */
   private carry(dt: number, sway: number, drag: number) {
     const { load, rig } = this
     const { root } = this.hands

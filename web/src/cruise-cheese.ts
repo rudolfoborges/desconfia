@@ -5,7 +5,7 @@ import { hotline, radio } from './cruise-customs'
 import { stash } from './cruise-stash'
 import type { PlotLook } from './scenarios'
 
-// Queijo clandestino: the scent, the x-ray, the crane and the customs. The rules are in cruise_cheese.go.
+// The plot `cheese`: the scent, the x-ray, the crane and the customs. The rules are in cruise_cheese.go.
 
 export const cheese: PlotLook = {
   start: 'comeco-cheese',

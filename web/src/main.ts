@@ -72,20 +72,20 @@ const CROOKED = 0.12
 /** How long the ship leans when the tide pulls it, in seconds. */
 const HEAVE = 2.4
 
-// ---------- Estado ----------
+// ---------- State ----------
 
 /** The room in the address of the page: the one of the invitation, and then the one the person is in. */
 const invited = () => roomIn(location.pathname)
 
 /** The house of the match, with the ranking at the end of it. In the lobby there is none. */
 interface World {
-  /** O id do cenário. */
+  /** The id of the place. */
   id: string
   plan: Plan
   view: HouseView
   look: Scenery
   hides: HideMarks
-  /** O mistério desta partida e os desenhos dele. */
+  /** The mystery of this match, and its drawings. */
   plot: Plot
   cast: PlotLook
   /** What is painted on the walls. */
@@ -97,12 +97,12 @@ let world: World | undefined
 let foyer: Foyer | undefined
 let venues: Venues = { t: 'venues', pick: '', list: [] }
 let finds: Thing[] = []
-/** As peças que se mexem ou mudam de cara, pelo id. */
+/** The pieces that move or change their look, by id. */
 let pieces = new Map<string, ThingState>()
 let progress: Progress = { t: 'progress', puzzles: [], doors: [] }
 let solved = new Set<string>()
 let book: Notebook = { t: 'notebook', clues: [], voting: false, letter: false, voted: [], tied: [], mine: null, memos: [] }
-let told = false // o mordomo já explicou as pistas do crime
+let told = false // the butler has already explained the clues of the crime
 let admitted = false // the butler has already talked about the gown
 let you = 0
 let maxPlayers = 6
@@ -116,7 +116,7 @@ let heldAt = 0
 let pressing = false
 const offer = new Offer<Thing>()
 let stumble = 0
-/** Quanto dura o tombo de agora e, no escorregão, para onde o corpo desliza. */
+/** How long the fall of now takes and, in a slip, where the body slides to. */
 let fallFor = 0
 let slide: [number, number] | undefined
 let heading: [number, number] = [0, 0]
@@ -124,15 +124,15 @@ let hop = 0
 /** The bandage holds this person to a column for this long. */
 let tied = 0
 let noiseAt = 0
-/** Ele está cheirando o esconderijo desta pessoa. */
+/** He is sniffing the hiding place of this person. */
 let sniffed = false
-/** O papel secreto desta pessoa; undefined quando a partida não tem sabotador. */
+/** The secret role of this person; undefined when the match has no saboteur. */
 let saboteur: boolean | undefined
 /** For how many blackouts this person still keeps the ghost sheet. */
 let linen = 0
 /** The number on the ticket of the queue that this person has, or 0. */
 let ticket = 0
-/** Começou uma partida, e o bilhete com o papel ainda não foi mostrado. */
+/** A match started, and the note with the role has not been shown yet. */
 let fresh = false
 let running = false
 let bob = 0
@@ -141,7 +141,7 @@ let sent = ''
 let nook = ''
 let counted = 0
 let warned = false
-/** A última coisa em que a pessoa mexeu. */
+/** The last thing this person touched. */
 let used: Thing | undefined
 let eyeLevel = 0
 let me: Spot = { x: 6, z: 7.6, f: 0 }
@@ -234,7 +234,7 @@ function fillScreen() {
   else full.enter()
 }
 
-/** Os painéis dos enigmas: fechar um deles passa a vez para quem estava assistindo. */
+/** The panels of the puzzles: closing one of them gives the turn to whoever was watching. */
 const seated = new Set(['cofre', 'relogio', 'arca', 'lugares', 'piano', 'cavalete', 'montagem', 'caixa', 'disjuntor', 'gramofone', 'medalhao', 'bola', 'album', 'grimorio', 'tabuleiro', 'telefone', 'lavadora', 'caldeira', 'quadro-chaves', 'camera', 'helm', 'karaoke', 'prompter', 'scanner', 'hotline', 'map-table', 'springboard', 'compass', 'tide', 'bottles', 'crank', 'dummy', 'vials', 'vial-chart', 'microscope', 'consult-desk', 'consult-file'])
 /** What only works with the button down. */
 const firm = new Set<Thing['kind']>(['alavanca', 'launcher', 'pump', 'crane', 'surgery-lamp'])
@@ -243,20 +243,19 @@ const isFirm = (o?: Thing) => !!o && firm.has(o.kind) && o.id !== 'crane-grab'
 const playing = () => state?.phase === 'playing' && !ui.panelKind
 const mine = () => state?.players.find((p) => p.id === you)
 const nameOf = (id?: number) => (id === you ? 'Você' : state?.players.find((p) => p.id === id)?.name ?? 'Alguém')
-/** Tudo em que dá para mexer agora: o que é da casa, o que é do enredo e o que foi sorteado. */
+/** Everything that can be touched now: from the house, from the plot and from the draw. */
 const things = () => (world ? [...world.plan.house.objects, ...world.plot.objects, ...finds] : [])
 const thing = (id?: string) => things().find((o) => o.id === id)
-/** A primeira letra maiúscula. */
 const title = (text: string) => text[0].toUpperCase() + text.slice(1)
 const inHand = (id: string) => !!state?.players.some((p) => p.item === id)
 
-/** A mesma dica pode ter outra versão para um enredo ou para um lugar: `dica-<id>@<enredo>` e `dica-<id>@<cenário>`. */
+/** The same hint may have another version for a plot or for a place: `hint-<id>@<plot>` and `hint-<id>@<place>`. */
 const lineOf = (id: string) => [`dica-${id}@${world?.plot.id}`, `dica-${id}@${world?.id}`].find((key) => lines[key]) ?? `dica-${id}`
 
-/** Mostra e fala uma dica do mordomo. Nomes aparecem só no texto, porque a voz já vem gravada. */
+/** Shows and says a hint of the butler. Names are only in the text, because the voice is already recorded. */
 function hint(id: string, { who = '', loud = false, wait = 0 } = {}) {
   const line = lineOf(id)
-  // No meio da frase, "Você" perde a maiúscula.
+  // In the middle of a sentence, "Você" is not a capital.
   const text = lines[line].text.replace(/(^|[.!?] )?\{quem\}/, (_, start?: string) => (start === undefined && who === 'Você' ? 'você' : (start ?? '') + who))
   if (loud) ui.alert(text)
   else ui.toast(text)
@@ -282,7 +281,7 @@ async function enter(name: string, code: string) {
   void (navigator as { wakeLock?: { request(t: string): Promise<unknown> } }).wakeLock?.request('screen').catch(() => {})
 }
 
-/** Baixa tudo enquanto a pessoa digita o nome. */
+/** Downloads everything while the person types the name. */
 async function load() {
   for (;;) {
     try {
@@ -292,7 +291,7 @@ async function load() {
       await ui.loadingFailed()
     }
   }
-  await document.fonts.load('600 52px "Bricolage Grotesque Variable"') // a letra das placas de nome
+  await document.fonts.load('600 52px "Bricolage Grotesque Variable"') // the font of the name tags
   prowler.killer.dress()
   ui.loaded()
 }
@@ -303,7 +302,7 @@ async function toggleMic() {
   ui.setMic(voice.status)
 }
 
-/** Com tudo desligado, mexer só na música não mudaria nada que se ouça. */
+/** With everything off, changing only the music would make no difference to the ear. */
 function toggleMusic() {
   if (sound.muted) return
   sound.toggleMusic()
@@ -317,7 +316,7 @@ function toggleSteady() {
   ui.setSteady(swell.steady)
 }
 
-// ---------- Mensagens ----------
+// ---------- Messages ----------
 
 /** What the server says while a house goes up. It waits for the house. */
 let queue: Incoming[] | undefined
@@ -415,7 +414,7 @@ function handle(m: Incoming) {
       break
     case 'open':
       if (m.next) {
-        // Quem já fechou o painel não quer a vez: o servidor passa adiante quando souber.
+        // Whoever has already closed the panel does not want the turn: the server passes it on once it knows.
         if (!ui.watching || ui.panelKind !== m.k) break
         ui.watch('')
         hint('sua-vez')
@@ -446,7 +445,7 @@ function handle(m: Incoming) {
       if (m.by) ui.watch(m.by === you ? '' : nameOf(m.by), (m.who ?? []).map(nameOf), m.idle && m.by !== you)
       else if (ui.watching) {
         ui.closePanel(false)
-        input.setEnabled(playing()) // sem isso, a pessoa fica parada no lugar
+        input.setEnabled(playing()) // without this, the person stays stuck
       }
       break
     case 'draft':
@@ -566,7 +565,7 @@ function welcome(m: Welcome) {
   else void raise(m.scenario.id, m.house, m.plot, true, resume)
 }
 
-// ---------- Trocar de lugar ----------
+// ---------- Changing places ----------
 
 /** Leaves only what every place has. Two houses at once are too much for a phone. */
 function clearStage() {
@@ -589,7 +588,7 @@ function clearStage() {
 function build(id: string, plain: House, plot: Plot) {
   clearStage()
   const look = sceneries[id]
-  // O servidor repete as peças do enredo na casa, para as páginas de antes dos enredos.
+  // The server repeats the pieces of the plot in the house, for the pages from before the plots.
   const house = { ...plain, objects: plain.objects.filter((o) => !plot.objects.some((p) => p.id === o.id)) }
   const view = new HouseView(house, look)
   darken(!!look.gloomy)
@@ -642,7 +641,7 @@ function openPanel(open: () => void) {
   open()
 }
 
-/** Troca o mistério sem trocar de casa. */
+/** Changes the mystery without changing the house. */
 function setPlot(plot: Plot) {
   world!.plot = plot
   world!.cast = world!.look.plots[plot.id]
@@ -657,7 +656,7 @@ function setFinds(list: Thing[]) {
   laid = ''
 }
 
-/** Os ingredientes mudam de lugar durante a partida: vão na mão de alguém, caem no chão ou entram na sopa. */
+/** The ingredients change places during the match: in the hand of somebody, on the floor or in the soup. */
 let laid = ''
 function layItems() {
   const { pot = [], strewn = [] } = progress
@@ -668,13 +667,13 @@ function layItems() {
     if (o.kind !== 'ingrediente') continue
     const gone = pot.includes(o.id) || inHand(o.id)
     const at = placeOf(o)
-    // Na escada, o chão sobe.
+    // On a stair, the floor goes up.
     world!.view.moveItem(o.id, gone ? undefined : { ...at, y: world!.plan.height(at) - at.f * STORY })
   }
 }
 
 const mobile = new Set<Thing['kind']>(['bicho', 'caixao', 'ram', 'clutter', 'hiccups', 'quarantine-chair', 'sleeper', 'bandage', 'rubber-heart'])
-/** Onde um objeto está agora: no lugar dele ou onde o largaram. */
+/** Where an object is now: in its place or where somebody left it. */
 const placeOf = (o: Thing): Thing => {
   if (o.kind === 'night-door') return doorHandle(o, me, world!.plan.house.boxes)
   const piece = mobile.has(o.kind) ? pieces.get(o.id) : undefined
@@ -712,7 +711,7 @@ function toggleMap() {
   else if (playing() && !state?.meeting) openPanel(() => ui.atlas())
 }
 
-/** Livro e carta vêm até a mão antes de abrir. */
+/** A book or a letter comes to the hand before it opens. */
 function takeAndRead(title: string, text: string, lie?: string) {
   const show = () => playing() && openPanel(() => ui.read(title, text, lie))
   if (!used || !world?.view.take(used.id, camera)) {
@@ -733,7 +732,7 @@ function readClue(id: string) {
   if (clue && now?.text) openPanel(() => ui.read(clue.label, now.text, now.lie))
 }
 
-/** Quem anda com o sino toca a cada passo, e a casa toda escuta. */
+/** Whoever has the bell rings at each step, and the whole house hears it. */
 const walkedWith = new Map<number, number>()
 function ringBells(old: State | undefined, s: State) {
   for (const p of s.players) {
@@ -759,7 +758,7 @@ function keepScore(old: State, s: State) {
   }
 }
 
-/** Mostra o bilhete com o papel, uma vez por partida. */
+/** Shows the note with the role, once in a match. */
 function showRole() {
   const role = saboteur
   if (!fresh || role === undefined || !playing()) return
@@ -768,7 +767,7 @@ function showRole() {
   sound.narrateAll([`dica-${world!.cast.start}`, 'dica-sabotador'])
 }
 
-/** Todos chegam ao hall olhando para o meio da roda. */
+/** Everybody gets to the hall looking at the middle of the circle. */
 function faceCircle(x: number, z: number) {
   stumble = hop = tied = 0
   slide = undefined
@@ -793,7 +792,7 @@ function onState(s: State) {
   if (s.phase !== before?.phase) {
     if (s.phase === 'lobby') openLobby()
     if (s.phase === 'playing' && document.body.dataset.screen !== 'game') ui.game()
-    // Quem caiu e voltou perde o painel aberto, menos o bilhete, que só aparece uma vez.
+    // Whoever fell and came back loses the open panel, except for the note, that only shows once.
     if (s.phase === 'playing' && ui.panelKind !== 'papel') ui.closePanel(false)
     if (s.phase === 'lobby') {
       sound.still()
@@ -836,9 +835,9 @@ function onState(s: State) {
   }
 }
 
-// ---------- Som no lugar certo ----------
+// ---------- Sound in the right place ----------
 
-/** Volume e lado de um som que acontece em um ponto da casa. Entre andares, chega mais fraco. */
+/** The volume and the side of a sound from a point of the house. Between floors, it comes weaker. */
 function from(p: Spot, range = 16) {
   const [dx, dz] = [p.x - camera.position.x, p.z - camera.position.z]
   const d = Math.hypot(dx, dz)
@@ -862,7 +861,7 @@ function onEvent(e: GameEvent) {
   switch (e.k) {
     case 'dark':
       sound.play('trovao', 0.9)
-      setTimeout(callShelters, 600) // depois do trovão
+      setTimeout(callShelters, 600) // after the thunder
       break
     case 'cue': {
       const spot = { x: e.x ?? 0, z: e.z ?? 0, f: e.f ?? 0 }
@@ -891,11 +890,11 @@ function onEvent(e: GameEvent) {
     }
     case 'caught':
       playAt('armario-fecha', place, self ? 1.2 : 1)
-      if (self) { // se todos foram presos, os armários já abriram, e o estado nem chega a mostrar a prisão
+      if (self) { // if everybody got caught, the wardrobes are already open, and the state never shows the arrest
         ui.closePanel(false)
         input.setEnabled(playing())
       }
-      if (self) hint('preso', { loud: true, wait: 1800 }) // o assassino comemora primeiro
+      if (self) hint('preso', { loud: true, wait: 1800 }) // the killer celebrates first
       else ui.toast(`${who} foi parar no armário.`)
       break
     case 'freed':
@@ -976,7 +975,7 @@ function onEvent(e: GameEvent) {
       if (!self) ui.toast(`${who} comeu uma banana.`)
       break
     case 'drop':
-      if (self) sound.flop() // o resto da casa não fica sabendo
+      if (self) sound.flop() // the rest of the house does not get to know
       break
     case 'slip':
       playAt('escorrega', { x: e.x ?? 0, z: e.z ?? 0, f: e.f ?? 0 }, 1.2)
@@ -1117,7 +1116,7 @@ function onEvent(e: GameEvent) {
       break
     case 'wave':
       sound.groan()
-      sound.play('cristal', 0.25) // somewhere, the buffet lost another plate
+      sound.play('cristal', 0.25)
       break
     case 'seasick':
       ui.toast('O assassino enjoou e largou a busca!')
@@ -1134,7 +1133,7 @@ function onEvent(e: GameEvent) {
   }
 }
 
-/** O que acontece nos enigmas de toys.ts. */
+/** What happens in the puzzles of toys.ts. */
 function onToyEvent(e: GameEvent, who: string, self: boolean, place?: Thing) {
   const { view, cast } = world!
   const at: Spot = { x: e.x ?? 0, z: e.z ?? 0, f: e.f ?? 0 }
@@ -1419,7 +1418,7 @@ function hangUp() {
   input.setEnabled(playing())
 }
 
-/** What happens in Queijo clandestino. */
+/** What happens in the plot `cheese`. */
 function onCheeseEvent(e: GameEvent, who: string, self: boolean, at: Spot, place?: Thing) {
   const { view } = world!
   const by = state?.players.find((p) => p.id === e.who)
@@ -1547,7 +1546,7 @@ function onSpin(turn: number) {
 /** When this person was last told about sinking: once is enough for a while. */
 let sankAt = -Infinity
 
-/** What happens in A ilha que não está no mapa. */
+/** What happens in the plot `island`. */
 function onIslandEvent(e: GameEvent, who: string, self: boolean, at: Spot) {
   const { view } = world!
   const table = thing('map-table') ?? at
@@ -1660,13 +1659,13 @@ function flyOver() {
   sound.play('plane-pass', 0.9)
 }
 
-/** O meio da porta do elevador, de onde saem os barulhos dele. */
+/** The middle of the door of the lift, where its noises come from. */
 function liftDoor() {
   const s = world!.plan.shaft ?? { x1: 0, x2: 0, z2: 0 }
   return { x: (s.x1 + s.x2) / 2, z: s.z2 }
 }
 
-/** Os painéis de um enigma, quando não têm o nome dele. */
+/** The panels of a puzzle, when they do not have its name. */
 const panelsOf: Record<string, string[]> = {
   luz: ['disjuntor'], mesa: ['lugares'], orquestra: ['gramofone', 'piano'],
   retrato: ['medalhao', 'cavalete'], fantasma: ['bola', 'album'], danca: ['grimorio'], servico: ['telefone', 'montagem'], meias: ['lavadora'],
@@ -1683,7 +1682,7 @@ function onSolved(id: string) {
   if (id === 'luz') sound.play('luz-volta', 0.9)
   if (id === 'relogio') sound.play('cuco', 0.4)
   if (id === 'brinde') sound.play('tintim', 1)
-  if (id === 'orquestra') ['vaca', 'galo', 'burro'].forEach((b, i) => setTimeout(() => sound.play(`bicho-${b}`, 0.5), i * 260)) // a orquestra inteira
+  if (id === 'orquestra') ['vaca', 'galo', 'burro'].forEach((b, i) => setTimeout(() => sound.play(`bicho-${b}`, 0.5), i * 260)) // the whole orchestra
   if (id === 'sand') {
     flyOver()
     pilot('pilot-ok', 2300)
@@ -1701,7 +1700,7 @@ function onSolved(id: string) {
   }, 1600)
 }
 
-// ---------- Ações ----------
+// ---------- Actions ----------
 
 function press() {
   const self = mine()
@@ -1765,7 +1764,7 @@ function wearSheet() {
   if (playing() && linen) connection?.send({ t: 'sheet' })
 }
 
-/** O que a pessoa pode largar agora. */
+/** What the person can drop now. */
 function held(self: PlayerState) {
   if (self.closet || self.hide || state!.meeting) return ''
   const { carry } = world!.cast
@@ -1940,7 +1939,7 @@ function strength() {
   return Math.min(t, 2 - t)
 }
 
-/** O enigma de cada peça: resolvido, não há mais o que fazer nela. */
+/** The puzzle of each piece: once it is solved, there is nothing else to do with it. */
 const puzzleOf: Partial<Record<Thing['kind'], string>> = {
   medalhao: 'retrato', cavalete: 'retrato', bicho: 'bicho', caixao: 'caixao', carimbo: 'cartorio', tabeliao: 'cartorio', vela: 'velas', bola: 'fantasma', album: 'fantasma',
   grimorio: 'danca', tabuleiro: 'tabuleiro', telefone: 'servico', montagem: 'servico', plaquinha: 'quartos', campainha: 'quartos', lavadora: 'meias', caldeira: 'caldeira', aquecedor: 'caldeira',
@@ -1963,7 +1962,7 @@ function verbFor(o: Thing) {
   return world!.cast.verbs?.[o.kind] ?? verbs[o.kind](o)
 }
 
-/** Diz se faz sentido oferecer esta ação agora. */
+/** Tells if it makes sense to offer this action now. */
 function offered(o: Thing) {
   if (scenic.has(o.kind)) return false
   const puzzle = puzzleOf[o.kind]
@@ -2005,7 +2004,7 @@ function bagInSight() {
   return best
 }
 
-/** O objeto ao alcance que está mais no centro do olhar. */
+/** The object within reach that is closest to the middle of the view. */
 function findTarget() {
   if (onLight() && !state!.dark) return thing('searchlight') // with both hands on it, wherever the eyes are
   if (hospitalPuzzles.rider(pieces) === you) return thing('ram') // there is nothing else to do lying down
@@ -2022,12 +2021,12 @@ function findTarget() {
     const [dx, dz] = [o.x - me.x, o.z - me.z]
     const d = Math.hypot(dx, dz)
     if (d > REACH || !world!.plan.clear(me, o)) continue
-    // Muito perto, o ângulo deixa de importar.
+    // Very close, the angle does not matter anymore.
     const facing = o.kind === 'belt' && bag ? ((bag.x - me.x) * fx + dz * fz) / Math.hypot(bag.x - me.x, dz) : d < 0.5 ? 0.8 : (dx * fx + dz * fz) / d
     let score = facing - d * 0.12 + hospitalPuzzles.eager(o, me, pieces, you, sneak.spotted)
-    if (o.kind === 'bicho') score += 0.25 // ele não espera
-    if (o.kind === 'esconderijo') score += state!.hides.includes(o.id) ? 0.3 : -0.2 // no apagão, o abrigo aberto vem antes de tudo
-    if (state!.dark && (o.kind === 'fruteira' || o.kind === 'caldeirao')) score -= 0.3 // ninguém quer uma banana no meio da correria
+    if (o.kind === 'bicho') score += 0.25 // it does not wait
+    if (o.kind === 'esconderijo') score += state!.hides.includes(o.id) ? 0.3 : -0.2 // in a blackout, an open shelter comes before everything
+    if (state!.dark && (o.kind === 'fruteira' || o.kind === 'caldeirao')) score -= 0.3 // nobody wants a banana in the middle of the rush
     if (score > bestScore) {
       best = o
       bestScore = score
@@ -2036,9 +2035,9 @@ function findTarget() {
   return best
 }
 
-// ---------- Movimento ----------
+// ---------- Movement ----------
 
-/** Vai ao chão. No escorregão, o corpo ainda desliza para onde ia. */
+/** Falls to the floor. In a slip, the body still slides to where it was going. */
 function tumble(seconds: number, along?: [number, number]) {
   stumble = fallFor = seconds
   slide = along && [...along]
@@ -2051,7 +2050,7 @@ function turned(w: { x: number; y: number; run: boolean }) {
 }
 
 function walk(dt: number) {
-  // Na reunião, dá para virar a cabeça, mas não para sair da roda.
+  // In the meeting, the head may turn, but nobody leaves the circle.
   const w = state!.meeting ? { x: 0, y: 0, run: false } : turned(input.walk())
   if (stumble > 0) {
     stumble = Math.max(0, stumble - dt)
@@ -2111,7 +2110,7 @@ function report(now: number) {
   connection?.send(msg)
 }
 
-// ---------- Quadro a quadro ----------
+// ---------- Frame by frame ----------
 
 /** Where the gurney was in the frame before. */
 let rolled = 0
@@ -2124,7 +2123,7 @@ function placeCamera(dt: number) {
   const self = mine()
   makeRoom(ui.covered())
   hop = Math.max(0, hop - dt)
-  const leap = Math.sin((hop / 0.35) * Math.PI) * 0.3 // o soluço
+  const leap = Math.sin((hop / 0.35) * Math.PI) * 0.3 // the hiccup
   let lookUp = 0
   if (state?.phase !== 'playing' || !self) {
     const stand = state?.phase === 'lobby' ? foyer!.stand : world!.look.lobby
@@ -2156,7 +2155,7 @@ function placeCamera(dt: number) {
     roll *= 1 - Math.min(1, dt * 8)
   } else {
     const t = 1 - stumble / fallFor
-    // No escorregão, os pés sobem, a pessoa fica olhando o teto e só depois levanta.
+    // In a slip, the feet go up, the person looks at the ceiling and only then gets up.
     const drop = stumble <= 0 ? 0 : slide ? Math.min(1, t * 7, (1 - t) * 3.2) : Math.sin(t * Math.PI)
     if (slide) lookUp = drop * 0.85
     const height = plan.height(me)
@@ -2329,7 +2328,7 @@ function floorName(f: number) {
 const openHides = () => state!.hides.filter((id) => !state!.players.some((p) => p.hide === id)).map((id) => thing(id)!)
 const roomOf = (id: string) => world!.look.nooks[id].room!
 
-/** O mordomo grita os cômodos com esconderijo, do mais perto para o mais longe: quem chegar primeiro entra. */
+/** The butler shouts the rooms with a hiding place, from the closest to the farthest: first come, first served. */
 function callShelters() {
   if (!playing() || !state!.dark) return
   const far = (o: Spot) => Math.hypot(o.x - me.x, o.z - me.z) + Math.abs(o.f - me.f) * 30
@@ -2337,7 +2336,7 @@ function callShelters() {
   const last = warned ? `corre-${Math.floor(Math.random() * 3)}` : 'dica-falta-lugar'
   if (!warned) ui.toast(lines[last].text)
   warned = true
-  // Com muitos cômodos, a piada do fim atrasaria quem precisa correr.
+  // With many rooms, the joke at the end would delay who has to run.
   sound.narrateAll(['dica-apagao', ...[...rooms].map((r) => `lugar-${r}`), ...(rooms.size < 4 ? [last] : [])])
 }
 
@@ -2380,11 +2379,11 @@ function advice(self: PlayerState, coming: number) {
   if (self.closet) return 'Preso no armário. Chame alguém para abrir.'
   if (self.hide) return sniffed ? 'Ele está cheirando você. Segure o riso!' : 'Quietinho. Ele não olha aqui dentro, mas ouve quem ri.'
   if (self.sheet) return sniffed ? 'Ele está cheirando o lençol. Segure o riso!' : 'Você é um móvel. Não corra, não encoste nele e não ria.'
-  if (!state!.dark || openHides().length) return '' // as setas já dizem para onde ir
+  if (!state!.dark || openHides().length) return '' // the arrows already tell where to go
   return coming ? 'Lotou! Fique longe e fora da vista dele.' : 'Fique fora da vista dele até a luz voltar.'
 }
 
-/** Mede o riso de quem está escondido e conta ao servidor quando passa do limite. */
+/** Measures the laughter of whoever is hidden, and tells the server when it goes over the limit. */
 function listen(dt: number, self: PlayerState) {
   if (!state!.killer?.sniff) sniffed = false
   const hushed = hospitalPuzzles.hushed(me, pieces, you, solved) && !state!.dark && !state!.meeting && !self.closet
@@ -2409,7 +2408,7 @@ function listen(dt: number, self: PlayerState) {
   else if (landing !== undefined) ui.setGauge(landing > PUSH ? 'Espere…' : 'Agora!', Math.max(0, 1 - landing / 1.2))
   else if (smell && !state!.dark && !state!.meeting && !self.hide && !self.closet) ui.setGauge(['Nariz tampado', '', 'Um cheirinho', 'Cheiro forte', 'Fedor', 'Socorro!'][smell + 1], Math.max(0, smell / 4))
   else {
-    // A barra cheia é a hora de cair.
+    // A full bar is when it falls.
     const { carry } = world!.cast
     if (self.load) ui.setMeter(title(carry?.load ?? 'a carga'), (pieces.get('caixao')?.n ?? 0) / 70)
     else ui.setMeter(title(carry?.tray?.name ?? 'a bandeja'), self.tray ? (self.sway ?? 0) / 0.7 : undefined)
@@ -2431,7 +2430,7 @@ function drawHud(self: PlayerState) {
   if (self.hide) action = 'Sair do esconderijo'
   ui.setAction(action)
   const coming = Math.ceil(s.coming)
-  if (coming && coming !== counted) sound.play('batida', 0.2 + 0.8 * (1 - s.coming / 10) ** 2) // cada batida mais alta que a anterior
+  if (coming && coming !== counted) sound.play('batida', 0.2 + 0.8 * (1 - s.coming / 10) ** 2) // each beat louder than the one before
   counted = coming
   ui.countdown(coming)
   ui.setHeld(held(self))

@@ -3,7 +3,7 @@ import { box, color, paint, part, tube } from './models'
 import { paper, stroke } from './paper'
 import type { PlotLook } from './scenarios'
 
-// O primeiro enredo da mansão, Crime à meia-noite: as seis pistas.
+// The plot `crime` of the mansion: its six clues.
 
 const clues: PlotLook['clues'] = {
   retrato(g) {

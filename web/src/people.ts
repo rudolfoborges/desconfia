@@ -15,16 +15,16 @@ const ROOF = 3.45
 
 interface Mate {
   doll: Doll | Guest
-  /** Leva o boneco até a altura do piso; a queda e o passo mexem só no boneco. */
+  /** Takes the doll to the height of the floor; the fall and the step only move the doll. */
   lift: THREE.Group
   eyes: THREE.Group
   tag: THREE.Sprite
-  /** A altura do nome com a cabeça de tamanho normal. */
+  /** The height of the name over a head of the usual size. */
   top: number
   state: PlayerState
 }
 
-/** Os bonecos de todo mundo da sala. */
+/** The dolls of everybody in the room. */
 export class People {
   private mates = new Map<number, Mate>()
   /** There is only one sheet in the house. */
@@ -50,7 +50,7 @@ export class People {
     scene.add(this.ghost.root)
   }
 
-  /** Acompanha quem entrou, saiu ou trocou de personagem. */
+  /** Follows who came in, left or changed characters. */
   sync(players: PlayerState[]) {
     for (const p of players) {
       let mate = this.mates.get(p.id)
@@ -66,7 +66,7 @@ export class People {
 
   private create(p: PlayerState): Mate {
     const { tint, height } = characterOf(p.character)
-    // Enquanto o modelo de alguém não chega, entra o boneco de blocos na cor dele.
+    // While the model of somebody does not arrive, a doll of blocks in the same color takes its place.
     const doll = hasModel(p.character) ? new Guest(p.character) : new Doll(tint)
     const tag = nameTag(p.name, tint)
     const top = Math.max(2.15, height + 0.25)
@@ -86,7 +86,7 @@ export class People {
     this.mates.delete(id)
   }
 
-  /** O soluço de alguém: o boneco pula. */
+  /** The hiccup of somebody: the doll jumps. */
   hop(id: number) {
     const mate = this.mates.get(id)
     if (mate?.state.sheet) this.ghost.hop()
@@ -163,7 +163,7 @@ export class People {
     this.mates.get(id)?.doll.point()
   }
 
-  /** Onde o boneco está desenhado agora, para a voz sair do lugar certo. */
+  /** Where the doll is drawn now, for the voice to come from the right place. */
   at(id: number) {
     return this.mates.get(id)?.doll.root.position
   }
@@ -178,7 +178,7 @@ export class People {
       const p = mate.state
       if (mate.doll instanceof Guest) mate.doll.crowned(!!p.crown && (this.coronation || phase !== 'over'))
       if (phase !== 'playing') {
-        // Fora da partida, todo mundo se reúne no hall; no fim, dança.
+        // Out of the match, everybody meets in the hall; at the end, they dance.
         const [x, z] = seats[i++ % seats.length]
         // In the lobby, everybody is a suspect.
         if (mate.doll instanceof Guest) mate.doll.dress(phase === 'lobby' ? { peel: false, slate: line.indexOf(x) + 1 } : emptyHands, '', phase === 'over' && p.bell)
@@ -209,7 +209,7 @@ export class People {
         mate.doll.sit(this.patient === id)
         mate.tag.position.y = mate.top + mate.doll.tall
       }
-      mate.tag.material.depthTest = !p.bell // de quem anda com o sino, o nome atravessa a parede
+      mate.tag.material.depthTest = !p.bell // the name of whoever has the bell goes through the wall
       if (!seen) continue
       if (this.aboard?.id === id) {
         this.lie(mate, dt)
@@ -221,10 +221,10 @@ export class People {
       const floor = plan!.height({ x, z, f: p.f })
       if (up) mate.lift.position.y = floor + Math.min(up, ROOF - mate.tag.position.y) // nobody goes through the ceiling
       else mate.lift.position.y += (floor - mate.lift.position.y) * Math.min(1, dt * 16)
-      // De perto, o nome encolhe para não tapar a tela.
+      // From close, the name shrinks, to not cover the screen.
       const away = Math.hypot(mate.doll.root.position.x - camera.position.x, mate.doll.root.position.z - camera.position.z)
       const near = Math.min(1, Math.max(0.3, away / 3.5))
-      mate.doll.root.visible = away > 0.55 || Math.abs(mate.lift.position.y - camera.position.y) > 2.5 // colado no nariz, some
+      mate.doll.root.visible = away > 0.55 || Math.abs(mate.lift.position.y - camera.position.y) > 2.5 // right against the nose, it goes away
       mate.tag.scale.set(1.5 * near, 0.28 * near, 1)
       if (p.sheet) {
         // Nobody is told who is in there: neither the name nor the body.
@@ -254,13 +254,13 @@ export class People {
     mate.doll.update(dt, 0, true)
   }
 
-  /** De quem está escondido só aparecem os olhos. */
+  /** Only the eyes show of whoever is hidden. */
   private peek({ eyes, state: p }: Mate, plan: Plan, look: Scenery) {
     const spot = plan.house.objects.find((o) => o.id === p.hide)
     if (!spot) return
     const { yaw, y = 0.6, ahead = 0 } = look.nooks[spot.id]
     eyes.position.set(spot.x - Math.sin(yaw) * (ahead + 0.05), plan.height(spot) + y, spot.z - Math.cos(yaw) * (ahead + 0.05))
     eyes.rotation.y = yaw
-    eyes.scale.y = Math.sin((performance.now() / 1000) * 1.7 + p.id) > 0.97 ? 0.1 : 1 // pisca
+    eyes.scale.y = Math.sin((performance.now() / 1000) * 1.7 + p.id) > 0.97 ? 0.1 : 1 // blinks
   }
 }

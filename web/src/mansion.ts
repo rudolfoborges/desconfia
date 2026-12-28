@@ -50,14 +50,14 @@ function ground(view: HouseView) {
   for (const [x, turn] of [[0.2, W], [23.8, E]]) backDoor(view, 0, x, 11.4, turn)
   backDoor(view, 0, 23.8, 15.6, E, 0x5d6f58)
 
-  // Panelas penduradas em cima da bancada
+  // Pans hanging over the counter
   const bar = part(tube(0.02, 0.02, 2.4, 5), paint(color.iron), [16, 2.35, 16.1], [0, 0, Math.PI / 2])
   view.add(0, bar)
   ;[0.16, 0.22, 0.13, 0.19].forEach((r, i) => {
     const x = 15.2 + i * 0.55
     view.add(0, part(tube(r, r * 0.8, 0.14, 9), paint(i % 2 ? 0x8a5a34 : color.iron), [x, 1.98, 16.1]), part(box(0.03, 0.34, 0.03), paint(color.iron), [x, 2.2, 16.1]))
   })
-  // Lenha ao lado da lareira
+  // Firewood next to the fireplace
   for (const [y, z] of [[0.09, 4.6], [0.09, 4.8], [0.25, 4.7]]) view.add(0, part(tube(0.09, 0.09, 0.5, 6), paint(color.woodLight), [0.45, y, z], [0, 0, Math.PI / 2]))
 }
 
@@ -77,12 +77,12 @@ function upstairs(view: HouseView) {
   moonWindow(view, 1, 9.4, 12.82, S)
   moonWindow(view, 1, 22.6, 12.82, S, { broken: true })
   moonWindow(view, 1, 23.82, 4.9, E)
-  // O travesseiro de penas do general tem um alvo pintado.
+  // A target painted on the pillow of the general.
   for (const [r, c] of [[0.3, color.bone], [0.2, color.wine], [0.1, color.bone]] as const) view.add(1, part(tube(r, r, 0.05, 12), paint(c), [16.4, 1.8, 12.79 + r * 0.06], [Math.PI / 2, 0, 0]))
 }
 
 function attic(view: HouseView) {
-  // O telhado desce de um lado só, longe da escada.
+  // The roof goes down on one side only, away from the stair.
   const slope = Math.hypot(2.5, 1.2)
   view.add(2, part(tiledBox(16, 0.06, slope, 2.2), surface('parede-sotao'), [16, 2.6, 8.75], [Math.atan2(1.2, 2.5), 0, 0]))
   for (let x = 9; x < 24; x += 2) view.add(2, part(box(0.16, 0.14, slope), paint(color.woodDark), [x, 2.54, 8.72], [Math.atan2(1.2, 2.5), 0, 0]))
@@ -90,23 +90,23 @@ function attic(view: HouseView) {
   picture(view, 2, 'retrato-mordomo', 14, 0.62, 0.32, N, 0.95)
   picture(view, 2, 'retrato-condessa', 23.6, 0.62, 6, E, 0.95)
   moonWindow(view, 2, 23.82, 3.2, E)
-  // O baú de viagem em que ele tira a soneca
+  // The trunk where he takes a nap
   view.add(2, part(box(0.7, 2, 1.3), paint(color.wood), [8.5, 1, 8.5]), part(box(0.05, 1.8, 1.1), paint(0x160d1c), [8.87, 1, 8.5]), part(box(0.6, 1.9, 0.08), paint(color.woodLight), [9.05, 1, 9.3], [0, 0.5, 0]))
-  // Teias nos cantos
+  // Cobwebs in the corners
   for (const [x, z, turn] of [[8.4, 0.4, Math.PI / 4], [23.6, 0.4, -Math.PI / 4], [23.6, 6.9, -2.4]]) {
     for (let i = 1; i < 4; i++) view.add(2, part(new THREE.TorusGeometry(i * 0.22, 0.006, 3, 6, Math.PI / 2), paint(0x9a93a8), [x, 3.1, z], [0, turn, Math.PI]))
   }
 }
 
 function cellar(view: HouseView) {
-  // O buraco na parede por onde ele sobe
+  // The hole in the wall where he climbs in
   view.add(-1, part(new THREE.CircleGeometry(0.95, 9), paint(0x0d0812), [22.75, 1, 8.17]))
   for (let i = 0; i < 9; i++) {
     const a = (i / 9) * Math.PI * 2
     view.add(-1, part(new THREE.IcosahedronGeometry(0.2 + (i % 3) * 0.05, 0), paint(0x4c4760), [22.75 + Math.cos(a) * 1, 1 + Math.sin(a) * 1, 8.22]))
   }
   for (const [x, z] of [[22.2, 8.7], [23.4, 8.6], [22.9, 9.1]]) view.add(-1, part(new THREE.IcosahedronGeometry(0.14, 0), paint(0x4c4760), [x, 0.08, z]))
-  // Canos da caldeira até os quadros de luz
+  // The pipes from the boiler to the fuse boxes
   view.add(-1, part(tube(0.05, 0.05, 17, 6), paint(0x6e4436), [15, 2.95, 9.4], [0, 0, Math.PI / 2]), part(tube(0.05, 0.05, 9, 6), paint(0x6e4436), [7, 2.9, 14], [Math.PI / 2, 0, 0]))
   view.add(-1, part(tube(0.05, 0.05, 1.4, 6), paint(0x6e4436), [23.72, 2.55, 10.6]))
   for (const [x, z] of [[7.2, 19.2], [7.9, 19.4], [7.4, 18.6]]) view.add(-1, part(box(0.5, 0.42, 0.5), paint(color.woodLight), [x, 0.21, z], [0, x, 0]))
@@ -140,7 +140,7 @@ export const mansion: Scenery = {
     view.lamp(-1, 16, 11, 13, { bare: true, late: true })
     view.lamp(-1, 20, 15.5, 13, { bare: true, late: true })
   },
-  // Para onde se olha de dentro de cada armário e esconderijo, a altura dos olhos e quanto eles avançam.
+  // Where to look from inside each wardrobe and hiding place, the height of the eyes and how far ahead they go.
   nooks: {
     'armario-1': { yaw: W }, 'armario-2': { yaw: E }, 'armario-3': { yaw: 0 }, 'armario-4': { yaw: E }, 'armario-5': { yaw: W },
     'armario-6': { yaw: W }, 'armario-7': { yaw: E },
@@ -166,7 +166,7 @@ export const mansion: Scenery = {
   lobby: {
     camera: [6.4, 1.35, 3.4],
     look: [4.7, 0.95, 7.6],
-    // Do meio para as pontas, para ninguém tapar ninguém.
+    // From the middle to the ends, so that nobody covers anybody.
     seats: [[5.14, 7.85], [4.16, 7.56], [6.08, 8.34], [3.13, 7.25], [7.01, 8.5], [2.06, 6.93]],
   },
 }

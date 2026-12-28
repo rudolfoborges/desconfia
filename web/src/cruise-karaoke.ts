@@ -5,7 +5,7 @@ import { hatch, lamp } from './cruise-mirrors'
 import { machine, prompter } from './cruise-stage'
 import type { PlotLook } from './scenarios'
 
-// A noite do karaokê: the diva, the tower of glasses, the light and the song. The rules are in cruise_karaoke.go.
+// The plot `karaoke`: the diva, the tower of glasses, the light and the song. The rules are in cruise_karaoke.go.
 
 export const karaoke: PlotLook = {
   start: 'comeco-karaoke',

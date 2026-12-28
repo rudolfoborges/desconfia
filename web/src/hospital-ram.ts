@@ -78,11 +78,11 @@ const junk: ((g: THREE.Object3D) => void)[] = [
       leaf.scale.z = 0.3
       g.add(leaf)
     }
-    blob(g, 0x7d4a2c, 0.26, 0.02, 0.12, 0.06, 0.02, 0.05) // a leaf that gave up
+    blob(g, 0x7d4a2c, 0.26, 0.02, 0.12, 0.06, 0.02, 0.05)
   },
 ]
 
-/** The drip, the bucket, the wheelchair and the plant: whoever leaves them there is long dead. */
+/** The drip, the bucket, the wheelchair and the plant. */
 export function clutter(g: THREE.Group, o: Thing): Prop {
   const body = moving(g)
   junk[Number(o.id.split('-')[1]) % junk.length](body)

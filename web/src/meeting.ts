@@ -4,9 +4,9 @@ import { button, el } from './dom'
 import { isTouch } from './input'
 import type { MeetingState, PlayerState, Tally } from './types'
 
-// O sabotador e a reunião do sino: o bilhete com o papel, a pergunta do sino, a votação e a contagem.
+// The saboteur and the meeting of the bell: the note with the role, the question of the bell, the vote and the count.
 
-/** Todo mundo recebe um bilhete do mesmo tamanho, para ninguém se entregar pelo tempo de leitura. */
+/** Everybody gets a note of the same size, so that nobody is given away by the time it takes to read. */
 export function roleCard(saboteur: boolean, close: HTMLElement) {
   const [title, ...text] = saboteur
     ? ['Você é o sabotador', 'Ninguém mais sabe. Você vence se a vítima não for salva a tempo.', 'Atrapalhe sem dar na vista: minta sobre as pistas, solte a alavanca, largue cascas de banana, demore para abrir o armário. O jogo sugere uma mentira para cada pista.', 'Há um sino escondido por aí. Com ele, o grupo pode acusar você.']
@@ -21,7 +21,7 @@ export function bellCard(gather: () => void, close: HTMLElement) {
     el('div', 'choices', button('Tocar o sino', 'primary', gather), close))
 }
 
-/** Quem acusou quem. Se era ele mesmo, só o fim da partida conta. */
+/** Who accused whom. Only the end of the match tells if it was really them. */
 export function tallyCard(t: Tally, name: (id: number) => string, you: number, close: HTMLElement) {
   const title = !t.votes.length ? 'Ninguém acusou ninguém' : !t.who ? 'Empate. Ninguém leva o sino' : t.who === you ? 'O sino é seu' : `${name(t.who)} ficou com o sino`
   const text = !t.who ? 'O sino voltou para a gaveta do mordomo, e o jogo segue.'
@@ -32,7 +32,7 @@ export function tallyCard(t: Tally, name: (id: number) => string, you: number, c
     el('p', '', text), close)
 }
 
-/** A barra da reunião: o rosto de cada pessoa, para tocar ou escolher pelo número. */
+/** The bar of the meeting: the face of each person, to touch or to choose by the number. */
 export class MeetingBar {
   box = el('div', 'meeting')
   private title = el('h3')
@@ -47,7 +47,7 @@ export class MeetingBar {
     this.box.append(el('div', 'meeting-top', this.title, this.status), this.list)
   }
 
-  /** Escolhe pela posição na barra, de 0 em diante. */
+  /** Chooses by the position in the bar, from 0 on. */
   pick(index: number) {
     const id = this.ids[index]
     if (!id) return

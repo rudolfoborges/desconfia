@@ -1,12 +1,12 @@
-/** Os personagens de quem joga, com os mesmos ids de server/internal/game/characters.go. */
+/** The characters of the players, with the same ids as server/internal/game/characters.go. */
 export interface Character {
   id: string
   label: string
-  /** Aparece na escolha. Descreve o jeito, nunca uma vantagem: todos jogam igual. */
+  /** Shown when choosing. It tells the manner, never an advantage: everybody plays the same. */
   trait: string
-  /** Cor do nome, dos avisos e da bolinha na lista. */
+  /** The color of the name, of the notices and of the dot in the list. */
   tint: string
-  /** Do chão ao topo do chapéu, em metros. */
+  /** From the floor to the top of the hat, in meters. */
   height: number
 }
 

@@ -95,7 +95,7 @@ function claw(g: THREE.Group, o: Thing): Prop {
   const wheels = [0, 1].map(() => {
     const spot = moving(hold)
     const body = moving(spot, 0, 0, 0)
-    body.add(piece('giant-cheese')) // the hat makes it a gentleman
+    body.add(piece('giant-cheese'))
     spot.visible = false
     return { spot, body, x: 0, y: 0, z: 0, vy: 0, roll: 0, on: false }
   })
@@ -186,7 +186,6 @@ export function crane(g: THREE.Group, o: Thing): Prop {
   return o.id === 'crane-grab' ? claw(g, o) : lever(g, o)
 }
 
-/** Everything the ship wants to forget goes out through here. */
 export function chute(g: THREE.Group): Prop {
   g.add(part(tube(0.62, 0.62, 0.012, 20), ink(), [0, 0.012, 0]))
   for (let i = 0; i < 12; i++) {

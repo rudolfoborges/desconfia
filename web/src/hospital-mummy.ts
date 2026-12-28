@@ -148,7 +148,7 @@ export function bandageEnd(g: THREE.Group, o: Thing): Prop {
   }
 }
 
-/** The oldest patient of the house, lying along x with the head to -x. It gets thinner with each turn, and in the end there was nobody inside. */
+/** The mummy, lying along x with the head to -x. It gets thinner with each turn, and in the end there is nobody inside. */
 export function mummy(g: THREE.Group): Prop {
   const body = moving(g)
   body.add(piece('mummy'))
@@ -174,7 +174,7 @@ export function mummy(g: THREE.Group): Prop {
         ghost.rotation.y = Math.sin(time * 0.6) * 0.7
         thin += ((left ? 0.55 + 0.45 * (left / whole) : 1) - thin) * Math.min(1, dt * 3)
         body.scale.set(1, thin * (1 + Math.sin(time * 1.4) * 0.02), thin)
-        // Every now and then it raises an arm, to ask how long this will take.
+        // Every now and then it raises an arm.
         leftArm.rotation.z = Math.max(0, Math.sin(time * 0.7) * 3 - 2) * 1.3
         rightArm.rotation.z = Math.max(0, Math.sin(time * 0.7 + 2.4) * 3 - 2.3)
         head.rotation.x = Math.sin(time * 0.9) * 0.25

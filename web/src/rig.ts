@@ -2,14 +2,10 @@ import * as THREE from 'three'
 import { clone } from 'three/addons/utils/SkeletonUtils.js'
 import { model as original } from './assets'
 
-/** O braço descansa aberto em A, então o cotovelo dobra na diagonal. */
+/** The arm rests open in an A, so the elbow bends on the diagonal. */
 export const elbow = { L: new THREE.Vector3(1, -1, 0).normalize(), R: new THREE.Vector3(1, 1, 0).normalize() }
 
-/**
- * Um personagem do Tripo pronto para animar por código.
- * As rotações são dadas nos eixos do personagem, não nos do osso: x positivo leva o membro para a frente,
- * y gira para a esquerda e z tomba para a esquerda. Assim a mesma animação serve para qualquer modelo.
- */
+/** A character from Tripo, ready to be animated by code. The rotations are in the axes of the character, not of the bone: positive x takes the limb ahead, y turns it to the left and z drops it to the left. So the same animation works for any model. */
 export class Rig {
   private joints = new Map<string, { bone: THREE.Object3D; before: THREE.Quaternion; after: THREE.Quaternion; rest: THREE.Vector3 }>()
   private turnTo = new THREE.Quaternion()
@@ -17,12 +13,12 @@ export class Rig {
 
   readonly model = new THREE.Group()
 
-  /** `name` é o arquivo em public/models. O modelo sai com os pés no chão, olhando para -z e com a altura pedida em metros. */
+  /** `name` is the file in public/models. The model has the feet on the floor, looks at -z and is as tall as asked, in meters. */
   constructor(name: string, height: number) {
     const { model } = this
     const body = clone(original(name))
-    body.rotation.y = Math.PI / 2 // o Tripo entrega a frente em +x
-    body.scale.setScalar(height) // e a altura em 1
+    body.rotation.y = Math.PI / 2 // Tripo delivers the front at +x
+    body.scale.setScalar(height) // and the height at 1
     model.add(body)
     model.updateMatrixWorld(true)
     model.traverse((bone) => {
@@ -95,7 +91,7 @@ export class Rig {
     return this.joints.get(name)?.bone
   }
 
-  /** Onde o osso fica na pose parada, em metros a partir dos pés. */
+  /** Where the bone is in the rest pose, in meters from the feet. */
   rest(name: string) {
     const j = this.joints.get(name)
     if (!j) throw new Error(`o modelo não tem o osso ${name}`)
@@ -112,7 +108,7 @@ export class Rig {
     this.apply(name, this.turnTo.setFromEuler(this.euler.set(x, y, z)))
   }
 
-  /** Gira em volta de um eixo qualquer do personagem. */
+  /** Turns around any axis of the character. */
   bend(name: string, axis: THREE.Vector3, angle: number) {
     this.apply(name, this.turnTo.setFromAxisAngle(axis, angle))
   }

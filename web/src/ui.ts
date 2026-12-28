@@ -17,7 +17,7 @@ import type { End, House, Kind, MeetingState, PlayerState, Puzzle, PuzzleState, 
 import { plays } from './net'
 import { venues } from './venues'
 
-/** O que o assassino resmunga enquanto a casa carrega. */
+/** What the killer mumbles while the house loads. */
 const excuses = [
   'Peraí! Perdi a chave da minha própria casa.',
   'Estou passando o casaco. Assassino amassado ninguém respeita.',
@@ -27,7 +27,7 @@ const excuses = [
 ]
 const welcome = 'Podem entrar. Limpem os pés.'
 
-/** Controles do jeito de cada aparelho. */
+/** The controls of each kind of device. */
 function controls() {
   const rows = isTouch
     ? [['Polegar esquerdo', 'anda; passe do círculo para correr'], ['Polegar direito', 'olha em volta'], ['Botão grande', 'faz a ação; segure para a alavanca'], ['Largar', 'aparece quando você tem algo na mão'], ['Caderno', 'mostra as pistas e a votação'], ['Mapa', 'toque nele para ver a casa inteira']]
@@ -46,7 +46,7 @@ const micText: Record<MicStatus, string> = { on: 'Microfone ligado', off: 'Ligar
 
 const NS = 'http://www.w3.org/2000/svg'
 
-/** Desenho de uma cor só, em um quadro de 24 por 24. */
+/** A drawing of a single color, in a square of 24 by 24. */
 function icon(path: string) {
   const svg = document.createElementNS(NS, 'svg')
   svg.setAttribute('viewBox', '0 0 24 24')
@@ -79,11 +79,11 @@ const holes = `<svg viewBox="0 0 200 100" preserveAspectRatio="none" aria-hidden
 <path class="hem" d="M22 46L30 22 48 11 74 10 92 20 100 27 109 19 128 10 154 12 171 24 180 47 173 71 156 85 130 88 110 79 100 71 89 80 68 88 45 85 29 70z"/>
 </svg>`
 
-/** Os painéis que mostram a resposta: quem assiste a um deles não pode executar. */
+/** The panels that show the answer: whoever watches one of them may not carry it out. */
 const answers = new Set(['medalhao', 'grimorio', 'telefone', 'gramofone', 'prompter'])
 const arrow = 'M12 1l9 11h-5.5v11h-7V12H3z'
 
-/** As chaves do quadro de luz: cor e forma, para dar para descrever em voz alta. */
+/** The keys of the fuse box: color and shape, to be described out loud. */
 const wireKeys = [
   { name: 'Vermelha, com triângulo', tint: '#e0533d', path: 'M12 2l11 20H1z' },
   { name: 'Amarela, com lua', tint: '#eab13c', path: 'M15 2a10 10 0 1 0 7 15A9 9 0 0 1 15 2z' },
@@ -93,19 +93,19 @@ const wireKeys = [
 
 const symbolNames = ['Dentadura', 'Abacaxi', 'Pato', 'Meia furada', 'Bigode', 'Coroa', 'Caveira', 'Guarda-chuva']
 
-/** Uma linha da lista de quem está na partida. */
+/** A line of the list of who is in the match. */
 type Mate = PlayerState & { talking: boolean; place: string }
 
-/** Um esconderijo deste apagão, visto de onde a pessoa está. */
+/** A hiding place of this blackout, seen from where the person is. */
 export interface Shelter {
   id: string
   room: string
   spot: string
-  /** O que falta para chegar: metros ou uma escada. */
+  /** What is left to get there: meters or a stair. */
   way: string
-  /** Para onde virar, em radianos no sentido do relógio; 0 é em frente. */
+  /** Where to turn, in radians clockwise; 0 is straight ahead. */
   turn: number
-  /** Quem já entrou nele. */
+  /** Who is already inside. */
   taken: string
 }
 
@@ -120,48 +120,48 @@ export interface UiActions {
   choose(id: string): void
   /** From the ranking to the lobby. */
   back(): void
-  /** Liga ou desliga tudo, até as pessoas. */
+  /** Turns everything on or off, even the people. */
   sound(): void
-  /** Liga ou desliga só a música. */
+  /** Turns only the music on or off. */
   music(): void
   /** Lets the view lean with the ship, or not. */
   steady(): void
   mic(): void
-  /** Pede a tela cheia. */
+  /** Asks for the full screen. */
   fill(): void
   press(): void
   release(): void
   point(): void
-  /** Larga o que está na mão. */
+  /** Drops what is in the hand. */
   drop(): void
   /** Puts the ghost sheet on. */
   sheet(): void
   code(code: string): void
-  /** Os desenhos da arca, um algarismo para cada. */
+  /** The drawings of the chest, one digit for each. */
   symbols(code: string): void
   pull(key: number): void
-  /** Um algarismo por cadeira, da porta para o piano. */
+  /** One digit for each chair, from the door to the piano. */
   seats(code: string): void
-  /** Aperta uma tecla do piano. */
+  /** Presses a key of the piano. */
   key(key: number): void
-  /** Toca o som de um bicho do disco, só para quem está nele. */
+  /** Plays the sound of an animal of the record, only for whoever is there. */
   beast(name: string): void
   turn(minutes: number): void
   ring(): void
   notebook(): void
-  /** Abre ou fecha o mapa da casa inteira. */
+  /** Opens or closes the map of the whole house. */
   map(): void
   vote(code: string): void
-  /** A pista que a carta da arca vai mostrar a todos. */
+  /** The clue that the letter of the chest will show to everybody. */
   letter(id: string): void
-  /** Toca o sino e chama todos para o hall. */
+  /** Rings the bell and calls everybody to the hall. */
   gather(): void
   accuse(id: number): void
-  /** Uma ação do painel de um enigma, já no formato do servidor. */
+  /** An action of the panel of a puzzle, already as the server wants it. */
   /** One of the gestures of the consultation. */
   mime(gesture: number): void
   toy(message: Record<string, unknown>): void
-  /** O painel fechou: devolve o controle ao jogador. */
+  /** The panel closed: gives the control back to the player. */
   closed(kind: string): void
   tap(): void
 }
@@ -170,10 +170,10 @@ export class Ui {
   private screen = el('div', 'screen')
   private hud = el('div', 'hud')
   private panel = el('div', 'overlay')
-  /** A tira que diz quem mexe no painel e quem assiste. */
+  /** The strip that tells who is handling the panel and who is watching. */
   private strip = el('div', 'strip-tag')
   private mirror?: (code: string) => void
-  /** Outra pessoa está mexendo no painel aberto, e esta só assiste. */
+  /** Somebody else is handling the open panel, and this person only watches. */
   watching = false
   private feed = el('div', 'feed')
   private alertBox = el('div', 'alert')
@@ -201,7 +201,7 @@ export class Ui {
   private discPanel?: DiscCard
   private pianoPanel?: PianoCard
   private toyPanel?: ToyCard
-  /** A ordem em que a pessoa deixou os convidados, para não refazer tudo a cada visita. */
+  /** How the person left the guests, to not do everything again at each visit. */
   private seating: number[] = []
   private mates = el('ul', 'mates')
   private caption = el('p', 'caption')
@@ -243,9 +243,9 @@ export class Ui {
   private arrows: SVGElement[] = []
   private sheltersKey = ''
   private loader?: { box: HTMLElement; bar: HTMLElement; text: HTMLElement; timer: number }
-  /** O que o assassino diz por cima do convite. */
+  /** What the killer says over the invitation. */
   private bubble = el('p', 'bubble', welcome)
-  /** Os da partida e os da sala de espera, que é refeita a cada vez. */
+  /** The ones of the match and the ones of the lobby, that is made again each time. */
   private audioButtons: { sound: HTMLButtonElement; music: HTMLButtonElement }[] = []
   private lobbyList?: HTMLElement
   private lobbyStart?: HTMLButtonElement
@@ -336,7 +336,7 @@ export class Ui {
       el('h2', '', 'Vire o aparelho'),
       el('p', '', 'A casa cabe melhor na tela deitada.'),
       button('Jogar em pé mesmo', 'quiet', () => turn.remove())))
-    // Fica no canto de qualquer tela enquanto o jogo não ocupa o aparelho todo.
+    // It is in the corner of any screen while the game does not take the whole device.
     const fill = button('', 'fill', () => {
       this.actions.fill()
       fill.blur()
@@ -351,13 +351,13 @@ export class Ui {
     if (isTouch) root.append(turn)
   }
 
-  /** Quanto da esquerda da tela o painel da sala de espera tapa. */
+  /** How much of the left of the screen the panel of the lobby covers. */
   covered() {
     if (document.body.dataset.screen !== 'lobby' || innerWidth < innerHeight) return 0
     return (this.screen.firstElementChild as HTMLElement).offsetWidth * 0.86
   }
 
-  /** O botão da música e o de tudo. O `blur` impede que a barra de espaço, que é ação no jogo, mexa neles. */
+  /** The button of the music and the one of everything. The `blur` keeps the space bar, which is the action in the game, from pressing them. */
   private audioPair(look: string) {
     const music = button('', `${look} music-switch`, () => {
       this.actions.music()
@@ -503,7 +503,7 @@ export class Ui {
       el('div', 'foot', el('p', 'small', 'A conversa é pelo jogo mesmo: ele vai pedir o microfone. Use fone de ouvido.')))
   }
 
-  /** O convite de papel no meio do hall, com o assassino espiando por cima. */
+  /** The paper invitation in the middle of the hall, with the killer peeking over it. */
   private invitation(...content: HTMLElement[]) {
     const peeker = el('img', 'peeker')
     peeker.src = '/img/espia.webp'
@@ -518,7 +518,7 @@ export class Ui {
     this.busy(false)
   }
 
-  /** Depois do clique, a tela segura a pessoa até a casa estar pronta. */
+  /** After the click, the screen holds the person until the house is ready. */
   busy(on: boolean) {
     this.screen.classList.toggle('busy', on)
     for (const b of this.screen.querySelectorAll<HTMLButtonElement>('.start button')) b.disabled = on
@@ -528,7 +528,7 @@ export class Ui {
     go.textContent = on ? (this.loader ? 'Só falta carregar…' : 'Entrando…') : go.dataset.label
   }
 
-  /** `part` vai de 0 a 1. */
+  /** `part` goes from 0 to 1. */
   loading(part: number) {
     if (!this.loader) {
       const [bar, text] = [el('i'), el('p', 'loading-text')]
@@ -548,7 +548,7 @@ export class Ui {
     this.loader.text.textContent = `Arrumando a casa: ${percent}%`
   }
 
-  /** Espera a pessoa pedir para tentar de novo. */
+  /** Waits for the person to ask to try again. */
   loadingFailed() {
     return new Promise<void>((resolve) => {
       this.loading(0)
@@ -581,7 +581,7 @@ export class Ui {
         setTimeout(() => (copy.textContent = 'Convidar'), 2000)
       } catch (e) {
         if ((e as Error).name === 'AbortError') return
-        // Sem https o navegador não deixa copiar: seleciona o link para copiar à mão.
+        // Without https the browser does not let it copy: it selects the link, to copy by hand.
         shown.classList.add('by-hand')
         getSelection()?.selectAllChildren(shown)
         copy.textContent = 'Copie o link ao lado'
@@ -697,7 +697,7 @@ export class Ui {
   private paintCast(players: PlayerState[], you: number) {
     for (const [id, b] of this.cast!.buttons) {
       const owner = players.find((p) => p.character === id)
-      b.disabled = !!owner && owner.id !== you && owner.chose // quem ganhou no sorteio cede o lugar
+      b.disabled = !!owner && owner.id !== you && owner.chose // whoever got it in the draw gives it up
       b.setAttribute('aria-pressed', String(owner?.id === you))
       b.title = b.disabled ? `${characterOf(id).label}: já é de ${owner!.name}` : characterOf(id).label
     }
@@ -715,7 +715,7 @@ export class Ui {
   updateHud(s: { left: number; paused: boolean; urgent: string; players: Mate[]; you: number; hunter?: Hunter; isOpen: (door: string) => boolean; closet: boolean; hidden: boolean }) {
     // Under the sheet, a person is gone for everybody else.
     const gone = (p: Mate) => !!p.sheet && p.id !== s.you
-    // Cada minuto do relógio da tela é um minuto de verdade, e o último mostra os segundos.
+    // Each minute on the clock is a real minute, and the last one shows the seconds.
     const left = Math.max(0, Math.ceil(s.left))
     const two = (n: number) => String(n).padStart(2, '0')
     const time = left > 60 ? `23:${two(60 - Math.ceil(left / 60))}` : left ? `23:59:${two(60 - left)}` : '00:00'
@@ -748,13 +748,13 @@ export class Ui {
     return { vote, letter, tap }
   }
 
-  /** Partida nova: o caderno perde os riscos da anterior. */
+  /** A new match: the notebook loses the crossed out lines of the last one. */
   newCase() {
     this.book.reset()
     this.seating = []
   }
 
-  /** O que se sabe do crime. Mexe no botão do caderno, no objetivo e no painel que estiver aberto. */
+  /** What is known about the crime. It changes the button of the notebook, the goal and the panel that is open. */
   updateCase(view: CaseView) {
     this.case = view
     const { clues, voting } = view.book
@@ -782,7 +782,7 @@ export class Ui {
     this.openPanel('mapa', this.map.card(this.closeButton('Fechar')))
   }
 
-  /** Quantos enigmas existem, quais já foram e o que falta em cada um. */
+  /** How many puzzles there are, which ones are done and what is missing in each one. */
   updatePuzzles(list: Puzzle[], now: PuzzleState[]) {
     this.puzzles = list.map((info) => ({ info, now: now.find((n) => n.id === info.id)! })).filter((p) => p.now)
     const current = this.puzzles.find((p) => p.info.id === this.picked)
@@ -833,7 +833,7 @@ export class Ui {
     else this.goal.replaceChildren(info.goal, now.total ? el('strong', '', ` ${now.found} de ${now.total} ${info.clues}.`) : '', left)
   }
 
-  /** Segundos até o assassino entrar; 0 esconde o contador. */
+  /** Seconds until the killer comes in; 0 hides the counter. */
   countdown(seconds: number) {
     const text = seconds ? String(seconds) : ''
     if (this.count.dataset.text === text) return
@@ -843,7 +843,7 @@ export class Ui {
     document.body.toggleAttribute('data-counting', !!text)
   }
 
-  /** Onde ainda dá para se esconder, com uma seta para cada lugar. Lista vazia esconde tudo. */
+  /** Where there is still room to hide, with an arrow for each place. An empty list hides everything. */
   updateShelters(list: Shelter[]) {
     const key = list.map((s) => `${s.id}${s.way}${s.taken}`).join()
     if (key !== this.sheltersKey) {
@@ -859,7 +859,7 @@ export class Ui {
     list.forEach((s, i) => (this.arrows[i].style.transform = `rotate(${s.turn}rad)`))
   }
 
-  /** O que a pessoa pode largar, já com o artigo: "a casca". Vazio esconde o botão. */
+  /** What the person may drop, already with the article: "a casca". Empty hides the button. */
   setHeld(what: string) {
     if (this.toss.dataset.what === what) return
     this.toss.dataset.what = what
@@ -953,7 +953,7 @@ export class Ui {
     this.gain.append(n)
   }
 
-  /** Uma barra que não pode encher: o barulho de quem está escondido ou o balanço da bandeja. undefined esconde. */
+  /** A bar that must not fill up: the noise of whoever is hidden or the sway of the tray. undefined hides it. */
   setMeter(name: string, level?: number) {
     this.meter.classList.toggle('on', level !== undefined)
     this.meter.classList.remove('amount')
@@ -1010,7 +1010,6 @@ export class Ui {
     this.alertTimer = window.setTimeout(() => this.alertBox.classList.remove('on'), 3200)
   }
 
-  /** Too much light in the eyes. */
   dazzle() {
     const glare = el('div', 'glare')
     document.body.append(glare)
@@ -1037,7 +1036,7 @@ export class Ui {
     card.querySelector<HTMLElement>('[data-focus]')?.focus({ preventScroll: true })
   }
 
-  /** Quem mexe no painel aberto e quem assiste. by fica vazio quando é esta pessoa que mexe. */
+  /** Who is handling the open panel and who is watching. `by` is empty when it is this person. */
   watch(by: string, who: string[] = [], idle = false) {
     this.watching = !!by
     this.panel.classList.toggle('watching', this.watching)
@@ -1048,20 +1047,20 @@ export class Ui {
     this.strip.replaceChildren(icon(eye), el('span', '', text), idle ? button('Pegar a vez', 'free', () => this.actions.toy({ t: 'take' })) : '')
   }
 
-  /** O que a pessoa que está mexendo escolheu até agora. */
+  /** What the person who is handling it has chosen so far. */
   copy(code: string) {
     if (this.watching) this.mirror?.(code)
   }
 
-  /** Mostra à plateia o que já está escolhido. */
+  /** Shows the audience what is already chosen. */
   private draft = (code: string) => {
     if (!this.watching) this.actions.toy({ t: 'draft', code })
   }
 
-  /** Quem assiste só pode fechar o painel e usar o que é livre. */
+  /** Whoever watches may only close the panel and use what is free for everybody. */
   private guard = (e: Event) => {
     if (!this.watching) return
-    // O foco fica no botão de sair, e um número digitado nele chegaria ao painel.
+    // The focus is on the button to leave, and a number typed there would get to the panel.
     const typing = e instanceof KeyboardEvent && /^(\d|Backspace)$/.test(e.key)
     if (!typing && ((e.target as Element).closest('.quiet, .free') || (e instanceof KeyboardEvent && !/^(Enter| )$/.test(e.key)))) return
     e.stopPropagation()
@@ -1082,7 +1081,7 @@ export class Ui {
     if (tell) this.actions.closed(kind)
   }
 
-  /** O painel de um enigma de toys.ts, com o nome e a explicação que o enredo dá a ele. */
+  /** The panel of a puzzle of toys.ts, with the name and the explanation that the plot gives to it. */
   toy(kind: Toy, size: number, names: string[], words: PanelText, objects: Thing[]) {
     this.toyPanel = toyCards[kind]({
       words, objects,
@@ -1106,7 +1105,7 @@ export class Ui {
     this.toyPanel?.jolt?.(kind, dx, dy)
   }
 
-  /** Errou: sacode o painel que estiver aberto. */
+  /** Wrong: shakes the panel that is open. */
   shakeToy() {
     this.toyPanel?.card.animate([{ transform: 'none' }, { transform: 'translateX(-14px) rotate(-1.5deg)' }, { transform: 'translateX(12px) rotate(1deg)' }, { transform: 'none' }], { duration: 240, iterations: 2 })
   }
@@ -1117,13 +1116,13 @@ export class Ui {
     return b
   }
 
-  /** Um lado do painel: o que fazer nele e o que a pessoa já leu que pode servir. */
+  /** One side of the panel: what to do in it, and what the person has already read that may help. */
   private crib(heading: string, hint: string, kinds: Kind[], ...rest: HTMLElement[]) {
     const memos = (this.case?.book.memos ?? []).filter((m) => kinds.includes(m.kind))
     return el('div', 'crib', el('h2', '', heading), el('p', '', hint), memos.length ? memoList(memos) : '', ...rest)
   }
 
-  /** O papel secreto desta pessoa. */
+  /** The secret role of this person. */
   role(saboteur: boolean) {
     this.openPanel('papel', roleCard(saboteur, this.closeButton('Entendi')))
   }
@@ -1135,7 +1134,7 @@ export class Ui {
     }, this.closeButton('Deixar quieto')))
   }
 
-  /** A reunião em andamento, ou null fora dela. */
+  /** The meeting that is going on, or null outside of it. */
   updateMeeting(m: MeetingState | null, players: PlayerState[], you: number) {
     this.hud.classList.toggle('gathered', !!m)
     this.meeting.update(m, players, you)
@@ -1144,7 +1143,7 @@ export class Ui {
   tally(t: Tally, name: (id: number) => string, you: number) {
     const card = tallyCard(t, name, you, this.closeButton('Voltar ao jogo'))
     this.openPanel('contagem', card)
-    setTimeout(() => card.isConnected && this.closePanel(), 12000) // o assassino não espera ninguém ler
+    setTimeout(() => card.isConnected && this.closePanel(), 12000) // the killer does not wait for anybody to read
   }
 
   read(heading: string, text: string, lie = '') {
@@ -1191,7 +1190,7 @@ export class Ui {
     })
   }
 
-  /** Um dos dois quadros de luz. O que ele mostra chega em updateWires. */
+  /** One of the two fuse boxes. What it shows comes in updateWires. */
   wires() {
     const [dots, status, ask] = [el('div', 'dots'), el('p', 'status'), el('div', 'ask')]
     status.setAttribute('aria-live', 'polite')
@@ -1231,7 +1230,7 @@ export class Ui {
     for (const b of keys.querySelectorAll('button')) b.disabled = w.alone || !w.yours
   }
 
-  /** A arca pede os desenhos na ordem dos rabiscos. */
+  /** The chest asks for the drawings in the order of the scribbles. */
   chest(size: number) {
     let typed = ''
     const slots = el('div', 'slots pictures')
@@ -1274,13 +1273,13 @@ export class Ui {
     })
   }
 
-  /** A arca espirrou: sacode o painel e limpa os desenhos. */
+  /** The chest sneezed: shakes the panel and clears the drawings. */
   shakeOff() {
     this.chestSlots?.clear()
     this.chestSlots?.card.animate([{ transform: 'none' }, { transform: 'translateX(-14px) rotate(-1.5deg)' }, { transform: 'translateX(12px) rotate(1deg)' }, { transform: 'none' }], { duration: 260, iterations: 2 })
   }
 
-  /** O plano da mesa do general. */
+  /** The seating plan of the general. */
   seats(names: string[]) {
     if (this.seating.length !== names.length) this.seating = names.map((_, i) => i)
     this.seatsPanel = seatsCard(names, this.seating, {
@@ -1290,10 +1289,10 @@ export class Ui {
       draft: this.draft,
     })
     this.openPanel('lugares', this.seatsPanel.card, this.seatsPanel.mirror)
-    this.draft(`${this.seating.join('')},-1`) // a mesa abre como a pessoa a deixou
+    this.draft(`${this.seating.join('')},-1`) // the table opens as the person left it
   }
 
-  /** Os convidados brigaram. */
+  /** The guests had a fight. */
   riot() {
     this.seatsPanel?.riot()
   }
@@ -1303,7 +1302,7 @@ export class Ui {
     this.openPanel('gramofone', this.discPanel.card)
   }
 
-  /** A música que só esta pessoa escuta. */
+  /** The song that only this person hears. */
   tune(notes: string[]) {
     this.discPanel?.play(notes)
   }
@@ -1312,17 +1311,17 @@ export class Ui {
     let presses = 0
     this.pianoPanel = pianoCard(size, this.closeButton('Sair do piano'), (key) => {
       this.actions.key(key)
-      this.draft(`${key},${++presses}`) // a conta deixa a mesma tecla valer duas vezes
+      this.draft(`${key},${++presses}`) // the count lets the same key be worth twice
     })
     this.openPanel('piano', this.pianoPanel.card, this.pianoPanel.mirror)
   }
 
-  /** Alguém apertou uma tecla, e saiu um bicho. */
+  /** Somebody pressed a key, and an animal came out. */
   heardKey(beast: string) {
     this.pianoPanel?.echo(beast)
   }
 
-  /** Quem está no gramofone, ou vazio. */
+  /** Who is at the gramophone, or empty. */
   updatePiano(holder: string) {
     this.pianoPanel?.update(holder)
   }

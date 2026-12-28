@@ -1,4 +1,4 @@
-/** Atalhos para montar a tela sem escrever HTML em texto. */
+/** Shortcuts to build the screen without writing HTML as text. */
 
 type Child = Node | string | null | undefined | false
 
@@ -18,7 +18,6 @@ export function button(text: string, cls: string, onClick: () => void) {
 
 const NS = 'http://www.w3.org/2000/svg'
 
-/** A piece of a drawing. */
 export function shape<K extends keyof SVGElementTagNameMap>(tag: K, attrs: Record<string, string | number>, ...children: SVGElement[]) {
   const node = document.createElementNS(NS, tag)
   for (const [k, v] of Object.entries(attrs)) node.setAttribute(k, String(v))

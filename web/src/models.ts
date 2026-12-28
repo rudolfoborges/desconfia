@@ -16,7 +16,7 @@ const cache = new Map<string, THREE.MeshLambertMaterial>()
 /** How much each plain colour glows. A copy, that somebody may change, is not here. */
 export const glows = new WeakMap<THREE.Material, number>()
 
-/** Material facetado; o mesmo pedido devolve o mesmo material. */
+/** Faceted material; the same request gives back the same material. */
 export function paint(c: THREE.ColorRepresentation, glow = 0): THREE.MeshLambertMaterial {
   const key = `${new THREE.Color(c).getHexString()}:${glow}`
   let m = cache.get(key)
@@ -62,7 +62,7 @@ function eyes(r: number, gap: number, y: number, z: number) {
   const g = new THREE.Group()
   const pupils: THREE.Mesh[] = []
   for (const side of [-1, 1]) {
-    const size = side < 0 ? r : r * 0.86 // um olho maior que o outro
+    const size = side < 0 ? r : r * 0.86 // one eye bigger than the other
     g.add(part(ball(size, 2), paint(color.bone, 0.35), [side * gap, y, z]))
     const pupil = part(ball(size * 0.45, 1), paint(0x120b18), [side * gap, y, z - size * 0.8])
     g.add(pupil)
@@ -71,7 +71,7 @@ function eyes(r: number, gap: number, y: number, z: number) {
   return { group: g, pupils, r }
 }
 
-/** Boneco de retalhos: tudo balança atrasado em relação ao corpo. */
+/** A patchwork doll: everything swings later than the body. */
 export class Doll {
   root = new THREE.Group()
   private body = new THREE.Group()
@@ -109,13 +109,12 @@ export class Doll {
     this.head.add(part(ball(0.26, 1), skin, [0, 0.22, 0]))
     this.head.add(part(box(0.2, 0.025, 0.02), paint(0x2a1a2e), [0, 0.1, -0.235]))
     for (const x of [-0.07, 0, 0.07]) this.head.add(part(box(0.018, 0.07, 0.02), paint(0x2a1a2e), [x, 0.1, -0.24]))
-    // Touca de dormir com pompom
     this.head.add(part(new THREE.ConeGeometry(0.22, 0.4, 7), cloth, [0.03, 0.56, 0.05], [0.25, 0, -0.35]))
     this.head.add(part(ball(0.07), paint(color.bone), [0.17, 0.74, 0.1]))
     this.look = eyes(0.095, 0.1, 0.26, -0.21)
     this.head.add(this.look.group)
     this.body.add(this.head)
-    this.root.rotation.order = 'YXZ' // cai para onde está olhando
+    this.root.rotation.order = 'YXZ' // falls to where it is looking
     this.root.add(this.body)
   }
 
@@ -127,7 +126,7 @@ export class Doll {
     const speed = Math.min(moving, 4.5)
     this.phase += dt * (2 + speed * 2.6)
     const stride = Math.min(speed / 2.4, 1.4)
-    // Empurrão contrário ao movimento, para os braços e a cabeça chegarem atrasados.
+    // A push against the movement, so that the arms and the head come late.
     const v = this.root.position.clone().sub(this.last).applyAxisAngle(new THREE.Vector3(0, 1, 0), -this.root.rotation.y)
     this.last.copy(this.root.position)
     const push = (axis: 'x' | 'z', velocity: 'vx' | 'vz', force: number) => {
@@ -158,7 +157,7 @@ export class Doll {
   }
 }
 
-/** Só os olhos aparecem de quem está escondido. */
+/** Only the eyes show of whoever is hidden. */
 export function peekingEyes() {
   const e = eyes(0.085, 0.1, 0, 0)
   return e.group

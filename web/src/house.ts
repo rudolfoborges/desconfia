@@ -16,18 +16,18 @@ import type { PlotLook } from './scenarios'
 import { strike, torch } from './stage'
 import type { Box, House, Plot, Spot, Thing } from './types'
 
-/** Quantas luzes de verdade a casa acende ao mesmo tempo: as mais perto de quem olha. */
+/** How many real lights the house has on at the same time: the closest ones to whoever looks. */
 const REAL_LIGHTS = 3
 
 interface Lamp extends Spot {
   power: number
-  /** Só acende depois que a luz do porão volta. */
+  /** Only goes on after the light of the cellar is back. */
   late: boolean
   /** It fails now and then. */
   bad: boolean
 }
 
-/** Uma peça que anda pela casa. `home` é onde ela fica depois que o enigma dela é resolvido. */
+/** A piece that goes around the house. `home` is where it stays after its puzzle is solved. */
 interface Walker {
   id: string
   g: THREE.Group
@@ -37,14 +37,14 @@ interface Walker {
   quick?: boolean
 }
 
-/** O que a casa precisa saber a cada quadro. */
+/** What the house needs to know at each frame. */
 export interface Scene extends Omit<Mood, 'dt' | 'time' | 'lit'> {
   me: Spot
   dark: boolean
   doors: string[]
-  /** Onde a cabine do elevador está, em andares, e em qual a porta está aberta. */
+  /** Where the cabin of the lift is, in floors, and on which one the door is open. */
   lift: { at: number; open?: number }
-  /** A altura do piso em um ponto, no mundo. */
+  /** The height of the floor at a point, in the world. */
   ground(p: Spot): number
 }
 
@@ -54,7 +54,7 @@ const unturned = new Set(['corrimao', 'biombo', 'pilar', 'varal', 'bulwark', 'po
 /** What the house itself keeps in place, in any plot. */
 const standing: Partial<Record<Thing['kind'], () => THREE.Object3D>> = { fruteira: fruitBowl, bucket }
 
-/** Para que lado ficam as costas de um móvel: a parede mais perto. Devolve o giro da frente. */
+/** Where the back of a piece of furniture goes: the closest wall. Returns the turn of the front. */
 function facing(b: Box, house: House) {
   const [w, d] = [b.x2 - b.x1, b.z2 - b.z1]
   const near = { north: Infinity, south: Infinity, west: Infinity, east: Infinity }
@@ -69,9 +69,9 @@ function facing(b: Box, house: House) {
       if (o.x1 >= b.x2 - 0.01) near.east = Math.min(near.east, o.x1 - b.x2)
     }
   }
-  // Móvel comprido encosta sempre pelo lado comprido. Nos outros, ele só desempata no canto.
+  // A long piece always has the long side against the wall. For the others, it only settles the corners.
   const long = Math.max(w, d) > 2 * Math.min(w, d)
-  const bed = b.kind === 'cama-hotel' || b.kind === 'hospital-bed' // a cama encosta pela cabeceira, que é o lado curto
+  const bed = b.kind === 'cama-hotel' || b.kind === 'hospital-bed' // a bed has the headboard against the wall, which is the short side
   const bias = (w >= d === !bed ? 1 : -1) * (long || bed ? 100 : 0.12)
   const options: [number, number][] = [
     [near.north - bias, 0], [near.south - bias, Math.PI], [near.west + bias, Math.PI / 2], [near.east + bias, -Math.PI / 2],
@@ -79,10 +79,7 @@ function facing(b: Box, house: House) {
   return options.sort((p, q) => p[0] - q[0])[0][1]
 }
 
-/**
- * Quem lê pode estar colado na estante, e um livro a um braço de distância ficaria dentro dela.
- * Então ele vem para bem perto do olho e encolhe na mesma medida: na tela, o tamanho é o mesmo.
- */
+/** Whoever reads may be right against the bookcase, and a book an arm away would be inside of it. So it comes very close to the eye and shrinks as much: on the screen, the size is the same. */
 const IN_HAND = 0.35
 
 const smooth = (t: number) => t * t * (3 - 2 * t)
@@ -93,25 +90,25 @@ export class HouseView {
   private finds = new Map<number, THREE.Group>()
   private found = new Map<string, THREE.Group>()
   private clues = new Map<string, { f: number; g: THREE.Group; star: THREE.Object3D }>()
-  /** Os móveis que se mexem, que são da casa e servem a qualquer enredo. */
+  /** The furniture that moves, which is of the house and works for any plot. */
   private machines: { kind: string; f: number; x: number; z: number; gadget: Gadget }[] = []
-  /** As peças do enredo da partida, uma camada por andar. */
+  /** The pieces of the plot of the match, one layer for each floor. */
   private props = new Map<number, THREE.Group>()
   private propGadgets: Gadget[] = []
   private findGadgets: Gadget[] = []
-  /** As peças que andam pela casa. */
+  /** The pieces that go around the house. */
   private walkers: Walker[] = []
   /** The same, for what the plot puts in the house. */
   private carts: Walker[] = []
-  /** Onde o que se leva em dupla precisa chegar. */
+  /** Where what is carried by two has to get to. */
   private stand?: Thing
   private cast?: PlotLook
   private gates: { f: number; move: ReturnType<typeof liftGate> }[] = []
   private cabin?: THREE.Group
-  /** O enigma que acende o porão e o sótão. */
+  /** The puzzle that lights the cellar and the attic. */
   private light = ''
   private byId = new Map<string, Gadget>()
-  /** O que está na mão de quem lê. */
+  /** What is in the hand of whoever reads. */
   private held?: { g: THREE.Object3D; id: string; from: THREE.Vector3; turn: THREE.Quaternion; to: THREE.Vector3; face: THREE.Quaternion; t: number; back: boolean }
   /** What goes away with a box that this plot takes out of the way. */
   private leaving: { id: string; o: THREE.Object3D }[] = []
@@ -161,7 +158,7 @@ export class HouseView {
     }
   }
 
-  /** Põe um enfeite em um andar, com a altura contada a partir do piso dele. */
+  /** Puts a decoration on a floor, with the height counted from that floor. */
   floorOf = (f: number) => this.floors.get(f)!
   add = (f: number, ...objects: THREE.Object3D[]) => void this.floors.get(f)!.add(...objects)
 
@@ -188,9 +185,9 @@ export class HouseView {
     }
     if (b.kind === 'porta') {
       const stair = this.house.stairs.find((s) => (s.f === b.f || s.f === b.f - 1) && s.x1 < b.x2 + 0.5 && s.x2 > b.x1 - 0.5 && s.z1 < b.z2 && s.z2 > b.z1)
-      g.rotation.y = Math.PI / 2 // de frente para x; o comprimento da folha corre em z
+      g.rotation.y = Math.PI / 2 // facing x; the length of the leaf runs along z
       const away = stair && (stair.x1 + stair.x2) / 2 > g.position.x ? -1 : 1
-      const hinge = g.position.z < 10 ? 1 : -1 // do lado da parede de fora
+      const hinge = g.position.z < 10 ? 1 : -1 // on the side of the outer wall
       this.doors.push({ id: b.id!, swing: doorLeaf(g, d, b.h, hinge, hinge * away * 1.4) })
       return
     }
@@ -214,7 +211,7 @@ export class HouseView {
     this.machines.push({ kind: b.kind, f: b.f, x: g.position.x, z: g.position.z, gadget: maker(fw, b.h, fd, g) })
   }
 
-  /** Lustre no teto, ou uma lâmpada pendurada nos andares sem luxo. */
+  /** A chandelier, or a hanging bulb on the floors without luxury. */
   lamp(f: number, x: number, z: number, power: number, { bare = false, late = false, tube: kind = '' as '' | 'good' | 'bad' } = {}) {
     const g = new THREE.Group()
     g.position.set(x, 2.62, z)
@@ -241,7 +238,7 @@ export class HouseView {
     this.gloom?.strike()
   }
 
-  /** Junta as malhas. Chame depois de enfeitar tudo. */
+  /** Joins the meshes. Call it after everything is in place. */
   settle() {
     for (const g of this.floors.values()) bake(g, !!this.gloom)
   }
@@ -267,7 +264,7 @@ export class HouseView {
     })
   }
 
-  /** Onde a base de uma peça encosta: no tampo do móvel embaixo dela, no chão ou, na parede, no próprio ponto. */
+  /** Where the base of a piece stands: on the furniture under it, on the floor or, on a wall, at its own point. */
   private rest(o: Thing) {
     if (o.y <= 0.15) return 0
     const tops = this.house.boxes.filter((b) => b.f === o.f && o.x > b.x1 && o.x < b.x2 && o.z > b.z1 && o.z < b.z2).map((b) => b.y + b.h)
@@ -275,7 +272,7 @@ export class HouseView {
     return o.y - under < 0.35 ? under : o.y
   }
 
-  /** Um achado que o enredo desenha: vela, ladrilho, enfeite de quarto. */
+  /** A find that the plot draws: a candle, a tile, a decoration of a room. */
   private drawn(g: THREE.Group, o: Thing) {
     g.userData.fixed = true
     const { turn, y = this.rest(o), gadget, roams, quick } = this.cast!.props[o.kind]!(g, o)
@@ -295,7 +292,7 @@ export class HouseView {
     g.position.y = shelf || o.y - 0.06
   }
 
-  /** Um ingrediente no chão, com uma estrela pequena para não passar por enfeite. */
+  /** An ingredient on the floor, with a small star so that it does not pass for a decoration. */
   private item(g: THREE.Group, o: Thing, i: number) {
     g.userData.fixed = true
     const body = itemModel(o.id)
@@ -304,7 +301,7 @@ export class HouseView {
     g.add(body, star)
   }
 
-  /** Um ingrediente mudou de lugar. Sem ponto, ele está com alguém ou na sopa. `y` é contado do piso do andar. */
+  /** An ingredient changed places. Without a point, somebody has it or it is in the soup. `y` is counted from the floor. */
   moveItem(id: string, at?: Spot & { y: number }) {
     const g = this.found.get(id)
     if (!g) return
@@ -314,7 +311,7 @@ export class HouseView {
     this.finds.get(at.f)!.add(g)
   }
 
-  /** O sino tocou e sumiu do lugar. */
+  /** The bell rang and is gone from its place. */
   drop(id: string) {
     this.found.get(id)?.clear()
     this.found.delete(id)
@@ -324,12 +321,12 @@ export class HouseView {
     const covers = [0xa8364f, 0x58b7a4, color.mustard, 0x8fa3e8, 0xd98452]
     for (const name of ['capa', 'miolo']) {
       const mesh = glowing(piece('livro', name), 0.28, name === 'capa' ? covers[i % covers.length] : 0xffffff)
-      mesh.position.y = -0.18 // o modelo tem a base no zero, e o achado gira pelo meio
+      mesh.position.y = -0.18 // the model has the base at zero, and a find turns around its middle
       g.add(mesh)
     }
     const shelf = this.shelfAt(o)
     if (!shelf) return void g.rotation.set(-Math.PI / 2, 0, i % 2 ? 0.5 : -0.4)
-    // Em pé na prateleira, com a lombada para fora e meio puxado.
+    // Standing on the shelf, with the spine out and half pulled.
     this.faceRoom(g, o, 'estante')
     g.translateZ(-0.03)
     g.position.y = shelf + 0.18
@@ -341,23 +338,23 @@ export class HouseView {
     g.add(glowing(piece('carta'), 0.3))
     const shelf = this.shelfAt(o)
     if (!shelf) {
-      g.position.y -= 0.03 // o envelope é mais fino que a folga do lugar
+      g.position.y -= 0.03 // the envelope is thinner than the gap of its place
       return void g.rotation.set(-Math.PI / 2, 0, i * 1.3)
     }
-    // Encostada nos livros, na beira da prateleira.
+    // Leaning on the books, at the edge of the shelf.
     this.faceRoom(g, o, 'estante')
     g.translateZ(-0.05)
     g.position.y = shelf + 0.12
     g.rotateX(-0.15)
   }
 
-  /** A altura da prateleira logo abaixo de um achado. Zero se ele não estiver em uma estante. */
+  /** The height of the shelf right below a find. Zero if it is not in a bookcase. */
   private shelfAt(o: Thing) {
     const b = this.house.boxes.find((b) => b.kind === 'estante' && b.f === o.f && gap(b, o) < 0.2)
     return b && o.y > 1.2 ? shelfBelow(b.h, o.y) : 0
   }
 
-  /** Traz um livro ou uma carta até a mão de quem lê. Devolve false se for algo que não sai do lugar. */
+  /** Brings a book or a letter to the hand of whoever reads. Returns false if it does not leave its place. */
   take(id: string, eye: THREE.Camera) {
     const g = this.found.get(id)
     if (!g || g.userData.fixed) return false
@@ -379,14 +376,14 @@ export class HouseView {
     const ease = smooth(h.t)
     h.g.position.lerpVectors(h.from, h.to, ease)
     h.g.scale.setScalar(1 + (IN_HAND - 1) * ease)
-    // Só vira de frente depois de sair do meio dos outros livros.
+    // It only turns to the front after it is out of the other books.
     h.g.quaternion.slerpQuaternions(h.turn, h.face, smooth(Math.max(0, h.t - 0.35) / 0.65))
     if (!h.back || h.t > 0) return
     this.held = undefined
     this.markRead(h.id)
   }
 
-  /** Troca as peças e as pistas da casa pelas do enredo desta partida. */
+  /** Swaps the pieces and the clues in the house for the ones of the plot of this match. */
   setPlot(plot: Plot, look: PlotLook) {
     this.gloom?.redraw()
     this.light = plot.light
@@ -398,7 +395,7 @@ export class HouseView {
     strike(...[...this.clues.values()].map((c) => c.g))
     this.clues.clear()
     for (const layer of this.props.values()) strike(...layer.children)
-    // Da casa, só interessa o que o enredo quer desenhar, como os hóspedes nas camas.
+    // Of the house, only what the plot wants to draw matters, like the guests in the beds.
     for (const o of [...this.house.objects, ...plot.objects]) {
       if (o.kind === 'pista') {
         this.addClue(o, look.clues[o.id])
@@ -418,7 +415,7 @@ export class HouseView {
       this.propGadgets.push(gadget)
       this.byId.set(o.id, gadget)
     }
-    // Cada máquina responde pelo objeto mais perto dela: há dois quadros de luz e vários armários.
+    // Each machine answers for the object closest to it: there are two fuse boxes and many wardrobes.
     for (const m of this.machines) {
       const far = (o: Spot) => Math.hypot(o.x - m.x, o.z - m.z)
       const own = [...this.house.objects, ...plot.objects]
@@ -428,20 +425,20 @@ export class HouseView {
     }
   }
 
-  /** Uma pista do crime, que só entra na casa quando showClues mandar. */
+  /** A clue of the crime, that only enters the house when showClues says so. */
   private addClue(o: Thing, draw: (g: THREE.Group) => void) {
     const g = new THREE.Group()
     g.position.set(o.x, o.y, o.z)
     if (o.y > 1) this.faceRoom(g, o)
     draw(g)
     bake(g, !!this.gloom)
-    // Uma estrela por cima, para achar de longe.
+    // A star over it, to be found from afar.
     const star = part(new THREE.OctahedronGeometry(0.09), paint(color.mustard, 0.9))
     g.add(star)
     this.clues.set(o.id, { f: o.f, g, star })
   }
 
-  /** As pistas que estão soltas na casa agora. */
+  /** The clues that are loose in the house now. */
   showClues(ids: string[]) {
     for (const [id, c] of this.clues) {
       if (ids.includes(id)) this.finds.get(c.f)!.parent!.add(c.g)
@@ -449,7 +446,7 @@ export class HouseView {
     }
   }
 
-  /** Vira uma peça de parede, ou de estante, para dentro do cômodo. */
+  /** Turns a piece of a wall, or of a bookcase, to the inside of the room. */
   private faceRoom(g: THREE.Group, o: Thing, against = 'parede') {
     let best = Infinity
     for (const b of this.house.boxes) {
@@ -462,7 +459,7 @@ export class HouseView {
     }
   }
 
-  /** Um rabisco de giz. O desenho certo só aparece para quem lê. */
+  /** A chalk scribble. The right drawing only shows to whoever reads it. */
   private scribble(g: THREE.Group, o: Thing) {
     g.userData.fixed = true
     this.faceRoom(g, o)
@@ -470,7 +467,7 @@ export class HouseView {
     g.position.y = 1.55
   }
 
-  /** Achado já lido por você perde o brilho. */
+  /** A find this person has already read stops glowing. */
   markRead(id: string) {
     const g = this.found.get(id)
     if (!g || g.userData.read) return
@@ -487,12 +484,12 @@ export class HouseView {
 
   wasRead = (id: string) => !!this.found.get(id)?.userData.read
 
-  /** Um susto na peça com esse id: o armário treme, o cuco sai, o quadro faísca, a arca espirra. */
+  /** A scare in the piece with this id: the wardrobe shakes, the cuckoo comes out, the fuse box sparks, the chest sneezes. */
   startle(id: string) {
     this.byId.get(id)?.startle?.()
   }
 
-  /** O que dá para ver agora, para o raio de "apontar". */
+  /** What can be seen now, for the ray that points. */
   get visible() {
     return [...this.floors.values()].filter((g) => g.visible)
   }
@@ -510,7 +507,7 @@ export class HouseView {
     }
 
     this.power += ((s.dark ? 0 : 1) - this.power) * Math.min(1, dt * (s.dark ? 7 : 2.5))
-    // Uma piscada antes de apagar e outra ao acender
+    // A blink before it goes off and another when it comes back
     const flicker = this.power > 0.04 && this.power < 0.9 ? (Math.sin(this.time * 47) > 0 ? 1 : 0.25) : 1
     const breath = 1 + Math.sin(this.time * 9) * 0.03 + Math.sin(this.time * 23) * 0.02
     const lit = !this.light || s.done.has(this.light)
@@ -552,7 +549,7 @@ export class HouseView {
     return this.carts.find((c) => c.id === id)?.g
   }
 
-  /** Leva uma peça que anda até onde o servidor disse, sem pular. Trocar de andar troca também a camada em que ela aparece. */
+  /** Takes a piece to where the server said, without a jump. Changing floors also changes the layer it is drawn in. */
   private roam(w: Walker, dt: number, s: Scene) {
     const arrived = w.home && s.done.has(w.id) ? { ...w.home, yaw: Math.PI / 2 } : undefined
     const t = s.things.get(w.id) ?? arrived
@@ -572,7 +569,7 @@ export class HouseView {
     g.rotation.y += Math.atan2(Math.sin(t.yaw - g.rotation.y), Math.cos(t.yaw - g.rotation.y)) * pull
   }
 
-  /** Leva as poucas luzes de verdade para os lustres mais próximos, apagando uma antes de mudar de lugar. */
+  /** Takes the few real lights to the closest chandeliers, putting one out before it moves. */
   private shine(dt: number, me: Spot, lit: boolean, power: number) {
     const far = new Map(this.lamps.filter((l) => l.f === me.f && (lit || !l.late)).map((l) => [l, Math.hypot(l.x - me.x, l.z - me.z)]))
     let near = [...far.keys()].sort((p, q) => far.get(p)! - far.get(q)!)
@@ -605,7 +602,7 @@ function stutter(time: number) {
   return Math.sin(time * 0.9) + Math.sin(time * 2.3 + 1) > 1.15 && Math.sin(time * 17) < 0 ? 0.12 : 1
 }
 
-/** O achado brilha um pouco, para se destacar no escuro. A cópia do material é só dele, porque perde o brilho quando é lido. */
+/** A find glows a little, to stand out in the dark. The copy of the material is its own, because it stops glowing once it is read. */
 function glowing(o: THREE.Object3D, light: number, tint: THREE.ColorRepresentation = 0xffffff) {
   o.traverse((mesh) => {
     if (!(mesh instanceof THREE.Mesh)) return
@@ -634,7 +631,6 @@ function chalk() {
   p.lineCap = 'round'
   p.lineWidth = 6
   p.beginPath()
-  // Uma espiral torta com uma interrogação no meio.
   for (let a = 0; a < 17; a += 0.25) p.lineTo(64 + Math.cos(a) * (58 - a * 1.6) + Math.sin(a * 5) * 2.5, 64 + Math.sin(a) * (54 - a * 1.4))
   p.stroke()
   p.font = '700 58px "Bricolage Grotesque Variable", sans-serif'

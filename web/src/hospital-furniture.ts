@@ -84,7 +84,7 @@ export const nod = { reading: [0.36, 0], asleep: [-0.5, 0.35], 'fed-up': [0.4, 0
 /** Where the skull turns. What goes on the head starts from here. */
 export const NECK = { y: 0.639, z: -0.083 }
 
-/** Somebody who has been waiting for too long. Sits facing +z, with the seat at the height of `y`. */
+/** A skeleton that sits facing +z, with the seat at the height of `y`. */
 export function skeleton(pose: keyof typeof nod) {
   const g = new THREE.Group()
   const [, skull, , right] = ['skeleton', 'skull', 'arm-left', 'arm-right'].map((name) => {
@@ -96,7 +96,6 @@ export function skeleton(pose: keyof typeof nod) {
   if (pose === 'reading') {
     for (const s of [-1, 1]) put(g, 0.17, 0.22, 0.01, paint(s > 0 ? 0xa8323f : 0xcfd2c6), s * 0.08, 0.25, 0.27, [-0.5, s * -0.25, 0])
   }
-  // The hand on the face, for thirty years
   if (pose === 'fed-up') right.rotation.set(-2.05, 0, -0.42)
   if (pose === 'raised') {
     right.rotation.x = -2.55
@@ -109,7 +108,6 @@ export const hospitalFurniture: Record<string, Maker> = {
   'reception-desk'(_w, h, d, g) {
     g.add(piece('reception-desk'))
     label(g, 'Pegue uma senha.\nPegue uma cadeira.\nPegue leve.', 1.05, 0.5, -1.4, 0.58, 0.2)
-    // The ticket machine, with a tongue that reaches the floor
     const at = -0.6
     put(g, 0.25, 0.24, 0.2, red(), at, h + 0.12, 0.04)
     g.add(part(tube(0.125, 0.125, 0.2, 14), red(), [at, h + 0.24, 0.04], [Math.PI / 2, 0, 0]))
@@ -160,7 +158,7 @@ export const hospitalFurniture: Record<string, Maker> = {
       if (r === 4) break
       for (let i = 0; i * 0.19 < w - 0.2; i++) {
         const k = (i * 7 + r * 5) % 11
-        if (k > 8) continue // somebody was here first
+        if (k > 8) continue
         const x = -w / 2 + 0.14 + i * 0.19
         if (k % 3) g.add(part(tube(0.05, 0.05, 0.14 + (k % 4) * 0.03, 7), paint(tints[k % 6], 0.05), [x, y + 0.1 + (k % 4) * 0.015, 0.02], k === 8 ? [0, 0, Math.PI / 2] : [0, 0, 0]), part(tube(0.03, 0.03, 0.04, 6), bone(), [x, y + 0.2 + (k % 4) * 0.03, 0.02]))
         else put(g, 0.14, 0.12 + (k % 2) * 0.08, 0.14, paint(tints[k % 6], 0.05), x, y + 0.09 + (k % 2) * 0.04, 0.02, [0, (k - 3) * 0.08, 0])
@@ -210,7 +208,6 @@ export const hospitalFurniture: Record<string, Maker> = {
 
   gurney(_w, _h, _d, g) {
     g.add(piece('gurney'))
-    // Somebody is under the sheet. Or something.
     const lump = part(ball(1, 2), sheet(), [0.2, 0.74, -0.03])
     lump.scale.set(0.66, 0.2, 0.27)
     g.add(lump)
@@ -227,7 +224,7 @@ export const hospitalFurniture: Record<string, Maker> = {
       const at = (i - 1) * long * 0.3
       const [x, z] = along ? [0.18 * (i % 2 ? 1 : -1), at] : [at, 0.18 * (i % 2 ? 1 : -1)]
       put(g, 0.36, 0.025, 0.28, paint(0x9a7046), x, h + 0.012, z, [0, i * 0.3 - 0.2, 0])
-      g.add(part(tube(0.07, 0.05, 0.07, 8), bone(), [x - 0.08, h + 0.055, z]), part(ball(0.055, 1), paint([0xd8323f, 0x5fc96f, 0xeab13c][i], 0.35), [x - 0.08, h + 0.1, z])) // the jelly
+      g.add(part(tube(0.07, 0.05, 0.07, 8), bone(), [x - 0.08, h + 0.055, z]), part(ball(0.055, 1), paint([0xd8323f, 0x5fc96f, 0xeab13c][i], 0.35), [x - 0.08, h + 0.1, z]))
     }
   },
 
@@ -256,7 +253,7 @@ export const hospitalFurniture: Record<string, Maker> = {
     const siren = piece('ambulance', 'siren') as THREE.Mesh
     siren.material = alight(siren, 0.55)
     van.add(piece('ambulance'), siren)
-    label(van, 'ÂICNÂLUBMA', 1.24, 0.22, 0, 1.17, 2.056, { back: '#cbc59f', front: '#a8323f' }) // painted by who only knew it from the mirror
+    label(van, 'ÂICNÂLUBMA', 1.24, 0.22, 0, 1.17, 2.056, { back: '#cbc59f', front: '#a8323f' }) // mirrored, as on any ambulance
     g.add(van)
   },
 
@@ -292,7 +289,7 @@ export const hospitalFurniture: Record<string, Maker> = {
       put(g, w - 0.08, 0.2, 0.02, mint(), 0, y, d / 2)
       put(g, 0.12, 0.025, 0.03, steel(), 0, y + 0.03, d / 2 + 0.02)
     }
-    // Teeth in a glass. Nobody claims them.
+    // Teeth in a glass
     const glass = new THREE.MeshLambertMaterial({ color: 0x9fd0c4, transparent: true, opacity: 0.4 })
     g.add(part(tube(0.05, 0.045, 0.12, 9), glass, [w / 2 - 0.12, h + 0.06, -d / 2 + 0.12]), part(box(0.055, 0.02, 0.04), bone(), [w / 2 - 0.12, h + 0.045, -d / 2 + 0.12]), part(box(0.055, 0.012, 0.04), paint(0xd98a8a, 0.2), [w / 2 - 0.12, h + 0.062, -d / 2 + 0.12]))
   },
@@ -341,7 +338,7 @@ export const hospitalFurniture: Record<string, Maker> = {
     put(g, w, 0.16, d, steel(), 0, h - 0.08, 0)
     for (const s of [-1, 1]) {
       put(g, 0.14, h, d, steel(), s * (w / 2 - 0.07), h / 2, 0)
-      put(g, w / 2 - 0.16, h - 0.2, 0.06, enamel(), s * (w / 4 - 0.02), (h - 0.2) / 2, d * 0.12, [0, 0, s * 0.012]) // the doors do not agree
+      put(g, w / 2 - 0.16, h - 0.2, 0.06, enamel(), s * (w / 4 - 0.02), (h - 0.2) / 2, d * 0.12, [0, 0, s * 0.012])
     }
     label(g, 'Quebrado.\nVolto já.\n(1994)', 0.7, 0.42, 0, 1.45, d * 0.12 + 0.05, { back: '#f1e6cf', front: '#8e2740' })
     g.add(part(ball(0.05, 1), glow(0xff5a3c, 0.9), [w / 2 - 0.07, 1.15, d / 2 + 0.01]))
@@ -350,7 +347,7 @@ export const hospitalFurniture: Record<string, Maker> = {
   'laundry-chute'(w, h, d, g) {
     put(g, w, h, d * 0.6, steel(), 0, h / 2, -d * 0.2)
     put(g, w - 0.24, 0.7, 0.05, ink(), 0, 1.05, d * 0.12)
-    put(g, w - 0.22, 0.68, 0.04, rust(), 0, 0.82, d * 0.34, [1, 0, 0]) // the lid stays open
+    put(g, w - 0.22, 0.68, 0.04, rust(), 0, 0.82, d * 0.34, [1, 0, 0])
     put(g, 0.3, 0.05, 0.4, sheet(), 0.12, 0.76, d * 0.36, [0.7, 0.2, 0])
     label(g, 'Só roupa.\nSÓ ROUPA.', 0.6, 0.24, 0, 1.54, d * 0.11, { back: '#a8323f', front: '#ffffff' })
   },
@@ -366,7 +363,7 @@ export const hospitalFurniture: Record<string, Maker> = {
 
   'operating-table'(_w, _h, _d, g) {
     g.add(piece('operating-table'))
-    // The lamp over it: five suns, one of them alive
+    // The lamp over it: five bulbs, one of them on
     rod(g, 0.03, 0.7, steel(), 0, 2.85, 0)
     g.add(part(tube(0.5, 0.42, 0.12, 14), enamel(), [0, 2.45, 0], [0.12, 0, 0]))
     for (let i = 0; i < 5; i++) g.add(part(tube(0.11, 0.11, 0.03, 9), i ? paint(0x6f7a70) : glow(0xe9fff2, 1.2), [Math.cos(i * 1.257) * 0.26, 2.38, Math.sin(i * 1.257) * 0.26], [0.12, 0, 0]))
@@ -374,7 +371,7 @@ export const hospitalFurniture: Record<string, Maker> = {
 
   'instrument-cart'(w, h, d, g) {
     trolley(g, w, h + 0.16, d)
-    // What the surgeon uses: a saw, a rubber duck and a fork
+    // The tools of the surgeon
     put(g, 0.34, 0.012, 0.09, steel(), -0.1, h, 0.1, [0, 0.3, 0])
     put(g, 0.12, 0.03, 0.05, paint(color.woodLight), 0.1, h + 0.006, 0.05, [0, 0.3, 0])
     blob(g, 0xeab13c, 0.22, h + 0.05, -0.1, 0.08, 0.06, 0.06, 0.2)
@@ -387,7 +384,7 @@ export const hospitalFurniture: Record<string, Maker> = {
     for (const s of [-1, 1]) g.add(part(tube(0.1, 0.1, 0.75, 9), s > 0 ? paint(0x4f8f5a) : paint(0x3f6f8a), [s * 0.2, 0.5, d / 2 + 0.02]))
     put(g, w * 0.7, 0.36, 0.08, ink(), 0, h - 0.1, 0)
     put(g, w * 0.6, 0.26, 0.09, glow(0x5fc98f, 0.35), 0, h - 0.1, 0.004)
-    put(g, w * 0.44, 0.012, 0.1, glow(0xd9ffe6, 0.9), 0, h - 0.1, 0.006) // a flat line
+    put(g, w * 0.44, 0.012, 0.1, glow(0xd9ffe6, 0.9), 0, h - 0.1, 0.006)
     label(g, 'Boa noite', 0.4, 0.13, 0, h * 0.62, d / 2 + 0.006)
   },
 
@@ -414,7 +411,7 @@ export const hospitalFurniture: Record<string, Maker> = {
     put(g, w, h - 0.14, d, paint(0x6d7f8a), 0, (h - 0.14) / 2 + 0.1, 0)
     for (const x of [-1, 1]) for (const z of [-1, 1]) g.add(part(ball(0.06, 1), ink(), [x * (w / 2 - 0.1), 0.06, z * (d / 2 - 0.1)]))
     for (let i = 0; i < 6; i++) blob(g, i % 3 ? 0xcfd2c6 : 0x7fa597, Math.cos(i * 2.2) * w * 0.24, h + 0.02 + (i % 2) * 0.07, Math.sin(i * 2.2) * d * 0.24, 0.26, 0.13, 0.22, 0)
-    blob(g, 0xa8323f, w * 0.42, h - 0.16, d / 2 + 0.01, 0.07, 0.2, 0.03, 0.05) // a sock
+    blob(g, 0xa8323f, w * 0.42, h - 0.16, d / 2 + 0.01, 0.07, 0.2, 0.03, 0.05)
   },
 
   'gallery-bench'(w, h, d, g) {

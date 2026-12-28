@@ -2,7 +2,7 @@ import * as THREE from 'three'
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js'
 import { coat, glows } from './models'
 
-/** Só os triângulos de um pedaço da geometria, sem índice. */
+/** Only the triangles of a part of the geometry, without an index. */
 function slice(geo: THREE.BufferGeometry, start: number, count: number) {
   const out = new THREE.BufferGeometry()
   for (const name of ['position', 'normal', 'uv'] as const) {
@@ -13,12 +13,8 @@ function slice(geo: THREE.BufferGeometry, start: number, count: number) {
 }
 
 /**
- * Junta tudo que não se mexe em uma malha por material. A casa tem milhares de peças,
- * e o celular engasga com muitas malhas, não com muitos triângulos.
- * O que está em um grupo marcado com userData.moves fica nele, e é juntado à parte.
- *
- * With `coated`, the plain colours of paint() go into one mesh too. Where there are shadows and reflections, every mesh is
- * drawn many times in a frame, and a floor has some eighty colours.
+ * Joins everything that does not move into one mesh for each material. The house has thousands of pieces, and what makes a phone choke is too many meshes, not too many triangles. A group marked with userData.moves keeps what is in it, joined apart.
+ * With `coated`, the plain colours of paint() go into one mesh too. Where there are shadows and reflections, every mesh is drawn many times in a frame, and a floor has some eighty colours.
  */
 export function bake(root: THREE.Object3D, coated = false) {
   const loose: THREE.Object3D[] = []

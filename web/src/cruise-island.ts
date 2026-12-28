@@ -5,7 +5,7 @@ import { sand, springboard } from './cruise-sandpit'
 import { tide } from './cruise-tide'
 import type { PlotLook } from './scenarios'
 
-// A ilha que não está no mapa: the torn map, the sand, the magnet and the refloating. The rules are in cruise_island.go.
+// The plot `island`: the torn map, the sand, the magnet and the refloating. The rules are in cruise_island.go.
 
 export const island: PlotLook = {
   start: 'comeco-island',

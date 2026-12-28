@@ -92,7 +92,7 @@ function slab(tint: number, w: number) {
     const [x, y, z] = [p.getX(i), p.getY(i), p.getZ(i)]
     const edge = Math.min(1, (1 - Math.abs(x) / (w / 2)) * 2.4) * Math.min(1, (1 - Math.abs(z) / (DEEP / 2)) * 2.4)
     soft.push(y > 0 ? edge : 0)
-    if (y > 0) p.setXYZ(i, x * 0.94, y, z * 0.95) // it leans in, like every pudding
+    if (y > 0) p.setXYZ(i, x * 0.94, y, z * 0.95)
   }
   geo.translate(0, TOP / 2, 0)
   const rest = Float32Array.from(p.array)
@@ -150,7 +150,6 @@ export function jelly(g: THREE.Group, o: Thing): Prop {
   }
 }
 
-/** A key in a drop of jelly that never fell. */
 export function jellyKey(g: THREE.Group, o: Thing): Prop {
   const goo = () => paint(0x62d66a, 0.45)
   const long = 3.32 - o.y

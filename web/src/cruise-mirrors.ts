@@ -15,7 +15,6 @@ const warm = 0xffe2a0
 const glow = (opacity: number, color = warm) => new THREE.MeshBasicMaterial({ color, transparent: true, opacity, depthWrite: false, fog: false, side: THREE.DoubleSide, blending: THREE.AdditiveBlending })
 
 export function lamp(g: THREE.Group, o: Thing): Prop {
-  // It has been on since the first Inafundável. Nobody found the switch.
   for (const a of [0.4, 2.5, 4.6]) g.add(part(tube(0.025, 0.03, 1.15, 5), iron(), [Math.cos(a) * 0.24, 0.52, Math.sin(a) * 0.24], [Math.sin(a) * 0.42, 0, -Math.cos(a) * -0.42]))
   g.add(part(tube(0.3, 0.2, 0.42, 12), gold(), [0.08, HEIGHT, 0], [0, 0, Math.PI / 2]), part(ball(0.21), iron(), [0.32, HEIGHT, 0]), part(new THREE.CircleGeometry(0.26, 16), new THREE.MeshBasicMaterial({ color: 0xfff6d8 }), [-0.14, HEIGHT, 0], [0, -Math.PI / 2, 0]))
   const sign = lettering('Não olhe para a luz.\nEla não gosta.', 0.86, 0.28, { back: '#f1e6cf', front: '#b23350' })
@@ -60,7 +59,7 @@ export function lamp(g: THREE.Group, o: Thing): Prop {
   }
 }
 
-/** The mirror ball of the last party, under the trapdoor, waiting for its moment. */
+/** The mirror ball under the trapdoor. */
 export function hatch(g: THREE.Group, o: Thing): Prop {
   g.add(part(tube(0.3, 0.36, 0.06, 10), dark(), [0, 0.03, 0]), part(tube(0.04, 0.05, 0.9, 6), iron(), [0, 0.48, 0]))
   const roof = STORY - 0.42

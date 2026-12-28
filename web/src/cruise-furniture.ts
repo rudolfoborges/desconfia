@@ -13,7 +13,6 @@ const navy = () => paint(0x23365c)
 const orange = () => paint(0xe0702c, 0.15)
 const steel = () => paint(0x8b8fa3)
 
-/** The killer's best friend. */
 export function bucket() {
   const g = new THREE.Group()
   g.add(part(tube(0.19, 0.14, 0.32, 10), steel(), [0, 0.16, 0]), part(tube(0.165, 0.165, 0.01, 10), ink(), [0, 0.318, 0]), part(new THREE.TorusGeometry(0.19, 0.014, 4, 12), iron(), [0, 0.32, 0], [Math.PI / 2, 0, 0]))
@@ -39,7 +38,7 @@ export const cruiseFurniture: Record<string, Maker> = {
   dumbwaiter(w, h, d, g) {
     g.add(part(box(w, h, d), steel(), [0, h / 2, 0]), part(box(w - 0.24, 0.8, 0.04), ink(), [0, 1.1, d / 2]))
     for (const s of [-1, 1]) g.add(part(box(0.05, 0.9, 0.06), gold(), [s * (w / 2 - 0.1), 1.1, d / 2 + 0.01]))
-    g.add(part(box(w - 0.24, 0.3, 0.05), white(), [0, 1.38, d / 2 + 0.01], [0, 0, 0.05])) // the hatch never closes all the way
+    g.add(part(box(w - 0.24, 0.3, 0.05), white(), [0, 1.38, d / 2 + 0.01], [0, 0, 0.05]))
     const sign = lettering('Só pratos.\nPRATOS.', 0.7, 0.26, { back: '#b23350', front: '#ffffff' })
     sign.position.set(0, 0.42, d / 2 + 0.006)
     g.add(sign)
@@ -47,7 +46,6 @@ export const cruiseFurniture: Record<string, Maker> = {
 
   buffet(_w, h, _d, g) {
     g.add(piece('buffet'))
-    // The ice sculpture was a swan. It is melting, and by now it looks like somebody else.
     const swan = piece('buffet', 'ice') as THREE.Mesh
     swan.material = new THREE.MeshLambertMaterial({ color: 0x8cc4e0, emissive: 0x2f7fa8, emissiveIntensity: 0.3, transparent: true, opacity: 0.85, flatShading: true })
     const sign = lettering('Um camarão\npor pessoa', 0.5, 0.24)
@@ -99,7 +97,7 @@ export const cruiseFurniture: Record<string, Maker> = {
 
   lifeboat(w, h, d, g) {
     g.add(piece('lifeboat'))
-    // The davits. Nobody has tested them.
+    // The davits
     for (const s of [-1, 1]) {
       g.add(part(tube(0.05, 0.05, h + 0.9, 6), white(), [s * (w / 2 - 0.35), (h + 0.9) / 2, -d / 2 - 0.02]))
       g.add(part(box(0.07, 0.07, d * 0.7), white(), [s * (w / 2 - 0.35), h + 0.88, -d * 0.18]), part(box(0.02, 0.6, 0.02), ink(), [s * (w / 2 - 0.35), h + 0.55, 0.1]))
@@ -149,13 +147,11 @@ export const cruiseGadgets: Record<string, (w: number, h: number, d: number, g: 
       if (s < 0) dial.rotation.y = Math.PI
       g.add(dial)
     }
-    // The flywheel turns, whatever anyone does.
     const wheel = hinged(g, 'engine', 'flywheel')
     return { update: ({ time }) => void (wheel.rotation.x = time * 1.4) }
   },
 }
 
-/** A rubber duck, and it knows something. */
 export function duck() {
   const g = new THREE.Group()
   const yellow = 0xf2c230
@@ -163,11 +159,11 @@ export function duck() {
   blob(g, yellow, 0, 0.3, -0.12, 0.13, 0.13, 0.13, 0.3)
   g.add(part(new THREE.ConeGeometry(0.06, 0.13, 5), orange(), [0, 0.28, -0.28], [-Math.PI / 2, 0, 0]))
   for (const s of [-1, 1]) g.add(part(ball(0.04), bone(), [s * 0.06, 0.35, -0.21]), part(ball(0.018), ink(), [s * 0.055, 0.355, -0.245]))
-  g.add(part(tube(0.12, 0.12, 0.02, 9), paint(color.bottle), [0, 0.42, -0.1]), part(tube(0.07, 0.08, 0.1, 8), paint(color.bottle), [0, 0.47, -0.1])) // the hat is not a coincidence
+  g.add(part(tube(0.12, 0.12, 0.02, 9), paint(color.bottle), [0, 0.42, -0.1]), part(tube(0.07, 0.08, 0.1, 8), paint(color.bottle), [0, 0.47, -0.1]))
   return g
 }
 
-/** Beach ball: three colors that show how it spins. */
+/** Three colors, to show how it spins. */
 export function beachBall(r: number) {
   const g = new THREE.Group()
   for (let i = 0; i < 6; i++) g.add(part(new THREE.SphereGeometry(r, 4, 8, (i * Math.PI) / 3, Math.PI / 3), paint([0xb23350, 0xf1e6cf, 0x3f6ea0][i % 3], 0.2)))

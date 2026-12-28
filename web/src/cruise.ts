@@ -53,12 +53,10 @@ function rooms(): Room[] {
   ]
 }
 
-/** A rug with a rope around it. */
 function mat(view: HouseView, f: number, x: number, z: number, w: number, d: number) {
   view.add(f, part(box(w, 0.014, d), paint(0xd9b45a, 0.05), [x, 0.007, z]), part(box(w - 0.16, 0.016, d - 0.16), paint(0x8e2740), [x, 0.008, z]), part(box(w - 0.5, 0.018, d - 0.5), paint(0x23365c, 0.05), [x, 0.009, z]))
 }
 
-/** The life buoy, with the name of the ship. The I is newer than the rest. */
 function buoy(view: HouseView, f: number, x: number, z: number, turn: number, y = 1.7) {
   const g = new THREE.Group()
   g.position.set(x, y, z)
@@ -78,7 +76,6 @@ function salonFloor(view: HouseView, ocean: Ocean) {
   view.add(0, part(box(0.06, 0.012, 6.9), paint(color.mustard, 0.2), [10.4, 0.008, 3.7]))
   // The trapdoor, badly closed
   view.add(0, part(box(1.1, 0.03, 1.1), paint(color.woodDark), [7.8, 0.02, 2.6], [0, 0, 0.02]), part(box(0.95, 0.03, 0.95), paint(color.woodLight), [7.8, 0.035, 2.6], [0, 0, 0.03]), part(new THREE.TorusGeometry(0.07, 0.016, 4, 9), paint(color.mustard), [7.45, 0.07, 2.6], [Math.PI / 2, 0, 0]))
-  // The microphone nobody asked for
   view.add(0, part(tube(0.02, 0.02, 1.4, 6), paint(color.iron), [9.5, 0.7, 1.1]), part(tube(0.18, 0.2, 0.03, 10), paint(color.iron), [9.5, 0.015, 1.1]), part(ball(0.07), paint(0x20141f), [9.5, 1.44, 1.1]))
   mat(view, 0, 14.9, 4.3, 5.2, 2.6)
   mat(view, 0, 24.4, 3.7, 3.4, 1.8)
@@ -126,7 +123,7 @@ function cabins(view: HouseView, ocean: Ocean) {
   buoy(view, 1, 22.34 + 0.32, 9, W)
 }
 
-/** The bow, the flag, the lights on a string and what the deck has too much of. */
+/** The bow, the flag, the lights on a string and the things of the deck. */
 function openDeck(view: HouseView, ocean: Ocean) {
   const rope = paint(color.iron)
   view.add(2, part(tube(0.015, 0.015, 16.2, 4), rope, [16, 2.96, 6], [0, 0, Math.PI / 2]))
@@ -143,7 +140,7 @@ function openDeck(view: HouseView, ocean: Ocean) {
     }
   }
   for (const [x, z] of [[14, 0.2], [15.5, 11.8]]) view.add(2, part(tube(0.05, 0.06, 3, 6), paint(0xe9e4ee), [x, 1.5, z]))
-  // The rope ladder he climbs, and the puddle he left
+  // The rope ladder he climbs, and his puddle
   for (const s of [-1, 1]) view.add(2, part(tube(0.03, 0.03, 1.3, 5), paint(0xc79257), [16.4 + s * 0.24, 0.66, 11.72]))
   for (let i = 0; i < 4; i++) view.add(2, part(tube(0.022, 0.022, 0.5, 5), paint(0xc79257), [16.4, 0.16 + i * 0.32, 11.7], [0, 0, Math.PI / 2]))
   view.add(2, part(tube(0.5, 0.5, 0.01, 11), paint(0x4f8fae, 0.3), [16.4, 0.012, 11.1]))
@@ -158,7 +155,7 @@ function openDeck(view: HouseView, ocean: Ocean) {
   sign(view, 2, 'Direção: pra frente', 5, 2.5, 8.68, S, 1.2, 0.26)
   buoy(view, 2, 4.4, 9.02, N, 1.5)
   buoy(view, 2, 6, 2.98, S, 1.5)
-  // The flagpole at the stern, with a sock. The flag shrank.
+  // The flagpole at the stern
   view.add(2, part(tube(0.03, 0.05, 3.2, 6), paint(0xe9e4ee), [29.5, 1.6, 6]), part(box(0.02, 0.42, 0.7), paint(0xb23350, 0.1), [29.5, 2.9, 6.4]), part(box(0.022, 0.1, 0.7), paint(0xf1e6cf, 0.1), [29.5, 2.9, 6.4]))
   ocean.loose(2, beachBall(0.24), 9, 0.24, 0.7, 11.3, 0.24)
   const swimmer = duck()
@@ -175,7 +172,7 @@ function below(view: HouseView, ocean: Ocean) {
   sign(view, -1, 'Carga', 17.18, 2.45, 7.4, W, 0.7, 0.24)
   sign(view, -1, 'Frigorífico.\nBata antes de sair.', 25, 2.35, 5.38, N, 1.1, 0.4)
   sign(view, -1, 'O nível do mar\né aqui em cima', 16.82, 2.55, 7.3, E, 1.1, 0.42)
-  // Hooks with fish that look at whoever comes in
+  // Hooks with fish
   for (const [x, tint] of [[24.4, 0x7f97a8], [25.6, 0x9fb8c9], [26.8, 0x7f97a8]]) {
     const fish = part(ball(0.2), paint(tint, 0.15), [x, 2.2, 2.9])
     fish.scale.set(0.45, 1.5, 0.8)

@@ -26,7 +26,6 @@ function pattern(key: string, size: number, draw: (c: CanvasRenderingContext2D, 
   return m
 }
 
-/** Damp that runs down the wall. */
 function drips(c: CanvasRenderingContext2D, random: () => number, size: number, count: number, tint = '60,48,26') {
   for (let i = 0; i < count; i++) {
     const [x, y, h, w] = [random() * size, random() * size * 0.5, size * (0.15 + random() * 0.4), 3 + random() * 12]
@@ -38,7 +37,6 @@ function drips(c: CanvasRenderingContext2D, random: () => number, size: number, 
   }
 }
 
-/** A patch where the paint gave up. */
 function peel(c: CanvasRenderingContext2D, random: () => number, x: number, y: number, size: number, tint: string) {
   c.fillStyle = tint
   c.beginPath()
@@ -61,7 +59,7 @@ export const ward = (above: string, below: string, joint: string, line: string) 
   for (let x = 0; x < 512; x += 32) c.fillRect(x, 300, 2, 212)
   for (let y = 300; y < 512; y += 26) c.fillRect(0, y, 512, 2)
   for (let i = 0; i < 7; i++) {
-    c.fillStyle = i % 2 ? 'rgba(20,30,28,.5)' : 'rgba(230,240,225,.16)' // one is missing, another is new
+    c.fillStyle = i % 2 ? 'rgba(20,30,28,.5)' : 'rgba(230,240,225,.16)'
     c.fillRect(Math.floor(random() * 16) * 32 + 2, 300 + Math.floor(random() * 8) * 26 + 2, 30, 24)
   }
   c.fillStyle = line
@@ -69,7 +67,6 @@ export const ward = (above: string, below: string, joint: string, line: string) 
   drips(c, random, 512, 8, '30,40,34')
 })
 
-/** Square tiles, two tones, some of them loose. */
 export const checker = (one: string, other: string, joint: string) => pattern(`checker:${one}${other}`, 512, (c, random) => {
   for (let i = 0; i < 8; i++) {
     for (let j = 0; j < 8; j++) {
@@ -92,7 +89,6 @@ export const checker = (one: string, other: string, joint: string) => pattern(`c
   for (let i = 0; i < 9; i++) peel(c, random, random() * 512, random() * 512, 12 + random() * 34, 'rgba(26,30,24,.16)')
 })
 
-/** Bare concrete, with the marks of the boards. */
 export const concrete = (base: string) => pattern(`concrete:${base}`, 512, (c, random) => {
   c.fillStyle = base
   c.fillRect(0, 0, 512, 512)

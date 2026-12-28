@@ -5,7 +5,7 @@ import { queueClues } from './hospital-queue-clues'
 import { ticketMachine, ticketWindow } from './hospital-ticket'
 import type { PlotLook } from './scenarios'
 
-// A fila que não anda: the tickets, the jelly, the rubber heart and the laughing gas. The rules are in hospital_queue.go.
+// The plot `queue`: the tickets, the jelly, the rubber heart and the laughing gas. The rules are in hospital_queue.go.
 
 export const queue: PlotLook = {
   start: 'comeco-hospital',

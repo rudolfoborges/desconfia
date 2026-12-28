@@ -21,7 +21,6 @@ function glass(g: THREE.Object3D, tint: number) {
   g.add(part(tube(0.055, 0.06, 0.012, 9), bone(), [0, 0.006, 0]), part(tube(0.011, 0.011, 0.05, 5), bone(), [0, 0.035, 0]), part(tube(0.115, 0.03, 0.052, 11), paint(tint, 0.45), [0, 0.085, 0]), part(tube(0.118, 0.116, 0.012, 11), bone(), [0, 0.113, 0]))
 }
 
-/** She has worked on ships before. References on request. */
 function gull(g: THREE.Object3D) {
   blob(g, 0xf1f4f8, 0, 0, 0, 0.15, 0.13, 0.24, 0.35)
   blob(g, 0xf1f4f8, 0, 0.13, 0.2, 0.1, 0.1, 0.1, 0.35)

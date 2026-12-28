@@ -83,7 +83,6 @@ export class Ghost {
     this.drape()
     const { walk, step, clock } = this
     this.body.position.y = Math.abs(Math.sin(step)) * 0.06 * walk + Math.sin((this.jump / 0.42) * Math.PI) * 0.5
-    // Standing still, whoever is inside shakes a little.
     this.body.rotation.set(-0.05 * walk, 0, Math.sin(step) * 0.07 * walk + Math.sin(clock * 23) * 0.004 * (1 - walk))
     this.root.rotation.x = -this.tip * 1.5
     this.root.position.y = this.tip * 0.3
