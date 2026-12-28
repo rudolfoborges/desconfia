@@ -1,6 +1,7 @@
 import * as THREE from 'three'
+import { piece } from './assets'
 import { alone, ease, moving, type Gadget } from './gadgets'
-import { hospitalFurniture, skeleton } from './hospital-furniture'
+import { skeleton } from './hospital-furniture'
 import { ball, box, paint, part, tube } from './models'
 import { gold, ink, iron, lettering } from './props'
 import type { Prop } from './scenarios'
@@ -180,9 +181,9 @@ export function airlockLever(g: THREE.Group): Prop {
 /** A skeleton in a wheelchair, with a bracelet of its own. */
 export function quarantineChair(g: THREE.Group, o: Thing): Prop {
   const body = moving(g)
-  hospitalFurniture.wheelchair(0.68, 0.95, 0.72, body as THREE.Group)
+  body.add(piece('wheelchair'))
   const who = skeleton(o.id.endsWith('0') ? 'raised' : 'reading')
-  who.position.set(0, 0.46, 0.04)
+  who.position.set(0, 0.45, 0.02)
   who.userData.moves = true
   body.add(who)
   const bands = bracelets.slice(1).map(({ tint }) => alone(body, part(new THREE.TorusGeometry(0.24, 0.045, 6, 18), paint(tint, 0.9), [0, 0.86, -0.01], [Math.PI / 2, 0, 0])))

@@ -1,5 +1,6 @@
 import * as THREE from 'three'
-import { alone, ease, moving } from './gadgets'
+import { piece } from './assets'
+import { alone, ease, hinged, moving, type Gadget } from './gadgets'
 import { ball, box, paint, part, tube } from './models'
 import { bone, gold, ink, iron, lettering } from './props'
 import type { Prop } from './scenarios'
@@ -32,6 +33,28 @@ export function gas(p: Spot, pieces: Pieces, done: Set<string>, now: number) {
   else filled ||= now
   if (!byGenerator(p) || filled && now - filled > STAYS) return 1
   return THIN[Math.min(MARKS, meterOf(pieces).mark)]
+}
+
+/** The generator. Its horns take in the laughter: the more there is, the more they shake. */
+export function laughGenerator(_w: number, _h: number, _d: number, g: THREE.Group): Gadget {
+  g.add(piece('laugh-generator'))
+  const sign = lettering('Alta tensão.\nBaixa também.', 0.84, 0.5, { back: '#eab13c', front: '#20141f' })
+  sign.position.set(-0.825, 0.835, 0.815)
+  g.add(sign)
+  const horns = ['horn-big', 'horn-small'].map((name) => hinged(g, 'laugh-generator', name))
+  const valve = hinged(g, 'laugh-generator', 'valve')
+  let power = 0
+  return {
+    update({ dt, time, things, done }) {
+      power = ease(power, done.has('laughter') ? 1 : meterOf(things).needle / MARKS, dt * 3)
+      horns.forEach((o, i) => {
+        const swing = 0.02 + power * 0.12
+        o.rotation.set(Math.sin(time * (1.3 + i * 0.4) + i) * swing, 0, Math.sin(time * (1.7 + i * 0.5)) * swing)
+        o.scale.setScalar(1 + Math.max(0, Math.sin(time * 9 + i * 2)) * power * 0.09)
+      })
+      valve.rotation.x += dt * (0.15 + power * 2.5)
+    },
+  }
 }
 
 export function laughMeter(root: THREE.Group): Prop {

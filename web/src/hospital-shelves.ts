@@ -1,6 +1,8 @@
 import * as THREE from 'three'
 import { alone, ease, moving, type Gadget } from './gadgets'
 import { airlockGadgets } from './hospital-airlock'
+import { archive } from './hospital-furniture'
+import { laughGenerator } from './hospital-laughter'
 import { pillar } from './hospital-mummy'
 import { nightDoor } from './hospital-sleepwalker'
 import { ball, box, paint, part, tube } from './models'
@@ -51,19 +53,11 @@ export function trackShelf(w: number, h: number, d: number, g: THREE.Group): Gad
     }
     body.add(part(new THREE.TorusGeometry(0.17, 0.018, 5, 14), iron(), [0, 1.12, z + s * 0.06]), part(ball(0.04), gold(), [0, 1.12, z + s * 0.07]))
   }
-  for (let r = 0; r < 5; r++) {
-    const y = 0.12 + r * 0.53
-    body.add(part(box(w, 0.035, d - 0.1), iron(), [0, y, 0]))
-    if (r === 4) break
-    for (let k = 0; k < 9; k++) {
-      const n = (k * 5 + r * 3 + i) % 9
-      if (n === 7) continue
-      const z = -d / 2 + 0.32 + k * 0.475
-      body.add(part(box(w * 0.94, 0.27 + (n % 3) * 0.05, 0.4), paint([0x9a7046, 0x8a6238, 0xa88457][n % 3]), [0, y + 0.15 + (n % 3) * 0.025, z]))
-      for (const s of [-1, 1]) body.add(part(box(0.01, 0.08, 0.17), paint(0xd9d2b8, 0.1), [s * (w * 0.47 + 0.004), y + 0.18, z]))
-    }
-  }
-  body.add(part(box(0.05, h - 0.3, d - 0.12), steel, [0, h / 2 - 0.1, 0]))
+  const shelves = new THREE.Group()
+  shelves.rotation.y = Math.PI / 2
+  archive(shelves, d - 0.1, i % 3)
+  body.add(shelves)
+  body.add(part(box(0.05, h - 0.3, d - 0.12), dark(), [0, h / 2 - 0.1, 0]))
   if (i === 0) for (const z of [-1, 1]) g.add(part(box(SHELF * 6 + AISLE, 0.02, 0.05), iron(), [(SHELF * 5 + AISLE) / 2, 0.01, z * 1.4]))
   if (!id) return { update() {} }
   return {
@@ -120,4 +114,4 @@ export function crank(g: THREE.Group): Prop {
   }
 }
 
-export const hospitalGadgets: Record<string, (w: number, h: number, d: number, g: THREE.Group) => Gadget> = { 'track-shelf': trackShelf, ...airlockGadgets, 'night-door': nightDoor, pillar }
+export const hospitalGadgets: Record<string, (w: number, h: number, d: number, g: THREE.Group) => Gadget> = { 'track-shelf': trackShelf, ...airlockGadgets, 'night-door': nightDoor, pillar, generator: laughGenerator }

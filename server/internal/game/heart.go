@@ -35,7 +35,7 @@ const (
 )
 
 var (
-	heartHome = Vec{30.3, 12.2, -1}
+	heartHome = Vec{30.3, 11.87, -1} // in front of a drawer of the cold room
 	heartBed  = Vec{5.6, 3.6, -1}
 )
 

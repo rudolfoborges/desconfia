@@ -1,8 +1,7 @@
 import * as THREE from 'three'
 import { piece } from './assets'
 import { ease, moving } from './gadgets'
-import { hospitalFurniture } from './hospital-furniture'
-import { box, paint, part, tube } from './models'
+import { paint, part, tube } from './models'
 import { blob, ink, iron, lettering } from './props'
 import type { Prop } from './scenarios'
 import type { Spot, Thing } from './types'
@@ -66,15 +65,12 @@ export function gurney(g: THREE.Group): Prop {
 }
 
 const junk: ((g: THREE.Object3D) => void)[] = [
-  (g) => {
-    const steel = paint(0x8b949c)
-    g.add(part(tube(0.018, 0.018, 1.8, 5), steel, [0, 0.9, 0]), part(box(0.4, 0.02, 0.02), steel, [0, 1.8, 0]), part(box(0.5, 0.03, 0.05), steel, [0, 0.05, 0]), part(box(0.05, 0.03, 0.5), steel, [0, 0.05, 0]), part(box(0.16, 0.26, 0.06), paint(0xeab13c, 0.45), [0.17, 1.62, 0]), part(tube(0.008, 0.008, 0.8, 4), paint(0xeab13c, 0.3), [0.17, 1.1, 0]))
-  },
+  (g) => void g.add(piece('iv-stand')),
   (g) => {
     g.add(part(tube(0.2, 0.15, 0.32, 10), paint(0x4f8fae, 0.15), [0, 0.16, 0]), part(tube(0.18, 0.18, 0.02, 10), paint(0x9fd0c4, 0.3), [0, 0.28, 0]), part(tube(0.015, 0.015, 1.2, 5), paint(0xb08a5a), [0.05, 0.72, 0], [0.12, 0, -0.16]))
     for (let i = 0; i < 7; i++) g.add(part(tube(0.018, 0.012, 0.24, 4), paint(0xd9d2b8), [Math.cos(i * 0.9) * 0.06, 0.24, Math.sin(i * 0.9) * 0.06], [Math.sin(i * 0.9) * 0.4, 0, Math.cos(i * 0.9) * -0.4]))
   },
-  (g) => hospitalFurniture.wheelchair(0.68, 0.95, 0.72, g as THREE.Group),
+  (g) => void g.add(piece('wheelchair')),
   (g) => {
     g.add(part(tube(0.2, 0.15, 0.3, 9), paint(0x9a5a3a), [0, 0.15, 0]), part(tube(0.18, 0.18, 0.02, 9), ink(), [0, 0.3, 0]))
     for (let i = 0; i < 7; i++) {

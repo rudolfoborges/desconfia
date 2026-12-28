@@ -1,8 +1,9 @@
 import * as THREE from 'three'
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js'
-import { alone, moving, type Gadget } from './gadgets'
+import { piece } from './assets'
+import { alone, hinged, moving, type Gadget } from './gadgets'
 import { ball, box, paint, part, tube } from './models'
-import { blob, ink } from './props'
+import { ink } from './props'
 import type { Prop } from './scenarios'
 import type { Thing, ThingState } from './types'
 
@@ -150,32 +151,18 @@ export function bandageEnd(g: THREE.Group, o: Thing): Prop {
 /** The oldest patient of the house, lying along x with the head to -x. It gets thinner with each turn, and in the end there was nobody inside. */
 export function mummy(g: THREE.Group): Prop {
   const body = moving(g)
-  const cloth = () => paint(0xe9e2cb, 0.14)
-  const seam = () => paint(0xb9ae8c, 0.1)
-  const long = part(ball(1, 2), cloth(), [0.05, 0.2, 0])
-  long.scale.set(0.78, 0.2, 0.27)
-  body.add(long)
-  for (const s of [-1, 1]) body.add(part(tube(0.07, 0.11, 0.6, 9), cloth(), [0.78, 0.15, s * 0.1], [0, 0, Math.PI / 2 + 0.05]), part(ball(0.1, 1), cloth(), [1.05, 0.2, s * 0.1]))
-  for (let i = 0; i < 8; i++) body.add(part(new THREE.TorusGeometry(0.235 - Math.abs(i - 3.5) * 0.017, 0.012, 4, 18), seam(), [-0.42 + i * 0.13, 0.2, 0], [0, Math.PI / 2 + (i % 2 ? 0.18 : -0.18), 0]))
-  const head = moving(body, -0.86, 0.22, 0)
-  blob(head, 0xe9e2cb, 0, 0, 0, 0.2, 0.18, 0.17, 0.14)
-  for (const r of [-0.35, 0.05, 0.4]) head.add(part(new THREE.TorusGeometry(0.182, 0.011, 4, 16), seam(), [r * 0.1, 0, 0], [0, Math.PI / 2 + r, 0]))
-  const eyes = moving(head)
-  eyes.add(...[-1, 1].flatMap((s) => [part(ball(0.045, 1), paint(0xffffff, 0.6), [-0.02, 0.155, s * 0.07]), part(ball(0.02, 1), ink(), [-0.02, 0.196, s * 0.07])]))
-  const arms = [-1, 1].map((s) => {
-    const arm = moving(body, -0.42, 0.3, s * 0.2)
-    arm.add(part(tube(0.055, 0.065, 0.55, 8), cloth(), [0.26, 0.03, 0], [0, 0, Math.PI / 2]), part(ball(0.075, 1), cloth(), [0.55, 0.03, 0]))
-    return arm
-  })
+  body.add(piece('mummy'))
+  const [head, leftArm, rightArm] = ['head', 'arm-left', 'arm-right'].map((name) => hinged(body, 'mummy', name))
   // Nobody inside: only the eyes and the underwear are still there.
   const ghost = alone(g, ...[-1, 1].flatMap((s) => [part(ball(0.055, 1), paint(0xffffff, 0.8), [s * 0.085, 1.12, 0]), part(ball(0.025, 1), ink(), [s * 0.085, 1.12, 0.048])]),
     part(box(0.36, 0.16, 0.24), paint(0xffffff, 0.3), [0, 0.5, 0]), ...[-1, 1].map((s) => part(box(0.165, 0.14, 0.24), paint(0xffffff, 0.3), [s * 0.097, 0.38, 0])),
     ...[[-0.1, 0.5], [0.07, 0.53], [-0.06, 0.38], [0.12, 0.4]].map(([x, y]) => part(ball(0.03, 1), paint(0xff4a6a, 0.6), [x, y, 0.115])))
-  const pile = alone(g, ...[0, 1, 2, 3, 4].map((i) => part(new THREE.TorusGeometry(0.22 - i * 0.03, 0.035, 5, 14), cloth(), [i * 0.05 - 0.1, 0.03 + i * 0.05, 0.03 * i], [Math.PI / 2, 0.1 * i, 0])))
+  const pile = alone(g, ...[0, 1, 2, 3, 4].map((i) => part(new THREE.TorusGeometry(0.22 - i * 0.03, 0.035, 5, 14), paint(0xe9e2cb, 0.14), [i * 0.05 - 0.1, 0.03 + i * 0.05, 0.03 * i], [Math.PI / 2, 0.1 * i, 0])))
   let whole = 1
   let thin = 1
   return {
     turn: 0,
+    y: 0.955,
     gadget: {
       update({ dt, time, things, done }) {
         const over = done.has('mummy')
@@ -188,10 +175,9 @@ export function mummy(g: THREE.Group): Prop {
         thin += ((left ? 0.55 + 0.45 * (left / whole) : 1) - thin) * Math.min(1, dt * 3)
         body.scale.set(1, thin * (1 + Math.sin(time * 1.4) * 0.02), thin)
         // Every now and then it raises an arm, to ask how long this will take.
-        const ask = Math.max(0, Math.sin(time * 0.7) * 3 - 2)
-        arms.forEach((a, i) => (a.rotation.z = i ? ask * 1.3 : Math.max(0, Math.sin(time * 0.7 + 2.4) * 3 - 2.3) * 1.2))
+        leftArm.rotation.z = Math.max(0, Math.sin(time * 0.7) * 3 - 2) * 1.3
+        rightArm.rotation.z = Math.max(0, Math.sin(time * 0.7 + 2.4) * 3 - 2.3)
         head.rotation.x = Math.sin(time * 0.9) * 0.25
-        eyes.scale.y = Math.sin(time * 1.7) > 0.97 ? 0.1 : 1
       },
     },
   }

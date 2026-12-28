@@ -45,7 +45,7 @@ var doctorPlot = Plot{
 	mystery: doctorMystery,
 	Objects: slices.Concat(tubeObjects(), nightDoorObjects(), []Object{
 		place(0, kindConsult, kindConsult, "a cadeira do paciente", 13.15, 0.95, 2.05),
-		place(0, kindFile, kindFile, "a ficha da recepção", 3.2, 1.15, 1.85),
+		place(0, kindFile, kindFile, "a ficha da recepção", 4.3, 1.15, 1.85),
 		place(2, kindMummy, kindMummy, "a múmia", 20.2, 1.05, 3.9),
 
 		place(0, "appointment-card", kindClue, "o cartão de consulta", 7.6, 0.05, 12.6),

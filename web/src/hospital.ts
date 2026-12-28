@@ -1,3 +1,4 @@
+import { piece } from './assets'
 import { backDoor, E, moonWindow, N, S, sign, W } from './decor'
 import type { HouseView } from './house'
 import { discharge } from './hospital-discharge'
@@ -50,8 +51,10 @@ function line(view: HouseView, f: number, tint: number, points: [number, number]
 
 /** A bottle on a stick. In a hospital there is always one in the way. */
 function drip(view: HouseView, f: number, x: number, z: number) {
-  const steel = paint(0x8b949c)
-  view.add(f, part(tube(0.018, 0.018, 1.9, 5), steel, [x, 0.95, z]), part(box(0.4, 0.02, 0.02), steel, [x, 1.9, z]), part(box(0.46, 0.03, 0.04), steel, [x, 0.04, z]), part(box(0.04, 0.03, 0.46), steel, [x, 0.04, z]), part(box(0.15, 0.24, 0.05), paint(0xa9d6c8, 0.25), [x + 0.17, 1.74, z]), part(tube(0.008, 0.008, 0.8, 4), paint(0xa9d6c8, 0.2), [x + 0.17, 1.24, z], [0, 0, 0.06]))
+  const stand = piece('iv-stand')
+  stand.position.set(x, 0, z)
+  stand.rotation.y = x * 2.3 // each one was left in its own way
+  view.add(f, stand)
 }
 
 /** Pipes along the ceiling, and a drop that fell from one of them. */
@@ -60,9 +63,12 @@ function pipes(view: HouseView, f: number, x1: number, x2: number, z: number) {
   for (let x = x1 + 1.5; x < x2; x += 4) view.add(f, part(box(0.05, 0.2, 0.36), paint(color.iron), [x, 3.1, z + 0.08]))
 }
 
+/** The top of the seat, in the waiting room. */
+const SEAT = 0.39
+
 function seated(view: HouseView, x: number, z: number, turn: number, pose: Parameters<typeof skeleton>[0]) {
   const g = skeleton(pose)
-  g.position.set(x, 0.45, z)
+  g.position.set(x, SEAT, z)
   g.rotation.y = turn
   view.add(0, g)
 }
@@ -188,7 +194,7 @@ export const hospital: Scenery = {
     'director-desk': low(0, 'director'), 'director-sofa': { yaw: S, y: 0.98, room: 'director' }, 'operating-table': low(S, 'surgery'),
     aprons: { yaw: E, y: 1.04, room: 'scrub' }, 'gallery-bench': { yaw: 0, y: 0.96, room: 'gallery' },
     'archive-crate': { yaw: S, y: 0.95, room: 'archive' }, barrel: { yaw: S, y: 1.08, room: 'generator' }, wheelchairs: { yaw: E, y: 0.8, room: 'deposito' },
-    'laundry-basket': { yaw: S, y: 1.04, room: 'lavanderia' }, 'cold-drawer': { yaw: W, y: 0.95, room: 'cold-chamber' },
+    'laundry-basket': { yaw: S, y: 1.04, room: 'lavanderia' }, 'cold-drawer': { yaw: W, y: 1.05, room: 'cold-chamber' },
   },
   rooms: {
     recepcao: 'Recepção', 'waiting-room': 'Sala de espera', triage: 'Triagem', pharmacy: 'Farmácia', xray: 'Raio X', corredor: 'Corredor', canteen: 'Refeitório', ambulance: 'Ambulância',

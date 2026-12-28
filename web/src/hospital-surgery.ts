@@ -1,7 +1,9 @@
 import * as THREE from 'three'
-import { alone, ease, moving } from './gadgets'
+import { piece } from './assets'
+import { alone, ease, hinged, moving } from './gadgets'
+import { alight } from './hospital-furniture'
 import { ball, box, paint, part, tube } from './models'
-import { blob, bone, ink, lettering } from './props'
+import { bone, ink, lettering } from './props'
 import type { Prop } from './scenarios'
 import type { Thing } from './types'
 
@@ -18,28 +20,25 @@ const at = (x: number, y: number): [number, number] => [(x / 100 - 0.5) * LONG, 
 
 /** It lies along x, with the head to -x and the surgeon at +z. */
 export function dummy(g: THREE.Group): Prop {
-  const rubber = paint(0xe0b48a, 0.08)
-  g.add(part(box(LONG, 0.16, WIDE), rubber, [0, 0.08, 0]), part(box(LONG + 0.03, 0.03, WIDE + 0.03), paint(0xc79257), [0, 0.17, 0]))
+  g.add(piece('training-dummy'))
   for (const [x, y] of cuts) {
     const [px, pz] = at(x, y)
     g.add(part(tube(0.055, 0.055, 0.012, 9), ink(), [px, 0.187, pz]))
   }
-  for (const s of [-1, 1]) {
-    g.add(part(tube(0.05, 0.06, 0.62, 7), rubber, [-0.3, 0.08, s * (WIDE / 2 + 0.09)], [0, 0, Math.PI / 2]), part(ball(0.075, 1), rubber, [0.05, 0.08, s * (WIDE / 2 + 0.09)]))
-    g.add(part(box(0.1, 0.2, 0.13), rubber, [LONG / 2 + 0.04, 0.13, s * 0.17]))
-  }
   const plate = lettering('Boneco de treino. Ele sente.', 0.9, 0.09, { back: '#f1e6cf', front: '#a8323f' })
-  plate.position.set(0.1, 0.09, WIDE / 2 + 0.018)
+  plate.position.set(0.1, -0.1, 0.458) // on the side of the table
   g.add(plate)
-  const head = moving(g, -LONG / 2 - 0.2, 0.14, 0)
-  blob(head, 0xe0b48a, 0, 0.02, 0, 0.22, 0.2, 0.2, 0.08)
-  const [dead, awake] = [moving(head), moving(head)]
-  for (const s of [-1, 1]) {
-    for (const r of [-0.8, 0.8]) dead.add(part(box(0.08, 0.012, 0.016), ink(), [-0.06, 0.2, s * 0.085], [0, r, 0.3]))
-    awake.add(part(ball(0.055, 1), bone(), [-0.06, 0.2, s * 0.085]), part(ball(0.022, 1), ink(), [-0.06, 0.255, s * 0.085]))
-  }
-  const [off, on] = [paint(0xa8323f, 0.15), paint(0xff2a1c, 2.2)].map((m) => alone(head, part(ball(0.062, 1), m, [0.02, 0.23, 0])))
-  const mouth = moving(head, 0.13, 0.165, 0)
+  const head = hinged(g, 'training-dummy', 'head')
+  // The eyes only come out of their holes when somebody touches the borders.
+  const awake = moving(head)
+  for (const s of [-1, 1]) awake.add(part(ball(0.055, 1), bone(), [-0.04, 0.2, s * 0.085]), part(ball(0.022, 1), ink(), [-0.04, 0.253, s * 0.085]))
+  const [off, on] = [false, true].map((lit) => {
+    const nose = piece('training-dummy', 'nose') as THREE.Mesh
+    nose.position.sub(head.position)
+    if (lit) nose.material = alight(nose, 2.4)
+    return alone(head, nose)
+  })
+  const mouth = moving(head, 0.14, 0.2, 0)
   mouth.add(part(tube(0.06, 0.06, 0.02, 10), ink(), [0, 0, 0], [0, 0, -0.55]))
   // The tweezers, where the surgeon has them now
   const tweezers = moving(g)
@@ -58,8 +57,7 @@ export function dummy(g: THREE.Group): Prop {
         const wild = scream ? 1 : shake
         on.visible = scream && Math.sin(time * 40) > -0.4
         off.visible = !on.visible
-        awake.visible = wild > 0.05
-        dead.visible = !awake.visible
+        awake.visible = mouth.visible = wild > 0.05
         mouth.scale.set(1 + wild * 0.9, 1, 1 + wild * 0.5)
         head.rotation.set(Math.sin(time * 44) * 0.12 * wild, 0, Math.sin(time * 37) * 0.1 * wild)
         g.rotation.z = Math.sin(time * 50) * 0.008 * wild
@@ -77,20 +75,17 @@ const TARGET = { x: 20.2, y: 1.1, z: 3.9 }
 /** A lamp on a stand. It only stays on while somebody holds it, and a bit after that. */
 export function surgeryLamp(g: THREE.Group, o: Thing): Prop {
   const i = Number(o.id.split('-')[2])
-  const steel = paint(0x8b949c)
-  g.add(part(tube(0.24, 0.28, 0.05, 12), steel, [0, 0.025, 0]), part(tube(0.022, 0.022, 1.7, 6), steel, [0, 0.88, 0]))
+  g.add(piece('surgical-lamp'))
   const [tx, tz] = [TARGET.x + (i - 1) * 0.62 - o.x, TARGET.z - o.z]
-  const head = moving(g, 0, 1.76, 0)
+  const head = hinged(g, 'surgical-lamp', 'head')
   head.rotation.order = 'YXZ'
   const far = Math.hypot(tx, tz)
   head.rotation.y = Math.atan2(tx, tz)
   head.rotation.x = Math.atan2(1.76 - TARGET.y, far)
-  const [dead, live] = [paint(0x59625e), paint(0xfff3c4, 1.6)].map((m) => alone(head, part(tube(0.13, 0.13, 0.03, 12), m, [0, 0, 0.14], [Math.PI / 2, 0, 0])))
-  head.add(part(tube(0.17, 0.08, 0.24, 12), paint(0xc3cbbf), [0, 0, 0.02], [Math.PI / 2, 0, 0]))
-  for (const s of [-1, 1]) head.add(part(tube(0.014, 0.014, 0.2, 5), steel, [s * 0.18, 0, -0.06], [Math.PI / 2, 0, 0]))
+  const live = alone(head, part(tube(0.165, 0.165, 0.02, 14), paint(0xfff3c4, 1.6), [0, -0.007, 0.176], [Math.PI / 2, 0, 0]))
   const reach = Math.hypot(far, 1.76 - TARGET.y) - 0.1
   const ray = new THREE.MeshBasicMaterial({ color: 0xfff0b8, transparent: true, opacity: 0, depthWrite: false, blending: THREE.AdditiveBlending, side: THREE.DoubleSide })
-  const beam = alone(head, part(new THREE.CylinderGeometry(0.12, 0.34, reach, 14, 1, true), ray, [0, 0, 0.15 + reach / 2], [-Math.PI / 2, 0, 0]))
+  const beam = alone(head, part(new THREE.CylinderGeometry(0.16, 0.36, reach, 14, 1, true), ray, [0, 0, 0.19 + reach / 2], [-Math.PI / 2, 0, 0]))
   let level = 0
   return {
     turn: 0,
@@ -100,7 +95,6 @@ export function surgeryLamp(g: THREE.Group, o: Thing): Prop {
         const lit = !!(surgeryState(things.get('dummy')?.n).lit & (1 << i))
         level = ease(level, lit ? 1 : 0, dt * 9)
         live.visible = level > 0.4
-        dead.visible = !live.visible
         beam.visible = level > 0.02
         ray.opacity = level * (0.17 + Math.sin(time * 21) * 0.01)
       },
