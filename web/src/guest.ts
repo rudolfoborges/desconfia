@@ -121,6 +121,10 @@ export class Guest {
     this.mime.start(gesture)
   }
 
+  laugh(on: boolean) {
+    this.mime.merry = on
+  }
+
   sit(on: boolean) {
     this.seated = on
     if (on && !this.cotton) {

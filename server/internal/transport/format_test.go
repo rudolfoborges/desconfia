@@ -45,6 +45,7 @@ func TestMessageFormat(t *testing.T) {
 		`{"t":"lookout","rocks":[],"sail":2.7,"side":0}`:                    game.Lookout{Sail: 2.7},
 		`{"t":"end","won":true,"left":9,"solved":4,"total":4,"answer":"era","crime":[{"label":"Quem","truth":"o general","said":""}],"ranking":[{"id":1,"name":"Ana","character":"chef","score":100,"title":"X","kept":[{"id":"right","points":50}],"crown":true,"crowns":2},{"id":2,"name":"Bia","character":"atriz","score":0,"title":"Y","kept":[]}],"saboteur":1,"king":true}`: game.End{Won: true, Left: 9, Solved: 4, Total: 4, Answer: "era", Crime: []game.Verdict{{Label: "Quem", Truth: "o general"}}, Ranking: []game.Rank{{ID: 1, Name: "Ana", Character: "chef", Score: 100, Title: "X", Kept: []game.Kept{{ID: "right", Points: 50}}, Crown: true, Crowns: 2}, {ID: 2, Name: "Bia", Character: "atriz", Title: "Y"}}, Saboteur: 1, King: true},
 		`{"t":"sheet","left":2}`: game.Linen{Left: 2},
+		`{"t":"ticket","n":23}`:  game.Ticket{Number: 23},
 		`{"t":"paint","f":1,"pieces":[[1,2,3,4,5,6,7,8,9,10,11,12.5]]}`:         game.Paint{F: 1, Pieces: [][12]float64{{1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12.5}}},
 		`{"t":"paint","f":1,"pieces":[]}`:                                       game.Paint{F: 1, Pieces: [][12]float64{}},
 		`{"t":"venues","pick":"","list":[{"id":"hotel","played":1,"total":4}]}`: game.Venues{List: []game.Venue{{ID: "hotel", Played: 1, Total: 4}}},

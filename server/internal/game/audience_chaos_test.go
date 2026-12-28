@@ -332,6 +332,9 @@ func TestAudienceSurvivesChaos(t *testing.T) {
 						}
 					}
 					slices.Sort(spots)
+					if len(spots) == 0 {
+						t.Skip("no panel in this plot")
+					}
 					if seed%2 == 1 {
 						g.killer.timer = 6 // metade das partidas tem apagão, com todo mundo nos painéis
 					}

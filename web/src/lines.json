@@ -3028,5 +3028,175 @@
     "by": "mordomo",
     "text": "A ponta escorregou da sua mão. Quem segura precisa andar.",
     "voice": "[amused] A ponta escorregou da sua mão. Quem segura precisa andar."
+  },
+  "dica-door-basement-ticket": {
+    "by": "mordomo",
+    "text": "O subsolo abriu! Três filas na ordem certa, e ninguém brigou. Vou contar para os meus netos.",
+    "voice": "[amazed] O subsolo abriu! Três filas na ordem certa... e ninguém brigou. [proud] Vou contar para os meus netos."
+  },
+  "dica-door-upper-jelly": {
+    "by": "mordomo",
+    "text": "As chaves desceram, e a ala fechada abriu. Limpem os pés, por favor.",
+    "voice": "[pleased] As chaves desceram, e a ala fechada abriu. [deadpan] Limpem os pés, por favor."
+  },
+  "dica-ajuda-ticket-achar": {
+    "by": "mordomo",
+    "text": "Na sala de espera há uma máquina de senhas. Cada um pega a sua e não conta o número para ninguém.",
+    "voice": "[explaining] Na sala de espera há uma máquina de senhas. Cada um pega a sua... [whispers] e não conta o número para ninguém."
+  },
+  "dica-ajuda-ticket-usar": {
+    "by": "mordomo",
+    "text": "Vão ao guichê da menor senha para a maior. Os esqueletos vão sempre na hora certa: reparem no ritmo deles e contem em silêncio.",
+    "voice": "[instructing] Vão ao guichê da menor senha para a maior. Os esqueletos vão sempre na hora certa... reparem no ritmo deles e contem em silêncio."
+  },
+  "dica-resolvido-ticket": {
+    "by": "mordomo",
+    "text": "A fila andou! Depois de trinta e dois anos, os esqueletos finalmente foram atendidos.",
+    "voice": "[astonished] A fila andou! Depois de trinta e dois anos... os esqueletos finalmente foram atendidos."
+  },
+  "dica-pronto-ticket": {
+    "by": "mordomo",
+    "text": "O guichê fechou para o almoço. Desde 1994, o almoço dura até as cinco.",
+    "voice": "[dry] O guichê fechou para o almoço. Desde mil novecentos e noventa e quatro... o almoço dura até as cinco."
+  },
+  "dica-ajuda-jelly-achar": {
+    "by": "mordomo",
+    "text": "As chaves da ala fechada grudaram no teto do refeitório. Por sorte, embaixo delas há uma gelatina muito, muito antiga.",
+    "voice": "[explaining] As chaves da ala fechada grudaram no teto do refeitório. Por sorte, embaixo delas há uma gelatina... [disgusted] muito, muito antiga."
+  },
+  "dica-ajuda-jelly-usar": {
+    "by": "mordomo",
+    "text": "Um pula de cada lado. Quando o outro estiver caindo, aperte para tomar impulso, e você sobe mais. Quem se apressa gruda.",
+    "voice": "[instructing] Um pula de cada lado. Quando o outro estiver caindo, aperte para tomar impulso... e você sobe mais! [deadpan] Quem se apressa, gruda."
+  },
+  "dica-resolvido-jelly": {
+    "by": "mordomo",
+    "text": "Três chaves e nenhuma perna quebrada! A gelatina manda lembranças.",
+    "voice": "[excited] Três chaves e nenhuma perna quebrada! [amused] A gelatina manda lembranças."
+  },
+  "dica-pronto-jelly": {
+    "by": "mordomo",
+    "text": "Já pegaram todas as chaves. E não, a gelatina não está boa para comer.",
+    "voice": "[tired] Já pegaram todas as chaves. [sternly] E não... a gelatina não está boa para comer."
+  },
+  "dica-ajuda-heart-usar": {
+    "by": "mordomo",
+    "text": "O coração de borracha entra em pânico na mão de qualquer um. Espalhem-se até o arquivo e passem de um para o outro. Quem recebe precisa olhar.",
+    "voice": "[explaining] O coração de borracha entra em pânico na mão de qualquer um. Espalhem-se até o arquivo e passem de um para o outro. [sternly] Quem recebe... precisa olhar."
+  },
+  "dica-resolvido-heart": {
+    "by": "mordomo",
+    "text": "O boneco tem coração outra vez! A primeira coisa que ele fez foi se apaixonar pelo extintor.",
+    "voice": "[moved] O boneco tem coração outra vez! [deadpan] A primeira coisa que ele fez foi se apaixonar pelo extintor."
+  },
+  "dica-pronto-heart": {
+    "by": "mordomo",
+    "text": "O coração já está no lugar. Não mexa, que ele é sensível.",
+    "voice": "[softly] O coração já está no lugar. Não mexa... que ele é sensível."
+  },
+  "dica-ajuda-laughter-achar": {
+    "by": "mordomo",
+    "text": "O gerador do subsolo só funciona a riso. Fiquem todos em volta dele.",
+    "voice": "[explaining] O gerador do subsolo só funciona a riso. Fiquem todos em volta dele."
+  },
+  "dica-ajuda-laughter-usar": {
+    "by": "mordomo",
+    "text": "Olhem um para a cara do outro e riam, todos ao mesmo tempo. Quem está sem microfone ri com o botão. Se alguém fica sério, o ponteiro desce.",
+    "voice": "[instructing] Olhem um para a cara do outro e riam, todos ao mesmo tempo! Quem está sem microfone, ri com o botão. [sternly] Se alguém fica sério... o ponteiro desce."
+  },
+  "dica-resolvido-laughter": {
+    "by": "mordomo",
+    "text": "Tanque cheio! Este hospital não ria assim desde a inauguração. No fundo da panela há uma carta, que mostra uma pista para todos. Depois, é com vocês.",
+    "voice": "[laughing] Tanque cheio! Este hospital não ria assim desde a inauguração. [recovering] No fundo da panela há uma carta, que mostra uma pista para todos. [ominously] Depois, é com vocês."
+  },
+  "dica-pronto-laughter": {
+    "by": "mordomo",
+    "text": "O tanque está cheio. Podem voltar a ficar sérios.",
+    "voice": "[dry] O tanque está cheio. Podem voltar a ficar sérios."
+  },
+  "dica-ticket-dark": {
+    "by": "mordomo",
+    "text": "O guichê não atende no escuro. Nem no claro, na verdade. Esconda-se.",
+    "voice": "[urgent whisper] O guichê não atende no escuro. Nem no claro, na verdade. Esconda-se!"
+  },
+  "dica-ticket-have": {
+    "by": "mordomo",
+    "text": "Você já tem uma senha. Guarde bem e não mostre a ninguém.",
+    "voice": "[whispers] Você já tem uma senha. Guarde bem... e não mostre a ninguém."
+  },
+  "dica-ticket-late": {
+    "by": "mordomo",
+    "text": "O guichê já está atendendo. Espere a próxima fila.",
+    "voice": "[dry] O guichê já está atendendo. Espere a próxima fila."
+  },
+  "dica-ticket-banned": {
+    "by": "mordomo",
+    "text": "A moça do guichê pediu para você sentar e pensar no que fez. Deixe os outros na fila.",
+    "voice": "[sternly] A moça do guichê pediu para você sentar e pensar no que fez. Deixe os outros na fila."
+  },
+  "dica-ticket-none": {
+    "by": "mordomo",
+    "text": "Sem senha, a moça do guichê não olha nem para o lado. A máquina fica perto da porta do corredor.",
+    "voice": "[deadpan] Sem senha, a moça do guichê não olha nem para o lado. A máquina fica perto da porta do corredor."
+  },
+  "dica-ticket-shut": {
+    "by": "mordomo",
+    "text": "O guichê ainda não abriu. Decore o seu número enquanto isso.",
+    "voice": "[calm] O guichê ainda não abriu. Decore o seu número enquanto isso."
+  },
+  "dica-ticket-left": {
+    "by": "mordomo",
+    "text": "Quem sai da sala de espera perde a senha. É a única regra que funciona aqui.",
+    "voice": "[dry] Quem sai da sala de espera perde a senha. [deadpan] É a única regra que funciona aqui."
+  },
+  "dica-ticket-alone": {
+    "by": "mordomo",
+    "text": "Fila de uma pessoa só não é fila. Chame alguém para pegar uma senha.",
+    "voice": "[explaining] Fila de uma pessoa só... não é fila. Chame alguém para pegar uma senha."
+  },
+  "dica-jelly-dark": {
+    "by": "mordomo",
+    "text": "No escuro, a gelatina endurece de medo. Faça o contrário: corra.",
+    "voice": "[urgent whisper] No escuro, a gelatina endurece de medo. Faça o contrário... corra!"
+  },
+  "dica-heart-early": {
+    "by": "mordomo",
+    "text": "O coração está de repouso. Primeiro, resolvam aquela fila da recepção.",
+    "voice": "[dry] O coração está de repouso. Primeiro, resolvam aquela fila da recepção."
+  },
+  "dica-heart-dark": {
+    "by": "mordomo",
+    "text": "O coração se finge de morto quando ele chega. Faça o mesmo, mas dentro de um armário.",
+    "voice": "[urgent whisper] O coração se finge de morto quando ele chega. Faça o mesmo... mas dentro de um armário."
+  },
+  "dica-heart-tired": {
+    "by": "mordomo",
+    "text": "Suas mãos ainda estão tremendo. Deixe outra pessoa pegar.",
+    "voice": "[concerned] Suas mãos ainda estão tremendo. Deixe outra pessoa pegar."
+  },
+  "dica-heart-banned": {
+    "by": "mordomo",
+    "text": "O coração já não confia em você. Acontece nas melhores famílias. Deixe os outros levarem.",
+    "voice": "[sighs] O coração já não confia em você. Acontece nas melhores famílias. Deixe os outros levarem."
+  },
+  "dica-heart-nobody": {
+    "by": "mordomo",
+    "text": "Não há ninguém para receber. Vire para um amigo e jogue.",
+    "voice": "[urgent] Não há ninguém para receber! Vire para um amigo... e jogue!"
+  },
+  "dica-heart-dummy": {
+    "by": "mordomo",
+    "text": "Este boneco está sem coração. O dele ficou em uma gaveta da câmara fria.",
+    "voice": "[sadly] Este boneco está sem coração. O dele ficou em uma gaveta da câmara fria."
+  },
+  "dica-heart-cold": {
+    "by": "mordomo",
+    "text": "O boneco só aceita o coração quente. Ele precisa passar de mão em mão pelo menos duas vezes, sem fugir.",
+    "voice": "[explaining] O boneco só aceita o coração quente. Ele precisa passar de mão em mão pelo menos duas vezes... sem fugir."
+  },
+  "dica-laugh-early": {
+    "by": "mordomo",
+    "text": "O gerador ainda não achou graça. Faltam as chaves da gelatina e o coração do boneco.",
+    "voice": "[dry] O gerador ainda não achou graça. Faltam as chaves da gelatina e o coração do boneco."
   }
 }

@@ -243,6 +243,11 @@ type linen struct {
 	Left int    `json:"left"`
 }
 
+type ticket struct {
+	T string `json:"t"`
+	N int    `json:"n"`
+}
+
 type tally struct {
 	T     string       `json:"t"`
 	Who   int          `json:"who"`
@@ -548,6 +553,8 @@ func encode(msg any) ([]byte, error) {
 		return json.Marshal(role{"role", m.Saboteur})
 	case game.Linen:
 		return json.Marshal(linen{"sheet", m.Left})
+	case game.Ticket:
+		return json.Marshal(ticket{"ticket", m.Number})
 	case game.Tally:
 		return json.Marshal(tally{"tally", m.Who, each(m.Votes, func(a game.Accusation) accusation { return accusation(a) })})
 	case game.Open:

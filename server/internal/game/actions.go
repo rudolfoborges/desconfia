@@ -63,6 +63,10 @@ func (g *Game) Handle(id int, a Action) {
 	case "noise":
 		g.noise(p)
 		g.tremor(p)
+		g.shush(p)
+		g.laugh(p, laughVoice)
+	case "laugh":
+		g.laugh(p, laughButton) // whoever has no microphone
 	case "bang":
 		g.bang(p)
 	case "point":

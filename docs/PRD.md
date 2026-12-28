@@ -617,7 +617,7 @@ O navio aproveita o que já existe: armário, mesa, cadeira, balcão, bancada, f
 
 O *Hospital Santa Paciência* fechou em 1994, mas ninguém avisou a sala de espera. Os esqueletos continuam sentados, com a senha na mão, e o painel está no número 7. O assassino usa máscara de médico da peste: aqui, pela primeira vez, acham que ele trabalha no lugar. Ele gostou.
 
-RB escolheu o hospital e pediu um tom mais sombrio, com mais detalhe, sombras e reflexos, sem perder a fluidez (27/12/2026). No mesmo dia, liberou a construção em blocos, para testar antes de comprar crédito para os móveis. A planta, os esconderijos, as entradas do assassino, a doença, a luz com sombra e reflexo e os três primeiros enredos (*Alta à meia-noite*, *O paciente zero* e *O doutor da vez*) estão construídos, só no computador do RB. **O último enredo e os móveis são proposta.**
+RB escolheu o hospital e pediu um tom mais sombrio, com mais detalhe, sombras e reflexos, sem perder a fluidez (27/12/2026). No mesmo dia, liberou a construção em blocos, para testar antes de comprar crédito para os móveis. A planta, os esconderijos, as entradas do assassino, a doença, a luz com sombra e reflexo e os quatro enredos, com falas e efeitos, estão construídos, só no computador do RB. **Os móveis e a música são proposta.**
 
 | Piso | Cômodos |
 | --- | --- |
@@ -675,17 +675,17 @@ São 16 enigmas. Cada um pede uma ação que nenhum outro cenário pede. Quem nu
 | | Correio de tubo | As cápsulas correm por um cano de vidro, da recepção ao primeiro andar. São quatro desvios, e a placa de cada um diz que cores viram ali. A chave só fica virada por um segundo e meio: vale correr junto e virar na hora | A cápsula cai na cabeça de quem está embaixo do desvio | Desviar no caminho |
 | | Sonâmbulo | Um paciente anda dormindo, sempre reto, e só vira quando dá de cara com alguma coisa. O grupo abre as portas de mola, que se fecham sozinhas, e fica parado na frente dele para ele virar, até a maca da câmara fria | Quem esbarra nele andando o acorda: ele pede café e recomeça | Preparar o caminho |
 | | Múmia | A atadura do paciente mais antigo deu voltas pelas colunas do andar. Cada um segura uma ponta e dá a volta na coluna, no sentido das setas. Só sai a volta que está por cima, então as cores se revezam | Pelo lado errado, ela aperta, e quem segurava a ponta fica preso à coluna. Ponta largada no chão se enrola de novo | Desfazer um nó andando |
-| A fila que não anda | Senha | Cada pessoa tira uma senha que só ela vê. O grupo vai ao guichê do menor número para o maior, sem dizer nada: vale sentir a hora | A moça do guichê pede silêncio e distribui outras senhas | Combinar calado |
-| | Gelatina | A gelatina de 1994 cresceu e virou cama elástica. Quem cai de um lado joga para o alto quem está do outro, que alcança o que está em cima | Ela gruda, e alguém fica preso até o joelho | Lançar um amigo |
-| | Coração de borracha | O coração do boneco dispara na mão de quem o carrega. O grupo se espalha pelo caminho e passa de mão em mão, sem deixar ninguém com ele tempo demais | Ele escapa e sai quicando pelo andar | Revezar correndo |
-| | Gás do riso | O gerador funciona a riso. Todos ficam em volta e riem alto, juntos, até encher o medidor. Quem está sem microfone ri com um botão | O medidor esvazia quando alguém fica sério | Rir |
+| A fila que não anda | Senha | Cada pessoa tira uma senha que só ela vê. O grupo vai ao guichê do menor número para o maior, sem dizer nada: vale sentir a hora. Os esqueletos da fila também têm senha e vão sempre na hora certa, então dão o ritmo, que muda a cada fila. São três filas | Quem passa na frente, ou cochila, faz a moça do guichê trocar todas as senhas. Três barulhos no microfone também | Combinar calado |
+| | Gelatina | A gelatina de 1994 cresceu e virou cama elástica. Quem cai de um lado joga para o alto quem está do outro, e cada vez mais alto, se este tomar impulso na hora. No teto estão três chaves, uma mais alta do que a outra, e quem pega uma perde o embalo | Quem se apressa gruda até o joelho, por 3 segundos | Lançar um amigo |
+| | Coração de borracha | O coração do boneco dispara na mão de quem o carrega. O grupo se espalha pelo caminho e joga de um para o outro, da câmara fria até o arquivo, sem deixar ninguém com ele tempo demais. Quem recebe precisa estar olhando | Ele escapa e volta quicando para a gaveta, ou acerta a cabeça de quem não olhou | Revezar correndo |
+| | Gás do riso | O gerador funciona a riso. Todos ficam em volta, olham um para a cara do outro e riem juntos, até encher o medidor. A cada marca sai um gás, e a voz de todos afina. Quem está sem microfone ri com um botão | O medidor esvazia quando alguém fica sério, e o jogo conta quem é | Rir |
 
 - **Os que mais lembram enigma antigo** são o coração de borracha, pela bandeja, e o sonâmbulo, pelo poodle. Se parecerem repetidos no teste, trocam. Na reserva ficam o martelinho de joelho e o esqueleto que imita quem está na frente dele.
-- **Dupla joga tudo.** Onde faltar gente, entra um esqueleto: na quarentena, na senha e no coração de borracha. Na quarentena, ele vai de cadeira de rodas, e alguém empurra. São sempre 4 ou 6 na travessia, com 5 viagens ou mais.
+- **Dupla joga tudo.** Onde faltar gente, entra um esqueleto: na quarentena e na senha. Na quarentena, ele vai de cadeira de rodas, e alguém empurra. São sempre 4 ou 6 na travessia, com 5 viagens ou mais. Na senha, são de 5 a 7 números por fila. No coração de borracha, a dupla se reveza: quem jogou corre para a frente e recebe de novo.
 - **Ninguém lê a ficha e senta na cadeira.** Quem já leu a queixa e vira paciente faz o doutor trocar de caso. O paciente também muda depois de cada erro, para todos passarem pelo algodão.
 - **No escuro, tudo espera.** Enquanto o assassino está em casa, as cápsulas param no cano, o sonâmbulo não anda e as portas de mola ficam abertas, para ninguém ficar preso.
 - **O assassino tem pavor de germe.** Enquanto a quarentena corre, ele não aparece.
-- **O sabotador não trava nada.** Cirurgia e gás do riso valem com uma pessoa atrapalhando, como no leme e na alfândega.
+- **O sabotador não trava nada.** Cirurgia e gás do riso valem com uma pessoa atrapalhando, como no leme e na alfândega. Na fila, quem estraga duas vezes fica sem senha, e no coração, quem estraga três vezes fica sem pegar.
 - **Microfone nunca é obrigatório.** Quem está sem ele não faz barulho na cirurgia e tem o botão no gás do riso. Quem conversa por outro aplicativo escuta tudo no algodão, e o enigma fica mais fácil.
 
 | Enredo | Quem | Onde | Como |
@@ -723,12 +723,12 @@ Sombra, reflexo e luz são código: não gastam crédito. O que gasta é o detal
 | Tripo, essencial: 14 móveis, a 110 cada | uns 1.540 créditos | Sobram uns 460 |
 | Tripo, mais detalhe: 6 peças pequenas | uns 660 créditos | Ajudam a encher os cômodos |
 | **Tripo, total com as 20 peças** | **uns 2.200 créditos** | **Faltam uns 1.740. Com 2.000 novos, há folga para refazer duas** |
-| ElevenLabs: música, falas e efeitos | de 5 a 8 mil créditos | Uns 1.400 já gastos nas falas e nos efeitos dos blocos. Restam cerca de 39.500 |
+| ElevenLabs: música, falas e efeitos | de 5 a 9 mil créditos | Uns 7.500 já gastos: 122 falas do mordomo e 69 efeitos dos enredos, além dos blocos. Falta a música, de uns 1.100. Restam cerca de 33.400 |
 | OpenAI: paredes, pisos, capa e referências dos móveis | umas 30 imagens | Pela chave que já existe |
 
 - **Essencial:** maca, cama com cortina, esqueleto sentado, mesa de cirurgia com o boneco, foco de luz, tomógrafo, estante do arquivo, gavetas geladas, balcão da farmácia, guichê da recepção, estação do correio de tubo, gerador do riso, gelatina gigante e múmia.
 - **Mais detalhe:** suporte de soro, carrinho de remédios, cadeiras de espera, bebedouro, biombo e máquina de café.
-- **Ordem:** a planta em blocos, com a doença e a luz, já pode ser testada no computador do RB. Depois vêm o [saguão](#escolher-o-cenário-no-saguão), que sobe na mesma versão, e os quatro enredos. Crédito do Tripo, só quando RB andar pelo hospital e gostar.
+- **Ordem:** a planta em blocos, com a doença e a luz, já pode ser testada no computador do RB. O [saguão](#escolher-o-cenário-no-saguão), que sobe na mesma versão, e os quatro enredos também. Crédito do Tripo, só quando RB andar pelo hospital e gostar.
 
 ## O sabotador
 

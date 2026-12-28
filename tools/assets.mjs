@@ -267,6 +267,30 @@ const effects = {
   'bandage-off': [1.1, 'A long cloth bandage unwinds fast around a column, quick circling fabric whoosh ending with a light snap, starts immediately'],
   'bandage-tight': [1.1, 'Cartoon: a cloth bandage is pulled very tight, stretching creak, then a squeezed squeak like a rubber toy, starts immediately'],
   'bandage-back': [1.2, 'Cartoon: a loose cloth bandage rolls itself up again very fast, like a tape measure snapping back, starts immediately'],
+  'ticket-print': [0.8, 'An old ticket machine: a lever clicks and a small paper ticket is torn off, starts immediately'],
+  'ticket-ding': [1.2, 'A counter bell in a waiting room, one bright ding, small tiled room, starts immediately'],
+  'ticket-stamp': [0.5, 'A rubber stamp hits paper on a wooden counter, one single dry thump, starts immediately'],
+  'ticket-relief': [1.4, 'Cartoon: a dry old skeleton sighs with relief and collapses into a rattling heap of bones, starts immediately'],
+  'ticket-row': [1.8, 'Cartoon: a counter bell rings three quick times and a tiny brass fanfare plays two happy notes, starts immediately'],
+  'ticket-wrong': [1.4, 'A rude waiting room buzzer and a metal counter shutter slams halfway down, comedy, starts immediately'],
+  'ticket-shush': [1, 'A very long and angry shush by an old lady, close and dry, starts immediately'],
+  'jelly-step': [0.8, 'Somebody steps onto a giant wobbling jelly, wet squelch and a soft wobble, starts immediately'],
+  'jelly-jump': [0.8, 'Cartoon: a giant jelly launches a person up, a rubbery boing that rises in pitch, starts immediately'],
+  'jelly-land': [0.8, 'Cartoon: a body lands on a giant jelly, deep wet splat and wobble, starts immediately'],
+  'jelly-stuck': [1.3, 'Cartoon: two feet sink into sticky jelly with a long wet suction slurp, starts immediately'],
+  'jelly-key': [1, 'A key is pulled out of sticky goo with a wet pop, then a bright small jingle, starts immediately'],
+  'heart-take': [1, 'Cartoon: a rubber toy squeaks in surprise when it is grabbed, then two quick heartbeats, starts immediately'],
+  'heart-throw': [0.7, 'Cartoon: a rubber toy is thrown, a quick whoosh with a tiny scared squeal, starts immediately'],
+  'heart-catch': [0.6, 'Two hands catch a rubber toy, a slap and a short squeak, starts immediately'],
+  'heart-bonk': [1, 'Cartoon: a rubber ball bonks a hollow head and bounces away squeaking, starts immediately'],
+  'heart-loose': [1.5, 'Cartoon: a rubber toy pops out of the hands and bounces away down a tiled corridor, four squeaky bounces, starts immediately'],
+  'heart-in': [2, 'Cartoon: something clicks into place in a plastic chest, a heartbeat starts slow and then a happy little chime, starts immediately'],
+  'heart-thump': [0.5, 'One single deep heartbeat, lub-dub, close and dry, starts immediately'],
+  'laugh-0': [1.2, 'A short contagious belly laugh by a man, ha ha ha, close and dry, starts immediately'],
+  'laugh-1': [1.2, 'A short high giggling laugh by a woman that ends with a snort, close and dry, starts immediately'],
+  'laugh-2': [1.2, 'A short wheezing laugh by an old man who cannot breathe from laughing, close and dry, starts immediately'],
+  'laugh-gas': [1.8, 'A pressure valve lets out a long puff of gas, and a squeaky balloon note at the end, comedy, starts immediately'],
+  'laugh-grave': [1, 'Comedy: a sad slow trombone, two falling notes, short, starts immediately'],
   'dummy-wobble': [0.6, 'A thin metal tool trembles and tickles on a glass edge, quick nervous rattle, starts immediately'],
   'chega-ambulance-bay': [2.5, 'An old broken ambulance siren drops in pitch and dies, tyres screech, a garage shutter is hit, then a heavy van door slides open, starts immediately'],
   'chega-front-door': [2.5, 'Big old hospital double swing doors are pushed open with a long rusty creak and slap back and forth twice, empty tiled hall echo, starts immediately'],
@@ -523,6 +547,11 @@ function trim(file) {
   execFileSync('ffmpeg', ['-v', 'error', '-y', '-i', '-', '-af', `${edge},areverse,${edge},areverse`, '-b:a', '64k', file], { input: readFileSync(file) })
 }
 
+/** An effect answers a touch, so it cannot start late: the silence before it goes away. */
+function prompt(file) {
+  execFileSync('ffmpeg', ['-v', 'error', '-y', '-i', '-', '-af', 'silenceremove=start_periods=1:start_threshold=-40dB:start_silence=0.02', '-b:a', '64k', file], { input: readFileSync(file) })
+}
+
 /** Põe a voz no corpo de quem não tem corpo. */
 function disguise(file, filter) {
   execFileSync('ffmpeg', ['-v', 'error', '-y', '-i', '-', '-af', filter, '-b:a', '64k', file], { input: readFileSync(file) })
@@ -540,6 +569,7 @@ async function makeAudio(name, url, body) {
   const file = new URL(`public/audio/${name}.mp3`, root)
   await writeFile(file, Buffer.from(await res.arrayBuffer()))
   if (name in effects) raise(file.pathname)
+  if (name in effects && !effects[name][2]) prompt(file.pathname)
   if (music[name]?.[2]) seal(file.pathname, music[name][2])
   const filter = filters[lines[name]?.by]
   if (filter) disguise(file.pathname, filter)

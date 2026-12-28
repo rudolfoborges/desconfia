@@ -8,7 +8,10 @@ import type { Plan } from './plan'
 import type { Scenery } from './scenarios'
 import { Ghost } from './sheet'
 import { camera, scene, towards } from './stage'
-import type { PlayerState, State } from './types'
+import type { PlayerState, Spot, State } from './types'
+
+/** How high the head of somebody can go. */
+const ROOF = 3.45
 
 interface Mate {
   doll: Doll | Guest
@@ -36,6 +39,12 @@ export class People {
   bracelet: (id: number) => number = () => 0
   /** Who is in the chair of the doctor, or 0. */
   patient = 0
+  /** Who is laughing at the generator. */
+  merry: (id: number) => boolean = () => false
+  /** How far over the floor somebody is, on the jelly. */
+  lift: (id: number, at: Spot, dt: number) => number = () => 0
+  /** What a puzzle puts in the hand of somebody: a ticket, the rubber heart. */
+  grip: (id: number) => string | undefined = () => undefined
 
   constructor() {
     scene.add(this.ghost.root)
@@ -176,6 +185,7 @@ export class People {
         if (mate.doll instanceof Guest) {
           mate.doll.wear(0)
           mate.doll.sit(false)
+          mate.doll.laugh(false)
         }
         const moved = towards(mate.doll.root, x, z, phase === 'lobby' ? 0 : -0.35, dt)
         mate.lift.position.y = 0
@@ -191,7 +201,9 @@ export class People {
       mate.eyes.visible = id !== you && !!p.hide && sees(p.f)
       if (mate.eyes.visible) this.peek(mate, plan!, look!)
       if (mate.doll instanceof Guest) {
-        mate.doll.dress(p, p.soup, p.bell, p.ill, p.shape, p.build)
+        const item = this.grip(id)
+        mate.doll.dress(item ? { ...p, item } : p, p.soup, p.bell, p.ill, p.shape, p.build)
+        mate.doll.laugh(this.merry(id))
         mate.doll.wear(this.bracelet(id))
         mate.doll.sit(this.patient === id)
         mate.tag.position.y = mate.top + mate.doll.tall
@@ -204,7 +216,10 @@ export class People {
       }
       const moved = towards(mate.doll.root, p.x, p.z, p.yaw, dt)
       const { x, z } = mate.doll.root.position
-      mate.lift.position.y += (plan!.height({ x, z, f: p.f }) - mate.lift.position.y) * Math.min(1, dt * 16)
+      const up = this.lift(id, { x, z, f: p.f }, dt)
+      const floor = plan!.height({ x, z, f: p.f })
+      if (up) mate.lift.position.y = floor + Math.min(up, ROOF - mate.tag.position.y) // nobody goes through the ceiling
+      else mate.lift.position.y += (floor - mate.lift.position.y) * Math.min(1, dt * 16)
       // De perto, o nome encolhe para não tapar a tela.
       const away = Math.hypot(mate.doll.root.position.x - camera.position.x, mate.doll.root.position.z - camera.position.z)
       const near = Math.min(1, Math.max(0.3, away / 3.5))

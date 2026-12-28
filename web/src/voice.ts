@@ -17,7 +17,7 @@ interface Call {
   pc: RTCPeerConnection
   /** Um recado por vez, na ordem em que chegou. */
   queue: Promise<unknown>
-  ear?: { src: AudioNode; gain: GainNode; muffle: BiquadFilterNode; pan: StereoPannerNode; meter: AnalyserNode; tag: HTMLAudioElement; thin?: Squeak; parrot?: Squeak }
+  ear?: { src: AudioNode; gain: GainNode; muffle: BiquadFilterNode; pan: StereoPannerNode; meter: AnalyserNode; tag: HTMLAudioElement; thin?: Squeak; times?: number; parrot?: Squeak }
   heard: number
 }
 
@@ -224,6 +224,9 @@ export class Voice {
     return id === this.you ? this.status === 'on' && now - this.ownHeard < 350 : now - (this.calls.get(id)?.heard ?? -1e9) < 350
   }
 
+  /** How much higher the gas of the generator makes this voice. */
+  gas: (p: PlayerState) => number = () => 1
+
   private power(meter?: AnalyserNode) {
     if (!meter) return 0
     meter.getFloatTimeDomainData(this.samples)
@@ -251,19 +254,21 @@ export class Voice {
     return this.over > 0.2
   }
 
-  /** Quem tomou a sopa da voz fina soa fininho para os outros. */
-  private pitch(c: Call, thin: boolean) {
+  /** Quem tomou a sopa da voz fina soa fininho para os outros, e o gás do riso afina a voz de quem está perto. 1 é a voz de sempre. */
+  private pitch(c: Call, times: number) {
     const ear = c.ear!
-    if (thin === !!ear.thin) return
+    if (times === (ear.times ?? 1)) return
+    ear.times = times
     if (ear.thin) {
       ear.src.disconnect(ear.thin.input)
       ear.thin.stop()
       ear.thin = undefined
+    } else ear.src.disconnect(ear.muffle)
+    if (times === 1) {
       ear.src.connect(ear.muffle)
       return
     }
-    ear.thin = squeak(ear.gain.context as AudioContext, 1.75)
-    ear.src.disconnect(ear.muffle)
+    ear.thin = squeak(ear.gain.context as AudioContext, times)
     ear.src.connect(ear.thin.input)
     ear.thin.output.connect(ear.muffle)
   }
@@ -300,7 +305,7 @@ export class Voice {
       const p = players.find((p) => p.id === id)
       if (!c.ear || !p) continue
       if (this.power(c.ear.meter) > LOUD) c.heard = now
-      this.pitch(c, inMatch && p.soup === 'fina')
+      this.pitch(c, !inMatch ? 1 : p.soup === 'fina' ? 1.75 : this.gas(p))
       this.echo(c, inMatch && carries(p.ill, 'echo'))
       anyone ||= this.talking(id)
       let [gain, pan, cut] = [1, 0, 20000]

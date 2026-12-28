@@ -170,6 +170,9 @@ func (g *Game) welcome(p *player) {
 	if g.phase == Playing {
 		g.tellRole(p)
 		g.tellSheet(p)
+		if n := g.toys.Queue.Held[p.id]; n > 0 {
+			g.to(p.id, Ticket{n})
+		}
 		g.to(p.id, g.notebook(p))
 		if g.toys.Scrawl.On {
 			g.to(p.id, g.painted())

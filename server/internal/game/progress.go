@@ -94,6 +94,12 @@ func (g *Game) tally(puzzle string) (found, total int) {
 		return t.Tube.Got, t.Tube.Need
 	case puzzleMummy:
 		return t.Mummy.unwound()
+	case puzzleTicket:
+		return t.Queue.Got, t.Queue.Need
+	case puzzleJelly:
+		return t.Jelly.Got, len(t.Jelly.Keys)
+	case puzzleLaughter:
+		return t.Laughter.Mark, laughMarks
 	}
 	return len(g.done.found[puzzle]), g.mystery.clues(puzzle)
 }

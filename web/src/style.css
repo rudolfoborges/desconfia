@@ -1008,6 +1008,12 @@ kbd { font: 700 15px/1 var(--body); padding: 7px 10px; background: var(--mustard
 .crossing { display: none; grid-template-columns: auto auto auto; justify-content: start; align-items: start; gap: 4px 14px; width: max-content; margin-block: 2px 4px; padding: 9px 18px 10px 14px; background: rgb(29 20 38 / 0.86); clip-path: var(--facet); font-size: 15px; line-height: 1.25; text-shadow: none; }
 .crossing.on { display: grid; }
 .crossing.on ~ .goal, .hud-left:has(.crossing.on) .chips { display: none; }
+.ticket { display: none; justify-items: center; gap: 1px; width: max-content; margin-block: 4px 8px; padding: 10px 20px 11px; background: var(--bone); color: var(--ink); clip-path: polygon(0 0, 8% 4%, 16% 0, 24% 4%, 32% 0, 40% 4%, 48% 0, 56% 4%, 64% 0, 72% 4%, 80% 0, 88% 4%, 100% 0, 100% 100%, 0 100%); rotate: -2deg; text-shadow: none; line-height: 1.15; }
+.ticket.on { display: grid; }
+.ticket small { color: inherit; font-size: 14px; font-weight: 600; }
+.ticket b { font: 400 58px/0.95 var(--display); color: var(--wine); font-variant-numeric: tabular-nums; }
+.ticket span { font-size: 14px; font-weight: 650; }
+.ticket.on ~ .goal, .hud-left:has(.ticket.on) .chips, .gathered .ticket.on, .hunted .ticket.on { display: none; }
 .crossing ul { display: grid; gap: 1px; margin: 0; padding: 0; list-style: none; }
 .crossing ul:first-of-type { justify-items: end; }
 .crossing li { display: flex; align-items: center; gap: 6px; font-weight: 600; white-space: nowrap; }
@@ -1037,4 +1043,7 @@ kbd { font: 700 15px/1 var(--body); padding: 7px 10px; background: var(--mustard
   .card .label { min-height: 44px; font-size: 13.5px; }
   .crossing { padding: 6px 12px 7px; font-size: 13.5px; gap: 2px 10px; }
   .crossing b { font-size: 24px; }
+  .ticket { padding: 7px 14px 8px; }
+  .ticket b { font-size: 42px; }
+  .ticket :is(small, span) { font-size: 13px; }
 }

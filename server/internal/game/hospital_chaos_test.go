@@ -23,7 +23,7 @@ func TestHospitalSurvivesChaos(t *testing.T) {
 					g.done.done[plot.Puzzles[i].ID] = true
 				}
 				var log []string
-				kinds := []string{"use", "use", "use", "use", "use", "move", "move", "release", "noise", "leave", "drop", "bottle", "crank", "tweezers", "sip", "label", "check", "diagnose", "mime", "sheet"}
+				kinds := []string{"use", "use", "use", "use", "use", "move", "move", "release", "noise", "leave", "drop", "bottle", "crank", "tweezers", "sip", "label", "check", "diagnose", "mime", "sheet", "laugh"}
 				for step := range 700 {
 					p := g.players[r.IntN(len(g.players))]
 					if !p.connected {

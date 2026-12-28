@@ -51,37 +51,45 @@ type Toys struct {
 	Tube     Tube
 	Sleeper  Sleeper
 	Mummy    Mummy
+	Queue    Queue
+	Jelly    Jelly
+	Heart    Heart
+	Laughter Laughter
 }
 
 func newToys() Toys {
 	return Toys{
-		Candles: Candles{Left: map[string]float64{}, By: map[string]int{}},
-		Board:   Board{Push: map[int]Push{}, X: boardCols - 0.5, Z: boardRows - 0.5, Over: -1},
-		Twins:   Twins{Odd: map[string]bool{}, Signs: map[string]bool{}},
-		Socks:   Socks{In: map[string]int{}, Paired: map[string]bool{}},
-		Boiler:  Boiler{Weights: map[string]int{}, Open: map[string]bool{}},
-		Dance:   Dance{Tile: -1},
-		Melon:   Melon{Grudge: map[int]float64{}, Hits: map[int]int{}},
-		Leak:    Leak{By: map[string]int{}},
-		Statue:  Statue{From: map[int]Vec{}, Fair: map[int]bool{}},
-		Mirrors: Mirrors{Glare: map[int]float64{}, Hot: map[int]float64{}},
-		Scent:   Scent{Level: map[int]int{}, Retch: map[int]float64{}},
-		Crane:   Crane{Hold: map[string]int{}, Tired: map[string]float64{}},
-		Customs: Customs{Last: map[int]int{}, Heard: map[int]bool{}},
-		Map:     TornMap{Seen: map[int][]string{}, Held: map[string]float64{}},
-		Sand:    Sand{Wrong: map[int]int{}, Feet: map[int]Foot{}},
-		Magnet:  Magnet{Told: map[int]int{}, Near: map[int]bool{}, Held: map[string]float64{}},
-		Ram:     Ram{Crew: map[int]float64{}, Grudge: map[int]float64{}},
-		Scrawl:  Scrawl{Seen: map[int]bool{}},
-		Surgery: Surgery{Hands: map[int]int{}, Calm: map[int]float64{}, Shook: map[int]int{}, Crew: map[int]bool{}},
-		Guinea:  Guinea{Crew: map[int]bool{}},
-		Hiccups: Hiccups{Seen: map[int]float64{}, Gone: map[int]float64{}, Flops: map[int]int{}, Crew: map[int]bool{}},
-		Blend:   Blend{Crew: map[int]bool{}},
-		Airlock: Airlock{Blame: map[int]int{}},
-		Consult: Consult{Read: map[int]bool{}, Mute: map[int]float64{}, Crew: map[int]bool{}},
-		Tube:    Tube{Blame: map[int]int{}, Crew: map[int]bool{}},
-		Sleeper: Sleeper{Still: map[int]float64{}, Last: map[int]Vec{}, Crew: map[int]bool{}},
-		Mummy:   Mummy{Blame: map[int]int{}, Crew: map[int]bool{}, Tied: map[int]float64{}},
+		Candles:  Candles{Left: map[string]float64{}, By: map[string]int{}},
+		Board:    Board{Push: map[int]Push{}, X: boardCols - 0.5, Z: boardRows - 0.5, Over: -1},
+		Twins:    Twins{Odd: map[string]bool{}, Signs: map[string]bool{}},
+		Socks:    Socks{In: map[string]int{}, Paired: map[string]bool{}},
+		Boiler:   Boiler{Weights: map[string]int{}, Open: map[string]bool{}},
+		Dance:    Dance{Tile: -1},
+		Melon:    Melon{Grudge: map[int]float64{}, Hits: map[int]int{}},
+		Leak:     Leak{By: map[string]int{}},
+		Statue:   Statue{From: map[int]Vec{}, Fair: map[int]bool{}},
+		Mirrors:  Mirrors{Glare: map[int]float64{}, Hot: map[int]float64{}},
+		Scent:    Scent{Level: map[int]int{}, Retch: map[int]float64{}},
+		Crane:    Crane{Hold: map[string]int{}, Tired: map[string]float64{}},
+		Customs:  Customs{Last: map[int]int{}, Heard: map[int]bool{}},
+		Map:      TornMap{Seen: map[int][]string{}, Held: map[string]float64{}},
+		Sand:     Sand{Wrong: map[int]int{}, Feet: map[int]Foot{}},
+		Magnet:   Magnet{Told: map[int]int{}, Near: map[int]bool{}, Held: map[string]float64{}},
+		Ram:      Ram{Crew: map[int]float64{}, Grudge: map[int]float64{}},
+		Scrawl:   Scrawl{Seen: map[int]bool{}},
+		Surgery:  Surgery{Hands: map[int]int{}, Calm: map[int]float64{}, Shook: map[int]int{}, Crew: map[int]bool{}},
+		Guinea:   Guinea{Crew: map[int]bool{}},
+		Hiccups:  Hiccups{Seen: map[int]float64{}, Gone: map[int]float64{}, Flops: map[int]int{}, Crew: map[int]bool{}},
+		Blend:    Blend{Crew: map[int]bool{}},
+		Airlock:  Airlock{Blame: map[int]int{}},
+		Consult:  Consult{Read: map[int]bool{}, Mute: map[int]float64{}, Crew: map[int]bool{}},
+		Tube:     Tube{Blame: map[int]int{}, Crew: map[int]bool{}},
+		Sleeper:  Sleeper{Still: map[int]float64{}, Last: map[int]Vec{}, Crew: map[int]bool{}},
+		Mummy:    Mummy{Blame: map[int]int{}, Crew: map[int]bool{}, Tied: map[int]float64{}},
+		Queue:    Queue{Held: map[int]int{}, Loud: map[int]int{}, Quiet: map[int]float64{}, Blame: map[int]int{}, Crew: map[int]bool{}},
+		Jelly:    Jelly{Up: map[int]Flier{}, Crew: map[int]bool{}},
+		Heart:    Heart{Rest: map[int]float64{}, Blame: map[int]int{}, Crew: map[int]bool{}},
+		Laughter: Laughter{Until: map[int]float64{}, Grave: map[int]float64{}, Crew: map[int]bool{}},
 	}
 }
 
@@ -106,6 +114,11 @@ func (t Toys) filled() Toys {
 	t.Tube.Blame, t.Tube.Crew = filled(t.Tube.Blame), filled(t.Tube.Crew)
 	t.Sleeper.Still, t.Sleeper.Last, t.Sleeper.Crew = filled(t.Sleeper.Still), filled(t.Sleeper.Last), filled(t.Sleeper.Crew)
 	t.Mummy.Blame, t.Mummy.Crew, t.Mummy.Tied = filled(t.Mummy.Blame), filled(t.Mummy.Crew), filled(t.Mummy.Tied)
+	t.Queue.Held, t.Queue.Loud, t.Queue.Quiet = filled(t.Queue.Held), filled(t.Queue.Loud), filled(t.Queue.Quiet)
+	t.Queue.Blame, t.Queue.Crew = filled(t.Queue.Blame), filled(t.Queue.Crew)
+	t.Jelly.Up, t.Jelly.Crew = filled(t.Jelly.Up), filled(t.Jelly.Crew)
+	t.Heart.Rest, t.Heart.Blame, t.Heart.Crew = filled(t.Heart.Rest), filled(t.Heart.Blame), filled(t.Heart.Crew)
+	t.Laughter.Until, t.Laughter.Grave, t.Laughter.Crew = filled(t.Laughter.Until), filled(t.Laughter.Grave), filled(t.Laughter.Crew)
 	return t
 }
 
@@ -331,6 +344,18 @@ func (g *Game) useToy(p *player, o Object) {
 		g.useBandage(p, o.ID)
 	case kindMummy:
 		g.useMummy(p)
+	case kindTicketMachine:
+		g.useTicketMachine(p)
+	case kindTicketWindow:
+		g.useTicketWindow(p)
+	case kindJelly:
+		g.useJelly(p, o.ID)
+	case kindHeart:
+		g.useHeart(p)
+	case kindHeartDummy:
+		g.useHeartDummy(p)
+	case kindLaughMeter:
+		g.useLaughMeter(p)
 	}
 }
 
@@ -421,6 +446,10 @@ func (g *Game) tickToys(dt float64) {
 	g.tickTube(dt)
 	g.tickSleeper(dt)
 	g.tickMummy(dt)
+	g.tickQueue(dt)
+	g.tickJelly(dt)
+	g.tickHeart(dt)
+	g.tickLaughter(dt)
 }
 
 // buttonUp is somebody letting go of what only works while it is held.
@@ -488,7 +517,8 @@ func (g *Game) things() []ThingState {
 		g.mapThings(), g.sandThings(), g.magnetThings(),
 		g.ramThings(), g.scrawlThings(), g.shelfThings(), g.surgeryThings(),
 		g.guineaThings(), g.hiccupThings(), g.blendThings(), g.airlockThings(),
-		g.consultThings(), g.tubeThings(), g.sleeperThings(), g.mummyThings())
+		g.consultThings(), g.tubeThings(), g.sleeperThings(), g.mummyThings(),
+		g.queueThings(), g.jellyThings(), g.heartThings(), g.laughThings())
 }
 
 // layToys acerta o lugar das peças que andam, depois que a casa foi montada de novo.
@@ -505,6 +535,8 @@ func (g *Game) layToys() {
 	g.layChairs()
 	g.laySleeper()
 	g.layBandages()
+	g.layJelly()
+	g.layHeart()
 	for _, id := range g.toys.Magnet.In {
 		delete(g.objects, id)
 	}

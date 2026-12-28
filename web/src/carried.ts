@@ -1,6 +1,7 @@
 import * as THREE from 'three'
 import { bake } from './bake'
 import { ball, box, color, paint, part, tube } from './models'
+import { heartModel } from './hospital-heart'
 import { peelModel } from './pranks'
 import { lettering } from './props'
 import { camera } from './stage'
@@ -172,6 +173,11 @@ for (let i = 1; i <= 4; i++) drawings[`silver-${i}`] = silver
 
 /** The clothespin goes on the nose, and not in the hand. */
 export const PEG = 'clothespin'
+/** The rubber heart, that beats in the hand, and the ticket of the queue, with the number to whoever holds it. */
+export const beating = { size: 1 }
+const HEART = 'rubber-heart'
+drawings[HEART] = (g) => heartModel(g)
+drawings.ticket = (g) => g.add(part(box(0.17, 0.25, 0.012), paint(color.bone, 0.45), [0, 0.12, 0]), part(box(0.1, 0.02, 0.016), paint(0xa8323f, 0.4), [0, 0.19, 0]))
 drawings[PEG] = (g) => {
   const pine = () => paint(0xd8a566, 0.3)
   for (const s of [-1, 1]) g.add(part(box(0.045, 0.3, 0.06), pine(), [s * 0.036, 0.15, 0], [0, 0, s * 0.1]))
@@ -348,6 +354,7 @@ export class Hands {
       this.item = this.itemId ? itemModel(this.itemId) : undefined
       if (this.item) this.root.add(this.item)
     }
+    if (this.itemId === HEART) this.item?.scale.setScalar(beating.size)
     if ((load.slate ?? 0) !== this.number) {
       this.number = load.slate ?? 0
       this.slate?.removeFromParent()
@@ -386,6 +393,11 @@ export class OwnHands {
       root.position.set(0, -0.35 + breath, -0.42)
       root.rotation.set(-0.7, 0, 0.12)
       root.scale.setScalar(0.5)
+    } else if (load.item === HEART) {
+      // It looks back at whoever holds it, and it does not like what it sees.
+      root.position.set(0.25 + (beating.size - 1) * 0.06, -0.33 + breath, -0.55)
+      root.rotation.set(0.1, -0.35 + Math.sin(performance.now() / 260) * 0.12, 0)
+      root.scale.setScalar(0.46)
     } else if (load.item) {
       root.position.set(0.27, -0.33 + breath, -0.5)
       root.rotation.set(0.1, Math.PI + 0.5, 0)

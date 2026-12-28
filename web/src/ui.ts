@@ -218,6 +218,7 @@ export class Ui {
   /** What this person has, and how to get rid of it. */
   private illness = el('div', 'illness')
   private crossing = el('div', 'crossing')
+  private ticket = el('div', 'ticket')
   private mimes = el('div', 'mimes')
   private cotton = el('div', 'cotton')
   private illnessKey = ''
@@ -309,7 +310,7 @@ export class Ui {
     })
     for (const b of [this.act, this.pointer, this.toss, this.linen]) b.addEventListener('contextmenu', (e) => e.preventDefault())
 
-    const left = el('div', 'hud-left', el('div', 'top', this.clock, this.caseChip), this.chips, this.illness, this.crossing, this.goal)
+    const left = el('div', 'hud-left', el('div', 'top', this.clock, this.caseChip), this.chips, this.illness, this.crossing, this.ticket, this.goal)
     const right = el('div', 'hud-right', el('div', 'switches', this.micButton, this.steady, ...this.audioPair('sound')), el('div', 'whereabouts', this.mates, this.map.corner))
     this.setMic('off')
     this.mimes.setAttribute('role', 'group')
@@ -892,6 +893,16 @@ export class Ui {
   /** What is in the ears shows at the sides of the eyes. */
   setCotton(on: boolean) {
     this.cotton.classList.toggle('on', on)
+  }
+
+  /** The ticket of the queue: only whoever holds it sees the number. */
+  setTicket(t?: { n: number; stage: number; last: number; wait: number }) {
+    const now = !t ? '' : t.stage === 2 ? (t.last ? `Chamada agora: ${t.last}` : 'O guichê abriu. Psiu!') : t.wait ? `Abre em ${t.wait} s` : ''
+    const key = t ? `${t.n}:${now}` : ''
+    if (this.ticket.dataset.key === key) return
+    this.ticket.dataset.key = key
+    this.ticket.classList.toggle('on', !!t)
+    if (t) this.ticket.replaceChildren(el('small', '', 'Sua senha é segredo'), el('b', '', String(t.n)), el('span', '', now))
   }
 
   /** Who is on each side of the airlock, and how long is left. It only shows while the crossing is on. */

@@ -15,6 +15,7 @@ export type Kind =
   | 'ram' | 'clutter' | 'bottles' | 'crank' | 'folder' | 'dummy' | 'surgery-lamp'
   | 'vials' | 'vial-chart' | 'hiccups' | 'scan-desk' | 'dish' | 'microscope' | 'airlock' | 'airlock-lever' | 'quarantine-chair'
   | 'consult-desk' | 'consult-file' | 'tube-station' | 'tube-switch' | 'tube-bend' | 'sleeper' | 'night-door' | 'mummy' | 'bandage'
+  | 'ticket-machine' | 'ticket-window' | 'jelly' | 'jelly-key' | 'rubber-heart' | 'heart-dummy' | 'laugh-meter'
 
 /** Um ponto no piso. f é o andar: 0 é o térreo e -1 é o porão. */
 export interface Spot {
@@ -337,6 +338,9 @@ export interface GameEvent {
     | 'airlock-run' | 'airlock-turn' | 'airlock-alarm' | 'chair'
     | 'mime' | 'consult-right' | 'consult-wrong' | 'tube-sent' | 'tube-flip' | 'tube-pop' | 'tube-in'
     | 'night-door' | 'sleeper-bump' | 'sleeper-awake' | 'sleeper-out' | 'bandage' | 'bandage-off' | 'bandage-under' | 'bandage-tight' | 'bandage-back'
+    | 'ticket' | 'ticket-open' | 'ticket-beat' | 'ticket-right' | 'ticket-bones' | 'ticket-row' | 'ticket-wrong' | 'ticket-shush'
+    | 'jelly-on' | 'jelly-jump' | 'jelly-land' | 'jelly-stuck' | 'jelly-key'
+    | 'heart-take' | 'heart-throw' | 'heart-catch' | 'heart-bonk' | 'heart-loose' | 'heart-in' | 'laugh-mark' | 'laugh-grave'
   who?: number
   id?: string
   text?: string
@@ -418,6 +422,8 @@ export type Incoming =
   | { t: 'role'; saboteur: boolean }
   /** The ghost sheet is with this person for so many blackouts; 0 without it. */
   | { t: 'sheet'; left: number }
+  /** The ticket in the hand of this person, and of nobody else; 0 without one. */
+  | { t: 'ticket'; n: number }
   | { t: 'read'; title: string; text: string; lie?: string }
   | { t: 'open'; k: 'cofre' | 'relogio' | 'disjuntor' | 'arca' | 'carta' | 'sino' | 'lugares' | 'gramofone' | 'piano' | Toy; size?: number; names?: string[]; by?: number; next?: boolean }
   | Audience

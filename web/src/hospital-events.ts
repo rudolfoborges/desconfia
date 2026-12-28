@@ -2,6 +2,7 @@ import { bracelets } from './hospital-airlock'
 import { doctorTellers } from './hospital-doctor-events'
 import { vialTastes } from './hospital-guinea'
 import { hospitalPuzzles } from './hospital-puzzles'
+import { queueTellers } from './hospital-queue-events'
 import type { HouseView } from './house'
 import { illnesses } from './outbreak'
 import type { GameEvent, Spot, Thing } from './types'
@@ -13,6 +14,8 @@ export interface Happening {
   /** Who did it, by name, and whether it was this person. */
   who: string
   self: boolean
+  /** The number of this person. */
+  you: number
   at: Spot
   thing?: Thing
   /** This person hears it well: is on the same floor and not far. */
@@ -211,7 +214,7 @@ const zero: typeof tellers = {
     if (!self && thing) toast(`${who} está empurrando ${thing.label}.`)
   },
 }
-Object.assign(tellers, zero, doctorTellers)
+Object.assign(tellers, zero, doctorTellers, queueTellers)
 
 /** Says what happened, if it is something of the hospital. */
 export function tellHospital(e: GameEvent, h: Happening) {
