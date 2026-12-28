@@ -38,7 +38,7 @@ O teste com três pessoas em casas diferentes fica para quando a família puder.
 
 - [x] A suíte inteira do servidor passa, e robôs ganham e perdem os quatro enredos do começo ao fim, com 2, 4 e 6 pessoas.
 - [x] Cada esconderijo foi visto por dentro, e nenhum modelo tampa a vista nem o caminho.
-- [x] Cada enigma foi jogado na tela, com teclado e mouse e com toque, em tela de celular deitada.
+- [ ] Cada enigma foi jogado na tela, com teclado e mouse e com toque, em tela de celular deitada. (Em 28/12/2026, todo objeto respondeu à tecla e ao dedo, e todo painel abriu e coube na tela. Falta ir até o fim só com o dedo em seis: maca, receita, arquivo, correio de tubo, sonâmbulo e múmia.)
 - [x] As quatro doenças foram pegas e curadas, e ninguém fica preso nelas.
 - [x] Em dez trocas de cenário, a memória volta ao mesmo número. O quadro do hospital custa mais que o da mansão, mas cabe em 60 por segundo no Mac do RB. Os quadros por segundo em um celular de verdade entram no último item.
 - [x] Mansão, hotel e navio continuam iguais, também em salas guardadas pela versão que está no ar: 252 delas, de todos os enredos, abriram e foram até o fim.
