@@ -8,38 +8,31 @@ Feito no Tripo com **Smart Mesh P2**, em 26/12/2026, a partir de `reference.png`
 | --- | --- |
 | `bathtub.glb` | **o que vai para o jogo** |
 | `preview.png` | frente, três quartos, lado e costas |
-| `p2-tripo/bathtub.glb` | como o Tripo exportou; só para referência |
+| `p2-tripo/bathtub.glb` | original do Tripo, só para referência |
 
 ## `bathtub.glb`
 
 | Item | Valor |
 | --- | --- |
-| Tamanho | 97.796 bytes (96 KB) |
-| Malha | 1.248 triângulos, 1 nó, 1 material |
+| Tamanho | 194.504 bytes (189,9 KiB) |
+| Malha | 1.793 triângulos, 1 nó, 1 material |
 | Textura | 1 JPEG embutido, 512 × 512, só cor |
-| Medidas | 2,20 × 1,00 × 1,20 m, contando a torneira; base em y = 0, centro em x = z = 0 |
+| Medidas | 2,20 × 1,00 × 1,20 m, contando a torneira. Base em y = 0, centro em x = z = 0 |
 | Orientação | Y para cima, frente em +Z |
 | Extensões | nenhuma |
 
-Um nó, `bathtub`, com a origem no centro da base.
+A banheira do banheiro da mansão é uma peça estática. O nó `bathtub` tem a origem no centro da base.
 
-- **Borda:** y entre 0,56 e 0,65.
-- **Fundo por dentro:** y = 0,26.
-- **Torneira:** no lado +x, até y = 1,00.
-- **Água em y = 0,43:** o retângulo de hoje (1,88 × 0,88) fura a louça nos cantos. Um retângulo de 1,44 × 0,66 cabe, testado em imagem, mas deixa uma folga. Para encostar na louça, use este contorno, em [x, z]:
-
-```
-[0.95,0],[0.74,0.31],[0.39,0.39],[0.17,0.40],[0,0.39],[-0.16,0.39],[-0.38,0.38],[-0.81,0.33],
-[-0.97,0],[-0.85,-0.35],[-0.40,-0.40],[-0.17,-0.41],[0,-0.41],[0.17,-0.40],[0.40,-0.40],[0.85,-0.35]
-```
-
-- **Pato:** cabe na posição de hoje, (-0,40, 0,51, 0,10).
+- A **louça** mantém o contorno irregular da borda. O fundo interno fica em y = 0,255 m. A torneira do lado +X chega a y = 1,00 m.
+- A **planta** usa 0,65 m de altura. Em `web/src/furniture.ts`, o jogo desenha a água em y = 0,43 m com um contorno de 12 pontos e acrescenta o pato. O interior fica livre.
+- A **câmera do esconderijo** fica a 0,78 m do chão, conforme `nooks` em `web/src/mansion.ts`. Os adornos ficam fora da linha de visão.
 
 ## Ajustes feitos sem crédito
 
-- As patas vieram fora dos cantos. Pus uma em cada canto, cada uma virada para um lado.
-- Uma mancha branca no fundo virou o ralo.
-- As duas vistas foram esticadas por script para a proporção pedida, antes de ir para o Tripo. `side.png` é a original.
+- As duas vistas foram esticadas por script antes de ir para o Tripo. `side.png` é a original.
+- A primeira versão reposicionou as quatro patas e transformou uma mancha no fundo em ralo.
+- Em 29/12/2026, a revisão no Blender recolheu as pontas das patas que atravessavam o fundo. A louça e a torneira mantêm a geometria original. Os cílios, as pálpebras, as sobrancelhas, a boca de soprano e as bolhas acrescentam 545 triângulos.
+- A textura de cor traz o esmalte pérola e turquesa, as lascas, os filetes dourados e os reflexos das bolhas. O jogo usa sombreamento facetado.
 
 ## Créditos e tarefas do Tripo
 
