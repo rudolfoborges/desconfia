@@ -281,6 +281,18 @@ O jeito de resolver se aprende, mas a resposta nunca se decora. O mistério tamb
 
 Outros cenários entram depois, com tema e mistério próprios, dentro do mesmo jogo.
 
+### A luz da mansão
+
+RB gostou da sombra e do reflexo do hospital e pediu o mesmo para a mansão (29/12/2026). Copiar o hospital deixou a casa escura e sem as cores dela, então ela tem uma luz própria:
+
+![Sala de jantar, quarto da condessa e cozinha, com a luz de antes e com a nova](mansion-look.jpg)
+
+- **Vela.** O lustre dá uma luz quente, e móvel, cadeira e corrimão fazem sombra.
+- **Piso encerado.** Madeira e ladrilho têm um brilho borrado, que aparece mais de longe. RB achou o primeiro teste com cara de molhado. Poça, só no porão. O sótão é empoeirado e não brilha.
+- **Luar e brasa.** A janela desenha um facho azul no chão, e a lareira clareia o piso. Os dois continuam no apagão.
+- **A sombra do assassino** aparece na parede, como no hospital. No apagão, a lanterna tem a mesma força de antes.
+- **Quanto pesa.** Medido no Mac do RB, em 1280 × 720, no corredor: 6 milésimos de segundo por quadro, contra 3 antes. O limite para 60 quadros por segundo é 16. Se o aparelho não aguentar, o jogo tira um efeito por vez, como no [hospital](#sombra-e-reflexo).
+
 ### Como as pistas funcionam
 
 A mentira nasce da conversa, e a resposta exige dedução. Está decidido que só quem pega a pista consegue ler; os outros detalhes abaixo são proposta.
@@ -697,7 +709,7 @@ São 16 enigmas. Cada um pede uma ação que nenhum outro cenário pede. Quem nu
 
 ### Sombra e reflexo
 
-O jogo hoje não desenha sombra nem reflexo: a luz só clareia. Em 27/12/2026, uma amostra feita à parte mostrou que dá para mudar isso só no hospital, com os mesmos móveis:
+Até o hospital, o jogo não desenhava sombra nem reflexo: a luz só clareava. Em 27/12/2026, uma amostra feita à parte mostrou que dava para mudar isso, com os mesmos móveis:
 
 ![Corredor com a luz de hoje e com sombra e piso molhado](hospital-look.jpg)
 
@@ -712,7 +724,7 @@ O jogo hoje não desenha sombra nem reflexo: a luz só clareia. Em 27/12/2026, u
 - **A sombra dele chega antes.** Ela cresce na parede, enorme, antes de ele virar o corredor. Assusta, avisa para onde fugir e faz rir quando aparece o dono, magrelo e de botinha.
 - **O escuro não esconde o jogo.** Achado, porta e esconderijo continuam com brilho próprio, para ninguém perder tempo por causa da tela do celular.
 - **Quanto pesa.** Medido no jogo, no Mac do RB, em 28/12/2026, já com os 20 móveis: na resolução de um celular, um quadro leva 6 milésimos de segundo, contra 3 da mansão. Em tela cheia no Mac, leva de 12 a 15, contra 4 a 8. O limite para 60 quadros por segundo é 16. Os móveis quase não mudaram a conta: metade do custo é o reflexo. O Mac não prova o celular, então falta medir nos aparelhos do grupo.
-- **O jogo se defende.** Se os quadros caírem abaixo de 45 por segundo durante uns 6 segundos, ele tira um efeito por vez, sem perguntar: a sombra das pessoas, depois o reflexo e, por fim, todas as sombras. No nível mais simples, o hospital custa quase o mesmo que a mansão e continua escuro. O celular já começa sem a sombra das pessoas. Os outros cenários ficam como estão.
+- **O jogo se defende.** Se os quadros caírem abaixo de 45 por segundo durante uns 6 segundos, ele tira um efeito por vez, sem perguntar: a sombra das pessoas, depois o reflexo e, por fim, todas as sombras. No nível mais simples, o hospital custa quase o mesmo que um cenário sem esses efeitos e continua escuro. O celular já começa sem a sombra das pessoas. Desde 29/12/2026, a mansão tem uma [versão própria](#a-luz-da-mansão) desses efeitos, ainda fora do ar. O hotel e o navio ficam como estão.
 
 ### Orçamento do hospital
 

@@ -7,7 +7,7 @@ import { bucket, cruiseGadgets } from './cruise-furniture'
 import { hospitalGadgets } from './hospital-shelves'
 import { flame, makers, shelfBelow } from './furniture'
 import { doorLeaf, gadgets, type Gadget, type Mood } from './gadgets'
-import { Gloom } from './gloom'
+import { Gloom, type Dusk } from './gloom'
 import { liftCabin, liftGate } from './lift'
 import { box, color, paint, part, tube } from './models'
 import { STORY } from './plan'
@@ -124,11 +124,11 @@ export class HouseView {
   /** Whether nothing stands between two spots. Set by whoever knows the walls. */
   sight?: (a: Spot, b: Spot) => boolean
 
-  constructor(readonly house: House, { gloomy = false } = {}) {
+  constructor(readonly house: House, { gloomy }: { gloomy?: Dusk } = {}) {
     if (gloomy) {
-      this.gloom = new Gloom(house, this.root, torch)
-      this.ambient.color.set(0x86aeb0)
-      this.ambient.groundColor.set(0x1c2a2c)
+      this.gloom = new Gloom(house, this.root, torch, gloomy)
+      this.ambient.color.set(gloomy.sky)
+      this.ambient.groundColor.set(gloomy.ground)
     }
     for (const f of house.floors) {
       const g = new THREE.Group()
@@ -225,6 +225,7 @@ export class HouseView {
     else {
       g.add(part(new THREE.CylinderGeometry(0.42, 0.42, 0.06, 8), paint(color.mustard, 0.1)))
       for (let i = 0; i < 6; i++) g.add(part(new THREE.ConeGeometry(0.045, 0.16, 5), flame, [Math.cos(i * 1.047) * 0.36, 0.12, Math.sin(i * 1.047) * 0.36]))
+      if (this.gloom) g.add(part(new THREE.CylinderGeometry(0.36, 0.36, 0.02, 8), flame, [0, -0.04, 0])) // the light goes down, and does not reach the plate
     }
     this.lamps.push({ f, x, z, power, late, bad: kind === 'bad' })
     this.add(f, g)
@@ -517,7 +518,8 @@ export class HouseView {
     badTube.emissiveIntensity = 1.5 * this.power * flicker * stutter(this.time)
     this.shine(dt, me, lit, this.power * flicker * breath)
     const gloom = !lit && this.lamps.some((l) => l.f === me.f && l.late) ? 0.4 : 1
-    const day = this.gloom ? 0.18 + 0.3 * this.power : 0.4 + 1.5 * this.power * gloom
+    const [out, on] = this.gloom?.dusk.day ?? [0, 0]
+    const day = this.gloom ? out + (on - out) * this.power * gloom : 0.4 + 1.5 * this.power * gloom
     this.ambient.intensity += (day - this.ambient.intensity) * Math.min(1, dt * 6)
     if (this.gloom) {
       const doors = s.doors.join()
@@ -589,7 +591,7 @@ export class HouseView {
         if (p.lamp && this.gloom) this.gloom.place(p.light, p.lamp.x, p.lamp.f * STORY + 2.35, p.lamp.z)
         else if (p.lamp) p.light.position.set(p.lamp.x, p.lamp.f * STORY + 2.35, p.lamp.z)
       }
-      p.light.intensity = p.lamp ? p.lamp.power * (this.gloom ? 2.2 : 1) * p.level * power * (p.lamp.bad ? stutter(this.time) : 1) : 0
+      p.light.intensity = p.lamp ? p.lamp.power * (this.gloom?.dusk.glare ?? 1) * p.level * power * (p.lamp.bad ? stutter(this.time) : 1) : 0
     }
   }
 }

@@ -170,7 +170,10 @@ export const hospital: Scenery = {
   soup: 'a sopa do convênio',
   music: 'music-hospital',
   plots: { discharge, 'patient-zero': zero, doctor, queue },
-  gloomy: true,
+  gloomy: {
+    lamp: 0xd6f5e6, glare: 2.2, cone: [1.25, 0.6], back: 0xd2ecc0, sky: 0x86aeb0, ground: 0x1c2a2c, day: [0.18, 0.48], torch: [0.75, 0.32],
+    fog: 0x0a1214, beyond: 0x070b0d, density: 0.055, shine: { [-1]: 'wet', 0: 'wet', 1: 'wet', 2: 'wet' },
+  },
   catching: true,
   dress(view) {
     raise(view.house, rooms(), view.add, { step: paint(0x6d7772), tread: paint(0x8b958f), runner: paint(0x5f8f86), trim: paint(0x59706a), core: paint(0x59625e) })

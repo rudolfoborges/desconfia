@@ -1,5 +1,6 @@
 import * as THREE from 'three'
 import { backDoor, E, moonWindow, N, picture, rug, S, W } from './decor'
+import { embers, moonlight } from './glow'
 import type { HouseView } from './house'
 import { crime } from './mansion-crime'
 import { dinner } from './mansion-dinner'
@@ -58,6 +59,10 @@ function ground(view: HouseView) {
     const x = 15.2 + i * 0.55
     view.add(0, part(tube(r, r * 0.8, 0.14, 9), paint(i % 2 ? 0x8a5a34 : color.iron), [x, 1.98, 16.1]), part(box(0.03, 0.34, 0.03), paint(color.iron), [x, 2.2, 16.1]))
   })
+  moonlight(view, 0, 0.17, 3, W)
+  moonlight(view, 0, 3, 19.82, S)
+  moonlight(view, 0, 14.4, 19.82, S)
+  embers(view, 0, 0.75, 6)
   // Firewood next to the fireplace
   for (const [y, z] of [[0.09, 4.6], [0.09, 4.8], [0.25, 4.7]]) view.add(0, part(tube(0.09, 0.09, 0.5, 6), paint(color.woodLight), [0.45, y, z], [0, 0, Math.PI / 2]))
 }
@@ -78,6 +83,7 @@ function upstairs(view: HouseView) {
   moonWindow(view, 1, 9.4, 12.82, S)
   moonWindow(view, 1, 22.6, 12.82, S, { broken: true })
   moonWindow(view, 1, 23.82, 4.9, E)
+  for (const [x, z, turn] of [[0.17, 2.7, W], [3.6, 12.82, S], [9.4, 12.82, S], [22.6, 12.82, S], [23.82, 4.9, E]]) moonlight(view, 1, x, z, turn)
   // A target painted on the pillow of the general.
   for (const [r, c] of [[0.3, color.bone], [0.2, color.wine], [0.1, color.bone]] as const) view.add(1, part(tube(r, r, 0.05, 12), paint(c), [16.4, 1.8, 12.79 + r * 0.06], [Math.PI / 2, 0, 0]))
 }
@@ -91,6 +97,7 @@ function attic(view: HouseView) {
   picture(view, 2, 'portrait-butler', 14, 0.62, 0.32, N, 0.95)
   picture(view, 2, 'portrait-countess', 23.6, 0.62, 6, E, 0.95)
   moonWindow(view, 2, 23.82, 3.2, E)
+  moonlight(view, 2, 23.82, 3.2, E)
   // The trunk where he takes a nap
   view.add(2, part(box(0.7, 2, 1.3), paint(color.wood), [8.5, 1, 8.5]), part(box(0.05, 1.8, 1.1), paint(0x160d1c), [8.87, 1, 8.5]), part(box(0.6, 1.9, 0.08), paint(color.woodLight), [9.05, 1, 9.3], [0, 0.5, 0]))
   // Cobwebs in the corners
@@ -117,6 +124,10 @@ export const mansion: Scenery = {
   inside: 'na mansão',
   soup: 'a sopa',
   music: 'music-house',
+  gloomy: {
+    lamp: 0xffc78a, glare: 2.6, cone: [1.45, 0.7], back: 0xffb070, sky: 0xb9a0d8, ground: 0x6b4458, day: [0.4, 1.75], torch: [1, 0.45],
+    fog: 0x1a1022, beyond: 0x120a18, density: 0.04, shine: { [-1]: 'wet', 0: 'waxed', 1: 'waxed' },
+  },
   plots: { crime, dinner: dinner, will: will, seance: seance },
   dress(view) {
     raise(view.house, rooms(), view.add)

@@ -6,8 +6,31 @@ import { STORY } from './plan'
 import { camera, renderer } from './stage'
 import type { House, Rect, Spot } from './types'
 
-// The dark light of the hospital: lamps with shadows, the shadow of the killer on the wall, and a wet floor that reflects.
+// The dark light of some places: lamps with shadows, the shadow of the killer on the wall, and a floor that reflects.
 // It costs, so it gives up one thing at a time when the device cannot keep up.
+
+/** The mood of a dark place. */
+export interface Dusk {
+  /** The color of the lamps, and how much stronger than without shadows. */
+  lamp: number
+  glare: number
+  /** How wide they open, in radians, and how soft the edge is. */
+  cone: [angle: number, soft: number]
+  /** The light behind the killer. */
+  back: number
+  /** What fills the dark, from above and from below, and how much of it with the power out and on. */
+  sky: number
+  ground: number
+  day: [out: number, on: number]
+  /** How much is left of the flashlight, with the power out and on. */
+  torch: [out: number, on: number]
+  /** What is far away. */
+  fog: number
+  beyond: number
+  density: number
+  /** How each floor reflects: with puddles, or all of it, like waxed wood. Without either, it does not. */
+  shine: Record<number, 'wet' | 'waxed'>
+}
 
 /** What each level still has. A level takes everything of the ones below it. */
 const [KILLER, MIRROR, LIVE] = [1, 2, 3]
@@ -17,7 +40,7 @@ const PATIENCE = 90 // frames
 
 const film = {
   name: 'Wet',
-  uniforms: { color: { value: null }, tDiffuse: { value: null }, textureMatrix: { value: null }, eye: { value: new THREE.Vector3() }, texel: { value: 1 / 200 }, spots: { value: null } },
+  uniforms: { wax: { value: 0 }, color: { value: null }, tDiffuse: { value: null }, textureMatrix: { value: null }, eye: { value: new THREE.Vector3() }, texel: { value: 1 / 200 }, spots: { value: null } },
   vertexShader: `
     uniform mat4 textureMatrix; varying vec4 vUv; varying vec3 vPos;
     void main() {
@@ -26,9 +49,9 @@ const film = {
       vPos = w.xyz;
       gl_Position = projectionMatrix * viewMatrix * w;
     }`,
-  // Puddles come from the noise, and it reflects more the flatter you look at it.
+  // Puddles come from the noise, and it reflects more the flatter you look at it. Wax has no puddles: only a blurred shine, that is almost nothing right under the eyes. Sharper or stronger than this, wood looks wet.
   fragmentShader: `
-    uniform sampler2D tDiffuse; uniform sampler2D spots; uniform vec3 eye; uniform float texel; varying vec4 vUv; varying vec3 vPos;
+    uniform sampler2D tDiffuse; uniform sampler2D spots; uniform float wax; uniform vec3 eye; uniform float texel; varying vec4 vUv; varying vec3 vPos;
     void main() {
       vec2 p = vPos.xz;
       float pool = smoothstep(0.47, 0.6, texture2D(spots, p * 0.05).r * 0.65 + texture2D(spots, p * 0.15 + 0.3).r * 0.35);
@@ -40,7 +63,17 @@ const film = {
       vec3 v = eye - vPos;
       float d = length(v);
       float flat_ = 0.28 + 0.72 * pow(1.0 - v.y / d, 2.0);
-      gl_FragColor = vec4(c, flat_ * mix(0.42, 1.0, pool) * exp(-d * d * 0.0016));
+      float a = flat_ * mix(0.42, 1.0, pool);
+      if (wax > 0.5) {
+        c = vec3(0.0);
+        for (int i = 0; i < 12; i++) {
+          float turn = float(i) * 2.4;
+          c += texture2D(tDiffuse, vUv.xy / vUv.w + vec2(cos(turn), 1.8 * sin(turn)) * texel * 2.2 * sqrt(float(i) + 0.5)).rgb;
+        }
+        c *= vec3(1.0, 0.86, 0.7) / 12.0;
+        a = (0.06 + 0.6 * pow(1.0 - v.y / d, 2.0)) * (0.65 + 0.35 * texture2D(spots, p * 0.09).g);
+      }
+      gl_FragColor = vec4(c, a * exp(-d * d * 0.0016));
       #include <tonemapping_fragment>
       #include <colorspace_fragment>
     }`,
@@ -109,7 +142,7 @@ function cast(body: THREE.Object3D, on: boolean) {
 export class Gloom {
   level = isTouch ? MIRROR : LIVE
   private lamps: THREE.SpotLight[] = []
-  private back = new THREE.SpotLight(0xd2ecc0, 0, 14, 0.85, 0.45, 1.2)
+  private back: THREE.SpotLight
   private wet: Reflector
   private grounds = new Map<number, THREE.BufferGeometry>()
   private f = NaN
@@ -122,7 +155,8 @@ export class Gloom {
   private late = 0
   private turn = 0
 
-  constructor(house: House, private root: THREE.Object3D, private torch: THREE.SpotLight) {
+  constructor(house: House, private root: THREE.Object3D, private torch: THREE.SpotLight, readonly dusk: Dusk) {
+    this.back = new THREE.SpotLight(dusk.back, 0, 14, 0.85, 0.45, 1.2)
     renderer.shadowMap.enabled = true
     renderer.shadowMap.type = THREE.PCFShadowMap
     for (const l of house.floors) this.grounds.set(l.f, surfaceOf(house, l.f))
@@ -166,7 +200,7 @@ export class Gloom {
 
   /** One of the few real lights, that goes from lamp to lamp. */
   light() {
-    const l = new THREE.SpotLight(0xd6f5e6, 0, 13, 1.25, 0.6, 1.5)
+    const l = new THREE.SpotLight(this.dusk.lamp, 0, 13, ...this.dusk.cone, 1.5)
     l.castShadow = true
     l.shadow.mapSize.setScalar(isTouch ? 512 : 1024)
     l.shadow.bias = -0.002
@@ -221,7 +255,7 @@ export class Gloom {
         f.traverse((o) => {
           if (!(o instanceof THREE.Mesh)) return
           o.receiveShadow = true
-          o.castShadow = casts
+          o.castShadow = casts && (o.material as THREE.Material).blending !== THREE.AdditiveBlending // light has no shadow
         })
       }
       this.drawing = on
@@ -232,7 +266,8 @@ export class Gloom {
     this.torch.shadow.intensity = live ? 1 : 0
     this.stale = false
 
-    this.wet.visible = this.level >= MIRROR
+    const shine = this.dusk.shine[me.f]
+    this.wet.visible = this.level >= MIRROR && !!shine
     if (!this.wet.visible) return
     if (me.f !== this.f) {
       this.f = me.f
@@ -245,7 +280,8 @@ export class Gloom {
       this.wide = width * size
       this.wet.getRenderTarget().setSize(Math.round(width * size), Math.round(height * size))
     }
-    const { eye, texel } = (this.wet.material as THREE.ShaderMaterial).uniforms
+    const { eye, texel, wax } = (this.wet.material as THREE.ShaderMaterial).uniforms
+    wax.value = shine === 'waxed' ? 1 : 0
     camera.getWorldPosition(eye.value)
     texel.value = 1 / this.wide
   }

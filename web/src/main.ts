@@ -603,7 +603,7 @@ function build(id: string, plain: House, plot: Plot) {
   // The server repeats the pieces of the plot in the house, for the pages from before the plots.
   const house = { ...plain, objects: plain.objects.filter((o) => !plot.objects.some((p) => p.id === o.id)) }
   const view = new HouseView(house, look)
-  darken(!!look.gloomy)
+  darken(look.gloomy)
   look.dress(view)
   view.settle()
   scene.add(view.root)
@@ -615,13 +615,13 @@ function build(id: string, plain: House, plot: Plot) {
   ui.setSteady(swell.steady)
   setPlot(plot)
   if (look.catching) germs.prepare()
-  warmUp(look.gloomy)
+  warmUp(!!look.gloomy)
 }
 
 function openLobby() {
   const first = !foyer
   clearStage()
-  darken(false)
+  darken()
   foyer ??= new Foyer()
   scene.add(foyer.root)
   if (first) warmUp()
@@ -2626,7 +2626,7 @@ function frame(now: number) {
   pranks.draw(dt, state.pranks ?? [], errand, me.f, (f) => view.sees(f), book.voting ? finds.find((o) => o.id === 'bell') : undefined)
   pointers.draw(dt)
   voice.place(state.players, me, input.yaw, state.phase === 'playing', people.patient === you)
-  torch.intensity = (state.phase === 'playing' ? (state.dark ? 9 + Math.sin(now / 60) : 11) : 5) * (gloom ? (state.dark ? 0.75 : 0.32) : 1)
+  torch.intensity = (state.phase === 'playing' ? (state.dark ? 9 + Math.sin(now / 60) : 11) : 5) * (gloom?.dusk.torch[state.dark ? 0 : 1] ?? 1)
   renderer.render(scene, camera)
   meter?.end()
 }

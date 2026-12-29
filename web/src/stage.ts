@@ -1,4 +1,5 @@
 import * as THREE from 'three'
+import type { Dusk } from './gloom'
 import { isTouch } from './input'
 
 // The stage: renderer, camera and flashlight.
@@ -23,11 +24,11 @@ camera.add(torch, torch.target)
 scene.add(camera)
 
 /** Colder and closer, for a place without much light. */
-export function darken(on: boolean) {
-  ;(scene.background as THREE.Color).set(on ? 0x070b0d : 0x140d1a)
+export function darken(dusk?: Dusk) {
+  ;(scene.background as THREE.Color).set(dusk?.beyond ?? 0x140d1a)
   const fog = scene.fog as THREE.FogExp2
-  fog.color.set(on ? 0x0a1214 : 0x1d1426)
-  fog.density = on ? 0.055 : 0.04
+  fog.color.set(dusk?.fog ?? 0x1d1426)
+  fog.density = dusk?.density ?? 0.04
 }
 
 /** Gives back what a set takes in the graphics card. What is shared with others goes there again when somebody draws it. */

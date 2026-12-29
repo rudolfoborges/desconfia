@@ -5,6 +5,7 @@ import { cruise } from './cruise'
 import { hospital } from './hospital'
 import type { Gadget } from './gadgets'
 import { hotel } from './hotel'
+import type { Dusk } from './gloom'
 import type { HouseView } from './house'
 import { mansion } from './mansion'
 import type { Prank } from './mischief'
@@ -76,8 +77,8 @@ export interface Scenery {
   /** What is in the cauldron of the kitchen. */
   soup: string
   music: MusicName
-  /** Darker, with shadows and a wet floor (gloom.ts). */
-  gloomy?: boolean
+  /** Darker, with shadows and a floor that reflects (gloom.ts). */
+  gloomy?: Dusk
   /** Diseases go from one to another here (outbreak.ts). */
   catching?: boolean
   dress(view: HouseView): void
