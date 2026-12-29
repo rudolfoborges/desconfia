@@ -3,6 +3,7 @@ import { Reflector } from 'three/addons/objects/Reflector.js'
 import { isTouch } from './input'
 import type { Killer } from './killer'
 import { STORY } from './plan'
+import { shaftOf } from './shell'
 import { camera, renderer } from './stage'
 import type { House, Rect, Spot } from './types'
 
@@ -30,6 +31,10 @@ export interface Dusk {
   density: number
   /** How each floor reflects: with puddles, or all of it, like waxed wood. Without either, it does not. */
   shine: Record<number, 'wet' | 'waxed'>
+  /** The part of a floor that reflects, when the rest of it is carpet. */
+  only?: Record<number, Rect>
+  /** How much of the shine the wax has, with the power out and on. All of it, when missing. */
+  wax?: [out: number, on: number]
 }
 
 /** What each level still has. A level takes everything of the ones below it. */
@@ -64,14 +69,14 @@ const film = {
       float d = length(v);
       float flat_ = 0.28 + 0.72 * pow(1.0 - v.y / d, 2.0);
       float a = flat_ * mix(0.42, 1.0, pool);
-      if (wax > 0.5) {
+      if (wax > 0.0) {
         c = vec3(0.0);
         for (int i = 0; i < 12; i++) {
           float turn = float(i) * 2.4;
           c += texture2D(tDiffuse, vUv.xy / vUv.w + vec2(cos(turn), 1.8 * sin(turn)) * texel * 2.2 * sqrt(float(i) + 0.5)).rgb;
         }
         c *= vec3(1.0, 0.86, 0.7) / 12.0;
-        a = (0.06 + 0.6 * pow(1.0 - v.y / d, 2.0)) * (0.65 + 0.35 * texture2D(spots, p * 0.09).g);
+        a = wax * (0.06 + 0.6 * pow(1.0 - v.y / d, 2.0)) * (0.65 + 0.35 * texture2D(spots, p * 0.09).g);
       }
       gl_FragColor = vec4(c, a * exp(-d * d * 0.0016));
       #include <tonemapping_fragment>
@@ -107,12 +112,11 @@ function noise(size = 128, cell = 8) {
   return t
 }
 
-/** A plane with the size of a floor, open where the stairs come from below. */
-function surfaceOf(house: House, f: number) {
-  const r = house.floors.find((l) => l.f === f)!
+/** A plane with the size of a floor, or of a part of it, open where the stairs and the lift come from below. */
+function surfaceOf(house: House, f: number, r: Rect) {
   const loop = (q: Rect) => [[q.x1, q.z1], [q.x2, q.z1], [q.x2, q.z2], [q.x1, q.z2]].map(([x, z]) => new THREE.Vector2(x, -z))
   const shape = new THREE.Shape(loop(r))
-  for (const s of house.stairs) if (s.f === f - 1) shape.holes.push(new THREE.Path(loop(s)))
+  for (const s of [...house.stairs.filter((s) => s.f === f - 1), ...shaftOf(house, f - 1)]) if (s.z2 > r.z1 && s.z1 < r.z2) shape.holes.push(new THREE.Path(loop(s)))
   return new THREE.ShapeGeometry(shape)
 }
 
@@ -159,7 +163,7 @@ export class Gloom {
     this.back = new THREE.SpotLight(dusk.back, 0, 14, 0.85, 0.45, 1.2)
     renderer.shadowMap.enabled = true
     renderer.shadowMap.type = THREE.PCFShadowMap
-    for (const l of house.floors) this.grounds.set(l.f, surfaceOf(house, l.f))
+    for (const l of house.floors) this.grounds.set(l.f, surfaceOf(house, l.f, dusk.only?.[l.f] ?? l))
     this.wet = new Reflector(this.grounds.get(0)!, { shader: film, textureWidth: 64, textureHeight: 64, multisample: 0, clipBias: 0.003 })
     this.wet.rotation.x = -Math.PI / 2
     this.wet.frustumCulled = false
@@ -241,7 +245,7 @@ export class Gloom {
     for (const b of bodies) cast(b, on)
   }
 
-  update(dt: number, me: Spot) {
+  update(dt: number, me: Spot, power: number) {
     this.pace(dt)
     const live = this.level === LIVE
     // Everything casts only while the lamps are being drawn. After that, only he does.
@@ -281,7 +285,8 @@ export class Gloom {
       this.wet.getRenderTarget().setSize(Math.round(width * size), Math.round(height * size))
     }
     const { eye, texel, wax } = (this.wet.material as THREE.ShaderMaterial).uniforms
-    wax.value = shine === 'waxed' ? 1 : 0
+    const [out, on] = this.dusk.wax ?? [1, 1]
+    wax.value = shine === 'waxed' ? out + (on - out) * power : 0
     camera.getWorldPosition(eye.value)
     texel.value = 1 / this.wide
   }

@@ -4,6 +4,7 @@ import { checkout } from './hotel-checkout'
 import { inspector } from './hotel-inspector'
 import { wedding } from './hotel-wedding'
 import { yeti } from './hotel-yeti'
+import { embers, moonlight } from './glow'
 import type { HouseView } from './house'
 import { box, color, paint, part, tube } from './models'
 import { clownNose, longJohns, penguin, snowman, spectacles } from './mischief'
@@ -42,10 +43,12 @@ function rooms(): Room[] {
 }
 
 const snow = 0xf4f7ff
+const ICY: [number, number] = [0x86b4ff, 0x6690dc] // the light of the snow outside
 
 /** The window of the mansion, with snow on the sill and some icicles. */
 function snowWindow(view: HouseView, f: number, x: number, z: number, turn: number, options: Parameters<typeof moonWindow>[5] = {}) {
   moonWindow(view, f, x, z, turn, options)
+  moonlight(view, f, x, z, turn, ICY)
   const g = new THREE.Group()
   g.position.set(x, 1.75, z)
   g.rotation.y = turn
@@ -80,6 +83,7 @@ function ground(view: HouseView) {
   snowWindow(view, 0, 22.4, 15.82 - 1.9, S)
   sign(view, 0, 'Funcionário do mês:\no freezer', 25.82, 1.9, 10.4, E, 0.9, 0.36)
   picture(view, 0, 'picture-cook', 20.2, 1.95, 8.68, N, 1.1)
+  embers(view, 0, 8, 1.9)
   backDoor(view, 0, 0.2, 6.6, W, 0x8e2740)
   backDoor(view, 0, 25.8, 7.05, E, 0x3f6f8a)
   backDoor(view, 0, 25.8, 12.6, E, 0x5d6f58)
@@ -115,6 +119,7 @@ function service(view: HouseView) {
   sign(view, -1, 'Lavanderia', 7.6, 2.4, 5.68, N, 0.8, 0.24)
   sign(view, -1, 'Caldeira:\nnão irritar', 15.82, 2.5, 9.3, E, 0.8, 0.34)
   sign(view, -1, 'Depósito', 12.8, 2.3, 0.18, N, 0.7, 0.22)
+  embers(view, -1, 21, 7.7)
   // The pipes on the ceiling
   const pipe = paint(0x6e4436)
   view.add(-1, part(tube(0.07, 0.07, 14, 7), pipe, [14, 2.9, 7], [0, 0, Math.PI / 2]), part(tube(0.05, 0.05, 10, 6), pipe, [7.4, 2.85, 10.6], [Math.PI / 2, 0, 0]), part(tube(0.05, 0.05, 6, 6), pipe, [23.4, 2.85, 8.6], [Math.PI / 2, 0, 0]))
@@ -130,6 +135,13 @@ export const hotel: Scenery = {
   inside: 'no hotel',
   soup: 'a fondue',
   music: 'music-hotel',
+  gloomy: {
+    lamp: 0xffbe78, glare: 2.9, cone: [1.45, 0.7], back: 0xffb878, sky: 0xaebbe2, ground: 0x6e564c, day: [0.42, 2.1], torch: [1, 0.45],
+    fog: 0x141b2a, beyond: 0x0d131f, density: 0.04, shine: { [-1]: 'wet', 0: 'waxed', 1: 'waxed', 2: 'waxed' },
+    // The corridors of the bedrooms have a carpet.
+    only: { 1: { x1: 0, z1: 4.2, x2: 26, z2: 10 }, 2: { x1: 0, z1: 4.2, x2: 26, z2: 10 } },
+    wax: [0.35, 0.75], // the brass of the lift would be drawn on the floor
+  },
   plots: { checkout, snow: yeti, wedding: wedding, inspector: inspector },
   panels: { elevator: { title: 'O elevador', text: 'Cabem quatro. Cinco, só se alguém prender a respiração, e não adianta.', leave: 'Ficar neste andar' } },
   dress(view) {

@@ -430,6 +430,17 @@ A nevasca fechou a estrada, o telefone de fora está mudo, e ninguém pode ir em
 | *O casamento na nevasca* | Os noivos chegaram, e alguém não vai jogar o arroz | Despertar, retrato, bolo e valsa |
 | *Hóspede secreto* | Um inspetor disfarçado avalia o hotel, e o assassino quer cinco estrelas | Conta, inspetor, formulário e letreiro |
 
+### A luz do hotel
+
+RB aprovou a luz da mansão e pediu o mesmo para o hotel (29/12/2026). Aqui a graça é o contraste entre o quente de dentro e o frio de fora:
+
+![Recepção, quarto, assassino, caldeira e apagão, com a luz de antes e com a nova](hotel-look.jpg)
+
+- **Fogo.** A lareira da recepção e a caldeira clareiam o chão na frente delas, também no apagão.
+- **Neve.** Cada janela joga no piso uma luz azul e fria.
+- **Piso.** A madeira tem menos cera que a da mansão, porque a grade dourada do elevador aparecia desenhada no chão. O carpete dos corredores não brilha. Poça, só no andar de serviço.
+- **Quanto pesa.** Medido no Mac do RB, em 1280 × 720: até 7 milésimos de segundo por quadro, contra 3 a 4 antes.
+
 ### Check-out definitivo
 
 ```mermaid
@@ -724,7 +735,7 @@ Até o hospital, o jogo não desenhava sombra nem reflexo: a luz só clareava. E
 - **A sombra dele chega antes.** Ela cresce na parede, enorme, antes de ele virar o corredor. Assusta, avisa para onde fugir e faz rir quando aparece o dono, magrelo e de botinha.
 - **O escuro não esconde o jogo.** Achado, porta e esconderijo continuam com brilho próprio, para ninguém perder tempo por causa da tela do celular.
 - **Quanto pesa.** Medido no jogo, no Mac do RB, em 28/12/2026, já com os 20 móveis: na resolução de um celular, um quadro leva 6 milésimos de segundo, contra 3 da mansão. Em tela cheia no Mac, leva de 12 a 15, contra 4 a 8. O limite para 60 quadros por segundo é 16. Os móveis quase não mudaram a conta: metade do custo é o reflexo. O Mac não prova o celular, então falta medir nos aparelhos do grupo.
-- **O jogo se defende.** Se os quadros caírem abaixo de 45 por segundo durante uns 6 segundos, ele tira um efeito por vez, sem perguntar: a sombra das pessoas, depois o reflexo e, por fim, todas as sombras. No nível mais simples, o hospital custa quase o mesmo que um cenário sem esses efeitos e continua escuro. O celular já começa sem a sombra das pessoas. Desde 29/12/2026, a mansão tem uma [versão própria](#a-luz-da-mansão) desses efeitos, ainda fora do ar. O hotel e o navio ficam como estão.
+- **O jogo se defende.** Se os quadros caírem abaixo de 45 por segundo durante uns 6 segundos, ele tira um efeito por vez, sem perguntar: a sombra das pessoas, depois o reflexo e, por fim, todas as sombras. No nível mais simples, o hospital custa quase o mesmo que um cenário sem esses efeitos e continua escuro. O celular já começa sem a sombra das pessoas. Desde 29/12/2026, a [mansão](#a-luz-da-mansão) e o [hotel](#a-luz-do-hotel) têm uma versão própria desses efeitos, ainda fora do ar.
 
 ### Orçamento do hospital
 

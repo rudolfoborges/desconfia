@@ -525,7 +525,7 @@ export class HouseView {
       const doors = s.doors.join()
       if (doors !== this.doorsBefore) this.gloom.redraw()
       this.doorsBefore = doors
-      this.gloom.update(dt, me)
+      this.gloom.update(dt, me, this.power)
     }
 
     const mood: Mood = { ...s, dt, time: this.time, lit }

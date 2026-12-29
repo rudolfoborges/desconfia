@@ -25,12 +25,17 @@ function shine(tint: number, light: (u: number, v: number) => number, size = 64)
   return new THREE.MeshBasicMaterial({ map, color: tint, transparent: true, blending: THREE.AdditiveBlending, depthWrite: false, fog: false, side: THREE.DoubleSide })
 }
 
-let made: { panes: THREE.Material; dust: THREE.Material; coals: THREE.Material } | undefined
-const lights = () => (made ??= {
-  panes: shine(0x7d8cff, (u, v) => 0.26 * (band(0.1, 0.46, 0.05, u) + band(0.54, 0.9, 0.05, u)) * (band(0.1, 0.46, 0.05, v) + band(0.54, 0.9, 0.05, v))),
-  dust: shine(0x5a68d8, (u, v) => 0.045 * band(0.14, 0.86, 0.12, u) * v),
-  coals: shine(0xff7a2a, (u, v) => 0.32 * (1 - smooth(0, 0.48, Math.hypot(u - 0.5, v - 0.5)))),
-})
+/** The color on the floor, and of the dust in the air. */
+type Moon = [floor: number, air: number]
+const VIOLET: Moon = [0x7d8cff, 0x5a68d8]
+
+const moons = new Map<Moon, { panes: THREE.Material; dust: THREE.Material }>()
+const moon = (tint: Moon) => moons.get(tint) ?? moons.set(tint, {
+  panes: shine(tint[0], (u, v) => 0.26 * (band(0.1, 0.46, 0.05, u) + band(0.54, 0.9, 0.05, u)) * (band(0.1, 0.46, 0.05, v) + band(0.54, 0.9, 0.05, v))),
+  dust: shine(tint[1], (u, v) => 0.045 * band(0.14, 0.86, 0.12, u) * v),
+}).get(tint)!
+
+let coals: THREE.Material | undefined
 
 /** Four corners: the two of the top, and the two of the bottom. */
 function sheet(corners: number[]) {
@@ -43,9 +48,9 @@ function sheet(corners: number[]) {
 }
 
 /** What the moon draws on the floor through a window, and the dust in the way. Takes the same place and turn as the moonWindow. */
-export function moonlight(view: HouseView, f: number, x: number, z: number, turn: number) {
+export function moonlight(view: HouseView, f: number, x: number, z: number, turn: number, tint = VIOLET) {
   if (!view.gloom) return
-  const { panes, dust } = lights()
+  const { panes, dust } = moon(tint)
   const g = new THREE.Group()
   g.position.set(x, 0, z)
   g.rotation.y = turn
@@ -54,7 +59,9 @@ export function moonlight(view: HouseView, f: number, x: number, z: number, turn
   view.add(f, g)
 }
 
-/** The coals on the floor in front of a fireplace, that faces +x. */
+/** What a fire draws on the floor in front of it. Takes the middle of the light. */
 export function embers(view: HouseView, f: number, x: number, z: number) {
-  if (view.gloom) view.add(f, part(new THREE.PlaneGeometry(3.4, 3.8), lights().coals, [x + 0.9, 0.022, z], [-Math.PI / 2, 0, 0]))
+  if (!view.gloom) return
+  coals ??= shine(0xff7a2a, (u, v) => 0.32 * (1 - smooth(0, 0.48, Math.hypot(u - 0.5, v - 0.5))))
+  view.add(f, part(new THREE.PlaneGeometry(3.4, 3.8), coals, [x, 0.022, z], [-Math.PI / 2, 0, 0]))
 }

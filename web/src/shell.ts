@@ -47,7 +47,7 @@ function upright(geo: THREE.BufferGeometry, y: number) {
 }
 
 /** The shaft of the lift goes through all the floors, except for the ground of the lowest one and the ceiling of the highest. */
-function shaftOf(house: House, f: number): Rect[] {
+export function shaftOf(house: House, f: number): Rect[] {
   const gate = house.boxes.find((b) => b.kind === 'elevator-door')
   return gate && house.floors.some((l) => l.f === f) ? [{ x1: gate.x1 - 0.3, x2: gate.x2 + 0.3, z1: 0.16, z2: gate.z1 }] : []
 }

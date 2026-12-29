@@ -62,7 +62,7 @@ function ground(view: HouseView) {
   moonlight(view, 0, 0.17, 3, W)
   moonlight(view, 0, 3, 19.82, S)
   moonlight(view, 0, 14.4, 19.82, S)
-  embers(view, 0, 0.75, 6)
+  embers(view, 0, 1.65, 6)
   // Firewood next to the fireplace
   for (const [y, z] of [[0.09, 4.6], [0.09, 4.8], [0.25, 4.7]]) view.add(0, part(tube(0.09, 0.09, 0.5, 6), paint(color.woodLight), [0.45, y, z], [0, 0, Math.PI / 2]))
 }
