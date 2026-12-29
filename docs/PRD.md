@@ -783,6 +783,56 @@ Os detalhes são proposta:
 - **Tocou de novo, ele vai atrás.** A cada passo que ouve, muda de direção. No lugar do último toque, ele para, procura um pouco e volta para a rota.
 - **Ele cansa.** São no máximo 20 segundos atrás do sino por passagem, dentro do limite de 3 desvios, senão a luz não volta nunca.
 
+### Impostor com tarefa
+
+Ideia de RB em 29/12/2026. **Tudo aqui é proposta e espera o OK de RB.** Até lá, valem as regras acima, e nada disso está no jogo.
+
+O problema: hoje a mentira é de graça. O sabotador conta o que quiser, ninguém tem como conferir, e acertar quem ele é não muda nada até o fim. Com a tarefa, ele precisa se arriscar para poder enganar.
+
+- **Sem tarefa, sem pista falsa.** Quando a luz volta de um apagão, o jogo aponta só para ele um móvel da casa e dá 75 segundos. Ele fica ali 6 segundos aprontando, como desenhar um bigode no retrato. São três chances por partida, a partir do primeiro enigma resolvido.
+- **A arte fica à vista.** Quem está por perto ouve o barulho, quem passa na hora vê, e o bigode fica no retrato até o fim. O mapa também mostra quem parou naquele canto.
+- **Conseguiu: ganha uma pista falsa.** Ele escolhe uma das pistas que pegou, e o papel dela passa a dizer a mentira. São no máximo duas por partida.
+- **Não conseguiu: todos ouvem.** Uma fala sorteada conta que o impostor falhou. O silêncio, então, é má notícia.
+- **Os papéis vão para a mesa no fim.** Durante a partida, só quem pega a pista lê, como hoje. Quando o último enigma abre a votação, todos passam a ler todos os papéis. Quem mentiu só de boca é desmentido ali, e o papel falso passa por verdadeiro. Muda a regra decidida em [Como as pistas funcionam](#como-as-pistas-funcionam).
+- **A carta do último enigma confere um papel.** Se for falso, ganha o carimbo de FALSO e mostra o texto verdadeiro.
+- **O sino sempre aparece.** Se ninguém o achou até a votação abrir, o mordomo diz onde está, para o grupo poder se reunir antes de responder.
+
+**Se o grupo acertar no sino, acabou o impostor:**
+
+- Uma fala anuncia o acerto, e os papéis falsos ganham o carimbo.
+- Ele fica sem tarefa, sem pista falsa e sem os 150 pontos. Segue com o sino e passa a ganhar junto com o grupo, para ter motivo de ajudar.
+- Se errarem, outra fala avisa que a pessoa era inocente. O preço do erro é a única reunião da partida, mais um inocente com o assassino atrás.
+
+**Com 3 pessoas também tem impostor.** Em uma cópia do jogo, os 16 enredos foram ganhos por trios com impostor. O sorteio das pistas nunca trava, e um voto no escuro acerta o impostor em 25% das vezes, contra 19% com 4 pessoas. Falta conferir, enigma por enigma, se dois resolvem com o terceiro parado, e ajustar as bandejas do karaokê. Se alguém for embora e sobrarem 2, o impostor acaba. No saguão, quem criou a sala pode desligar o impostor, para quem prefere jogar só cooperando.
+
+**A conta**, em partidas simuladas com um grupo atento. A habilidade das pessoas é um chute, então serve para comparar as regras, e não para prever o placar:
+
+| Grupo vence | 3 pessoas | 4 | 5 | 6 |
+| --- | --- | --- | --- | --- |
+| Hoje | 37% | 44% | 48% | 52% |
+| Regra nova, impostor cumpre metade das tarefas | 58% | 64% | 69% | 72% |
+| Regra nova, impostor não cumpre nenhuma | 90% | 90% | 90% | 90% |
+
+Na primeira versão, os papéis não iam para a mesa, e a tarefa quase não mudava o resultado: mentir de boca bastava.
+
+**As falas**, do mordomo, todas gravadas e sorteadas:
+
+- Falhou na tarefa:
+  - "O impostor tinha uma tarefa. Uma. E não conseguiu."
+  - "Atenção: o impostor foi incompetente. O assassino pediu o dinheiro de volta."
+  - "Sabotagem cancelada por falta de talento."
+  - "O prazo do impostor acabou. A vergonha, não."
+- O grupo acertou:
+  - "Acertaram! O assassino jura que nunca viu essa pessoa na vida."
+  - "Impostor desmascarado. Pode devolver o crachá."
+  - "Pegaram o impostor. Agora ele é do bem, por falta de opção."
+- O grupo errou:
+  - "Era inocente. Mas o sino combinou."
+  - "Erraram. Em algum lugar desta sala, alguém está segurando o riso."
+  - "Inocente. Peçam desculpas depois, se houver depois."
+
+O sabotador que cai entra na mesma obra, porque o efeito é igual: acabou o impostor. A palavra na tela passa a ser "impostor", que é como todo mundo fala.
+
 ## Tecnologia
 
 O jogo roda no navegador e a API é em Go, que combina bem com muitas salas pequenas em tempo real.
