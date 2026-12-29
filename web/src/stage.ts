@@ -86,6 +86,22 @@ export function squeeze(by: number) {
   camera.projectionMatrixInverse.copy(camera.projectionMatrix).invert()
 }
 
+/** A phone can take the graphics card away at any moment, even halfway through a picture. What was left undone waits for it to come back. */
+function safely(work: () => void) {
+  try {
+    work()
+  } catch (e) {
+    // A reflection that stopped halfway would receive every picture after it, and the screen would stay black.
+    renderer.setRenderTarget(null)
+    renderer.shadowMap.autoUpdate = true
+    if (!renderer.getContext().isContextLost()) throw e
+  }
+}
+
+export function draw() {
+  safely(() => renderer.render(scene, camera))
+}
+
 /** Sends materials and images to the graphics card before the match, so that nobody arrives together with a freeze. */
 export function warmUp(reflects = false) {
   const hidden: THREE.Object3D[] = []
@@ -93,18 +109,20 @@ export function warmUp(reflects = false) {
     if (!o.visible) hidden.push(o)
     o.visible = true
   })
-  renderer.compile(scene, camera)
-  if (reflects) {
-    // A picture of the scene uses other programs than the screen does.
-    const target = new THREE.WebGLRenderTarget(4, 4, { type: THREE.HalfFloatType })
-    renderer.setRenderTarget(target)
+  safely(() => {
     renderer.compile(scene, camera)
-    renderer.setRenderTarget(null)
-    target.dispose()
-  }
-  scene.traverse((o) => {
-    if (!(o instanceof THREE.Mesh)) return
-    for (const m of [o.material].flat()) if (m.map) renderer.initTexture(m.map)
+    if (reflects) {
+      // A picture of the scene uses other programs than the screen does.
+      const target = new THREE.WebGLRenderTarget(4, 4, { type: THREE.HalfFloatType })
+      renderer.setRenderTarget(target)
+      renderer.compile(scene, camera)
+      renderer.setRenderTarget(null)
+      target.dispose()
+    }
+    scene.traverse((o) => {
+      if (!(o instanceof THREE.Mesh)) return
+      for (const m of [o.material].flat()) if (m.map) renderer.initTexture(m.map)
+    })
   })
   for (const o of hidden) o.visible = false
 }

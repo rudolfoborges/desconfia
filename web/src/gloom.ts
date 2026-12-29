@@ -201,10 +201,12 @@ export class Gloom {
       torch.shadow.camera.near = 0.3
     }
     root.add(this.wet, this.back, this.back.target, screens(house))
+    renderer.domElement.addEventListener('webglcontextrestored', this.redraw)
   }
 
   /** Everything that is not a piece of the house. The flashlight goes on to the next place, without shadows. */
   strike() {
+    renderer.domElement.removeEventListener('webglcontextrestored', this.redraw)
     this.wet.dispose()
     ;(this.wet.material as THREE.ShaderMaterial).uniforms.spots.value.dispose()
     for (const g of this.grounds.values()) g.dispose()
@@ -234,8 +236,8 @@ export class Gloom {
     this.stale = true
   }
 
-  /** Something that casts a shadow is not where it was. */
-  redraw() {
+  /** Something that casts a shadow is not where it was, or a phone took the picture away while the game was in the background. */
+  readonly redraw = () => {
     this.stale = true
   }
 

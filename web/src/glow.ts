@@ -25,6 +25,15 @@ function shine(tint: number, light: (u: number, v: number) => number, size = 64)
   return new THREE.MeshBasicMaterial({ map, color: tint, transparent: true, blending: THREE.AdditiveBlending, depthWrite: false, fog: false, side: THREE.DoubleSide })
 }
 
+/** Dust goes away close to the eyes. Whoever stands in the light would see everything through it. */
+function airy(material: THREE.Material) {
+  material.onBeforeCompile = (s) => {
+    s.vertexShader = s.vertexShader.replace('void main() {', 'varying float away;\nvoid main() {').replace('#include <project_vertex>', '#include <project_vertex>\naway = length(mvPosition.xyz);')
+    s.fragmentShader = s.fragmentShader.replace('void main() {', 'varying float away;\nvoid main() {').replace('#include <opaque_fragment>', 'outgoingLight *= smoothstep(0.8, 2.6, away);\n#include <opaque_fragment>')
+  }
+  return material
+}
+
 /** The color on the floor, and of the dust in the air. */
 type Moon = [floor: number, air: number]
 const VIOLET: Moon = [0x7d8cff, 0x5a68d8]
@@ -32,7 +41,7 @@ const VIOLET: Moon = [0x7d8cff, 0x5a68d8]
 const moons = new Map<Moon, { panes: THREE.Material; dust: THREE.Material }>()
 const moon = (tint: Moon) => moons.get(tint) ?? moons.set(tint, {
   panes: shine(tint[0], (u, v) => 0.26 * (band(0.1, 0.46, 0.05, u) + band(0.54, 0.9, 0.05, u)) * (band(0.1, 0.46, 0.05, v) + band(0.54, 0.9, 0.05, v))),
-  dust: shine(tint[1], (u, v) => 0.045 * band(0.14, 0.86, 0.12, u) * v),
+  dust: airy(shine(tint[1], (u, v) => 0.045 * band(0.14, 0.86, 0.12, u) * v)),
 }).get(tint)!
 
 const COALS = 0xff7a2a

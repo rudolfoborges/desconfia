@@ -48,7 +48,7 @@ import { Plan, STORY } from './plan'
 import { Prowler } from './prowler'
 import { sceneries, type PlotLook, type Scenery } from './scenarios'
 import { Scrawl } from './scrawl'
-import { camera, darken, makeRoom, renderer, scene, squeeze, torch, warmUp } from './stage'
+import { camera, darken, draw, makeRoom, renderer, scene, squeeze, torch, warmUp } from './stage'
 import { toyCards } from './toys'
 import { statement } from './toys-ship'
 import type { GameEvent, House, Incoming, Notebook, PlayerState, Plot, Progress, Spot, State, Tally, Task, Thing, ThingState, Toy, Venues, Welcome } from './types'
@@ -2567,7 +2567,7 @@ function drawLobby(dt: number) {
   voice.place(state!.players, me, input.yaw, false)
   sound.plug(false)
   torch.intensity = 5
-  renderer.render(scene, camera)
+  draw()
 }
 
 let last = performance.now()
@@ -2627,7 +2627,7 @@ function frame(now: number) {
   pointers.draw(dt)
   voice.place(state.players, me, input.yaw, state.phase === 'playing', people.patient === you)
   torch.intensity = (state.phase === 'playing' ? (state.dark ? 9 + Math.sin(now / 60) : 11) : 5) * (gloom?.dusk.torch[state.dark ? 0 : 1] ?? 1)
-  renderer.render(scene, camera)
+  draw()
   meter?.end()
 }
 requestAnimationFrame(frame)

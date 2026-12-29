@@ -521,7 +521,7 @@ A novidade é a onda. O chão inclina, e tudo o que não está preso escorrega p
 
 ### A luz do navio
 
-Pedida por RB em 29/12/2026, para ir ao ar junto com a da mansão e a do hotel. Os detalhes são proposta, à espera de RB ver:
+Pedida e aprovada por RB em 29/12/2026, para ir ao ar junto com a da mansão e a do hotel:
 
 ![Convés, cabine, buffet, casa de máquinas e convés no apagão, com a luz de antes e com a nova](cruise-look.jpg)
 
