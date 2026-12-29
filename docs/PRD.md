@@ -785,12 +785,13 @@ Os detalhes são proposta:
 
 ### Impostor com tarefa
 
-Ideia de RB em 29/12/2026. **Os detalhes são proposta e esperam o OK de RB.** Até lá, valem as regras acima, e nada disso está no jogo.
+Ideia de RB em 29/12/2026, com as regras aprovadas no mesmo dia. **Os desenhos das telas esperam o OK de RB.** Até a obra ficar pronta, valem as regras acima, e nada disso está no jogo.
 
 O problema: hoje a mentira é de graça. O sabotador abre pistas como todo mundo, conta o que quiser, e acertar quem ele é não muda nada até o fim. Com a tarefa, ele precisa se arriscar para poder enganar.
 
 - **Sem tarefa, ele não abre pista** (pedido de RB). Cada tarefa cumprida dá o direito de abrir uma pista da casa. Ele lê a verdadeira, recebe a sugestão de mentira, como hoje, e conta o que quiser ao grupo.
 - **A tarefa tem prazo.** Quando a luz volta de um apagão, o jogo aponta só para ele um móvel da casa e dá 75 segundos. Ele fica ali 6 segundos aprontando, como desenhar um bigode no retrato.
+- **Cada lugar tem a sua arte** (proposta, nos desenhos): bigode na condessa, na mansão; ceroula na lareira, no hotel; dentadura na mesa, no cruzeiro; e luva de borracha cheia, com cara, na recepção do hospital. Faltam as outras, para a tarefa mudar de móvel a cada apagão.
 - **São quatro chances por partida:** nos dois primeiros apagões, antes de surgir pista, e depois de cada um dos dois primeiros enigmas com pista.
 - **A arte fica à vista.** Quem está por perto ouve o barulho, quem passa na hora vê, e o bigode fica no retrato até o fim. O mapa também mostra quem parou naquele canto.
 - **Não conseguiu: todos ouvem.** Uma fala sorteada conta que o impostor falhou. O silêncio, então, é má notícia.
