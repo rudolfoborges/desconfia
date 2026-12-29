@@ -785,35 +785,38 @@ Os detalhes são proposta:
 
 ### Impostor com tarefa
 
-Ideia de RB em 29/12/2026. **Tudo aqui é proposta e espera o OK de RB.** Até lá, valem as regras acima, e nada disso está no jogo.
+Ideia de RB em 29/12/2026. **Os detalhes são proposta e esperam o OK de RB.** Até lá, valem as regras acima, e nada disso está no jogo.
 
-O problema: hoje a mentira é de graça. O sabotador conta o que quiser, ninguém tem como conferir, e acertar quem ele é não muda nada até o fim. Com a tarefa, ele precisa se arriscar para poder enganar.
+O problema: hoje a mentira é de graça. O sabotador abre pistas como todo mundo, conta o que quiser, e acertar quem ele é não muda nada até o fim. Com a tarefa, ele precisa se arriscar para poder enganar.
 
-- **Sem tarefa, sem pista falsa.** Quando a luz volta de um apagão, o jogo aponta só para ele um móvel da casa e dá 75 segundos. Ele fica ali 6 segundos aprontando, como desenhar um bigode no retrato. São três chances por partida, a partir do primeiro enigma resolvido.
+- **Sem tarefa, ele não abre pista** (pedido de RB). Cada tarefa cumprida dá o direito de abrir uma pista da casa. Ele lê a verdadeira, recebe a sugestão de mentira, como hoje, e conta o que quiser ao grupo.
+- **A tarefa tem prazo.** Quando a luz volta de um apagão, o jogo aponta só para ele um móvel da casa e dá 75 segundos. Ele fica ali 6 segundos aprontando, como desenhar um bigode no retrato.
+- **São quatro chances por partida:** nos dois primeiros apagões, antes de surgir pista, e depois de cada um dos dois primeiros enigmas com pista.
 - **A arte fica à vista.** Quem está por perto ouve o barulho, quem passa na hora vê, e o bigode fica no retrato até o fim. O mapa também mostra quem parou naquele canto.
-- **Conseguiu: ganha uma pista falsa.** Ele escolhe uma das pistas que pegou, e o papel dela passa a dizer a mentira. São no máximo duas por partida.
 - **Não conseguiu: todos ouvem.** Uma fala sorteada conta que o impostor falhou. O silêncio, então, é má notícia.
-- **Os papéis vão para a mesa no fim.** Durante a partida, só quem pega a pista lê, como hoje. Quando o último enigma abre a votação, todos passam a ler todos os papéis. Quem mentiu só de boca é desmentido ali, e o papel falso passa por verdadeiro. Muda a regra decidida em [Como as pistas funcionam](#como-as-pistas-funcionam).
-- **A carta do último enigma confere um papel.** Se for falso, ganha o carimbo de FALSO e mostra o texto verdadeiro.
-- **O sino sempre aparece.** Se ninguém o achou até a votação abrir, o mordomo diz onde está, para o grupo poder se reunir antes de responder.
+- **Quem nunca abre pista chama atenção.** Se ele tentar sem ter o direito, só ele lê o aviso, e precisa inventar uma desculpa para deixar a pista para outro. Por isso a tarefa também serve de disfarce.
+- **O sino sempre aparece.** Se ninguém o achou até a votação final abrir, o mordomo diz onde está, para o grupo poder se reunir antes de responder.
 
 **Se o grupo acertar no sino, acabou o impostor:**
 
-- Uma fala anuncia o acerto, e os papéis falsos ganham o carimbo.
-- Ele fica sem tarefa, sem pista falsa e sem os 150 pontos. Segue com o sino e passa a ganhar junto com o grupo, para ter motivo de ajudar.
+- Uma fala anuncia o acerto, e as pistas que ele abriu aparecem para todos, com o texto verdadeiro.
+- Ele fica sem tarefa e sem os 150 pontos. Segue com o sino e passa a ganhar junto com o grupo, para ter motivo de ajudar.
 - Se errarem, outra fala avisa que a pessoa era inocente. O preço do erro é a única reunião da partida, mais um inocente com o assassino atrás.
 
-**Com 3 pessoas também tem impostor.** Em uma cópia do jogo, os 16 enredos foram ganhos por trios com impostor. O sorteio das pistas nunca trava, e um voto no escuro acerta o impostor em 25% das vezes, contra 19% com 4 pessoas. Falta conferir, enigma por enigma, se dois resolvem com o terceiro parado, e ajustar as bandejas do karaokê. Se alguém for embora e sobrarem 2, o impostor acaba. No saguão, quem criou a sala pode desligar o impostor, para quem prefere jogar só cooperando.
+**Com 3 pessoas também tem impostor.** Em uma cópia do jogo, os 16 enredos foram ganhos por trios com impostor. Falta conferir, enigma por enigma, se dois resolvem com o terceiro parado, e ajustar as bandejas do karaokê. Outros cuidados:
+
+- **Nenhuma pista sobra.** Em 16% das partidas simuladas em trio, uma pista ficava sem ninguém que pudesse abrir, por causa do limite de uma por enigma. Quando só o impostor poderia pegar, o limite cai para os outros.
+- **Um voto no escuro** acerta o impostor em 25% das vezes, contra 19% com 4 pessoas.
+- **Se alguém for embora** e sobrarem 2, o impostor acaba.
+- **No saguão**, quem criou a sala pode desligar o impostor, para quem prefere jogar só cooperando.
 
 **A conta**, em partidas simuladas com um grupo atento. A habilidade das pessoas é um chute, então serve para comparar as regras, e não para prever o placar:
 
 | Grupo vence | 3 pessoas | 4 | 5 | 6 |
 | --- | --- | --- | --- | --- |
 | Hoje | 37% | 44% | 48% | 52% |
-| Regra nova, impostor cumpre metade das tarefas | 58% | 64% | 69% | 72% |
+| Regra nova, impostor cumpre 60% das tarefas | 54% | 52% | 51% | 55% |
 | Regra nova, impostor não cumpre nenhuma | 90% | 90% | 90% | 90% |
-
-Na primeira versão, os papéis não iam para a mesa, e a tarefa quase não mudava o resultado: mentir de boca bastava.
 
 **As falas**, do mordomo, todas gravadas e sorteadas:
 
