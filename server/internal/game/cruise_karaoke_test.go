@@ -55,7 +55,7 @@ func stroll(g *Game, p *player, goal Vec, speed float64) bool {
 // takeTheMicrophones crosses the salon with everybody, who stop a moment after she holds the note.
 func takeTheMicrophones(t *testing.T, g *Game) {
 	s := &g.toys.Statue
-	for _, p := range g.players {
+	for _, p := range helpers(g) {
 		p.pos = divaBack[p.id%len(divaBack)]
 	}
 	heard := 0.0
@@ -65,7 +65,7 @@ func takeTheMicrophones(t *testing.T, g *Game) {
 		} else {
 			heard += dt
 		}
-		for _, p := range g.players {
+		for _, p := range helpers(g) {
 			switch {
 			case heard > 0.5:
 			case !s.Fair[p.id]:
@@ -83,7 +83,7 @@ func takeTheMicrophones(t *testing.T, g *Game) {
 // pileUp drops a glass by turns. Each one waits for the moment that leaves the tower straighter.
 func pileUp(t *testing.T, g *Game) {
 	s := &g.toys.Glasses
-	for _, p := range g.players {
+	for _, p := range helpers(g) {
 		put(g, p.id, kindTower)
 	}
 	who := 1

@@ -121,7 +121,7 @@ func rollTheMelon(g *Game, lag, limit float64) (clock float64, hits int) {
 			think = lag
 		}
 		far := walkers.from(goal)
-		for _, p := range g.players {
+		for _, p := range helpers(g) {
 			if p.fall = t.Grudge[p.id] > melonGrudge*float64(t.Hits[p.id])-1.6; p.fall && t.Hits[p.id] > 0 {
 				continue
 			}
@@ -188,7 +188,7 @@ func dryTheHull(t *testing.T, g *Game) {
 func sailThrough(t *testing.T, g *Game) {
 	h := &g.toys.Helm
 	use(g, 1, kindHelm)
-	for _, p := range g.players[1:] {
+	for _, p := range helpers(g)[1:] {
 		p.pos = Vec{1, 6, 2}
 	}
 	g.Drain()
@@ -367,14 +367,14 @@ func TestOnePersonCannotHoldTheMelon(t *testing.T) {
 }
 
 func TestLeakFollowsTheGroup(t *testing.T) {
-	for people, want := range map[int]int{2: 1, 3: 2, 4: 2, 6: 4} { // from 4 on, there is a saboteur
+	for people, want := range map[int]int{2: 1, 3: 1, 4: 2, 6: 4} { // from 3 on, there is a saboteur
 		g := overboard(t, people, 1)
 		ticks(g, 1)
 		if len(g.toys.Leak.Open) > 0 {
 			t.Fatal("the hull sprang a leak too early")
 		}
 		g.done.done[puzzleRescue] = true
-		if g.Tick(dt); (g.saboteur != 0) != (people >= 4) || len(g.toys.Leak.Open) != want {
+		if g.Tick(dt); (g.saboteur != 0) != (people >= saboteurFrom) || len(g.toys.Leak.Open) != want {
 			t.Errorf("%d people and %d leaks, with saboteur %d", people, len(g.toys.Leak.Open), g.saboteur)
 		}
 	}

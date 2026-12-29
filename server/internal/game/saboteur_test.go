@@ -7,7 +7,7 @@ import (
 	"testing"
 )
 
-func TestSaboteurNeedsFourPeople(t *testing.T) {
+func TestSaboteurNeedsThreePeople(t *testing.T) {
 	for people := MinPlayers; people <= MaxPlayers; people++ {
 		g := newTestGame(t, people)
 		_, bell := g.objects[kindBell]
@@ -38,6 +38,7 @@ func solveFor(g *Game, puzzle string) []Clue {
 
 func TestOnlyTheSaboteurGetsALie(t *testing.T) {
 	g := newTestGame(t, 4)
+	g.errand.Rights = 1
 	clues := solveFor(g, puzzleSafe)
 	honest := g.players[0]
 	if honest.id == g.saboteur {
@@ -107,8 +108,9 @@ func TestLiesPointToOneWrongAnswer(t *testing.T) {
 }
 
 func TestNobodyHoldsBothCluesOfAQuestion(t *testing.T) {
-	for _, people := range []int{3, 4} {
+	for _, people := range []int{2, 4} {
 		g := newTestGame(t, people)
+		g.errand.Rights = len(g.plot.Clues)
 		var pair []Clue
 		for _, c := range g.plot.Clues {
 			if c.Question == g.plot.Questions[0].ID {
@@ -134,7 +136,7 @@ func TestSaboteurRanksByTheCrime(t *testing.T) {
 		t.Fatalf("losing the victim %d, saving them %d", lost, won)
 	}
 	g.finish(false)
-	if g.result.Saboteur != g.saboteur || g.result.Ranking[0].ID != g.saboteur || g.result.Ranking[0].Title != "Cúmplice do ano" {
+	if g.result.Saboteur != g.saboteur || g.result.Ranking[0].ID != g.saboteur || g.result.Ranking[0].Title != "Impostor do ano" {
 		t.Fatalf("the end should tell who it was: %+v", g.result)
 	}
 }

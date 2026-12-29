@@ -74,7 +74,10 @@ type Game struct {
 	result   End     // from the last match
 	telling  float64 // seconds until the last secret of the ranking is told
 
-	saboteur int // 0 if there is none
+	saboteur int  // 0 if there is none
+	fallen   int  // who was the saboteur until the match went on without one
+	harmony  bool // the host wants a match without a saboteur
+	errand   Errand
 	meeting  meeting
 	crowns   Crowns
 	sheet    Sheet
@@ -118,7 +121,7 @@ func (g *Game) start() {
 	}
 	g.band, g.stew = band{}, newStew()
 	g.shuffleWires()
-	g.meeting = meeting{}
+	g.meeting, g.errand, g.fallen = meeting{}, Errand{}, 0
 	if g.saboteur = g.drawSaboteur(); g.saboteur != 0 {
 		g.finds = append(g.finds, g.placeBell())
 	}
@@ -165,7 +168,7 @@ func (g *Game) finish(won bool) {
 		p.hide, p.closet, p.panel, p.watch, p.peel, p.soup = "", "", "", "", false, soup{}
 		p.tray, p.item, p.load = tray{}, "", false
 	}
-	g.result = End{Won: won, Left: g.left, Solved: len(g.done.done), Total: len(g.plot.Puzzles), Crime: g.verdicts(), Ranking: g.ranking(won), Saboteur: g.saboteur}
+	g.result = End{Won: won, Left: g.left, Solved: len(g.done.done), Total: len(g.plot.Puzzles), Crime: g.verdicts(), Ranking: g.ranking(won), Saboteur: g.saboteur, Fallen: g.fallen}
 	if !won {
 		g.result.Answer = g.answer()
 	}
@@ -198,6 +201,7 @@ func (g *Game) Tick(dt float64) {
 	if g.paused() {
 		return
 	}
+	g.missImpostor()
 	if g.meeting.active() {
 		g.talk(dt)
 		return
@@ -219,6 +223,8 @@ func (g *Game) Tick(dt float64) {
 	g.tickShapes(dt)
 	g.tickToys(dt)
 	g.moveKiller(dt)
+	g.tickErrand(dt)
+	g.waitForClues(dt)
 	g.watchPanels(dt) // after the killer, so that whoever was caught lets go of the panel at once
 	g.countVotes()
 }

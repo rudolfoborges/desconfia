@@ -47,14 +47,14 @@ func shoveOnce(g *Game, id int, speed, seconds float64) {
 func breakTheDoor(t *testing.T, g *Game) {
 	for range 6 {
 		for clock := 0.0; clock < 30 && g.toys.Ram.X < ramStart-0.1; clock += dt {
-			for _, p := range g.players {
+			for _, p := range helpers(g) {
 				if !g.riding(p) {
 					p.pos = Vec{20, 6.5, 0}
 				}
 			}
 			g.Tick(dt)
 		}
-		clearTheLane(g, len(g.players))
+		clearTheLane(g, len(helpers(g)))
 		if g.toys.Ram.Rider == 0 {
 			use(g, 1, kindRam)
 		}
@@ -184,7 +184,7 @@ func readTheWalls(t *testing.T, g *Game) {
 		if !s.Seen[1] {
 			t.Fatal("nobody saw the drawing from the right place")
 		}
-		picker := g.players[len(g.players)-1].id
+		picker := helpers(g)[len(helpers(g))-1].id
 		g.Drain()
 		use(g, picker, kindBottles)
 		labels := show(t, g, kindBottles).Names
@@ -335,11 +335,11 @@ func findTheFiles(t *testing.T, g *Game) {
 	for range s.Need {
 		names := show(t, g, kindCrank).Names
 		id := g.finds[slices.IndexFunc(g.finds, func(o Object) bool { return o.Kind == kindFolder && strings.HasSuffix(o.Label, " de "+names[0]) })].ID
-		for _, p := range g.players[1:] {
+		for _, p := range helpers(g)[1:] {
 			p.pos = Vec{12, 7, -1} // out of the aisle that closes
 		}
 		openAisle(t, g, 1, folderAisle(id))
-		who := 2 + s.Got%(len(g.players)-1)
+		who := 2 + s.Got%(len(helpers(g))-1)
 		p, area := g.player(who), aisleArea(s.Aisle)
 		if p.pos = (Vec{area.middle().X, g.objects[id].Z, -1}); g.house.blocked(p.pos, bodyWidth) {
 			t.Fatalf("aisle %d is blocked at %v", s.Aisle, p.pos)

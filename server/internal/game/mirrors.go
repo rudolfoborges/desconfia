@@ -15,6 +15,7 @@ const (
 
 	trayPrefix  = "silver-"
 	mirrorTrays = 4
+	mirrorCrowd = 4 // with fewer people, there are not enough hands for three trays
 	beamReach   = 20.0
 	beamCatch   = 0.6 // meters from the middle of the beam to whoever holds the tray
 	beamSkip    = 0.5 // the beam does not catch who is sending it
@@ -48,7 +49,7 @@ type Ray struct {
 
 func (d *draw) mirrors(next func() Object) {
 	d.toys.Mirrors.Need = 2
-	if d.people >= 4 {
+	if d.people >= mirrorCrowd {
 		d.toys.Mirrors.Need = 3
 	}
 	for i := range mirrorTrays {
@@ -58,7 +59,7 @@ func (d *draw) mirrors(next func() Object) {
 
 // traysNeeded goes down with the group: a few people can't hold three trays, and one of them may be the saboteur.
 func (g *Game) traysNeeded() int {
-	if g.Connected() < saboteurFrom {
+	if g.Connected() < mirrorCrowd {
 		return min(g.toys.Mirrors.Need, MinPlayers)
 	}
 	return g.toys.Mirrors.Need

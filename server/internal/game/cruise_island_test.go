@@ -17,8 +17,8 @@ func layTheMap(t *testing.T, g *Game) {
 	for i := range n {
 		g.Drain()
 		id := tornID(i)
-		for k := range g.players { // whoever has already seen enough asks somebody else
-			holder[id] = g.players[(i+k)%len(g.players)].id
+		for k := range helpers(g) { // whoever has already seen enough asks somebody else
+			holder[id] = helpers(g)[(i+k)%len(helpers(g))].id
 			if use(g, holder[id], id); g.player(holder[id]).item == id {
 				break
 			}
@@ -76,7 +76,7 @@ func stepOnTheSign(t *testing.T, g *Game) {
 	use(g, 1, kindSpringboard)
 	look := show(t, g, kindSpringboard).Nums
 	going := map[int]int{}
-	for _, p := range g.players[1:] {
+	for _, p := range helpers(g)[1:] {
 		p.pos, going[p.id] = Vec{17.2, 5 + 0.5*float64(p.id), 2}, -1
 	}
 	for clock := 0.0; clock < 200 && !g.done.done[puzzleSand]; clock += dt {
@@ -86,7 +86,7 @@ func stepOnTheSign(t *testing.T, g *Game) {
 			}
 		}
 		cells := look[5:]
-		for _, p := range g.players[1:] {
+		for _, p := range helpers(g)[1:] {
 			if at := going[p.id]; at >= 0 && cells[at] == 3 {
 				going[p.id] = -1
 			}
@@ -168,7 +168,7 @@ var deckLanes = []float64{9, 8.6, 17.1, 22.6, 9.4, 17.1}
 // rockTheShip has the others run to the side that the person on the bridge calls out, a moment later.
 func rockTheShip(t *testing.T, g *Game) {
 	use(g, 1, kindTide)
-	for i, p := range g.players[1:] {
+	for i, p := range helpers(g)[1:] {
 		p.pos = Vec{deckLanes[i], 6, 2}
 		if deckLanes[i] == 9 || deckLanes[i] == 8.6 {
 			p.pos.Z = 8
@@ -181,7 +181,7 @@ func rockTheShip(t *testing.T, g *Game) {
 				side, heard = s.Nums[2], clock+0.8
 			}
 		}
-		for _, p := range g.players[1:] {
+		for _, p := range helpers(g)[1:] {
 			if side != 0 && clock >= heard {
 				march(p, Vec{p.pos.X, 6 + 4*float64(side), 2}, 4)
 			}

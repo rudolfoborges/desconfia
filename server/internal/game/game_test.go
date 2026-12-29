@@ -13,9 +13,15 @@ import (
 
 const dt = 1.0 / 15
 
-func newTestGame(t *testing.T, players int) *Game {
+func newTestGame(t *testing.T, players int) *Game { return startTest(t, players, false) }
+
+// newCalmGame is a match without an impostor, for a test about something else.
+func newCalmGame(t *testing.T, players int) *Game { return startTest(t, players, true) }
+
+func startTest(t *testing.T, players int, harmony bool) *Game {
 	t.Helper()
 	g := New(Default, mansion, rand.New(rand.NewPCG(1, 2)))
+	g.harmony = harmony
 	for i := range players {
 		if _, ok := g.Join("Ana", strings.Repeat(string(rune('a'+i)), 16)); !ok {
 			t.Fatal("did not get in")
@@ -350,6 +356,9 @@ func TestSecretsStayOnTheServer(t *testing.T) {
 			if _, ok := o.Msg.(Role); ok {
 				continue // already checked above
 			}
+			if _, ok := o.Msg.(Task); ok && o.To != g.saboteur {
+				t.Fatalf("the errand of the saboteur went to %d", o.To)
+			}
 			b, _ := json.Marshal(o.Msg)
 			sent.Write(b)
 		}
@@ -543,7 +552,8 @@ func TestEveryLineHasText(t *testing.T) {
 	}
 	for kind, count := range map[string]int{"mumble": mutterLines, "tumble": tripLines, "found": caughtLines,
 		"peel": peelLines, "heard": heardLines, "gives-up": giveUpLines, "laughed": laughLines, "jingle": bellLines, "seasick": seasickLines, "sheet": sheetLines, "majesty": majestyLines, "king": kingLines,
-		"hint-wrong-island": wrongIslands, "pilot": planeReads} {
+		"hint-wrong-island": wrongIslands, "pilot": planeReads, "hint-errand-failed": errandLines, "hint-impostor-right": rightLines,
+		"hint-impostor-wrong": wrongLines, "hint-impostor-left": leftLines, "hint-impostor-few": fewLines} {
 		for i := range count + 1 {
 			_, ok := lines[fmt.Sprintf("%s-%d", kind, i)]
 			if ok != (i < count) {

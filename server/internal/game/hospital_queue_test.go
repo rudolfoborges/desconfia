@@ -13,7 +13,7 @@ func init() {
 // lineUp gives a ticket to everybody and waits for the counter to open.
 func lineUp(t *testing.T, g *Game) {
 	q := &g.toys.Queue
-	for _, p := range g.players {
+	for _, p := range helpers(g) {
 		if p.connected && q.Held[p.id] == 0 && q.Stage != queueRunning {
 			use(g, p.id, kindTicketMachine)
 		}
@@ -102,8 +102,8 @@ func passHeart(t *testing.T, g *Game) {
 }
 
 func laughTogether(t *testing.T, g *Game) {
-	n := len(g.players)
-	for i, p := range g.players {
+	n := len(helpers(g))
+	for i, p := range helpers(g) {
 		a := float64(i) / float64(n) * 2 * math.Pi
 		at := Vec{24.2 + math.Sin(a)*1.2, 6.3 + math.Cos(a)*0.9, -1}
 		face(g, p.id, at, Vec{24.2, 6.3, -1})
@@ -112,7 +112,7 @@ func laughTogether(t *testing.T, g *Game) {
 		if g.done.done[puzzleLaughter] {
 			return
 		}
-		for _, p := range g.players {
+		for _, p := range helpers(g) {
 			g.laugh(p, laughButton)
 		}
 		g.Tick(dt)

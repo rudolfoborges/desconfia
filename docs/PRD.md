@@ -2,7 +2,7 @@
 
 26/12/2026 · RB
 
-(Des)Confia é um escape room online em 3D para 2 a 6 pessoas, jogado no navegador. O grupo precisa confiar uns nos outros para evitar uma morte, mas um deles pode ser o sabotador. O primeiro cenário é uma mansão onde alguém será assassinado à meia-noite.
+(Des)Confia é um escape room online em 3D para 2 a 6 pessoas, jogado no navegador. O grupo precisa confiar uns nos outros para evitar uma morte, mas um deles pode ser o impostor. O primeiro cenário é uma mansão onde alguém será assassinado à meia-noite.
 
 ## Pilares
 
@@ -34,11 +34,11 @@ Um terror para jogar com amigos faz rir quando dá a cada um um jeito de apronta
 Uma partida dura de 30 a 45 minutos (proposta a testar), tempo para explorar a casa sem virar a noite jogando. O relógio da mansão marca esse tempo: à meia-noite, o crime acontece.
 
 1. Uma pessoa cria a sala e manda o link. A conversa acontece por voz, dentro do próprio jogo, e o grupo combina [no saguão](#escolher-o-cenário-no-saguão) onde vai jogar. Só quem criou a sala escolhe o cenário e começa as partidas, porque sabe quem ainda está para chegar, e os outros leem por quem esperam (decidido em 27/12/2026). O lugar dessa pessoa fica guardado por 2 minutos quando ela cai, porque o celular corta a ligação de quem vai ao WhatsApp mandar o link. Depois disso, o jogo sorteia outra. No fim da partida, todos voltam para o saguão.
-2. Com 4 pessoas ou mais, o jogo sorteia um sabotador em segredo. Só ele sabe quem é.
+2. Com 3 pessoas ou mais, o jogo sorteia um [impostor](#o-impostor) em segredo. Só ele sabe quem é.
 3. A mansão fica livre para explorar, e o grupo pode se espalhar. Alguns cômodos continuam trancados até outro enigma ser resolvido.
 4. Cada enigma resolvido vira um checkpoint: libera pistas sobre o crime e abre caminho para o próximo. Quem pega uma pista lê sozinho e conta ao grupo por voz.
 5. De tempos em tempos as luzes caem e o assassino passa pela casa. Uma pessoa sempre fica sem esconderijo e precisa fugir dele. Quem é pego fica trancado em um armário até alguém ir soltar ou até o assassino passar de novo. Se todos ficarem presos, os armários abrem na hora e o relógio perde 2 minutos (proposta).
-6. Quem achar o sino pode chamar todos ao hall para acusar alguém. A pessoa mais votada anda com o sino pelo resto da partida.
+6. Quem achar o sino pode chamar todos ao hall para acusar alguém. A pessoa mais votada anda com o sino pelo resto da partida e, se era o impostor, perde o papel.
 7. No fim, o grupo cruza as pistas e diz quem é a vítima, onde ela está e como vai acontecer. Cada pessoa marca a sua resposta e vale a maioria; em caso de empate, vota de novo com o relógio correndo. Só há uma chance: se acertar as três a tempo, salva a pessoa. Se errar ou demorar, ouve o grito.
 
 ### Apagão e esconderijos
@@ -78,13 +78,13 @@ Decidido em 26/12/2026, depois de amigos jogarem em seis e ficarem de fora dos e
 Os detalhes abaixo são proposta:
 
 - **A vez passa.** Quando quem mexe sai, cai ou é preso, a vez vai para alguém da plateia, de onde o painel parou.
-- **Parou 15 segundos, perdeu o lugar.** A plateia ganha o botão "Pegar a vez". Vale onde se monta a resposta (cofre, relógio, arca, mesa, piano, cavalete, bancada e caixa), para um distraído ou o sabotador não travar o enigma.
+- **Parou 15 segundos, perdeu o lugar.** A plateia ganha o botão "Pegar a vez". Vale onde se monta a resposta (cofre, relógio, arca, mesa, piano, cavalete, bancada e caixa), para um distraído ou o impostor não travar o enigma.
 - **Quem espia não executa.** Assistir ao medalhão, ao livro dos passos, ao telefone ou ao gramofone mostra a resposta. Essa pessoa pode ajudar a descrever, mas não pode montar, dançar ou tocar do outro lado até a resposta ser sorteada de novo, o que acontece quando quem está lá larga. Sem isso, bastaria olhar e correr, e ninguém precisaria descrever nada.
 - **O tabuleiro e a caldeira ficam como eram:** todo mundo mexe junto.
 
 ### Mapa e lista do grupo
 
-RB pediu os dois depois da primeira partida com o sabotador. Está decidido:
+RB pediu os dois depois da primeira partida com o impostor. Está decidido:
 
 - **Um mapa pequeno no canto direito** mostra onde está a pessoa e onde estão os outros.
 - **Quem está preso no armário aparece com uma marca diferente**, para o grupo saber aonde ir soltar.
@@ -130,7 +130,7 @@ Está decidido que o grupo escolhe em que cenário vai jogar. Hoje são três: a
 - **Quem cria a sala escolhe**, [no saguão](#escolher-o-cenário-no-saguão), com todos vendo. O grupo troca de cenário sem sair da sala.
 - **O que muda:** lugar, enigmas, mistério, decoração e música.
 - **Cenário novo traz enigmas novos** (decidido em 27/12/2026). RB jogou o navio, encontrou as velas da mansão e já sabia resolver. Trocar só o objeto não conta: se quem jogou outro cenário já sabe o que fazer, o enigma é repetido. O hotel é anterior à regra e fica como está.
-- **O que fica igual:** personagens, controles, apagão, esconderijos, sabotador e ranking. Quem aprendeu a jogar em um cenário já sabe jogar nos outros.
+- **O que fica igual:** personagens, controles, apagão, esconderijos, impostor e ranking. Quem aprendeu a jogar em um cenário já sabe jogar nos outros.
 
 ### Ranking da partida
 
@@ -144,33 +144,33 @@ No fim de cada partida, aparece o ranking de quem jogou, para dar um pouco de co
 | Escapou do assassino sem se esconder | +10 |
 | Derrubou o assassino com uma casca de banana | +20 |
 | Votou na resposta certa, com quem, onde e como | +50 |
-| Acusou o sabotador na reunião do sino | +50 |
+| Acusou o impostor na reunião do sino | +50 |
 | Ficou com o sino e era inocente | +20 |
-| Era o sabotador, e a vítima não foi salva | +150 |
+| Era o impostor até o fim, e a vítima não foi salva | +150 |
 | Foi parar no armário | -30 |
 | Acordou o cuco com a hora errada | -20 |
 | Derrubou uma bandeja | -10 |
 
 - **Escapar vale, se esconder vale mais.** Está decidido que os dois pontuam nessa ordem.
-- **Parte dos pontos aparece durante a partida, e o ranking completo, no fim**, junto com quem era o sabotador (decidido em 27/12/2026). O que se mostra na hora, sem entregar ninguém, está em [Placar, lençol e coroa](#placar-lençol-e-coroa).
-- **Salvar a vítima vale mais que o ranking.** O grupo ganha ou perde junto, menos o sabotador, e o ranking só diz quem mais ajudou.
+- **Parte dos pontos aparece durante a partida, e o ranking completo, no fim**, junto com quem era o impostor (decidido em 27/12/2026). O que se mostra na hora, sem entregar ninguém, está em [Placar, lençol e coroa](#placar-lençol-e-coroa).
+- **Salvar a vítima vale mais que o ranking.** O grupo ganha ou perde junto, menos o impostor, e o ranking só diz quem mais ajudou.
 - **Cada pessoa ganha um título engraçado.** Por exemplo: residente do armário, dono da quitanda ou riso solto.
 
 ### Placar, lençol e coroa
 
 RB quer um jogo mais competitivo e escolheu estas três ideias em 27/12/2026, entre dez. As três estão decididas e prontas. Os detalhes são proposta.
 
-**Placar.** Os pontos de cada pessoa aparecem ao lado do nome, na lista do grupo, e o "+100" pula em cima da cabeça de quem ganhou. O cuidado é não entregar o sabotador nem quem mentiu sobre o que leu:
+**Placar.** Os pontos de cada pessoa aparecem ao lado do nome, na lista do grupo, e o "+100" pula em cima da cabeça de quem ganhou. O cuidado é não entregar o impostor nem quem mentiu sobre o que leu:
 
 | Aparece na hora, porque todos podem ver | Fica guardado para o fim |
 | --- | --- |
 | Mexeu no enigma que acabou de abrir | Só tinha lido uma pista do enigma |
 | Soltou alguém, se escondeu ou escapou | Votou na resposta certa |
-| Derrubou o assassino, foi para o armário, acordou o cuco ou quebrou a louça | Acusou o sabotador, ficou com o sino sendo inocente ou era o sabotador |
+| Derrubou o assassino, foi para o armário, acordou o cuco ou quebrou a louça | Acusou o impostor, ficou com o sino sendo inocente ou era o impostor |
 
-- **Mesma ação, mesmo ponto.** Inocente e sabotador veem o mesmo número subir.
-- **O fim pode virar o jogo.** O ranking abre com os pontos que todos já conheciam, e os guardados caem um por um, com quem era o sabotador por último. Quem acusou certo, quem era inocente de sino e o sabotador caem juntos, porque qualquer um dos três já conta quem era.
-- **Ninguém corta a revelação.** Os títulos e o botão de jogar de novo só aparecem depois do último ponto, senão o sabotador apagaria o fim com um toque.
+- **Mesma ação, mesmo ponto.** Inocente e impostor veem o mesmo número subir.
+- **O fim pode virar o jogo.** O ranking abre com os pontos que todos já conheciam, e os guardados caem um por um, com quem era o impostor por último. Quem acusou certo, quem era inocente de sino e o impostor caem juntos, porque qualquer um dos três já conta quem era.
+- **Ninguém corta a revelação.** Os títulos e o botão de jogar de novo só aparecem depois do último ponto, senão o impostor apagaria o fim com um toque.
 
 **Lençol de fantasma.** É a invisibilidade: um lençol com dois furos, e o assassino acha que é um móvel coberto.
 
@@ -186,8 +186,8 @@ RB quer um jogo mais competitivo e escolheu estas três ideias em 27/12/2026, en
 **Coroa.** Quem vence joga a partida seguinte com uma coroa ridícula, por cima do chapéu do personagem.
 
 - **Vítima salva:** a coroa é de quem fez mais pontos. No empate, há mais de uma coroa. Quem perdeu o sinal nos últimos segundos ainda conta.
-- **Vítima perdida com sabotador:** a coroa é do sabotador.
-- **Vítima perdida sem sabotador:** ninguém merece, e o assassino entra na partida seguinte de coroa. Assim, competir nunca vale mais que salvar a vítima.
+- **Vítima perdida com impostor:** a coroa é do impostor.
+- **Vítima perdida sem impostor:** ninguém merece, e o assassino entra na partida seguinte de coroa. Assim, competir nunca vale mais que salvar a vítima.
 - **Não muda a força de ninguém.** O assassino só trata a pessoa de majestade quando a prende.
 - **A sala conta as coroas** de cada um enquanto o grupo joga junto. Fechou a sala, a conta acaba, porque não existe ranking geral.
 
@@ -217,7 +217,7 @@ Quem já jogou a mansão sabe onde procurar, mesmo com os códigos sorteados de 
 Os detalhes são proposta:
 
 - **O que muda em cada enredo:** a história, os enigmas, o lugar dos achados e a lista de vítimas, lugares e métodos. Mudar só os números não basta, porque o que se decora é onde procurar e como resolver.
-- **O que fica igual:** a casa, os móveis, os personagens, o assassino, o sabotador e a pergunta final. Assim um enredo novo quase não gasta crédito de modelo 3D e não deixa o jogo mais pesado.
+- **O que fica igual:** a casa, os móveis, os personagens, o assassino, o impostor e a pergunta final. Assim um enredo novo quase não gasta crédito de modelo 3D e não deixa o jogo mais pesado.
 - **O jogo escolhe o enredo.** Ele prefere aquele que menos gente da sala já jogou. Cada aparelho lembra o que já viu, então vale também em uma sala nova. Quem nunca jogou começa pelo *Crime à meia-noite*, que ensina o jogo.
 - **Enredos da mansão:** *Crime à meia-noite*, o primeiro; *O jantar do general*, em que alguém não chega à sobremesa; *O testamento da condessa*, em que todo mundo jura ser o herdeiro; e *A sessão espírita*, com um fantasma que só responde atravessado.
 
@@ -288,7 +288,7 @@ A mentira nasce da conversa, e a resposta exige dedução. Está decidido que s�
 - **Só quem pega lê.** Cada enigma do hall, da biblioteca e do porão libera duas pistas, e cada pessoa pega no máximo uma delas. O grupo vê quem pegou e se a pista fala de quem, como ou onde. O conteúdo depende do que a pessoa contar.
 - **Pista elimina, não responde.** O retrato deixa 3 vítimas possíveis e a árvore genealógica deixa outras 3. Só um nome aparece nas duas.
 - **Cada pergunta tem duas pistas, em cômodos diferentes.** Se as duas versões não batem, alguém se enganou ou mentiu.
-- **A carta do sótão tira uma dúvida.** Quem abre a carta escolhe, uma vez só, uma pista já encontrada, e todos veem o original. O grupo combina qual por voz. Sem sabotador, serve para conferir se alguém leu errado.
+- **A carta do sótão tira uma dúvida.** Quem abre a carta escolhe, uma vez só, uma pista já encontrada, e todos veem o original. O grupo combina qual por voz. Sem impostor, serve para conferir se alguém leu errado.
 - **Tudo fica no caderno.** Ele mostra com quem está cada pista, guarda as que a pessoa pode ler e deixa riscar as opções eliminadas. O risco é pessoal: ninguém vê o caderno do outro.
 - **A votação abre com a arca do sótão.** Cada pessoa marca quem, onde e como, e pode mudar o voto até o último votar. A maioria vale para cada pergunta em separado. Empate em qualquer uma zera os votos, e o grupo vota de novo com o relógio correndo.
 - **Quem caiu não trava a votação.** O jogo espera a pessoa por 20 segundos e depois conta os votos sem ela.
@@ -318,7 +318,7 @@ flowchart TD
 | Brinde | Uma pessoa leva a bandeja, que balança a cada passo. Parar acalma, e ter alguém ao lado ajuda | O caminho, que depende das cascas de banana no chão | As taças caem, e outra bandeja aparece na adega |
 | Sopa | As páginas da receita são charadas. Cada pessoa carrega um ingrediente por vez, à vista de todos, e há ingredientes que não entram na sopa | A receita, a ordem e onde está cada coisa | O caldeirão devolve o ingrediente ao lugar dele e serve um gole a quem errou |
 
-- **O assassino é organizado.** Antes de ir embora, ele devolve ao lugar tudo o que largaram pelo chão. Assim, o sabotador pode esconder um ingrediente, mas não por muito tempo.
+- **O assassino é organizado.** Antes de ir embora, ele devolve ao lugar tudo o que largaram pelo chão. Assim, o impostor pode esconder um ingrediente, mas não por muito tempo.
 - **Há sempre um ingrediente no porão e outro no sótão**, para ninguém terminar a sopa antes de abrir as portas.
 - **Quem está com a bandeja e se esconde quebra as taças.** Quem é pego, escorrega ou larga a bandeja também. Correr balança quatro vezes mais do que andar, e ter alguém a menos de 2,6 m corta o balanço pela metade. Uma barra na tela mostra quanto falta para cair.
 - **Quem joga sem som também gira o disco.** Um botão mostra o barulho de cada bicho por escrito.
@@ -387,7 +387,7 @@ flowchart TD
 | Velas | Cada vela dura menos de um minuto. O grupo se divide pela casa para deixar todas acesas de uma vez | Quantas velas, de 4 a 6, e onde estão | O fantasma assopra. No apagão, todas se apagam |
 | Fantasma | Na bola de cristal, alguém faz perguntas de sim ou não. O fantasma às vezes responde ao contrário, e só quem está com o álbum dos falecidos vê quando ele mentiu | Os doze falecidos, os rostos e quem é o fantasma | Chamado pelo nome errado, ele se ofende e troca de identidade |
 | Dança | O tapete do porão tem oito desenhos. Só quem lê o grimório vê a ordem dos passos, e outra pessoa precisa parar em cima de cada um | O lugar dos desenhos e os passos | Quem pisa errado escorrega, e a dança muda |
-| Tabuleiro | O ponteiro vai para onde a média das mãos empurra, e escolhe a letra em que parar. Os papéis pela casa dizem a palavra, uma letra em cada | A palavra e o lugar dos papéis | O fantasma ri e apaga tudo. Se houver sabotador, ele também empurra |
+| Tabuleiro | O ponteiro vai para onde a média das mãos empurra, e escolhe a letra em que parar. Os papéis pela casa dizem a palavra, uma letra em cada | A palavra e o lugar dos papéis | O fantasma ri e apaga tudo. Se houver impostor, ele também empurra |
 
 | Pergunta | Opções |
 | --- | --- |
@@ -453,7 +453,7 @@ Nos três, o primeiro enigma abre o andar de serviço, o segundo abre a sala da 
 
 | Enredo | Enigma | Como é | De onde vem |
 | --- | --- | --- | --- |
-| Homem das neves | Foto | Quem está na câmera vê a pose que o folheto pede e dirige os outros: em que marca ficar e para que lado olhar. Com sabotador, vale com uma pessoa fora da pose, senão ele travaria a partida só ficando de costas | Novo |
+| Homem das neves | Foto | Quem está na câmera vê a pose que o folheto pede e dirige os outros: em que marca ficar e para que lado olhar. Com impostor, vale com uma pessoa fora da pose, senão ele travaria a partida só ficando de costas | Novo |
 | | Pinguim | Fugiu da cozinha, e só para quando alguém espera na próxima parada | Poodle |
 | | Picolé | Duas pessoas levam um hóspede congelado do depósito até a lareira | Caixão |
 | | Fondue | Achar os ingredientes e jogar na panela, na ordem das charadas | Sopa |
@@ -492,7 +492,7 @@ A novidade é a onda. O chão inclina, e tudo o que não está preso escorrega p
 - **Vale para o que se carrega.** A bandeja balança mais, e as cascas de banana no chão mudam de lugar.
 - **Vale para o assassino.** Ele também escorrega. Às vezes enjoa, larga a busca e corre para o balde mais próximo. Enquanto está ocupado, não vê ninguém.
 - **Ela não decide a partida.** Não vem onda na contagem do apagão, vem no máximo uma enquanto o assassino está a bordo, e ninguém escorrega para fora do esconderijo nem de um enigma: quem está em um painel, no holofote, na boia ou na bomba se segura, e quem tampa um furo está com o pé entalado.
-- **É a desculpa perfeita do sabotador.** "Foi a onda" serve para inocente e para culpado.
+- **É a desculpa perfeita do impostor.** "Foi a onda" serve para inocente e para culpado.
 - **Não pode enjoar quem joga.** A vista inclina pouco, e o botão das ondinhas, ou a tecla O, deixa a tela reta. Quem pede menos movimento no aparelho já entra com ela ligada. O empurrão continua igual para todos.
 - **Não pesa no celular.** O que inclina é a vista e o mar lá fora. Os móveis não se mexem. Só rolam a melancia do salão, a bola do convés e o barril do porão, de enfeite.
 
@@ -532,7 +532,7 @@ flowchart TD
 | --- | --- | --- | --- | --- |
 | Homem ao mar | Boia | O boneco de treino da tripulação caiu no mar escuro. Uma pessoa mira o holofote, e outra segura o botão para pegar força e solta para jogar a boia. O mar não deixa o boneco parado. Grupo maior, mais bonecos | A boia acerta quem não devia, e vem a reclamação | Mirar e arremessar |
 | | Melancia | O navio está torto, e o salão inclina para o lado em que o grupo está. Correndo de um canto a outro, todos fazem a melancia do buffet rolar até o ralo da pista de dança | Ela atropela alguém e volta ao começo | O peso do próprio corpo |
-| | Vazamento | Cada furo precisa de alguém em cima, e uma pessoa gira a bomba. O número de furos segue o tamanho do grupo; com sabotador, vale com um furo a menos | Quem sai do lugar leva um jato, e a água volta a subir | Ficar parado enquanto a água sobe |
+| | Vazamento | Cada furo precisa de alguém em cima, e uma pessoa gira a bomba. O número de furos segue o tamanho do grupo; com impostor, vale com um furo a menos | Quem sai do lugar leva um jato, e a água volta a subir | Ficar parado enquanto a água sobe |
 | | Leme | O vidro da ponte está coberto de gaivota. Quem está no convés vê as pedras e grita bombordo ou boreste para quem está no leme | O navio bate, todo mundo cai, e o trecho recomeça | Pilotar às cegas |
 | Karaokê | Estátua | A diva ensaia de costas, e o grupo precisa atravessar o salão e pegar o microfone dela. Quando ela para de cantar e se vira, ninguém pode se mexer. A onda não espera, então vale parar perto de uma parede | Quem se mexeu leva um agudo e volta ao começo | Congelar na hora certa |
 | | Torre de taças | Uma por vez, cada pessoa põe uma taça na torre do buffet, que balança com o navio. Soltar na hora errada entorta a torre, e a próxima pessoa pode endireitar pelo outro lado | A torre vem abaixo, e o garçom chora | Equilibrar no balanço |
@@ -541,11 +541,11 @@ flowchart TD
 | Queijo clandestino | Faro | Quem sente o cheiro não aguenta chegar perto. Quem está com o prendedor no nariz pega o queijo, mas não sente nada. Um guia o outro | O queijo passa mal, e o cheiro muda de lugar | Quente ou frio |
 | | Raio X | As malas passam na esteira, sem parar. Quem está na tela vê a silhueta do que há dentro, sem a cor. Quem está na esteira vê a cor, sem o que há dentro. Juntos, separam as proibidas | A mala errada abre, e o dono aparece para reclamar | Decidir com a esteira andando |
 | | Guindaste | É uma máquina de pegar bichinho do tamanho do porão, com um queijo gigante no lugar do bichinho. Cada pessoa controla só uma direção do gancho. Em dupla, uma fica com duas. A onda balança tudo | O queijo escapa e rola pelo porão | Dividir o mesmo controle |
-| | Alfândega | O fiscal liga para cada pessoa em um telefone diferente e pergunta coisas sem resposta certa, como de quem é o queijo. O grupo inventa. Depois ele repete a pergunta a outra pessoa, que tem poucos segundos para dizer o mesmo. Com sabotador, vale com uma contradição | Ele percebe a contradição e pede tudo de novo, em três vias | Sustentar uma mentira |
+| | Alfândega | O fiscal liga para cada pessoa em um telefone diferente e pergunta coisas sem resposta certa, como de quem é o queijo. O grupo inventa. Depois ele repete a pergunta a outra pessoa, que tem poucos segundos para dizer o mesmo. Com impostor, vale com uma contradição | Ele percebe a contradição e pede tudo de novo, em três vias | Sustentar uma mentira |
 | Ilha | Mapa rasgado | Cada pessoa vê só os pedaços que pegou. O grupo combina a ordem por voz e monta o mapa virado para baixo | O mapa mostra outra ilha, também errada | Montar sem ver o todo |
 | | Recado na areia | A piscina encheu de areia: quem anda não deixa nada, e quem para afunda e marca o lugar. Do trampolim, alguém vê o desenho de cima e diz por onde ir e onde parar, até formar o sinal que o avião entende | O avião lê outra coisa, a areia volta a ficar lisa, e um caranguejo gruda no pé de quem mais errou | Desenhar com os pés |
 | | Ímã | A ilha bagunça as bússolas: na casa de máquinas, quem tenta ir para a frente anda de lado. Quem está na porta vê a bússola e avisa para onde a direção virou. Quem entra leva a peça até o motor | Quem esbarra nos canos larga a peça, e a direção muda de novo | Brigar com o próprio controle |
-| | Desencalhe | O grupo faz a própria onda. Quem está na ponte vê a maré e dá o ritmo, e os outros correm juntos de um lado para o outro do convés. Com sabotador, vale com uma pessoa fora do ritmo | O navio assenta na areia, e a contagem recomeça | Correr todos juntos |
+| | Desencalhe | O grupo faz a própria onda. Quem está na ponte vê a maré e dá o ritmo, e os outros correm juntos de um lado para o outro do convés. Com impostor, vale com uma pessoa fora do ritmo | O navio assenta na areia, e a contagem recomeça | Correr todos juntos |
 
 ### Como ficou o *Homem ao mar*
 
@@ -568,14 +568,14 @@ Estes números são proposta e foram escolhidos com partidas de robôs. O que va
 - **Faro.** São 12 esconderijos, com 2 queijos para até 4 pessoas e 3 para mais. O prendedor pula do nariz depois de 45 segundos, para mudar de dono. O cheiro aparece na tela como uma barra, porque o jogo não tem cheiro.
 - **Raio X.** Três regras dizem o que não pode embarcar em qual cor de mala. O grupo tira 4 malas proibidas, ou 5 com 4 pessoas ou mais. Mala errada para a esteira por 4,5 segundos, para o dono reclamar.
 - **Guindaste.** É 1 queijo para 2 pessoas e são 2 para mais. O gancho continua balançando depois que o carrinho para, então vale soltar antes do ponto. A mão escapa depois de 15 segundos na mesma alavanca, e a pessoa espera 8 para voltar a ela. Atravessar o porão leva 9.
-- **Alfândega.** São 3 perguntas por rodada. Há 20 segundos para chegar ao telefone, 10 para inventar e 8 para repetir. Com sabotador, o fiscal perdoa uma contradição.
+- **Alfândega.** São 3 perguntas por rodada. Há 20 segundos para chegar ao telefone, 10 para inventar e 8 para repetir. Com impostor, o fiscal perdoa uma contradição.
 
 ### Como ficou *A ilha que não está no mapa*
 
 - **Mapa rasgado.** São 5 pedaços para 2 pessoas, 6 para 3 ou 4, e 7 para 5 ou 6. Ninguém vê todos: quem já olhou a sua parte precisa chamar outra pessoa. O limite só cede quando ninguém mais poderia pegar aquele pedaço. As bordas têm desenhos com nome fácil de falar, e o que cada pessoa viu fica no caderno dela. Quem segura um pedaço por mais de 75 segundos perde para uma gaivota. O mapa errado sai voando e volta a se espalhar.
 - **Recado na areia.** Quem para por 0,7 segundo marca o lugar, e parar de novo em cima alisa. Com mais de 3 marcas erradas, o avião entende outra coisa e a areia volta a ficar lisa. O caranguejo só aparece com 3 pessoas ou mais, para não travar uma dupla: por 35 segundos, quem está com ele não marca nada. O desenho cresce com o grupo.
 - **Ímã.** São 2 peças para 2 pessoas e 3 para mais. As direções viram a cada 11 segundos, e a bússola mostra a próxima 3 segundos antes. Cano encostado, peça no chão, direção trocada. Peça que passa de 90 segundos na mão volta para onde as peças começam.
-- **Desencalhe.** São 5 balanços seguidos, e o tempo para atravessar o convés cai de 5,4 para 4 segundos. Os lados têm cor, vermelho e verde, pintados no convés e no painel, porque ninguém lembra o que é bombordo. Com sabotador, vale com uma pessoa fora do lugar.
+- **Desencalhe.** São 5 balanços seguidos, e o tempo para atravessar o convés cai de 5,4 para 4 segundos. Os lados têm cor, vermelho e verde, pintados no convés e no painel, porque ninguém lembra o que é bombordo. Com impostor, vale com uma pessoa fora do lugar.
 - **A ilha existe, para quem olha.** Ela aparece do lado do convés, com uma placa e um morador que acena. Quando o navio desencalha, ela some.
 
 O que muda a cada partida é sorteado, como nos outros cenários: onde está o boneco, o caminho da melancia, as malas, as perguntas do fiscal. As letras do karaokê são inventadas por nós, para não usar música de ninguém. A música do navio se cala perto da diva e do karaokê, para não tocarem duas ao mesmo tempo.
@@ -648,7 +648,7 @@ A novidade do hospital é o contágio, como o elevador no hotel e a onda no navi
 - **Vale para o assassino.** Quem é pego doente passa a doença para ele. Assassino com espirro-foguete avisa a casa toda de onde está e fica um segundo sem enxergar. Com sonolência, cochila em pé; com perna de gelatina, anda mais devagar.
 - **Quem enjoa não sofre.** O botão de tela reta, do navio, também vale aqui: a pessoa continua bambeando, mas a vista não balança.
 - **Não decide a partida.** Passa sozinha em 1 minuto, não começa na contagem do apagão e não tira ninguém de um painel. No esconderijo, espirro é barulho, como o soluço da sopa.
-- **É a desculpa do sabotador.** "Esbarrei sem querer" serve para inocente e para culpado.
+- **É a desculpa do impostor.** "Esbarrei sem querer" serve para inocente e para culpado.
 
 ### Os quatro enredos
 
@@ -685,7 +685,7 @@ São 16 enigmas. Cada um pede uma ação que nenhum outro cenário pede. Quem nu
 - **Ninguém lê a ficha e senta na cadeira.** Quem já leu a queixa e vira paciente faz o doutor trocar de caso. O paciente também muda depois de cada erro, para todos passarem pelo algodão.
 - **No escuro, tudo espera.** Enquanto o assassino está em casa, as cápsulas param no cano, o sonâmbulo não anda e as portas de mola ficam abertas, para ninguém ficar preso.
 - **O assassino tem pavor de germe.** Enquanto a quarentena corre, ele não aparece.
-- **O sabotador não trava nada.** Cirurgia e gás do riso valem com uma pessoa atrapalhando, como no leme e na alfândega. Na fila, quem estraga duas vezes fica sem senha, e no coração, quem estraga três vezes fica sem pegar.
+- **O impostor não trava nada.** Cirurgia e gás do riso valem com uma pessoa atrapalhando, como no leme e na alfândega. Na fila, quem estraga duas vezes fica sem senha, e no coração, quem estraga três vezes fica sem pegar.
 - **Microfone nunca é obrigatório.** Quem está sem ele não faz barulho na cirurgia e tem o botão no gás do riso. Quem conversa por outro aplicativo escuta tudo no algodão, e o enigma fica mais fácil.
 
 | Enredo | Quem | Onde | Como |
@@ -736,106 +736,69 @@ Sombra, reflexo e luz são código: não gastam crédito. O que gasta é o detal
 - **Sem sangue:** a bolsa do suporte de soro é azul. Na cor de vinho do desenho, ela parecia outra coisa.
 - **Ordem:** o [saguão](#escolher-o-cenário-no-saguão) sobe na mesma versão. A lista do que falta antes de publicar está no [plano](PLANO.md).
 
-## O sabotador
+## O impostor
 
-O sabotador é cúmplice do assassino: joga junto, parece ajudar e vence se a vítima não for salva. Ele entra a partir de 4 pessoas. As regras abaixo são proposta.
+O impostor é cúmplice do assassino: joga junto, parece ajudar e vence se a vítima não for salva. Ele entra a partir de 3 pessoas. Até 29/12/2026, o jogo o chamava de sabotador e só o sorteava com 4.
 
-- **O segredo chega por escrito.** No começo, cada pessoa lê o seu papel em um bilhete, e a voz do mordomo diz a mesma frase para todos: alguém na casa ajuda o assassino.
-
-- **O bilhete diz como ele atrapalha**, tanto para o sabotador quanto para os inocentes. RB jogou como inocente e não entendeu o que o sabotador podia fazer.
+- **O segredo chega por escrito.** No começo, cada pessoa lê o seu papel em um bilhete, e a voz do mordomo diz a mesma frase para todos: alguém na casa ajuda o assassino. O bilhete tem o mesmo tamanho para todos e diz como o impostor atrapalha. RB jogou como inocente e não entendeu o que ele podia fazer.
 - **Mente sobre a pista.** Ele lê a verdadeira e conta outra coisa. Para ajudar quem não sabe improvisar, o jogo sugere uma mentira que combina com o cenário.
 - **Atrapalha com desculpa.** Soltar a alavanca cedo demais pode ser sabotagem ou só falta de jeito.
-- **Pode ficar trancado.** O assassino também prende o cúmplice, então ser pego não prova inocência. O grupo discute se solta ou não: soltar pode devolver o sabotador ao jogo, e deixar preso pode custar um inocente e as mãos que faltam para o próximo enigma.
-- **Vigia pela fresta.** Quem está no armário continua falando com o grupo e é o único que vê o assassino se aproximar. Um inocente avisa a tempo; o sabotador pode mentir.
-- **Nunca trava a partida.** Com sabotador em jogo, ninguém pega as duas pistas da mesma pergunta, então pelo menos uma delas está sempre com um inocente. Na resposta final, ele vota como todo mundo. Uma chave encontrada vale para o grupo todo, então ele não consegue sumir com ela. O que o grupo inteiro precisa usar, como um lugar no painel, uma alavanca ou uma peça, tem limite de tempo na mão de uma pessoa só. E, se ele for o único solto, os armários abrem quando o assassino passar de novo.
+- **Pode ficar trancado.** O assassino também prende o cúmplice, então ser pego não prova inocência. O grupo discute se solta ou não: soltar pode devolver o impostor ao jogo, e deixar preso pode custar um inocente e as mãos que faltam para o próximo enigma.
+- **Vigia pela fresta.** Quem está no armário continua falando com o grupo e é o único que vê o assassino se aproximar. Um inocente avisa a tempo; o impostor pode mentir.
+- **Nunca trava a partida.** Ninguém pega as duas pistas da mesma pergunta, então pelo menos uma delas está sempre com um inocente. Na resposta final, ele vota como todo mundo. Uma chave encontrada vale para o grupo todo, então ele não consegue sumir com ela. O que o grupo inteiro precisa usar, como um lugar no painel, uma alavanca ou uma peça, tem limite de tempo na mão de uma pessoa só. E, se ele for o único solto, os armários abrem quando o assassino passar de novo.
+- **Nenhuma pista sobra.** Cada pessoa abre uma pista por enigma. Quando isso deixaria uma pista sem ninguém que pudesse abrir, o limite cai. A conta usa só o que todos sabem, para o aviso na tela não entregar o impostor.
+- **Quem criou a sala pode desligar o impostor** no saguão, para o grupo que prefere jogar só cooperando.
 
-**Se o sabotador cair, acabou o sabotador.** Pedido de RB em 27/12/2026, ainda não construído:
+### A tarefa
 
-- **Todos ouvem um aviso** de que o cúmplice foi embora, em qualquer momento da partida.
-- **Ninguém herda o papel.** Se a mesma pessoa voltar, ou se outra entrar no lugar dela, joga como inocente. O resto da partida é cooperativo puro.
-- **O aviso espera uns segundos.** RB concordou com a espera; os 30 segundos são proposta. No celular, atender uma ligação ou apagar a tela já derruba a pessoa, e ela volta em instantes. Sem essa espera, um tropeço da internet entregaria o sabotador. Quem volta antes disso continua com o papel, e ninguém fica sabendo.
-- **As pistas que ele leu abrem para todos** junto com o aviso (proposta), porque alguma pode ter sido contada errada.
-- **O aviso faz rir.** São três falas, todas gravadas, e o jogo sorteia uma na hora (decidido por RB):
-  - "Atenção, o impostor desistiu. Alegou problema de internet, e a gente finge que acredita."
-  - "Plantão urgente: o impostor saiu correndo e esqueceu até o chinelo. Agora todo mundo aqui é inocente... eu acho."
-  - "O impostor pediu demissão. Disse que o clima aqui tava muito pesado."
+Ideia de RB, com regras e desenhos aprovados em 29/12/2026. Antes, a mentira era de graça: o impostor abria pistas como todo mundo e contava o que quisesse. Agora ele precisa se arriscar para poder enganar.
 
-**Com 3 pessoas, o sabotador fica de fora.** Seriam só dois inocentes, e bastaria um desconfiar do outro para o segredo acabar. O jogo é cooperativo puro com 2 ou 3 pessoas, e o sabotador entra a partir de 4.
-
-### O sino
-
-Quando há sabotador, a casa esconde um sino. Ele troca a acusação que tirava o voto de alguém: RB não quer que uma pessoa fique de fora do jogo. Está decidido:
-
-- **Aparece em um lugar diferente a cada partida.**
-- **Quem acha escolhe se toca.** Dá para deixar o sino quieto, e outra pessoa pode decidir depois.
-- **Tocou, todos vão para o hall.** O grupo conversa por voz e tenta descobrir quem é o sabotador.
-- **Cada pessoa acusa alguém, com tempo contado.** Quem não votar a tempo fica sem voto.
-- **A mais votada recebe o sino.** Com empate, ninguém recebe, e o jogo segue.
-- **O sino faz barulho a cada passo.** A pessoa continua jogando, mas todos sabem onde ela anda, e o assassino também ouve.
-- **O assassino vai atrás do sino.** Se a pessoa andar perto dele, ele segue o barulho e prende quem encontrar, seja sabotador ou inocente, para a prisão não entregar ninguém. Quem para a tempo, se esconde ou foge para longe pode escapar.
-
-Os detalhes são proposta:
-
-- **O sino toca uma vez por partida**, e só com as luzes acesas. A reunião dura 45 segundos, com o relógio e o assassino parados, e acaba antes se todos votarem. Dá para mudar o voto até o fim.
-- **Quem estava no armário sai para votar.**
-- **No fim da reunião, a tela mostra quem acusou quem.** Se a pessoa era mesmo o sabotador, só se descobre no fim da partida.
-- **Primeiro ele escuta.** Ao ouvir o sino a até 12 metros, no mesmo andar, ele para por quase 3 segundos de orelha em pé. Quem vira estátua não é seguido, a não ser que esteja na vista dele. A pessoa tem 1 segundo para congelar.
-- **Tocou de novo, ele vai atrás.** A cada passo que ouve, muda de direção. No lugar do último toque, ele para, procura um pouco e volta para a rota.
-- **Ele cansa.** São no máximo 20 segundos atrás do sino por passagem, dentro do limite de 3 desvios, senão a luz não volta nunca.
-
-### Impostor com tarefa
-
-Ideia de RB em 29/12/2026, com as regras aprovadas no mesmo dia. **Os desenhos das telas esperam o OK de RB.** Até a obra ficar pronta, valem as regras acima, e nada disso está no jogo.
-
-O problema: hoje a mentira é de graça. O sabotador abre pistas como todo mundo, conta o que quiser, e acertar quem ele é não muda nada até o fim. Com a tarefa, ele precisa se arriscar para poder enganar.
-
-- **Sem tarefa, ele não abre pista** (pedido de RB). Cada tarefa cumprida dá o direito de abrir uma pista da casa. Ele lê a verdadeira, recebe a sugestão de mentira, como hoje, e conta o que quiser ao grupo.
-- **A tarefa tem prazo.** Quando a luz volta de um apagão, o jogo aponta só para ele um móvel da casa e dá 75 segundos. Ele fica ali 6 segundos aprontando, como desenhar um bigode no retrato.
-- **Cada lugar tem a sua arte** (proposta, nos desenhos): bigode na condessa, na mansão; ceroula na lareira, no hotel; dentadura na mesa, no cruzeiro; e luva de borracha cheia, com cara, na recepção do hospital. Faltam as outras, para a tarefa mudar de móvel a cada apagão.
+- **Sem tarefa, ele não abre pista** (pedido de RB). Cada tarefa cumprida dá o direito de abrir uma pista da casa. Se tentar sem ter o direito, só ele lê o aviso, e precisa inventar uma desculpa para deixar a pista para outro.
+- **A tarefa tem prazo.** Quando a luz volta de um apagão, o jogo aponta só para ele um móvel longe dali e dá 75 segundos. Ele fica 6 segundos com o botão apertado, aprontando. O prazo espera se ele estiver preso, se a luz cair ou se o sinal dele cair.
 - **São quatro chances por partida:** nos dois primeiros apagões, antes de surgir pista, e depois de cada um dos dois primeiros enigmas com pista.
 - **A arte fica à vista.** Quem está por perto ouve o barulho, quem passa na hora vê, e o bigode fica no retrato até o fim. O mapa também mostra quem parou naquele canto.
-- **Não conseguiu: todos ouvem.** Uma fala sorteada conta que o impostor falhou. O silêncio, então, é má notícia.
-- **Quem nunca abre pista chama atenção.** Se ele tentar sem ter o direito, só ele lê o aviso, e precisa inventar uma desculpa para deixar a pista para outro. Por isso a tarefa também serve de disfarce.
-- **O sino sempre aparece.** Se ninguém o achou até a votação final abrir, o mordomo diz onde está, para o grupo poder se reunir antes de responder.
+- **Cada lugar tem cinco artes**, para a tarefa nunca repetir o móvel. São bobagens como bigode na condessa, ceroula na lareira do hotel, dentadura na mesa do cruzeiro e luva de borracha com cara no hospital.
+- **Não conseguiu: todos ouvem** uma fala sorteada, que não diz quem foi. O silêncio, então, é má notícia.
 
-**Se o grupo acertar no sino, acabou o impostor:**
+**O impostor acaba no meio da partida** quando o grupo o descobre ou quando ele vai embora. As pistas que ele abriu aparecem para todos, com o texto verdadeiro, porque alguma pode ter sido contada errada. O resto da partida é cooperativo, e ninguém herda o papel.
 
-- Uma fala anuncia o acerto, e as pistas que ele abriu aparecem para todos, com o texto verdadeiro.
-- Ele fica sem tarefa e sem os 150 pontos. Segue com o sino e passa a ganhar junto com o grupo, para ter motivo de ajudar.
-- Se errarem, outra fala avisa que a pessoa era inocente. O preço do erro é a única reunião da partida, mais um inocente com o assassino atrás.
+| Como acaba | O que muda |
+| --- | --- |
+| O grupo acerta no [sino](#o-sino) | Uma fala anuncia o acerto. Ele perde a tarefa e os 150 pontos, segue com o sino e passa a ganhar junto com o grupo |
+| Ele cai e não volta em 30 segundos | Uma de três falas, escolhidas por RB, conta que o impostor foi embora. Quem volta antes disso continua com o papel, e ninguém fica sabendo, porque atender uma ligação no celular já derruba a pessoa. Quem volta depois joga como inocente |
+| Sobram só duas pessoas | Uma fala avisa que ele agora joga no time |
 
-**Com 3 pessoas também tem impostor.** Em uma cópia do jogo, os 16 enredos foram ganhos por trios com impostor. Falta conferir, enigma por enigma, se dois resolvem com o terceiro parado, e ajustar as bandejas do karaokê. Outros cuidados:
-
-- **Nenhuma pista sobra.** Em 16% das partidas simuladas em trio, uma pista ficava sem ninguém que pudesse abrir, por causa do limite de uma por enigma. Quando só o impostor poderia pegar, o limite cai para os outros.
-- **Um voto no escuro** acerta o impostor em 25% das vezes, contra 19% com 4 pessoas.
-- **Se alguém for embora** e sobrarem 2, o impostor acaba.
-- **No saguão**, quem criou a sala pode desligar o impostor, para quem prefere jogar só cooperando.
+**Dois resolvem com o terceiro parado.** Robôs passaram pelos 64 enigmas com 3 pessoas, uma delas sem ajudar em nada, e resolveram todos. `TestTwoHelpAndOneWatches` confere isso a cada mudança.
 
 **A conta**, em partidas simuladas com um grupo atento. A habilidade das pessoas é um chute, então serve para comparar as regras, e não para prever o placar:
 
 | Grupo vence | 3 pessoas | 4 | 5 | 6 |
 | --- | --- | --- | --- | --- |
-| Hoje | 37% | 44% | 48% | 52% |
-| Regra nova, impostor cumpre 60% das tarefas | 54% | 52% | 51% | 55% |
-| Regra nova, impostor não cumpre nenhuma | 90% | 90% | 90% | 90% |
+| Antes da tarefa | 37% | 44% | 48% | 52% |
+| Impostor cumpre 60% das tarefas | 54% | 52% | 51% | 55% |
+| Impostor não cumpre nenhuma | 90% | 90% | 90% | 90% |
 
-**As falas**, do mordomo, todas gravadas e sorteadas:
+### O sino
 
-- Falhou na tarefa:
-  - "O impostor tinha uma tarefa. Uma. E não conseguiu."
-  - "Atenção: o impostor foi incompetente. O assassino pediu o dinheiro de volta."
-  - "Sabotagem cancelada por falta de talento."
-  - "O prazo do impostor acabou. A vergonha, não."
-- O grupo acertou:
-  - "Acertaram! O assassino jura que nunca viu essa pessoa na vida."
-  - "Impostor desmascarado. Pode devolver o crachá."
-  - "Pegaram o impostor. Agora ele é do bem, por falta de opção."
-- O grupo errou:
-  - "Era inocente. Mas o sino combinou."
-  - "Erraram. Em algum lugar desta sala, alguém está segurando o riso."
-  - "Inocente. Peçam desculpas depois, se houver depois."
+Quando há impostor, a casa esconde um sino. Ele troca a acusação que tirava o voto de alguém: RB não quer que uma pessoa fique de fora do jogo. Está decidido:
 
-O sabotador que cai entra na mesma obra, porque o efeito é igual: acabou o impostor. A palavra na tela passa a ser "impostor", que é como todo mundo fala.
+- **Aparece em um lugar diferente a cada partida.** Se ninguém o achou até a votação final abrir, o mordomo diz em que cômodo está, para o grupo poder se reunir antes de responder.
+- **Quem acha escolhe se toca.** Dá para deixar o sino quieto, e outra pessoa pode decidir depois.
+- **Tocou, todos vão para o hall.** O grupo conversa por voz e tenta descobrir quem é o impostor.
+- **Cada pessoa acusa alguém, com tempo contado.** Quem não votar a tempo fica sem voto.
+- **A mais votada recebe o sino.** Com empate, ninguém recebe, e o jogo segue.
+- **Todos ficam sabendo se acertaram.** Se a pessoa era o impostor, [ele acaba ali](#a-tarefa). Se era inocente, outra fala avisa, e o preço do erro é a única reunião da partida, mais um inocente com o assassino atrás.
+- **O sino faz barulho a cada passo.** A pessoa continua jogando, mas todos sabem onde ela anda, e o assassino também ouve.
+- **O assassino vai atrás do sino.** Se a pessoa andar perto dele, ele segue o barulho e prende quem encontrar, seja impostor ou inocente. Quem para a tempo, se esconde ou foge para longe pode escapar.
+
+Os detalhes são proposta:
+
+- **O sino toca uma vez por partida**, e só com as luzes acesas. A reunião dura 45 segundos, com o relógio e o assassino parados, e acaba antes se todos votarem. Dá para mudar o voto até o fim.
+- **Quem estava no armário sai para votar.**
+- **No fim da reunião, a tela mostra quem acusou quem.**
+- **Primeiro ele escuta.** Ao ouvir o sino a até 12 metros, no mesmo andar, ele para por quase 3 segundos de orelha em pé. Quem vira estátua não é seguido, a não ser que esteja na vista dele. A pessoa tem 1 segundo para congelar.
+- **Tocou de novo, ele vai atrás.** A cada passo que ouve, muda de direção. No lugar do último toque, ele para, procura um pouco e volta para a rota.
+- **Ele cansa.** São no máximo 20 segundos atrás do sino por passagem, dentro do limite de 3 desvios, senão a luz não volta nunca.
 
 ## Tecnologia
 
@@ -852,9 +815,9 @@ O jogo roda no navegador e a API é em Go, que combina bem com muitas salas pequ
 | Hospedagem do jogo no navegador | Cloudflare | Entrega a página, os modelos, as imagens e os sons |
 | Hospedagem da API | Railway | Roda o servidor em Go, em uma cópia só, porque cada sala vive na memória de um servidor |
 
-**O servidor manda em tudo.** O navegador só pede ações e mostra o resultado. Respostas dos enigmas, a identidade do sabotador e as pistas de cada um nunca vão para a tela dos outros, senão bastaria abrir as ferramentas do navegador para descobrir. O movimento é a exceção: o boneco anda na hora na tela de quem joga, e o servidor só corrige o que for impossível.
+**O servidor manda em tudo.** O navegador só pede ações e mostra o resultado. Respostas dos enigmas, a identidade do impostor e as pistas de cada um nunca vão para a tela dos outros, senão bastaria abrir as ferramentas do navegador para descobrir. O movimento é a exceção: o boneco anda na hora na tela de quem joga, e o servidor só corrige o que for impossível.
 
-**Quem cai volta.** Abrir o mesmo link devolve a pessoa ao mesmo lugar, com o mesmo papel e as mesmas pistas. A exceção pedida por RB é o [sabotador que demora a voltar](#o-sabotador). Se sobrar só uma pessoa conectada, o relógio para. Se alguém não voltar em 2 minutos, as pistas dela abrem para todos (proposta).
+**Quem cai volta.** Abrir o mesmo link devolve a pessoa ao mesmo lugar, com o mesmo papel e as mesmas pistas. A exceção pedida por RB é o [impostor que demora a voltar](#a-tarefa). Se sobrar só uma pessoa conectada, o relógio para. Se alguém não voltar em 2 minutos, as pistas dela abrem para todos (proposta).
 
 **Versão nova não derruba partida.** Está decidido que dá para atualizar o jogo com gente jogando. O servidor antigo guarda as salas no banco antes de sair, o novo assume, e a tela volta sozinha ao mesmo ponto. Sala sem uso há um dia é apagada.
 
@@ -881,7 +844,7 @@ O jogo roda no navegador e a API é em Go, que combina bem com muitas salas pequ
 
 ## Protótipo
 
-O protótipo tinha um andar em 3D com hall e biblioteca, dois enigmas em cadeia e até 3 pessoas, sem sabotador. A casa já cresceu para quatro pisos, quatro enigmas e 6 pessoas, mas a pergunta continua a mesma: jogando à distância, a família ri e pede mais uma?
+O protótipo tinha um andar em 3D com hall e biblioteca, dois enigmas em cadeia e até 3 pessoas, sem impostor. A casa já cresceu para quatro pisos, quatro enigmas e 6 pessoas, mas a pergunta continua a mesma: jogando à distância, a família ri e pede mais uma?
 
 - [x] Criar a sala e entrar pelo link
 - [x] Andar em primeira pessoa, com teclado e mouse ou com toque, e ver os bonecos moles dos outros
@@ -904,20 +867,20 @@ Primeiro o protótipo é testado só na máquina de RB, com os aparelhos da mesm
 
 **Deu certo se** alguém pedir outra partida sem ninguém sugerir. Se ninguém pedir, o próximo passo é mexer na graça, não construir mais cômodos.
 
-RB decidiu pôr o sabotador nesta versão, sem o teste sem código que estava previsto antes. A desconfiança, que dá nome ao jogo, passa a ser testada jogando, com 4 pessoas ou mais. Outros cenários vêm depois.
+RB decidiu pôr o impostor nesta versão, sem o teste sem código que estava previsto antes. A desconfiança, que dá nome ao jogo, passa a ser testada jogando. Outros cenários vêm depois.
 
 ## Em aberto
 
 - Carimbar pela casa cansa? É o enigma em que mais se anda: os robôs, que correm sem errar o caminho, levaram uns 5 minutos entre ler os bilhetes e carimbar. Observar jogando.
 - A voz dentro do jogo funciona bem em Android, sem eco e em qualquer rede? No iPhone, o grupo já testou e funcionou.
-- As pistas dão assunto ou viram leitura em voz alta? Sem sabotador, ninguém tem motivo para mentir, então vale observar se o crime já diverte sozinho.
+- As pistas dão assunto ou viram leitura em voz alta? Sem impostor, ninguém tem motivo para mentir, então vale observar se o crime já diverte sozinho.
 - De quanto em quanto tempo o assassino passa? Se ele aparecer pouco, não assusta; se aparecer demais, ninguém resolve nada. Hoje a primeira passagem é aos 2 minutos, e as outras vêm a cada 2 minutos e pouco.
 - Dez segundos bastam para achar um esconderijo livre, também para quem joga pelo celular? A casa cresceu, então vale observar de novo.
 - O riso de verdade passa do limite do microfone, e a conversa baixinha não? Só dá para acertar com gente rindo em aparelhos diferentes.
-- O sino é castigo suficiente para o sabotador, e leve o bastante para um inocente? Os 45 segundos dão para conversar com 6 pessoas? Observar jogando.
+- O sino é castigo suficiente para o impostor, e leve o bastante para um inocente? Os 45 segundos dão para conversar com 6 pessoas? Observar jogando.
 - Ver o assassino no mapa deixa a fuga mais divertida, ou fácil demais? Se ninguém mais for pego, tirar do mapa o chão que ele vê e deixar só a cabeça. Observar jogando.
-- O mapa ajuda a achar os amigos sem tirar o medo? Ele também mostra quem anda sozinho, o que pode dificultar demais a vida do sabotador. Observar jogando.
-- O sabotador ganha vezes demais, ou de menos? Contar nas primeiras partidas com 4 pessoas ou mais.
-- Como o grupo desmascara o sabotador, sem tirar dele a chance de ganhar? Em 27/12/2026, em uma partida, ele passou pistas erradas, e o grupo não soube como discutir qual estava certa. RB preferiu manter tudo como está, com a carta do último enigma, e conversar com o grupo antes de criar uma regra. Quem jogou nem sabia que a carta existia.
+- O mapa ajuda a achar os amigos sem tirar o medo? Ele também mostra quem anda sozinho, o que pode dificultar demais a vida do impostor. Observar jogando.
+- O impostor ganha vezes demais, ou de menos? Contar nas primeiras partidas com 3 pessoas ou mais.
+- A tarefa deixa a mentira mais divertida, ou só mais trabalhosa? E um inocente acusado aguenta o sino com bom humor? Observar jogando, sobretudo com 3 pessoas.
 - O balanço do navio enjoa alguém? RB jogou em 27/12/2026 e gostou da onda. Falta ouvir o resto do grupo, em computador e em celular.
 - O nome está livre como marca? Falta buscar no INPI, caso o jogo vá a público. Já existe um jogo de mesa de blefe com nome parecido, [Desconfio: Mentime que me gusta!](https://rpggeek.com/wiki/page/thing:477402).

@@ -83,13 +83,18 @@ type Fix struct{ At Vec }
 // Read is the page that only its reader gets. Lie is what the saboteur can say instead.
 type Read struct{ Title, Text, Lie string }
 
-// Role is a person's secret role. It is only sent when the match has a saboteur.
-type Role struct{ Saboteur bool }
+// Role is a person's secret role. It is only sent when the match has a saboteur. Over says that there is
+// none any more, and Saboteur then tells who had been one.
+type Role struct{ Saboteur, Over bool }
 
-// Tally is the end of the meeting: who got the bell, or 0, and who accused whom.
+// Tally is the end of the meeting: who got the bell, or 0, and who accused whom. Caught says that it was the saboteur, and
+// Clues are the ones they had taken, which everybody can now read. Line is what the butler says about it.
 type Tally struct {
-	Who   int
-	Votes []Accusation
+	Who    int
+	Votes  []Accusation
+	Caught bool
+	Clues  []string
+	Line   string
 }
 
 type Accusation struct{ From, To int }
@@ -141,7 +146,8 @@ type End struct {
 	Answer   string // of a puzzle left unsolved
 	Crime    []Verdict
 	Ranking  []Rank
-	Saboteur int  // 0 if there was none
+	Saboteur int  // 0 if the match ended without one
+	Fallen   int  // who was the saboteur until the match went on without one
 	King     bool // the killer took the crown
 }
 

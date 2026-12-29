@@ -16,6 +16,7 @@ export type Kind =
   | 'vials' | 'vial-chart' | 'hiccups' | 'scan-desk' | 'dish' | 'microscope' | 'airlock' | 'airlock-lever' | 'quarantine-chair'
   | 'consult-desk' | 'consult-file' | 'tube-station' | 'tube-switch' | 'tube-bend' | 'sleeper' | 'night-door' | 'mummy' | 'bandage'
   | 'ticket-machine' | 'ticket-window' | 'jelly' | 'jelly-key' | 'rubber-heart' | 'heart-dummy' | 'laugh-meter'
+  | 'prank'
 
 /** A point on the floor. f is the storey: 0 is the ground floor and -1 the cellar. */
 export interface Spot {
@@ -247,6 +248,8 @@ export interface State {
   /** The wave, while the ship whistles or leans. */
   sea?: SeaState
   things?: ThingState[]
+  /** What the impostor left around the house: the keys of `pranks` in the scenery. */
+  pranks?: string[]
 }
 
 /** A piece that moves or changes its look during the match. What `n` means depends on the piece: lit, open, how many hands. */
@@ -274,6 +277,26 @@ export interface Tally {
   t: 'tally'
   who: number
   votes: { from: number; to: number }[]
+  /** It was the impostor, and `clues` are the ones they had opened. */
+  caught?: boolean
+  clues?: string[]
+  /** What the butler says about it: `hint-<line>`. */
+  line?: string
+}
+
+/** The errand of the impostor. Nobody else gets it. */
+export interface Task extends Spot {
+  t: 'task'
+  /** Empty between two errands. */
+  prank: string
+  y: number
+  left: number
+  held: number
+  busy: boolean
+  /** The time waits: the lights are out, or the impostor is locked up. */
+  still: boolean
+  /** How many clues may be opened. */
+  rights: number
 }
 
 export interface Rank {
@@ -299,8 +322,10 @@ export interface End {
   /** The truth next to what the group answered; empty if there was no time. */
   crime: { label: string; truth: string; said: string }[]
   ranking: Rank[]
-  /** 0 if the match had no saboteur. */
+  /** 0 if the match ended without a saboteur. */
   saboteur: number
+  /** Who was the saboteur until the match went on without one. */
+  fallen?: number
   /** The killer took the crown. Absent in rooms from before the crown. */
   king?: boolean
 }
@@ -318,6 +343,7 @@ export interface Wires {
 export interface GameEvent {
   t: 'ev'
   k:
+    | 'prank' | 'news' | 'bell-place'
     | 'dark' | 'light' | 'cue' | 'enter' | 'trip' | 'say' | 'caught' | 'freed' | 'opened' | 'allLocked' | 'bang' | 'point'
     | 'buzz' | 'solved' | 'help' | 'door' | 'lever' | 'twang' | 'tick' | 'cuckoo' | 'switch' | 'shock' | 'sneeze' | 'clue' | 'shared' | 'tie'
     | 'peel' | 'drop' | 'slip' | 'soup' | 'hic' | 'heard' | 'sniff' | 'laughed' | 'meet'
@@ -391,6 +417,8 @@ export interface Venues {
   t: 'venues'
   /** Empty until the host picks one. */
   pick: string
+  /** There will be an impostor, if enough people play. A server from before the switch does not send it. */
+  impostor?: boolean
   list: { id: string; played: number; total: number }[]
 }
 
@@ -420,7 +448,9 @@ export type Incoming =
   | { t: 'start'; round: number; scenario: string; house: House; plot: Plot; finds: Thing[] }
   | ({ t: 'fix' } & Spot)
   | Tally
-  | { t: 'role'; saboteur: boolean }
+  /** `over` says that the match goes on without a saboteur, and then `saboteur` tells who had been one. */
+  | { t: 'role'; saboteur: boolean; over?: boolean }
+  | Task
   /** The ghost sheet is with this person for so many blackouts; 0 without it. */
   | { t: 'sheet'; left: number }
   /** The ticket in the hand of this person, and of nobody else; 0 without one. */

@@ -17,6 +17,10 @@ var cruise = Scenario{
 		slot(0, 23.2, 1.1, 5.55), slot(0, 12.5, 0.8, 1.6), slot(0, 13.2, 0.9, 10.8), slot(0, 5, 0.9, 10.7), slot(0, 18.6, 0.8, 12.1),
 		slot(1, 1.5, 0.8, 2.8), slot(1, 29.6, 0.9, 5.8), slot(2, 21, 1.15, 5),
 	},
+	pranks: []Object{
+		prank("teeth", 0, 12.35, 1, 2.25), prank("wig", 0, 9.5, 1.4, 1.2), prank("fish", 0, 25.6, 1.2, 5.15),
+		prank("captain-duck", 1, 1.35, 0.9, 3.45), prank("flag", 2, 29.3, 1.6, 6),
+	},
 	circle: Circle{Vec{14.6, 4.2, 0}, 1.6},
 	sails:  true,
 

@@ -18,6 +18,10 @@ var hotel = Scenario{
 		slot(0, 5.2, 1.1, 2.9), slot(0, 14, 0.8, 5.8), slot(0, 4.4, 0.8, 11.7), slot(0, 9.2, 0.9, 9),
 		slot(1, 0.4, 0.8, 8.2), slot(1, 17.7, 0.8, 8.2), slot(2, 9.07, 0.8, 8.2), slot(2, 22.07, 0.8, 8.2),
 	},
+	pranks: []Object{
+		prank("long-johns", 0, 8.4, 1.4, 0.85), prank("glasses", 0, 9.6, 1.9, 15.7), prank("snowman", 0, 24.25, 0.6, 7.75),
+		prank("penguin", 0, 24.3, 1.1, 9.55), prank("nose", 1, 20.4, 1.95, 0.3),
+	},
 	circle: Circle{Vec{11.3, 6.1, 0}, 1.6},
 	lift:   &hotelShaft,
 }

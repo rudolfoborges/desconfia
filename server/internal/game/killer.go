@@ -265,4 +265,5 @@ func (g *Game) endPass() {
 	g.all(Event{Kind: "light"})
 	g.tidy()
 	g.foldSheet(brave) // the last to speak, or the butler would cut his own explanation
+	g.sendErrand()
 }

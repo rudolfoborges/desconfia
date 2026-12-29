@@ -5,8 +5,9 @@ package game
 
 // Venues is what the lobby shows: the places, and the one that was picked.
 type Venues struct {
-	Pick string // empty until the host picks one
-	List []Venue
+	Pick     string // empty until the host picks one
+	Impostor bool   // there will be one, if enough people play
+	List     []Venue
 }
 
 // Venue says how much of a place is still new for the people in the room. Which stories they are, nobody is told.
@@ -27,6 +28,15 @@ func (g *Game) choose(p *player, id string) {
 	g.tellVenues()
 }
 
+// allowSaboteur lets the host have a match where nobody has to suspect anybody.
+func (g *Game) allowSaboteur(p *player, on bool) {
+	if g.phase == Playing || p.id != g.host || on != g.harmony {
+		return
+	}
+	g.harmony = !on
+	g.tellVenues()
+}
+
 // comeBack takes one person from the ranking to the lobby. The others keep reading.
 func (g *Game) comeBack(p *player) {
 	if g.phase == Over {
@@ -36,7 +46,7 @@ func (g *Game) comeBack(p *player) {
 }
 
 func (g *Game) venues() Venues {
-	v := Venues{Pick: g.pick}
+	v := Venues{Pick: g.pick, Impostor: !g.harmony}
 	for _, s := range Scenarios {
 		played := 0
 		for _, plot := range s.Plots {

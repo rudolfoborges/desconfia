@@ -133,7 +133,7 @@ func TestKillerSight(t *testing.T) {
 }
 
 func TestSeenIsCaught(t *testing.T) {
-	g := newTestGame(t, 3)
+	g := newCalmGame(t, 3)
 	runUntil(t, g, 200, func() bool { return g.killer.state == walking })
 	hidden, unseen, seen := g.player(1), g.player(2), g.player(3)
 	hidden.hide = "sofa"

@@ -11,6 +11,7 @@ import { backDoor, E, N, S, sign, W } from './decor'
 import { flame } from './furniture'
 import type { HouseView } from './house'
 import { ball, box, color, paint, part, tube } from './models'
+import { fishOnThePhone, flagBriefs, rubberDuck, teeth, wig } from './mischief'
 import { lettering } from './props'
 import type { Scenery } from './scenarios'
 import { raise, type Room } from './shell'
@@ -241,6 +242,13 @@ export const cruise: Scenery = {
     gangway: 'Alguém subiu pela passarela!', trapdoor: 'O alçapão do palco se abriu!', dumbwaiter: 'O elevador de pratos chegou, e não é a janta!',
     funnel: 'Tem alguém descendo pela chaminé!', raft: 'Um bote encostou no convés!', porthole: 'Alguém entrou pela escotilha do capitão!',
     engine: 'Passos na casa de máquinas!',
+  },
+  pranks: {
+    teeth: { f: 0, x: 12.35, y: 0.84, z: 1.75, size: 1.25, make: teeth, task: 'Dentadura na mesa', room: 'Salão', doing: 'Escovando a dentadura', noise: 'Clac, clac, clac, clac…', sound: 'chatter' },
+    wig: { f: 0, x: 9.5, y: 1.42, z: 1.1, size: 0.95, make: wig, task: 'Peruca no microfone', room: 'Palco', doing: 'Penteando a peruca', noise: 'Tchi, tchi… laquê!', sound: 'hairspray' },
+    fish: { f: 0, x: 25.6, y: 1.12, z: 5.5, turn: S, make: fishOnThePhone, task: 'Peixe no telefone', room: 'Recepção', doing: 'Ligando para o peixe', noise: 'Ploft! Alô? Glub?', sound: 'plop' },
+    'captain-duck': { f: 1, x: 1.4, y: 0.82, z: 3.05, make: () => rubberDuck(true), task: 'Patinho capitão na mesa', room: 'Cabine do capitão', doing: 'Promovendo o patinho', noise: 'Nhec, nhec, nhec…', sound: 'squeak' },
+    flag: { f: 2, x: 29.46, y: 2.2, z: 6.02, turn: E, size: 1.15, make: flagBriefs, task: 'Cueca no mastro', room: 'Convés', doing: 'Hasteando a cueca', noise: 'Nhec, nhec… flap!', sound: 'sheet-on' },
   },
   lobby: {
     camera: [14.9, 1.45, 6.1],

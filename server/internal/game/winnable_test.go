@@ -32,6 +32,13 @@ func newPlay(t *testing.T, s Scenario, plot string, people int, seed uint64) *Ga
 	return g
 }
 
+// idler is the name of who never helps, like an impostor who only watches. The solvers go around them.
+const idler = "Idler"
+
+func helpers(g *Game) []*player {
+	return slices.DeleteFunc(slices.Clone(g.players), func(p *player) bool { return p.name == idler })
+}
+
 func ticks(g *Game, seconds float64) {
 	for t := 0.0; t < seconds; t += dt {
 		g.Tick(dt)
@@ -224,7 +231,7 @@ var solvers = map[string]func(*testing.T, *Game){
 		}
 	},
 	puzzleBoard: func(t *testing.T, g *Game) {
-		for _, p := range g.players {
+		for _, p := range helpers(g) {
 			use(g, p.id, kindBoard)
 		}
 		b := &g.toys.Board
@@ -237,7 +244,7 @@ var solvers = map[string]func(*testing.T, *Game){
 				if dx*dx+dz*dz < 0.02 {
 					dx, dz = 0, 0
 				}
-				for _, p := range g.players {
+				for _, p := range helpers(g) {
 					g.Handle(p.id, Action{Kind: "push", X: dx * 3, Z: dz * 3})
 				}
 				g.Tick(dt)
@@ -308,6 +315,9 @@ var solvers = map[string]func(*testing.T, *Game){
 			pose := show(t, g, kindCamera).Nums[2:]
 			for i := 0; i < len(pose); i += 2 {
 				p := g.player(2 + i/2)
+				if p.name == idler {
+					continue
+				}
 				put(g, p.id, fmt.Sprintf("pose-%d", pose[i]))
 				p.yaw = heading(p.pos, g.objects[kindCamera].pos()) + []float64{0, 3.14, 1.57, -1.57}[pose[i+1]]
 			}
@@ -316,7 +326,7 @@ var solvers = map[string]func(*testing.T, *Game){
 	},
 	puzzleRescue: saveTheDolls,
 	puzzleMelon: func(t *testing.T, g *Game) {
-		for i, p := range g.players {
+		for i, p := range helpers(g) {
 			p.pos = Vec{13.2 + 0.6*float64(i), 4, 0}
 		}
 		rollTheMelon(g, 0.4, 300)
@@ -382,6 +392,34 @@ func TestEveryPlotIsWinnable(t *testing.T) {
 			g.Tick(dt)
 			if g.Phase() != Over || !g.result.Won || g.result.Solved != len(p.Puzzles) {
 				t.Fatalf("seed %d: the right answer did not save the victim: %+v", seed, g.result)
+			}
+		}
+	})
+}
+
+// Three people with an impostor who stands in the hall and never helps: the other two still solve every puzzle.
+func TestTwoHelpAndOneWatches(t *testing.T) {
+	eachPlot(t, func(t *testing.T, s Scenario, p Plot) {
+		for seed := range uint64(12) {
+			g := newPlay(t, s, p.ID, 3, seed)
+			lazy := g.player(3)
+			g.saboteur, lazy.name = lazy.id, idler
+			readAll(g)
+			lazy.knows = map[string]bool{}
+			for _, z := range p.Puzzles {
+				lazy.pos = g.scenario.circle.seat(2, 3)
+				g.killer.timer = 5000
+				g.Drain()
+				solvers[z.ID](t, g)
+				if !g.done.done[z.ID] {
+					t.Fatalf("seed %d: two people could not solve %s", seed, z.ID)
+				}
+				if lazy.panel != "" || lazy.item != "" {
+					t.Fatalf("seed %d: who was only watching had a hand in %s", seed, z.ID)
+				}
+				for door := range p.doors {
+					use(g, 1, door)
+				}
 			}
 		}
 	})

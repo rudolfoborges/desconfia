@@ -6,6 +6,7 @@ import { dinner } from './mansion-dinner'
 import { seance } from './mansion-seance'
 import { will } from './mansion-will'
 import { box, color, paint, part, tube } from './models'
+import { chicken, moustache, rubberDuck, underpants, whoopee } from './mischief'
 import type { Scenery } from './scenarios'
 import { raise, type Room } from './shell'
 import { surface, tiledBox } from './surfaces'
@@ -162,6 +163,13 @@ export const mansion: Scenery = {
     corridor: 'Uma porta bateu no corredor!', fireplace: 'Tem algo caindo na lareira do hall!', stairs: 'A escada rangeu lá em cima!',
     kitchen: 'Panelas no chão da cozinha!', window: 'Uma janela se abriu no quarto do general!', cellar: 'Correntes no porão!',
     attic: 'Arrastaram um baú no sótão!',
+  },
+  pranks: {
+    moustache: { f: 0, x: 2.962, y: 2.105, z: 0.262, size: 1.3, lean: 0.14, make: moustache, task: 'Bigode na condessa', room: 'Hall', doing: 'Desenhando o bigode', noise: 'Rabisco, rabisco, rabisco…', sound: 'scribble' },
+    whoopee: { f: 0, x: 21.8, y: 0.5, z: 3.65, turn: W, make: whoopee, task: 'Almofada de pum na poltrona', room: 'Biblioteca', doing: 'Enchendo a almofada', noise: 'Pfff… prrr… pfff…', sound: 'whoopee' },
+    chicken: { f: 0, x: 14.95, y: 0.92, z: 15.95, turn: S, make: chicken, task: 'Galinha de borracha na bancada', room: 'Cozinha', doing: 'Temperando a galinha', noise: 'Fuém! Fuém! Fuém!', sound: 'squeak' },
+    duck: { f: 1, x: 12.4, y: 0.42, z: 6.8, turn: E, make: rubberDuck, task: 'Patinho no vaso sanitário', room: 'Banheiro', doing: 'Dando banho no patinho', noise: 'Nhec, nhec… splash!', sound: 'squeak' },
+    underpants: { f: 1, x: 13.86, y: 1.0, z: 12.15, turn: W, size: 1.3, make: underpants, task: 'Cueca na armadura', room: 'Quarto do general', doing: 'Vestindo a armadura', noise: 'Flap! Clanc! Flap!', sound: 'sheet-on' },
   },
   lobby: {
     camera: [6.4, 1.35, 3.4],

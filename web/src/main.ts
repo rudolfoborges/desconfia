@@ -9,6 +9,7 @@ import { Sound } from './audio'
 import { colors, contents } from './bags'
 import { beating, emptyHands, menu, OwnHands } from './carried'
 import { CaseFile } from './casefile'
+import { Errand, PrankShow } from './errand'
 import { Foyer } from './foyer'
 import { FullScreen } from './fullscreen'
 import { onStage, patientIn } from './gestures'
@@ -50,7 +51,7 @@ import { Scrawl } from './scrawl'
 import { camera, darken, makeRoom, renderer, scene, squeeze, torch, warmUp } from './stage'
 import { toyCards } from './toys'
 import { statement } from './toys-ship'
-import type { GameEvent, House, Incoming, Notebook, PlayerState, Plot, Progress, Spot, State, Tally, Thing, ThingState, Toy, Venues, Welcome } from './types'
+import type { GameEvent, House, Incoming, Notebook, PlayerState, Plot, Progress, Spot, State, Tally, Task, Thing, ThingState, Toy, Venues, Welcome } from './types'
 import { roomIn, Ui, type Shelter } from './ui'
 import { Voice } from './voice'
 import { Swell } from './wave'
@@ -86,6 +87,7 @@ interface World {
   view: HouseView
   look: Scenery
   hides: HideMarks
+  pranks: PrankShow
   /** The mystery of this match, and its drawings. */
   plot: Plot
   cast: PlotLook
@@ -129,6 +131,8 @@ let noiseAt = 0
 let sniffed = false
 /** The secret role of this person; undefined when the match has no saboteur. */
 let saboteur: boolean | undefined
+/** What the impostor has to do now. It stays empty for everybody else. */
+const errand = new Errand()
 /** For how many blackouts this person still keeps the ghost sheet. */
 let linen = 0
 /** The number on the ticket of the queue that this person has, or 0. */
@@ -187,6 +191,7 @@ const ui = new Ui(document.querySelector('#ui')!, {
   start: () => connection?.send({ t: 'start' }),
   character: (id) => connection?.send({ t: 'character', id }),
   choose: (id) => connection?.send({ t: 'choose', id }),
+  impostor: (on) => connection?.send({ t: 'impostor', turn: Number(on) }),
   back: () => connection?.send({ t: 'back' }),
   sound: () => sound.toggle(),
   music: toggleMusic,
@@ -238,14 +243,14 @@ function fillScreen() {
 /** The panels of the puzzles: closing one of them gives the turn to whoever was watching. */
 const seated = new Set(['safe', 'clock', 'chest', 'seating', 'piano', 'easel', 'plating', 'till', 'fuse-box', 'gramophone', 'locket', 'ball', 'album', 'grimoire', 'board', 'telephone', 'washer', 'boiler', 'key-rack', 'camera', 'helm', 'karaoke', 'prompter', 'scanner', 'hotline', 'map-table', 'springboard', 'compass', 'tide', 'bottles', 'crank', 'dummy', 'vials', 'vial-chart', 'microscope', 'consult-desk', 'consult-file'])
 /** What only works with the button down. */
-const firm = new Set<Thing['kind']>(['lever', 'launcher', 'pump', 'crane', 'surgery-lamp'])
+const firm = new Set<Thing['kind']>(['lever', 'launcher', 'pump', 'crane', 'surgery-lamp', 'prank'])
 const isFirm = (o?: Thing) => !!o && firm.has(o.kind) && o.id !== 'crane-grab'
 
 const playing = () => state?.phase === 'playing' && !ui.panelKind
 const mine = () => state?.players.find((p) => p.id === you)
 const nameOf = (id?: number) => (id === you ? 'Você' : state?.players.find((p) => p.id === id)?.name ?? 'Alguém')
 /** Everything that can be touched now: from the house, from the plot and from the draw. */
-const things = () => (world ? [...world.plan.house.objects, ...world.plot.objects, ...finds] : [])
+const things = () => (world ? [...world.plan.house.objects, ...world.plot.objects, ...finds, ...errand.things(world.look.pranks)] : [])
 const thing = (id?: string) => things().find((o) => o.id === id)
 const title = (text: string) => text[0].toUpperCase() + text.slice(1)
 const inHand = (id: string) => !!state?.players.some((p) => p.item === id)
@@ -376,6 +381,7 @@ function handle(m: Incoming) {
         sniffed = false
         warned = told = admitted = false
         saboteur = undefined
+        errand.set(undefined)
         linen = ticket = 0
         fresh = true
         ui.newCase()
@@ -400,9 +406,13 @@ function handle(m: Incoming) {
       onSpin(m.turn)
       break
     case 'role':
-      saboteur = m.saboteur
+      if (m.over) endImpostor(m.saboteur)
+      else saboteur = m.saboteur
       showRole()
       if (world && book.clues.length) ui.updateCase(caseView())
+      break
+    case 'task':
+      onTask(m)
       break
     case 'sheet':
       linen = m.left
@@ -572,12 +582,13 @@ function welcome(m: Welcome) {
 function clearStage() {
   foyer?.root.removeFromParent()
   if (!world) return
-  const { view, look, hides, plan } = world
+  const { view, look, hides, plan, pranks } = world
   hands.draw(0, emptyHands)
   peels.draw([], plan, () => false)
   prowler.draw(0, null, plan, () => false)
   germs.draw(0, new Map(), camera.position)
   hides.strike()
+  pranks.strike()
   view.strike()
   look.strike?.()
   world = undefined
@@ -598,7 +609,7 @@ function build(id: string, plain: House, plot: Plot) {
   scene.add(view.root)
   const plan = new Plan(house)
   view.sight = (a, b) => plan.clear(a, b)
-  world = { id, plan, view, look, hides: new HideMarks(plan), plot, cast: look.plots[plot.id], scrawl: new Scrawl(view) }
+  world = { id, plan, view, look, hides: new HideMarks(plan), pranks: new PrankShow(look.pranks), plot, cast: look.plots[plot.id], scrawl: new Scrawl(view) }
   ui.setHouse(house, look.places)
   document.body.toggleAttribute('data-sails', !!look.sail || !!look.catching)
   ui.setSteady(swell.steady)
@@ -692,7 +703,7 @@ function onProgress(p: Progress) {
 
 function caseView(): CaseView {
   const { plot: { questions, clues, puzzles }, cast: { letter } } = world!
-  return { questions, clues, puzzles, letter, book, you, players: state?.players ?? [], saboteur }
+  return { questions, clues, puzzles, letter, book, you, players: state?.players ?? [], saboteur, rights: errand.task?.rights }
 }
 
 function onNotebook(m: Notebook) {
@@ -779,8 +790,61 @@ function faceCircle(x: number, z: number) {
 function onTally(m: Tally) {
   sound.play('bell', 0.5)
   if (!m.who) hint('bell-tie')
+  else if (m.line) hint(m.line)
   else hint(m.who === you ? 'bell-you' : 'bell-owner')
-  openPanel(() => ui.tally(m, nameOf, you))
+  // The notebook with the clues of the impostor always comes before.
+  const papers = (m.clues ?? []).map((id) => ({ label: world!.plot.clues.find((c) => c.id === id)!.label, text: book.clues.find((c) => c.id === id)?.text ?? '' }))
+  openPanel(() => ui.tally(m, papers, nameOf, you))
+}
+
+/** Nobody has a secret any more: found out, gone, or too few people to suspect. */
+function endImpostor(mine: boolean) {
+  const news = saboteur !== undefined
+  saboteur = undefined
+  errand.set(undefined)
+  if (used?.kind === 'prank') holding = false
+  dropBell()
+  // Who was found out at the bell reads it on the card.
+  if (mine && news) setTimeout(() => playing() && ui.toast('Acabou o seu disfarce. Agora você só vence se o grupo vencer.'), 400)
+}
+
+function dropBell() {
+  finds = finds.filter((o) => o.id !== 'bell')
+  world?.view.drop('bell')
+}
+
+function onTask(m: Task) {
+  const before = errand.task
+  errand.set(m)
+  const prank = world?.look.pranks[m.prank]
+  if (prank && before?.prank !== m.prank) ui.toast(`Tarefa nova, só para você: ${prank.task}.`)
+  if (before && m.rights > before.rights) ui.toast('Aprontou! Agora você pode abrir uma pista.')
+  if (world && book.clues.length) ui.updateCase(caseView())
+}
+
+/** The errand on the screen of the impostor: what, where, and how long is left. */
+function errandCard(self: PlayerState) {
+  const { task } = errand
+  const prank = world!.look.pranks[task?.prank ?? '']
+  if (!task || !prank || self.closet || self.hide) return
+  const to = world!.plan.toward(me, task)
+  const way = to.climb ? (to.climb > 0 ? ', suba a escada' : ', desça a escada') : ''
+  return { task: prank.task, where: `${prank.room}${way}, faltam ${Math.ceil(task.left)} s`, turn: input.yaw - Math.atan2(me.x - to.x, me.z - to.z) }
+}
+
+/** The room of a spot: the one of the closest hiding place with nothing in between. */
+function roomAt(p: Spot) {
+  const { plan, look } = world!
+  const far = (o: Spot) => Math.hypot(o.x - p.x, o.z - p.z)
+  const near = plan.house.objects.filter((o) => o.kind === 'hideout' && o.f === p.f && plan.clear(p, o)).sort((a, b) => far(a) - far(b))[0]
+  return near && look.nooks[near.id].room
+}
+
+/** Nobody found the bell, and it is time to answer: the butler tells where it is. */
+function tellBell(p: Spot) {
+  const room = roomAt(p)
+  ui.toast(`${lines['hint-bell-place'].text} ${room ? lines[`place-${room}`].text : 'Sigam o sinal amarelo!'}`)
+  sound.narrateAll(['hint-bell-place', ...(room ? [`place-${room}`] : [])])
 }
 
 function onState(s: State) {
@@ -863,6 +927,22 @@ function onEvent(e: GameEvent) {
     case 'dark':
       sound.play('thunder', 0.9)
       setTimeout(callShelters, 600) // after the thunder
+      break
+    case 'prank': {
+      const prank = world.look.pranks[e.id!]
+      if (!prank) break
+      ui.say(prank.noise)
+      playAt(prank.sound, { x: e.x ?? 0, z: e.z ?? 0, f: e.f ?? 0 }, 0.9)
+      break
+    }
+    case 'news': {
+      const line = lineOf(e.id!)
+      ui.say(lines[line].text, 6500)
+      sound.narrate(line)
+      break
+    }
+    case 'bell-place':
+      setTimeout(() => state?.phase === 'playing' && finds.some((o) => o.id === 'bell') && tellBell({ x: e.x ?? 0, z: e.z ?? 0, f: e.f ?? 0 }), 7000) // after what the butler says about the puzzle
       break
     case 'cue': {
       const spot = { x: e.x ?? 0, z: e.z ?? 0, f: e.f ?? 0 }
@@ -1040,8 +1120,7 @@ function onEvent(e: GameEvent) {
       break
     case 'meet':
       faceCircle(e.x ?? 0, e.z ?? 0)
-      finds = finds.filter((o) => o.id !== 'bell')
-      world.view.drop('bell')
+      dropBell()
       holding = false
       ui.closePanel()
       sound.play('bell', 1)
@@ -1716,11 +1795,13 @@ function press() {
 }
 
 function use(o: Thing) {
+  if (refused(o)) return ui.toast(NO_ERRAND)
   report(performance.now()) // the server judges the reach by the last step it knows
   // The glass falls from where this screen shows it.
   if (o.kind === 'glass-tower') connection?.send({ t: 'stack', x: +hanging.toFixed(3) })
   else if (o.kind === 'belt' && aim.bag) connection?.send({ t: 'bag', turn: Number(aim.bag.slice(4)) })
   else if (o.kind === 'laugh-meter' && hospitalPuzzles.laughs(me, solved)) connection?.send({ t: 'laugh' })
+  else if (o.kind === 'prank') connection?.send({ t: 'prank' })
   else connection?.send({ t: 'use', id: o.id })
   used = o
   if (isFirm(o)) {
@@ -1728,6 +1809,10 @@ function use(o: Thing) {
     heldAt = performance.now()
   }
 }
+
+const NO_ERRAND = 'Sem tarefa, sem pista. Invente uma desculpa!'
+/** The impostor only opens a clue after an errand. */
+const refused = (o?: Thing) => o?.kind === 'clue' && !!saboteur && errand.task?.rights === 0
 
 /** An object just passed is still good as long as the server would accept it. */
 function withinReach(o: Thing) {
@@ -1742,6 +1827,7 @@ function loosen() {
   if (used.kind === 'launcher' && !(piece && piece.n > 0 && piece.n <= 100)) holding = false
   if (used.kind === 'pump' && !piece?.x) holding = false
   if (used.kind === 'crane' && !piece) holding = false
+  if (used.kind === 'prank' && !errand.task?.busy) holding = false
   if (used.kind === 'surgery-lamp' && (!hospitalPuzzles.lampOn(used.id, pieces) || Math.hypot(used.x - me.x, used.z - me.z) > REACH + 0.3)) holding = false
 }
 
@@ -1875,6 +1961,7 @@ const verbs: Record<Thing['kind'], (t: Thing) => string> = {
   folder: (t) => `Pegar ${t.label}`,
   dummy: () => 'Operar o boneco',
   'surgery-lamp': (t) => `Segurar ${t.label}`,
+  prank: () => 'Segure para aprontar',
   vials: () => 'Provar um frasco',
   'vial-chart': () => 'Preencher a ficha',
   hiccups: () => `Assustar ${nameOf(patientOf(pieces))}`,
@@ -1918,7 +2005,7 @@ function pointing([x, z]: [number, number]) {
 const calls = (id: string) => pieces.get(id)?.x ?? 0
 
 /** What to do with the button that is down, while the hand is busy. */
-const busy: Partial<Record<Thing['kind'], string>> = { launcher: 'Solte para jogar', pump: 'Segure! Você está bombeando.', crane: 'Segure. Solte um pouco antes do ponto.', 'surgery-lamp': 'Segure! Sem você, fica escuro.' }
+const busy: Partial<Record<Thing['kind'], string>> = { launcher: 'Solte para jogar', pump: 'Segure! Você está bombeando.', crane: 'Segure. Solte um pouco antes do ponto.', 'surgery-lamp': 'Segure! Sem você, fica escuro.', prank: 'Segure! E finja que não é nada.' }
 
 /** This person has the searchlight. */
 const onLight = () => pieces.get('searchlight')?.n === you
@@ -1966,6 +2053,7 @@ function verbFor(o: Thing) {
 /** Tells if it makes sense to offer this action now. */
 function offered(o: Thing) {
   if (scenic.has(o.kind)) return false
+  if (o.kind === 'prank') return true
   const puzzle = puzzleOf[o.kind]
   if (o.kind === 'launcher' && !holding && pieces.get(o.id)?.n) return false // somebody has it, or it is at sea
   if (o.kind === 'pump' && !holding && pieces.get(o.id)?.x) return false
@@ -2026,6 +2114,7 @@ function findTarget() {
     const facing = o.kind === 'belt' && bag ? ((bag.x - me.x) * fx + dz * fz) / Math.hypot(bag.x - me.x, dz) : d < 0.5 ? 0.8 : (dx * fx + dz * fz) / d
     let score = facing - d * 0.12 + hospitalPuzzles.eager(o, me, pieces, you, sneak.spotted)
     if (o.kind === 'animal') score += 0.25 // it does not wait
+    if (o.kind === 'prank') score += 0.2 // nor does the errand
     if (o.kind === 'hideout') score += state!.hides.includes(o.id) ? 0.3 : -0.2 // in a blackout, an open shelter comes before everything
     if (state!.dark && (o.kind === 'fruit-bowl' || o.kind === 'cauldron')) score -= 0.3 // nobody wants a banana in the middle of the rush
     if (score > bestScore) {
@@ -2402,6 +2491,7 @@ function listen(dt: number, self: PlayerState) {
   if (laughs) ui.setGauge(['Ria! O ponteiro desce', 'Ria olhando para alguém', 'Gás do riso'][laughing(you, pieces)], meterOf(pieces).needle / MARKS)
   else if (level !== undefined && !busyHands) ui.setMeter('Seu barulho', level)
   else if (holding && used?.kind === 'launcher') ui.setGauge('Força', strength())
+  else if (holding && used?.kind === 'prank') ui.setGauge(world!.look.pranks[errand.task?.prank ?? '']?.doing ?? '', errand.part)
   else if (sneaking) ui.setGauge(sneaking.name, sneaking.level)
   else if (water) ui.setGauge('Água', water.n / 100)
   else if (end) ui.setGauge('Volta na coluna', turnDone(end))
@@ -2429,7 +2519,9 @@ function drawHud(self: PlayerState) {
   if (holding && used && busy[used.kind]) action = busy[used.kind]!
   if (self.closet) action = 'Bater na porta'
   if (self.hide) action = 'Sair do esconderijo'
-  ui.setAction(action)
+  if (refused(target)) ui.setAction(NO_ERRAND, 'Pista')
+  else ui.setAction(action)
+  ui.setErrand(s.meeting ? undefined : errandCard(self))
   const coming = Math.ceil(s.coming)
   if (coming && coming !== counted) sound.play('beat', 0.2 + 0.8 * (1 - s.coming / 10) ** 2) // each beat louder than the one before
   counted = coming
@@ -2504,7 +2596,7 @@ function frame(now: number) {
   swell.update(dt, state.sea)
   ailment.update(dt, state.phase === 'playing' && !self?.closet ? (self?.ill ?? '') : '', input, !!ui.panelKind || !!state.meeting)
   placeCamera(dt)
-  const { view, plan, look, hides } = world
+  const { view, plan, look, hides, pranks } = world
   look.sail?.(dt, swell, camera.position)
   view.update(dt, {
     me, dark: state.dark, lever: state.lever !== 0, hands: state.hands, done: solved, doors: progress.doors, disc: !!state.disc, tray: state.players.some((p) => p.tray),
@@ -2530,6 +2622,8 @@ function frame(now: number) {
   hands.draw(dt, state.phase === 'playing' && self && !self.closet && !self.hide ? { ...self, item: gripOf(you) ?? self.item } : emptyHands)
   sound.rattle(state.phase === 'playing' && self?.tray && menu.serving !== 'cake' ? (self.sway ?? 0) : 0)
   hides.draw(dt, state, me)
+  errand.tick(dt, state.paused || !!state.meeting || state.phase !== 'playing')
+  pranks.draw(dt, state.pranks ?? [], errand, me.f, (f) => view.sees(f), book.voting ? finds.find((o) => o.id === 'bell') : undefined)
   pointers.draw(dt)
   voice.place(state.players, me, input.yaw, state.phase === 'playing', people.patient === you)
   torch.intensity = (state.phase === 'playing' ? (state.dark ? 9 + Math.sin(now / 60) : 11) : 5) * (gloom ? (state.dark ? 0.75 : 0.32) : 1)

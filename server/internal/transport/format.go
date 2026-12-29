@@ -208,9 +208,10 @@ type start struct {
 }
 
 type venues struct {
-	T    string  `json:"t"`
-	Pick string  `json:"pick"`
-	List []venue `json:"list"`
+	T        string  `json:"t"`
+	Pick     string  `json:"pick"`
+	Impostor bool    `json:"impostor"`
+	List     []venue `json:"list"`
 }
 
 type venue struct {
@@ -236,6 +237,22 @@ type read struct {
 type role struct {
 	T        string `json:"t"`
 	Saboteur bool   `json:"saboteur"`
+	Over     bool   `json:"over,omitempty"`
+}
+
+// task is the errand of the saboteur, and only for them.
+type task struct {
+	T      string  `json:"t"`
+	Prank  string  `json:"prank"`
+	F      int     `json:"f"`
+	X      float64 `json:"x"`
+	Y      float64 `json:"y"`
+	Z      float64 `json:"z"`
+	Left   float64 `json:"left"`
+	Held   float64 `json:"held"`
+	Busy   bool    `json:"busy"`
+	Still  bool    `json:"still"`
+	Rights int     `json:"rights"`
 }
 
 // linen: the ghost sheet is with this person for so many blackouts, or 0 without it.
@@ -250,9 +267,12 @@ type ticket struct {
 }
 
 type tally struct {
-	T     string       `json:"t"`
-	Who   int          `json:"who"`
-	Votes []accusation `json:"votes"`
+	T      string       `json:"t"`
+	Who    int          `json:"who"`
+	Votes  []accusation `json:"votes"`
+	Caught bool         `json:"caught,omitempty"`
+	Clues  []string     `json:"clues,omitempty"`
+	Line   string       `json:"line,omitempty"`
 }
 
 type accusation struct {
@@ -400,6 +420,7 @@ type end struct {
 	Crime    []verdict `json:"crime"`
 	Ranking  []rank    `json:"ranking"`
 	Saboteur int       `json:"saboteur"`
+	Fallen   int       `json:"fallen,omitempty"`
 	King     bool      `json:"king,omitempty"`
 }
 
@@ -486,6 +507,7 @@ type state struct {
 	Meeting *meeting `json:"meeting"`
 	Sea     *sea     `json:"sea,omitempty"`
 	Things  []thing  `json:"things,omitempty"`
+	Pranks  []string `json:"pranks,omitempty"`
 }
 
 func each[A, B any](list []A, convert func(A) B) []B {
@@ -510,7 +532,7 @@ func rankOf(r game.Rank) rank {
 func endOf(e game.End) end {
 	return end{"end", e.Won, e.Left, e.Solved, e.Total, e.Answer,
 		each(e.Crime, func(v game.Verdict) verdict { return verdict(v) }),
-		each(e.Ranking, rankOf), e.Saboteur, e.King}
+		each(e.Ranking, rankOf), e.Saboteur, e.Fallen, e.King}
 }
 
 func progressOf(p game.Progress) progress {
@@ -542,7 +564,7 @@ func encode(msg any) ([]byte, error) {
 		return json.Marshal(state{"s", string(m.Phase), m.Left, m.Total, m.Paused, m.Dark, m.Coming, m.Hides, m.Lever, m.Hands, m.Disc, m.Host,
 			each(m.Players, func(p game.PlayerState) person { return person(p) }),
 			each(m.Peels, func(c game.PeelState) peel { return peel(c) }), (*killer)(m.Killer), (*meeting)(m.Meeting), (*sea)(m.Sea),
-			each(m.Things, func(t game.ThingState) thing { return thing(t) })})
+			each(m.Things, func(t game.ThingState) thing { return thing(t) }), m.Pranks})
 	case game.Event:
 		return json.Marshal(event{"ev", m.Kind, m.Who, m.ID, m.Text, m.F, m.X, m.Y, m.Z, m.Turn})
 	case game.Fix:
@@ -552,13 +574,15 @@ func encode(msg any) ([]byte, error) {
 	case game.Read:
 		return json.Marshal(read{"read", m.Title, m.Text, m.Lie})
 	case game.Role:
-		return json.Marshal(role{"role", m.Saboteur})
+		return json.Marshal(role{"role", m.Saboteur, m.Over})
+	case game.Task:
+		return json.Marshal(task{"task", m.Prank, m.F, m.X, m.Y, m.Z, m.Left, m.Held, m.Busy, m.Still, m.Rights})
 	case game.Linen:
 		return json.Marshal(linen{"sheet", m.Left})
 	case game.Ticket:
 		return json.Marshal(ticket{"ticket", m.Number})
 	case game.Tally:
-		return json.Marshal(tally{"tally", m.Who, each(m.Votes, func(a game.Accusation) accusation { return accusation(a) })})
+		return json.Marshal(tally{"tally", m.Who, each(m.Votes, func(a game.Accusation) accusation { return accusation(a) }), m.Caught, m.Clues, m.Line})
 	case game.Open:
 		return json.Marshal(open{"open", m.Kind, m.Size, m.Names, m.By, m.Next})
 	case game.Audience:
@@ -604,7 +628,7 @@ func encode(msg any) ([]byte, error) {
 	case game.Start:
 		return json.Marshal(start{"start", m.Round, m.Scenario, houseOf(m.House), plotOf(m.Plot), objects(m.Finds)})
 	case game.Venues:
-		return json.Marshal(venues{"venues", m.Pick, each(m.List, func(v game.Venue) venue { return venue(v) })})
+		return json.Marshal(venues{"venues", m.Pick, m.Impostor, each(m.List, func(v game.Venue) venue { return venue(v) })})
 	case game.End:
 		return json.Marshal(endOf(m))
 	case rooms.Signal:

@@ -17,7 +17,11 @@ var mansion = Scenario{
 		"wardrobe-4": {1.6, 15.95, 0}, "wardrobe-5": {22.4, 17.55, 0},
 		"wardrobe-6": {6.4, 5.95, 1}, "wardrobe-7": {14.6, 6.15, 1},
 	},
-	bells:  slices.Concat(strayBookSlots, countessSlots, generalSlots),
+	bells: slices.Concat(strayBookSlots, countessSlots, generalSlots),
+	pranks: []Object{
+		prank("moustache", 0, 3, 1.95, 0.3), prank("whoopee", 0, 21.35, 0.6, 3.65), prank("chicken", 0, 14.85, 1, 15.55),
+		prank("duck", 1, 12.1, 0.6, 6.8), prank("underpants", 1, 13.75, 1.6, 11.65),
+	},
 	circle: Circle{Vec{6.2, 7.5, 0}, 1.6},
 }
 

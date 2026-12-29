@@ -7,6 +7,7 @@ import { queue } from './hospital-queue'
 import { skeleton } from './hospital-furniture'
 import { checker, concrete, ward } from './hospital-patterns'
 import { box, color, paint, part, tube } from './models'
+import { bandagedBear, bigEyes, glove, pot, sportyBall } from './mischief'
 import type { Scenery } from './scenarios'
 import { raise, type Room } from './shell'
 import { zero } from './hospital-zero'
@@ -213,6 +214,13 @@ export const hospital: Scenery = {
   noises: {
     'ambulance-bay': 'Uma ambulância chegou, sem paciente!', 'front-door': 'A porta da frente rangeu!', chute: 'Tem alguém descendo pelo duto de roupa suja!',
     lift: 'O elevador quebrado chegou no primeiro andar!', 'lift-up': 'O elevador quebrado chegou na ala fechada!', drawer: 'Uma gaveta da câmara fria se abriu por dentro!',
+  },
+  pranks: {
+    glove: { f: 0, x: 3.4, y: 1.12, z: 1.98, turn: 0.12, size: 1.05, make: glove, task: 'Luva cheia no balcão', room: 'Recepção', doing: 'Enchendo a luva', noise: 'Fuuu… fuuu… nhec!', sound: 'puff-up' },
+    bedpan: { f: 0, x: 4.55, y: 1.2, z: 6.72, lean: 0.12, make: pot, task: 'Penico na cabeça do esqueleto', room: 'Sala de espera', doing: 'Provando o chapéu', noise: 'Clanc! Clonc! Clanc!', sound: 'clink' },
+    eyes: { f: 0, x: 26.34, y: 1.75, z: 2.3, turn: E, make: bigEyes, task: 'Olhos na máquina de raio X', room: 'Raio X', doing: 'Colando os olhos', noise: 'Chlep… chlep… ploc!', sound: 'plop' },
+    wheelchair: { f: 0, x: 26.55, y: 0.5, z: 5.95, make: bandagedBear, task: 'Urso enfaixado na cadeira', room: 'Raio X', doing: 'Atendendo o urso', noise: 'Rasg! Enrola, enrola…', sound: 'bandage-take' },
+    treadmill: { f: 1, x: 17.6, y: 0.24, z: 11.7, turn: 1.45, make: sportyBall, task: 'Bola atleta na esteira', room: 'Fisioterapia', doing: 'Calçando os tênis', noise: 'Boing! Boing! Nhec…', sound: 'squeak' },
   },
   lobby: {
     camera: [4.3, 1.5, 12.9],

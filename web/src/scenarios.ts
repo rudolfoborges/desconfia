@@ -7,6 +7,7 @@ import type { Gadget } from './gadgets'
 import { hotel } from './hotel'
 import type { HouseView } from './house'
 import { mansion } from './mansion'
+import type { Prank } from './mischief'
 import type { PanelText } from './toys'
 import type { Kind, Rect, Thing, Toy } from './types'
 import type { Swell } from './wave'
@@ -95,6 +96,8 @@ export interface Scenery {
   panels?: Partial<Record<Toy, PanelText>>
   /** The noise of each way in of the killer, for whoever plays without sound. */
   noises: Record<string, string>
+  /** What the impostor may be up to here, by the ids of the `pranks` of the scenario, on the server. */
+  pranks: Record<string, Prank>
   /** The scene of the party at the end, on the ground floor. */
   lobby: { camera: [number, number, number]; look: [number, number, number]; seats: [x: number, z: number][] }
 }

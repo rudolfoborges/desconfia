@@ -14,6 +14,7 @@ type Scenario struct {
 	routes       []Route        // the killer's routes
 	closetFronts map[string]Vec // the free point in front of each closet door
 	bells        []Object       // the furniture where the bell may show up
+	pranks       []Object       // where the saboteur may have an errand
 	circle       Circle         // where everybody stands at the bell meeting
 	lift         *Shaft         // nil where there is no lift
 	sails        bool           // the floor tilts with the waves, as in wave.go

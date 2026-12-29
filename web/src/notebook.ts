@@ -13,6 +13,8 @@ export interface CaseView {
   letter: { from: string; after: string }
   /** undefined when the match has no saboteur. */
   saboteur?: boolean
+  /** How many clues the impostor may open now. */
+  rights?: number
 }
 
 export interface CaseActions {
@@ -118,9 +120,9 @@ export class NotebookPanel {
   }
 
   private advice() {
-    const { book, saboteur } = this.view!
+    const { book, saboteur, rights } = this.view!
     if (this.page === 'notes') return el('p', 'status ok', 'Só você vê as suas anotações. O que os outros leram, eles contam. Ou não.')
-    if (saboteur) return el('p', 'status', 'Você é o sabotador. Conte a mentira, e não a pista.')
+    if (saboteur) return el('p', 'status', `Você é o impostor. ${rights ? 'Cumpriu a tarefa: já pode abrir uma pista.' : 'Só abre uma pista depois de uma tarefa.'} Conte o que quiser: o jogo sugere uma mentira.`)
     if (saboteur === false && book.clues.some((c) => c.owner)) return el('p', 'status ok', 'Você é inocente. Perguntem uns aos outros, porque alguém pode estar mentindo.')
     return el('p', 'status ok', book.clues.some((c) => c.text)
       ? 'Conte ao grupo o que você leu. Do jeito que quiser.'

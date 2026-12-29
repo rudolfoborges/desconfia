@@ -74,14 +74,15 @@ func listed(names []string) string {
 // caseFile is what the group already knows about the crime.
 type caseFile struct {
 	crime
-	owner  map[string]int  // who took each clue
-	open   map[string]bool // clues that everybody can read
-	letter bool            // the killer's letter has already shown a clue
+	owner  map[string]int     // who took each clue
+	open   map[string]bool    // clues that everybody can read
+	letter bool               // the killer's letter has already shown a clue
+	waited map[string]float64 // seconds that each clue has been in sight without an owner
 	vote
 }
 
 func newCase(c crime) caseFile {
-	return caseFile{crime: c, owner: map[string]int{}, open: map[string]bool{}, vote: vote{marks: map[int][]int{}}}
+	return caseFile{crime: c, owner: map[string]int{}, open: map[string]bool{}, waited: map[string]float64{}, vote: vote{marks: map[int][]int{}}}
 }
 
 func (p Plot) clue(id string) Clue {
@@ -93,23 +94,68 @@ func (g *Game) loose(c Clue) bool {
 	return g.done.done[c.Puzzle] && g.file.owner[c.ID] == 0
 }
 
-// takeClue gives the clue to whoever took it. Each person gets at most one from each puzzle.
+// limit is the hint for whoever cannot take a clue, or empty. Each person gets at most one from each puzzle.
+func (g *Game) limit(p *player, clue Clue) string {
+	for _, other := range g.plot.Clues {
+		if other.Puzzle == clue.Puzzle && g.file.owner[other.ID] == p.id {
+			return "one-clue-only"
+		}
+	}
+	if g.sameQuestion(p, clue) {
+		return "clue-repeated"
+	}
+	return ""
+}
+
+const cluePatience = 60.0 // seconds that a clue waits for the only person who can still take it
+
+// leftOver says whether the limits would leave a clue without anybody to take it, as happens in a small group. It only
+// weighs what everybody can see: an exception made for the saboteur would tell who they are.
+func (g *Game) leftOver(clue Clue) bool {
+	if g.saboteur == 0 {
+		return false
+	}
+	able := 0
+	for _, p := range g.players {
+		if p.connected && g.limit(p, clue) == "" {
+			able++
+		}
+	}
+	return able == 0 || able == 1 && g.file.waited[clue.ID] >= cluePatience
+}
+
+func (g *Game) waitForClues(dt float64) {
+	for _, c := range g.plot.Clues {
+		if g.loose(c) {
+			g.file.waited[c.ID] += dt
+		}
+	}
+}
+
+// takeClue gives the clue to whoever took it.
 func (g *Game) takeClue(p *player, id string) {
 	clue := g.plot.clue(id)
 	if !g.loose(clue) {
 		return
 	}
-	for _, other := range g.plot.Clues {
-		if other.Puzzle == clue.Puzzle && g.file.owner[other.ID] == p.id {
-			g.note(p, "one-clue-only", "")
-			return
-		}
+	if p.id == g.saboteur && g.errand.Rights == 0 {
+		g.tellErrand() // the page explains, in silence: the voice of the butler would give them away
+		return
 	}
-	if g.sameQuestion(p, clue) {
+	switch why := g.limit(p, clue); {
+	case why == "" || p.id != g.saboteur && g.leftOver(clue):
+	case why == "clue-repeated":
 		g.note(p, "clue-repeated", "")
+		return
+	default:
+		g.note(p, "one-clue-only", "")
 		return
 	}
 	g.file.owner[id] = p.id
+	if p.id == g.saboteur {
+		g.errand.Rights--
+		g.tellErrand()
+	}
 	g.done.idle = 0
 	g.all(Event{Kind: "clue", Who: p.id, ID: id})
 	page := g.file.pages[id]

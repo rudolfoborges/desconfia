@@ -539,6 +539,81 @@
     "text": "Ele ouviu o sino. Vire estátua!",
     "voice": "[whispers] Ele ouviu o sino. [urgently] Vire estátua!"
   },
+  "hint-errand-failed-0": {
+    "by": "butler",
+    "text": "O impostor tinha uma tarefa. Uma. E não conseguiu.",
+    "voice": "[announcing] O impostor tinha uma tarefa. [deadpan] Uma. [disappointed] E não conseguiu."
+  },
+  "hint-errand-failed-1": {
+    "by": "butler",
+    "text": "Atenção: o impostor foi incompetente. O assassino pediu o dinheiro de volta.",
+    "voice": "[announcing] Atenção: o impostor foi incompetente. [amused] O assassino pediu o dinheiro de volta."
+  },
+  "hint-errand-failed-2": {
+    "by": "butler",
+    "text": "Sabotagem cancelada por falta de talento.",
+    "voice": "[deadpan] Sabotagem cancelada... [sarcastic] por falta de talento."
+  },
+  "hint-errand-failed-3": {
+    "by": "butler",
+    "text": "O prazo do impostor acabou. A vergonha, não.",
+    "voice": "[announcing] O prazo do impostor acabou. [amused] A vergonha, não."
+  },
+  "hint-impostor-right-0": {
+    "by": "butler",
+    "text": "Acertaram! O assassino jura que nunca viu essa pessoa na vida.",
+    "voice": "[excited] Acertaram! [sarcastic] O assassino jura que nunca viu essa pessoa na vida."
+  },
+  "hint-impostor-right-1": {
+    "by": "butler",
+    "text": "Impostor desmascarado. Pode devolver o crachá.",
+    "voice": "[announcing] Impostor desmascarado. [dry] Pode devolver o crachá."
+  },
+  "hint-impostor-right-2": {
+    "by": "butler",
+    "text": "Pegaram o impostor. Agora ele é do bem, por falta de opção.",
+    "voice": "[surprised] Pegaram o impostor. [deadpan] Agora ele é do bem... por falta de opção."
+  },
+  "hint-impostor-wrong-0": {
+    "by": "butler",
+    "text": "Era inocente. Mas o sino combinou.",
+    "voice": "[sighs] Era inocente. [amused] Mas o sino combinou."
+  },
+  "hint-impostor-wrong-1": {
+    "by": "butler",
+    "text": "Erraram. Em algum lugar desta sala, alguém está segurando o riso.",
+    "voice": "[disappointed] Erraram. [ominously] Em algum lugar desta sala, alguém está segurando o riso."
+  },
+  "hint-impostor-wrong-2": {
+    "by": "butler",
+    "text": "Inocente. Peçam desculpas depois, se houver depois.",
+    "voice": "[dry] Inocente. Peçam desculpas depois. [ominously] Se houver depois."
+  },
+  "hint-impostor-left-0": {
+    "by": "butler",
+    "text": "Atenção, o impostor desistiu. Alegou problema de internet, e a gente finge que acredita.",
+    "voice": "[announcing] Atenção, o impostor desistiu. [sarcastic] Alegou problema de internet, e a gente finge que acredita."
+  },
+  "hint-impostor-left-1": {
+    "by": "butler",
+    "text": "Plantão urgente: o impostor saiu correndo e esqueceu até o chinelo. Agora todo mundo aqui é inocente... eu acho.",
+    "voice": "[urgently] Plantão urgente: o impostor saiu correndo e esqueceu até o chinelo. [relieved] Agora todo mundo aqui é inocente... [suspicious] eu acho."
+  },
+  "hint-impostor-left-2": {
+    "by": "butler",
+    "text": "O impostor pediu demissão. Disse que o clima aqui tava muito pesado.",
+    "voice": "[announcing] O impostor pediu demissão. [amused] Disse que o clima aqui tava muito pesado."
+  },
+  "hint-impostor-few-0": {
+    "by": "butler",
+    "text": "Sobraram dois. Desconfiar de quem? O impostor agora joga no time.",
+    "voice": "[sighs] Sobraram dois. [deadpan] Desconfiar de quem? O impostor agora joga no time."
+  },
+  "hint-bell-place": {
+    "by": "butler",
+    "text": "Ninguém achou o sino? Eu escondi tão mal…",
+    "voice": "[disbelief] Ninguém achou o sino? [sighs] Eu escondi tão mal..."
+  },
   "hint-clue-repeated": {
     "by": "butler",
     "text": "Você já sabe demais sobre isso. Deixe para outra pessoa.",

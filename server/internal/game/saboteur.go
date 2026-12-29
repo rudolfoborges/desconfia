@@ -3,19 +3,25 @@ package game
 // The saboteur helps the killer: plays like everybody else and wins if the victim is not saved.
 // Only they get their role, and a ready lie for each clue they take. The others only know that there is one.
 
-const saboteurFrom = 4 // with fewer people, suspecting each other would be enough
+const saboteurFrom = 3 // with two people, there would be nobody to suspect
 
 func (g *Game) drawSaboteur() int {
-	if len(g.players) < saboteurFrom {
+	if g.harmony || len(g.players) < saboteurFrom {
 		return 0
 	}
 	return g.players[g.rng.IntN(len(g.players))].id
 }
 
-// tellRole tells a person their role, when the match has a saboteur.
+// tellRole tells a person their role, when the match has a saboteur, or that there is none any more.
 func (g *Game) tellRole(p *player) {
-	if g.saboteur != 0 {
+	switch {
+	case g.saboteur != 0:
 		g.to(p.id, Role{Saboteur: p.id == g.saboteur})
+	case g.fallen != 0:
+		g.to(p.id, Role{Saboteur: p.id == g.fallen, Over: true})
+	}
+	if p.id == g.saboteur {
+		g.tellErrand()
 	}
 }
 

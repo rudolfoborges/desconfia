@@ -99,7 +99,7 @@ func TestCluesFollowPuzzles(t *testing.T) {
 }
 
 func TestOnlyTheOwnerReadsAClue(t *testing.T) {
-	g := newTestGame(t, 3)
+	g := newCalmGame(t, 3)
 	take(g, 1, "portrait")
 	if g.file.owner["portrait"] != 0 {
 		t.Fatal("the clue showed up before the puzzle")

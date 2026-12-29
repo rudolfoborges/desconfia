@@ -6,6 +6,7 @@ import { wedding } from './hotel-wedding'
 import { yeti } from './hotel-yeti'
 import type { HouseView } from './house'
 import { box, color, paint, part, tube } from './models'
+import { clownNose, longJohns, penguin, snowman, spectacles } from './mischief'
 import { blob } from './props'
 import type { Scenery } from './scenarios'
 import { raise, type Room } from './shell'
@@ -173,6 +174,13 @@ export const hotel: Scenery = {
     door: 'A porta da frente do hotel se abriu!', elevator: 'O elevador chegou sozinho ao térreo!', kitchen: 'Tem alguém na entrada da copa!',
     ski: 'Botas cheias de neve na sala de esqui!', window: 'Uma janela quebrou no segundo andar!', bedrooms: 'Tem alguém entrando pelo primeiro andar!',
     service: 'Uma encomenda chegou no depósito. Ela anda!',
+  },
+  pranks: {
+    'long-johns': { f: 0, x: 8.62, y: 1.47, z: 1.22, size: 1.15, make: longJohns, task: 'Ceroula na lareira', room: 'Recepção', doing: 'Pendurando a ceroula', noise: 'Flap! Flap! Nhec…', sound: 'sheet-on' },
+    glasses: { f: 0, x: 9.6, y: 1.98, z: 15.76, turn: S, size: 1.3, lean: 0.06, make: spectacles, task: 'Óculos no retrato do gerente', room: 'Restaurante', doing: 'Desenhando os óculos', noise: 'Rabisco, rabisco, rabisco…', sound: 'scribble' },
+    snowman: { f: 0, x: 24.25, y: 0.47, z: 8.07, turn: S, make: snowman, task: 'Boneco de neve no banco', room: 'Sala de esqui', doing: 'Montando o boneco', noise: 'Ploft! Ploft! Brrr…', sound: 'plop' },
+    penguin: { f: 0, x: 24.4, y: 0.95, z: 9.1, make: penguin, task: 'Pinguim de férias no freezer', room: 'Copa', doing: 'Hospedando o pinguim', noise: 'Quá? Quá? Brrr…', sound: 'penguin' },
+    nose: { f: 1, x: 20.31, y: 2.12, z: 0.27, size: 0.85, make: clownNose, task: 'Nariz de palhaço no cozinheiro', room: 'Corredor do 1º andar', doing: 'Colando o nariz', noise: 'Fom! Fom! Fom!', sound: 'squeak' },
   },
   lobby: {
     camera: [9.6, 1.4, 6.9],

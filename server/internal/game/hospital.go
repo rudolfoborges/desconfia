@@ -17,6 +17,10 @@ var hospital = Scenario{
 		slot(0, 5.4, 1.15, 1.85), slot(0, 13.7, 0.8, 2.3), slot(0, 17.6, 1.1, 4), slot(0, 22.6, 0.8, 9.1), slot(0, 18.4, 1, 13.3),
 		slot(1, 5.3, 0.85, 6.7), slot(1, 7.1, 1, 13.2), slot(1, 12.7, 0.65, 0.5), slot(1, 23.9, 0.65, 0.5), slot(1, 24.9, 0.8, 13.1),
 	},
+	pranks: []Object{
+		prank("glove", 0, 3.5, 1.2, 2.25), prank("bedpan", 0, 4.55, 1.2, 7.05), prank("eyes", 0, 26.35, 1.9, 3.2),
+		prank("wheelchair", 0, 26.55, 0.6, 6.4), prank("treadmill", 1, 18.05, 0.5, 11.6),
+	},
 	circle:  Circle{Vec{4.6, 11.7, 0}, 1.6},
 	catches: true,
 }

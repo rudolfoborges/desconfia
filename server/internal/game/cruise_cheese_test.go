@@ -97,7 +97,7 @@ func answerTheInspector(t *testing.T, g *Game) {
 	agreed := map[string]string{}
 	for clock := 0.0; clock < 400 && !g.done.done[puzzleCustoms]; clock += 0.5 {
 		c := &g.toys.Customs
-		if c.Phone != "" && !c.Talking {
+		if c.Phone != "" && !c.Talking && g.player(c.Who).name != idler {
 			g.Drain()
 			who := c.Who
 			use(g, who, c.Phone)

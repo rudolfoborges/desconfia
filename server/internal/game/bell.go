@@ -43,6 +43,18 @@ func (g *Game) useBell(p *player) {
 	g.to(p.id, Open{Kind: kindBell})
 }
 
+func (g *Game) takeBell() {
+	g.finds = slices.DeleteFunc(g.finds, func(o Object) bool { return o.ID == kindBell })
+	delete(g.objects, kindBell)
+}
+
+// showBell tells where the bell is, for a group that got to the final answer without finding it.
+func (g *Game) showBell() {
+	if o, ok := g.objects[kindBell]; ok {
+		g.all(Event{Kind: "bell-place", F: o.F, X: o.X, Y: o.Y, Z: o.Z})
+	}
+}
+
 // gather takes everybody to the hall for the meeting. The bell leaves its place.
 func (g *Game) gather(p *player) {
 	if !p.free() || !g.near(p, kindBell) {
@@ -52,8 +64,7 @@ func (g *Game) gather(p *player) {
 		g.note(p, "bell-blackout", "")
 		return
 	}
-	g.finds = slices.DeleteFunc(g.finds, func(o Object) bool { return o.ID == kindBell })
-	delete(g.objects, kindBell)
+	g.takeBell()
 	if g.lever != 0 {
 		g.dropLever()
 	}
@@ -127,6 +138,11 @@ func (g *Game) hangBell() {
 	}
 	if p := g.player(t.Who); p != nil {
 		p.bell = true
+		t.Caught = p.id == g.saboteur
+		t.Line = g.verdictLine(t.Caught)
+		if t.Caught {
+			t.Clues = g.unmask()
+		}
 	}
 	g.meeting = meeting{}
 	g.done.idle = 0

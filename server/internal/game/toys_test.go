@@ -329,6 +329,7 @@ func TestSaboteurCannotBlockThePhoto(t *testing.T) {
 	}
 
 	g = newPlay(t, hotel, "snow", 3, 1)
+	g.saboteur = 0
 	use(g, 1, kindCamera)
 	if strike(g, 1); g.toys.Photo.Shot != 0 {
 		t.Fatal("without a saboteur, the photo needs everybody")

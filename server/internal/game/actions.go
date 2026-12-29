@@ -30,6 +30,9 @@ func (g *Game) Handle(id int, a Action) {
 	case "choose":
 		g.choose(p, a.ID)
 		return
+	case "impostor":
+		g.allowSaboteur(p, a.Turn != 0)
+		return
 	case "back", "again": // "again" comes from pages older than the lobby, where anybody could start the next match
 		g.comeBack(p)
 		return
@@ -60,6 +63,8 @@ func (g *Game) Handle(id int, a Action) {
 		g.drop(p)
 	case "sheet":
 		g.wearSheet(p)
+	case "prank":
+		g.makePrank(p)
 	case "noise":
 		g.noise(p)
 		g.tremor(p)

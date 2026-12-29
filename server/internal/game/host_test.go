@@ -27,6 +27,7 @@ func pass(g *Game, seconds int) {
 
 func TestOnlyWhoCreatedTheRoomStarts(t *testing.T) {
 	g := hallWith(t, "Ana", "Bia", "Caio")
+	g.harmony = true // with an impostor, the end takes longer to tell
 	if g.Handle(2, Action{Kind: "start"}); g.Phase() != Lobby {
 		t.Fatal("a guest started the match")
 	}

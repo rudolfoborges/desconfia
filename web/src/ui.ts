@@ -2,7 +2,7 @@ import { hold, isTouch } from './input'
 import { image } from './assets'
 import { characterOf, characters } from './characters'
 import { button, el } from './dom'
-import { bellCard, MeetingBar, roleCard, tallyCard } from './meeting'
+import { bellCard, MeetingBar, type Paper, roleCard, tallyCard } from './meeting'
 import { HouseMap, type Hunter } from './map'
 import { discCard, pianoCard, seatsCard, type DiscCard, type PianoCard, type SeatsCard } from './dinner'
 import { letterCard, lieNote, memoList, NotebookPanel, type CaseView } from './notebook'
@@ -118,6 +118,8 @@ export interface UiActions {
   character(id: string): void
   /** Where the next match is. Only the host is listened to. */
   choose(id: string): void
+  /** The host wants a match with or without an impostor. */
+  impostor(on: boolean): void
   /** From the ranking to the lobby. */
   back(): void
   /** Turns everything on or off, even the people. */
@@ -181,6 +183,9 @@ export class Ui {
   private clock = el('div', 'clock')
   private chips = el('div', 'chips')
   private goal = el('p', 'goal')
+  private errand = el('div', 'errand')
+  private errandArrow = icon(arrow)
+  private impostor?: HTMLButtonElement
   private micButton = button('', 'sound', () => {
     this.actions.mic()
     this.micButton.blur()
@@ -310,7 +315,7 @@ export class Ui {
     })
     for (const b of [this.act, this.pointer, this.toss, this.linen]) b.addEventListener('contextmenu', (e) => e.preventDefault())
 
-    const left = el('div', 'hud-left', el('div', 'top', this.clock, this.caseChip), this.chips, this.illness, this.crossing, this.ticket, this.goal)
+    const left = el('div', 'hud-left', el('div', 'top', this.clock, this.caseChip), this.chips, this.illness, this.crossing, this.ticket, this.errand, this.goal)
     const right = el('div', 'hud-right', el('div', 'switches', this.micButton, this.steady, ...this.audioPair('sound')), el('div', 'whereabouts', this.mates, this.map.corner))
     this.setMic('off')
     this.mimes.setAttribute('role', 'group')
@@ -630,8 +635,14 @@ export class Ui {
     how.append(learn)
     this.lobbyStart = button('', 'primary', () => this.actions.start())
     this.lobbyMic = button(this.micButton.textContent!, `quiet ${this.micButton.classList.contains('live') ? 'live' : ''}`, () => this.actions.mic())
+    this.impostor = button('', 'quiet trust', () => {
+      this.actions.tap()
+      this.actions.impostor(this.impostor!.getAttribute('aria-pressed') !== 'true')
+    })
+    this.impostor.append(icon('M3 13l4-4 4 4L19 4l3 4-11 12z'), el('span'))
+    this.impostor.hidden = true
     this.screen.replaceChildren(el('div', 'lobby',
-      el('div', 'invite', el('h2', '', `Sala ${code}`), shown, copy),
+      el('div', 'invite', el('h2', '', `Sala ${code}`), this.impostor, shown, copy),
       el('div', 'pick', bill, note),
       el('div', 'pick', cast, trait),
       this.lobbyList,
@@ -647,6 +658,7 @@ export class Ui {
     const enough = players.filter((p) => p.on).length >= 2
     this.lobbyStart.disabled = !mine || !enough || !bill.pick
     this.lobbyStart.textContent = !mine ? `Esperando ${boss?.name ?? 'alguém'}` : !bill.pick ? 'Escolha o lugar' : enough ? 'Começar partida' : 'Falta mais uma pessoa'
+    this.paintImpostor(bill.impostor, mine)
     const key = host + players.map((p) => `${p.id}${p.on}${p.name}${p.character}${p.chose}${p.crown}${p.reading}`).join() + JSON.stringify(bill) + this.peeked
     if (this.lobbyList.dataset.key !== key) {
       this.paintCast(players, you)
@@ -658,6 +670,16 @@ export class Ui {
         return li
       }))
     }
+  }
+
+  /** Everybody sees if there may be an impostor, and only the host changes it. */
+  private paintImpostor(on: boolean | undefined, mine: boolean) {
+    const b = this.impostor!
+    b.hidden = on === undefined
+    b.disabled = !mine
+    b.setAttribute('aria-pressed', String(!!on))
+    b.title = mine ? 'A partir de 3 pessoas, uma delas pode ser o impostor' : 'Quem criou a sala liga ou desliga'
+    b.lastElementChild!.textContent = on ? 'Com impostor' : 'Sem impostor'
   }
 
   /** On the card or on the photo. For the host it is the choice; for the others, a look. */
@@ -859,6 +881,17 @@ export class Ui {
     list.forEach((s, i) => (this.arrows[i].style.transform = `rotate(${s.turn}rad)`))
   }
 
+  /** The errand of the impostor takes the place of the goal. Nobody else ever sees it. */
+  setErrand(e?: { task: string; where: string; turn: number }) {
+    const key = e ? `${e.task}${e.where}` : ''
+    if (this.errand.dataset.key !== key) {
+      this.errand.dataset.key = key
+      this.errand.classList.toggle('on', !!e)
+      if (e) this.errand.replaceChildren(el('small', '', 'Sua tarefa. Só você vê.'), el('ul', 'shelters', el('li', '', this.errandArrow as unknown as HTMLElement, el('b', '', e.task), el('small', '', e.where))))
+    }
+    if (e) this.errandArrow.style.transform = `rotate(${e.turn}rad)`
+  }
+
   /** What the person may drop, already with the article: "a casca". Empty hides the button. */
   setHeld(what: string) {
     if (this.toss.dataset.what === what) return
@@ -978,21 +1011,24 @@ export class Ui {
     this.stench.style.opacity = value
   }
 
-  setAction(text: string) {
-    if (this.prompt.dataset.text !== text) {
-      this.prompt.dataset.text = text
-      this.prompt.replaceChildren(...(text ? [isTouch ? '' : el('kbd', '', 'E'), text] : []))
+  /** `refused` is the reason why the action is not for this person, and what the button would be. */
+  setAction(text: string, refused = '') {
+    const shown = refused ? `!${text}` : text
+    if (this.prompt.dataset.text !== shown) {
+      this.prompt.dataset.text = shown
+      this.prompt.replaceChildren(...(text ? [isTouch || refused ? '' : el('kbd', '', 'E'), text] : []))
     }
-    const label = text.split(' ').slice(0, 1).join('') || 'Ação'
+    const label = refused || text.split(' ').slice(0, 1).join('') || 'Ação'
     if (this.act.textContent !== label) this.act.textContent = label
-    this.act.classList.toggle('ready', !!text)
-    this.cross.classList.toggle('ready', !!text)
+    this.act.classList.toggle('ready', !!text && !refused)
+    this.act.classList.toggle('refused', !!refused)
+    this.cross.classList.toggle('ready', !!text && !refused)
   }
 
-  say(text: string) {
+  say(text: string, time = 3200) {
     this.caption.textContent = text
     clearTimeout(this.captionTimer)
-    this.captionTimer = window.setTimeout(() => (this.caption.textContent = ''), 3200)
+    this.captionTimer = window.setTimeout(() => (this.caption.textContent = ''), time)
   }
 
   toast(text: string) {
@@ -1140,10 +1176,10 @@ export class Ui {
     this.meeting.update(m, players, you)
   }
 
-  tally(t: Tally, name: (id: number) => string, you: number) {
-    const card = tallyCard(t, name, you, this.closeButton('Voltar ao jogo'))
+  tally(t: Tally, papers: Paper[], name: (id: number) => string, you: number) {
+    const card = tallyCard(t, papers, name, you, this.closeButton('Continuar'))
     this.openPanel('countdown', card)
-    setTimeout(() => card.isConnected && this.closePanel(), 12000) // the killer does not wait for anybody to read
+    setTimeout(() => card.isConnected && this.closePanel(), t.caught ? 20000 : 12000) // the killer does not wait for anybody to read
   }
 
   read(heading: string, text: string, lie = '') {
@@ -1376,12 +1412,14 @@ export class Ui {
   end(e: End, you: number, plot: string, { still = false, fell = () => {}, done = () => {} } = {}) {
     const answered = e.crime.some((c) => c.said)
     const mine = e.saboteur === you
-    const culprit = e.ranking.find((r) => r.id === e.saboteur)
+    const culprit = e.ranking.find((r) => r.id === (e.saboteur || e.fallen))
     const title = mine ? (e.won ? 'Salvaram a vítima. Que fracasso!' : 'Deu certo! Ouviu o grito?')
       : e.won ? 'Vocês salvaram a vítima!' : answered ? 'Resposta errada. Ouviram o grito?' : 'Meia-noite. Ouviram o grito?'
-    const reveal = mine ? 'Você era o sabotador, e agora todo mundo sabe.' : culprit ? `O sabotador era ${culprit.name}.` : 'O sabotador fugiu antes do fim.'
+    const reveal = mine ? 'Você era o impostor, e agora todo mundo sabe.'
+      : e.fallen ? `${e.fallen === you ? 'Você foi impostor' : `${culprit?.name ?? 'Alguém que saiu'} foi impostor`} só até a metade.`
+        : culprit ? `O impostor era ${culprit.name}.` : 'O impostor fugiu antes do fim.'
     // Who the saboteur was is the last thing to be told, with the last points.
-    const guilty = e.saboteur > 0 && el('p', 'reveal', reveal)
+    const guilty = (e.saboteur || e.fallen || 0) > 0 && el('p', 'reveal', reveal)
     const nobody = e.king && el('p', 'small', 'Ninguém mereceu a coroa. O assassino ficou com ela.')
     for (const p of [guilty, nobody]) if (p) p.classList.add('untold')
     // Only after everything is told, or a hurried finger would miss who the saboteur was.

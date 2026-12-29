@@ -175,6 +175,9 @@ func (g *Game) solve(id string, actors ...*player) {
 	g.all(Event{Kind: "solved", ID: id, Who: actors[0].id})
 	g.news()
 	g.tellCase()
+	if g.file.voting {
+		g.showBell()
+	}
 }
 
 // answer is the one that was missing, for the group to regret at the end.

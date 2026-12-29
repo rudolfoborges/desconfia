@@ -29,7 +29,7 @@ func TestWhoGetsTheCrown(t *testing.T) {
 		{name: "victim lost to the saboteur", players: 4, solved: []int{4, 4, 4, 4}, guilty: true},
 		{name: "saved, saboteur or not", players: 4, solved: []int{0, 5, 0, 0}, won: true, want: []int{2}},
 	} {
-		g := newTestGame(t, c.players)
+		g := startTest(t, c.players, c.killer)
 		for i, n := range c.solved {
 			g.players[i].solved = n
 		}
@@ -81,7 +81,7 @@ func TestAShortDropKeepsTheCrown(t *testing.T) {
 }
 
 func TestTheCrownGoesToTheNextMatch(t *testing.T) {
-	g := newTestGame(t, 3)
+	g := newCalmGame(t, 3)
 	g.players[1].solved = 1
 	g.finish(true)
 	g.Leave(2)

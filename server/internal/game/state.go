@@ -21,6 +21,7 @@ type State struct {
 	Meeting *MeetingState // nil outside the bell meeting
 	Sea     *SeaState     // nil while the sea is calm
 	Things  []ThingState  // the puzzle pieces that move or change their looks
+	Pranks  []string      // what the saboteur left around the house, without saying who did it
 }
 
 type PlayerState struct {
@@ -94,7 +95,7 @@ func (g *Game) State() State {
 		s.Host = g.host
 	}
 	if g.phase == Playing {
-		s.Things, s.Sea = g.things(), g.sea()
+		s.Things, s.Sea, s.Pranks = g.things(), g.sea(), g.errand.Done
 	}
 	if s.Dark {
 		s.Hides = append(s.Hides, g.hides...)

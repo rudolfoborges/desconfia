@@ -269,6 +269,11 @@ const filters = {
 }
 
 const effects = {
+  scribble: [1.1, 'A thick felt marker pen scribbles very fast on a canvas painting, squeaky strokes, close and dry, starts immediately'],
+  whoopee: [1, 'A rubber whoopee cushion lets out one short comic wobbly fart, dry, close, starts immediately'],
+  squeak: [0.8, 'A rubber bath toy is squeezed twice quickly, two bright comic squeaks, dry, close, starts immediately'],
+  chatter: [1.1, 'Wind-up toy false teeth chatter on a wooden table, fast hollow clacking, comic, dry, starts immediately'],
+  hairspray: [1, 'Two short bursts of a hairspray can and one snap of scissors, dry, close, starts immediately'],
   'gurney-lie': [1.2, 'Somebody heavy flops face down on an old hospital gurney, springs squeak, thin vinyl mattress wheezes, wheels tick, comic, starts immediately'],
   'gurney-roll': [4, 'An old hospital gurney rolls fast on a tiled corridor, small wheels rattle and one squeaks regularly, continuous, seamless loop', true],
   'gurney-crash': [1.8, 'A hospital gurney crashes into metal junk, bucket and pole clatter, then a cartoon body flies with a slide whistle and lands with a soft thud, starts immediately'],

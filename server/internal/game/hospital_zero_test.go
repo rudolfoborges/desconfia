@@ -128,8 +128,12 @@ func scareThemAll(t *testing.T, g *Game) {
 		if h.Cured {
 			break
 		}
+		for clock := 0.0; clock < 2*hiccupBored && g.patient().name == idler; clock += dt {
+			g.Tick(dt) // it moves on to somebody else
+		}
 		q := g.patient()
-		p := g.players[q.id%len(g.players)]
+		friends := slices.DeleteFunc(helpers(g), func(p *player) bool { return p == q })
+		p := friends[q.id%len(friends)]
 		facing(g, q, p, at)
 		ticks(g, scareGone+0.2)
 		q.yaw = heading(q.pos, p.pos) // the patient turns around, and there is a friend right there

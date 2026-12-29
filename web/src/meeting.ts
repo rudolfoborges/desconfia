@@ -6,30 +6,48 @@ import type { MeetingState, PlayerState, Tally } from './types'
 
 // The saboteur and the meeting of the bell: the note with the role, the question of the bell, the vote and the count.
 
-/** Everybody gets a note of the same size, so that nobody is given away by the time it takes to read. */
+const notes = {
+  impostor: ['Você é o impostor', 'Ninguém mais sabe. Você vence se a vítima não for salva a tempo.', 'Você só abre uma pista se cumprir uma tarefa. Quando a luz voltar de um apagão, o jogo aponta onde aprontar, e o tempo é curto.', 'Abriu a pista? Conte o que quiser. Mas alguém pode ver você aprontando.'],
+  innocent: ['Você é inocente', 'Mas há um impostor aqui, e ele vence se a vítima não for salva a tempo.', 'Ele só abre uma pista depois de aprontar escondido pela casa. Fique de olho, e desconfie do que contarem: quem pega uma pista lê sozinho.', 'Há um sino escondido por aí. Com ele, o grupo pode acusar alguém.'],
+}
+
+/** The other note lies under this one, out of sight, so that both have the same size on any screen and nobody is given away. */
 export function roleCard(saboteur: boolean, close: HTMLElement) {
-  const [title, ...text] = saboteur
-    ? ['Você é o sabotador', 'Ninguém mais sabe. Você vence se a vítima não for salva a tempo.', 'Atrapalhe sem dar na vista: minta sobre as pistas, solte a alavanca, largue cascas de banana, demore para abrir o armário. O jogo sugere uma mentira para cada pista.', 'Há um sino escondido por aí. Com ele, o grupo pode acusar você.']
-    : ['Você é inocente', 'Mas alguém aqui ajuda o assassino, e vence se a vítima não for salva a tempo.', 'Ele parece ajudar, mas mente sobre as pistas, solta a alavanca, larga cascas de banana e demora para abrir o armário. Quem pega uma pista lê sozinho: desconfie do que contarem.', 'Há um sino escondido por aí. Com ele, o grupo pode acusar alguém.']
-  return el('div', 'card paper role', el('h2', '', title), ...text.map((t) => el('p', '', t)), close)
+  const note = ([title, ...text]: string[]) => el('div', '', el('h2', '', title), ...text.map((t) => el('p', '', t)))
+  const under = note(saboteur ? notes.innocent : notes.impostor)
+  under.setAttribute('aria-hidden', 'true')
+  return el('div', 'card paper role', el('div', 'either', note(saboteur ? notes.impostor : notes.innocent), under), close)
 }
 
 export function bellCard(gather: () => void, close: HTMLElement) {
   return el('div', 'card paper role', el('h2', '', 'O sino do jantar'),
-    el('p', '', 'Se você tocar, todos se reúnem para acusar o sabotador. A pessoa mais votada anda com este sino até o fim, e o assassino vai atrás do barulho.'),
+    el('p', '', 'Se você tocar, todos se reúnem para acusar o impostor. Se acertarem, ele acaba. Se errarem, a pessoa mais votada anda com este sino até o fim, e o assassino vai atrás do barulho.'),
     el('p', '', 'Ele só toca uma vez. Se deixar quieto, outra pessoa pode achar.'),
     el('div', 'choices', button('Tocar o sino', 'primary', gather), close))
 }
 
-/** Who accused whom. Only the end of the match tells if it was really them. */
-export function tallyCard(t: Tally, name: (id: number) => string, you: number, close: HTMLElement) {
-  const title = !t.votes.length ? 'Ninguém acusou ninguém' : !t.who ? 'Empate. Ninguém leva o sino' : t.who === you ? 'O sino é seu' : `${name(t.who)} ficou com o sino`
+/** A clue that the impostor had opened, with what it really says. */
+export interface Paper { label: string; text: string }
+
+/** Who accused whom, and if it was really them. */
+export function tallyCard(t: Tally, papers: Paper[], name: (id: number) => string, you: number, close: HTMLElement) {
+  if (t.caught) return caughtCard(t.who === you, name(t.who), papers, close)
+  const title = !t.votes.length ? 'Ninguém acusou ninguém' : !t.who ? 'Empate. Ninguém leva o sino' : t.who === you ? 'Acusaram você, e erraram' : `${name(t.who)} era inocente`
   const text = !t.who ? 'O sino voltou para a gaveta do mordomo, e o jogo segue.'
-    : t.who === you ? 'Ele toca a cada passo. Se o assassino ouvir, vire estátua: tocou de novo, ele vem atrás. No esconderijo, o sino faz silêncio.'
-      : 'Agora dá para ouvir cada passo. Se era mesmo o sabotador, só se descobre no fim.'
+    : t.who === you ? 'O sino é seu, e toca a cada passo. Se o assassino ouvir, vire estátua: tocou de novo, ele vem atrás. No esconderijo, o sino faz silêncio.'
+      : 'O impostor continua solto, e o sino fica com quem não tinha culpa. Agora dá para ouvir cada passo.'
   return el('div', 'card paper role', el('h2', '', title),
     t.votes.length > 0 && el('ul', 'accusations', ...t.votes.map((v) => el('li', v.to === t.who ? 'hit' : '', el('b', '', name(v.from)), ' acusou ', el('b', '', v.to === you ? 'você' : name(v.to))))),
     el('p', '', text), close)
+}
+
+function caughtCard(mine: boolean, who: string, papers: Paper[], close: HTMLElement) {
+  const [title, read, none, end] = mine
+    ? ['Era você! Acabou o disfarce', 'Agora todos leem as pistas que você abriu:', 'Você não tinha aberto nenhuma pista. Nem isso.', 'O sino fica com você, e agora você só vence se o grupo vencer.']
+    : [`Era ${who}! Acabou o impostor`, `${who} abriu estas pistas. O que está escrito nelas de verdade:`, `${who} não tinha aberto nenhuma pista.`, `${who} fica com o sino e agora só vence se o grupo vencer.`]
+  return el('div', 'card paper role', el('h2', '', title), el('p', '', papers.length ? read : none),
+    papers.length > 0 && el('ul', 'truths', ...papers.map((p) => el('li', '', el('b', '', `${p.label}. `), p.text.replace(/\n+/g, ' ')))),
+    el('p', '', end), close)
 }
 
 /** The bar of the meeting: the face of each person, to touch or to choose by the number. */
@@ -64,7 +82,7 @@ export class MeetingBar {
       return
     }
     const left = Math.ceil(m.left)
-    const title = `Quem é o sabotador? ${left} s`
+    const title = `Quem é o impostor? ${left} s`
     if (this.title.textContent !== title) this.title.textContent = title
     this.title.classList.toggle('late', left <= 10)
     const others = players.filter((p) => p.id !== you)

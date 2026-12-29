@@ -45,6 +45,9 @@ type Saved struct {
 	Clues     map[string]SavedPage
 	Lies      map[string]string
 	Saboteur  int
+	Fallen    int
+	Harmony   bool
+	Errand    Errand
 
 	// How far the group got
 	Done, Doors map[string]bool
@@ -63,6 +66,7 @@ type Saved struct {
 	Strewn      map[string]Vec
 	Owners      map[string]int
 	OpenClues   map[string]bool
+	Waited      map[string]float64
 	Letter      bool
 	Voting      bool
 	Marks       map[int][]int
@@ -153,10 +157,10 @@ func (g *Game) Save() Saved {
 		Guests: slices.Clone(g.mystery.guests), Seats: slices.Clone(g.mystery.seats), Keys: slices.Clone(g.mystery.keys), Recipe: slices.Clone(g.mystery.recipe),
 		Crank: g.band.crank, Tune: slices.Clone(g.band.tune), Played: slices.Clone(g.band.played), Pot: slices.Clone(g.stew.pot), Strewn: maps.Clone(g.stew.strewn),
 		Symbols: slices.Clone(g.mystery.symbols), Answers: maps.Clone(g.mystery.answers), Truth: slices.Clone(f.truth), Clues: savePages(f.pages),
-		Lies: maps.Clone(f.lies), Saboteur: g.saboteur, Meeting: g.meeting.left, Accusations: maps.Clone(g.meeting.votes),
+		Lies: maps.Clone(f.lies), Saboteur: g.saboteur, Fallen: g.fallen, Harmony: g.harmony, Errand: clone(g.errand), Meeting: g.meeting.left, Accusations: maps.Clone(g.meeting.votes),
 		Done: maps.Clone(g.done.done), Doors: maps.Clone(g.done.open), Found: map[string]map[string]bool{}, Idle: g.done.idle, Turn: g.done.turn,
 		Lever: g.lever, Hands: g.hands, WiresAt: g.wires.at, WiresOrder: slices.Clone(g.wires.order), WiresStep: g.wires.step,
-		Owners: maps.Clone(f.owner), OpenClues: maps.Clone(f.open), Letter: f.letter,
+		Owners: maps.Clone(f.owner), OpenClues: maps.Clone(f.open), Waited: maps.Clone(f.waited), Letter: f.letter,
 		Voting: f.voting, Marks: map[int][]int{}, Tied: slices.Clone(f.tied), Said: slices.Clone(f.said),
 		Hides: slices.Clone(g.hides), Crowns: clone(g.crowns), Sheet: clone(g.sheet),
 		Peels: slices.Clone(g.peels),
@@ -225,9 +229,10 @@ func load(cfg Config, s Saved, rng *rand.Rand) (*Game, error) {
 	g.band, g.stew = band{crank: s.Crank, tune: s.Tune, played: s.Played}, stew{pot: s.Pot, strewn: filled(s.Strewn)}
 	g.toys, g.wave, g.outbreak, g.crowns, g.sheet = s.Toys.filled(), s.Wave, s.Outbreak, s.Crowns, s.Sheet
 	g.done = progress{done: filled(s.Done), open: filled(s.Doors), found: filled(s.Found), idle: s.Idle, turn: s.Turn}
+	g.fallen, g.harmony, g.errand = s.Fallen, s.Harmony, s.Errand
 	g.saboteur, g.meeting = s.Saboteur, meeting{left: s.Meeting, votes: s.Accusations}
 	g.wires = wires{at: s.WiresAt, order: s.WiresOrder, step: s.WiresStep}
-	g.file = caseFile{crime: crime{truth: s.Truth, pages: loadPages(s.Clues), lies: s.Lies}, owner: filled(s.Owners), open: filled(s.OpenClues), letter: s.Letter,
+	g.file = caseFile{crime: crime{truth: s.Truth, pages: loadPages(s.Clues), lies: s.Lies}, owner: filled(s.Owners), open: filled(s.OpenClues), waited: filled(s.Waited), letter: s.Letter,
 		vote: vote{voting: s.Voting, marks: filled(s.Marks), tied: s.Tied, said: s.Said}}
 	g.killer = killer{state: killerState(k.State), timer: k.Timer, pass: k.Pass, cue: k.Cue, pos: k.Pos, yaw: k.Yaw, next: k.Next, trip: k.Trip, fall: k.Fall, gloat: k.Gloat, sea: k.Sea, ail: k.Ail, nap: k.Nap,
 		detour: detour{path: k.Path, next: k.PathNext, nose: k.Nose, sniff: k.Sniff, prey: k.Prey, visits: k.Visits, chased: k.Chased, listen: k.Listen}}

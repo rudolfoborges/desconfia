@@ -59,14 +59,14 @@ export function rankingList(e: End, you: number, { still = false, fell, done }: 
       const { crown, crowns = 0 } = rank
       note.textContent = rank.title + (crowns > (crown ? 1 : 0) ? `, ${crowns} ${crowns > 1 ? 'coroas' : 'coroa'}` : '')
       li.classList.remove('fell')
-      li.classList.toggle('culprit', rank.id === e.saboteur)
+      li.classList.toggle('culprit', rank.id === (e.saboteur || e.fallen))
       li.classList.toggle('crowned', !!crown)
       if (crown) li.querySelector('strong')!.append(el('i', '', crownIcon()))
     }
     done()
   }
   const steps = secrets.filter((why) => rows.some((r) => r.rank.kept?.some((k) => k.id in why)))
-  if (still || !steps.length && !e.saboteur) {
+  if (still || !steps.length && !e.saboteur && !e.fallen) {
     for (const r of rows) r.total.textContent = `${r.score = r.rank.score}`
     place(false)
     finish()

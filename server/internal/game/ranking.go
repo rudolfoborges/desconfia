@@ -53,7 +53,7 @@ func (g *Game) kept(p *player, won bool) []Kept {
 		{Kept{"informed", 100 * p.informed}, p.informed > 0},
 		{Kept{"right", 50}, p.right && !guilty},
 		{Kept{"sharp", 50}, p.sharp},
-		{Kept{"bell", 20}, p.bell && !guilty},
+		{Kept{"bell", 20}, p.bell && !guilty && p.id != g.fallen},
 		{Kept{"saboteur", 150}, guilty && !won},
 	} {
 		if k.due {
@@ -76,7 +76,7 @@ func tellTime(e End) float64 {
 			steps[k.ID] = true
 		}
 	}
-	if len(steps) == 0 && e.Saboteur == 0 {
+	if len(steps) == 0 && e.Saboteur == 0 && e.Fallen == 0 {
 		return 0
 	}
 	return 2.4 + 1.7*float64(len(steps))
@@ -125,10 +125,13 @@ func yes(b bool) float64 {
 func (g *Game) ranking(won bool) []Rank {
 	given := map[int]string{}
 	if g.saboteur != 0 {
-		given[g.saboteur] = "Cúmplice do ano"
+		given[g.saboteur] = "Impostor do ano"
 		if won {
-			given[g.saboteur] = "Cúmplice de meia-tigela"
+			given[g.saboteur] = "Impostor de meia-tigela"
 		}
+	}
+	if p := g.player(g.fallen); p != nil && p.bell {
+		given[p.id] = "Impostor aposentado"
 	}
 	for _, t := range titles {
 		var best *player

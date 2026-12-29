@@ -455,6 +455,9 @@ func (g *Game) tickToys(dt float64) {
 // buttonUp is somebody letting go of what only works while it is held.
 func (g *Game) buttonUp(p *player) {
 	g.toss(p)
+	if p.id == g.saboteur {
+		g.stopPrank()
+	}
 	if g.toys.Leak.Pump == p.id {
 		g.toys.Leak.Pump = 0
 	}
