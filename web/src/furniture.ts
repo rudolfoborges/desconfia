@@ -171,10 +171,7 @@ export const makers: Record<string, Maker> = {
     g.add(part(ball(0.11), paint(0xf2c230, 0.2), [-0.4, h - 0.14, 0.1]), part(ball(0.075), paint(0xf2c230, 0.2), [-0.32, h, 0.1]), part(new THREE.ConeGeometry(0.03, 0.08, 4), paint(0xe0702c), [-0.23, h, 0.1], [0, 0, -Math.PI / 2]))
   },
 
-  sink(w, h, d, g) {
-    g.add(part(box(w, 0.16, d), paint(0xcfc5c4), [0, h - 0.08, 0]), part(box(w - 0.16, h - 0.16, d - 0.14), wood(), [0, (h - 0.16) / 2, -0.03]), part(tube(0.2, 0.2, 0.02, 10), hole(), [-0.2, h + 0.005, 0.02]))
-    g.add(part(tube(0.025, 0.025, 0.24, 6), gold(), [-0.2, h + 0.12, -d / 2 + 0.1]), part(box(0.7, 0.9, 0.04), gold(), [0, h + 0.85, -d / 2 + 0.02]), part(box(0.6, 0.8, 0.05), paint(0x8f93b8, 0.25), [0, h + 0.85, -d / 2 + 0.03]))
-  },
+  sink: whole('sink'),
 
   toilet(w, h, d, g) {
     const white = paint(0xcfc5c4)
