@@ -94,6 +94,24 @@ cd web && npm run typecheck
 
 O teste que usa o banco de verdade só roda com `TEST_DATABASE_URL`, que pode ser o banco do Docker.
 
+## Aplicativo para Android
+
+É a mesma página dentro de um aplicativo, montado com o [Capacitor](https://capacitorjs.com/docs). Ele usa a API que está no ar, então quem está no aplicativo e quem está no navegador jogam na mesma sala.
+
+Precisa de Node 24 ou mais novo e do Android Studio, com o SDK 37. A partir de `web`:
+
+```bash
+npm run android
+```
+
+O aplicativo sai em `web/android/app/build/outputs/apk/debug/app-debug.apk`. Com o celular no cabo e a depuração USB ligada, este comando instala, também a partir de `web`:
+
+```bash
+adb install -r android/app/build/outputs/apk/debug/app-debug.apk
+```
+
+O link do convite ainda abre no navegador. Para abrir no aplicativo, no celular: Configurações, Apps, (Des)Confia, Abrir por padrão, Adicionar link.
+
 ## Publicar
 
 O jogo está em <https://desconfia.code04.dev>: a página no Cloudflare e a API no Railway, no projeto `desconfia`. Quem estiver jogando continua de onde parou.

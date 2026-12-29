@@ -4,6 +4,7 @@ import '@fontsource/rakkas/latin-400.css'
 import '@fontsource-variable/bricolage-grotesque'
 import './style.css'
 import * as THREE from 'three'
+import { attend, inApp } from './app'
 import { loadAll } from './assets'
 import { Sound } from './audio'
 import { colors, contents } from './bags'
@@ -38,7 +39,7 @@ import { sight } from './cruise-helm'
 import { silly, surprise } from './cruise-stash'
 import { HideMarks, Pointers, shelterName } from './marks'
 import { Meter } from './meter'
-import { Connection, countPlay, createRoom, voiceServers } from './net'
+import { Connection, countPlay, createRoom, roomIn, voiceServers } from './net'
 import type { CaseView } from './notebook'
 import { People } from './people'
 import { GRACE, Offer } from './offer'
@@ -52,7 +53,7 @@ import { camera, darken, draw, makeRoom, renderer, scene, squeeze, torch, warmUp
 import { toyCards } from './toys'
 import { statement } from './toys-ship'
 import type { GameEvent, House, Incoming, Notebook, PlayerState, Plot, Progress, Spot, State, Tally, Task, Thing, ThingState, Toy, Venues, Welcome } from './types'
-import { roomIn, Ui, type Shelter } from './ui'
+import { Ui, type Shelter } from './ui'
 import { Voice } from './voice'
 import { Swell } from './wave'
 
@@ -180,6 +181,7 @@ describe(() => ({
   phase: state?.phase ?? '',
   people: state?.players.length ?? 0,
   touch: isTouch,
+  app: inApp,
   size: `${innerWidth}x${innerHeight}`,
   shapes: renderer.info.memory.geometries,
   minutes: Math.round(performance.now() / 60000),
@@ -233,11 +235,27 @@ document.querySelector('#ui')!.append(folder.box)
 const full = new FullScreen(() => voice.status === 'asking', (on) => ui.setFull(on))
 
 document.body.toggleAttribute('data-by-icon', full.byIcon)
+document.body.toggleAttribute('data-app', inApp)
 
 /** The whole screen for the game, or how to get it where the browser does not let a page ask. */
 function fillScreen() {
   if (full.byIcon) ui.showInstall(invited())
   else full.enter()
+}
+
+/** Until when the back button leaves the room. */
+let leaving = 0
+
+/** The back button of Android closes what is open. With nothing open, it takes two to leave the room, because the gesture is easy to make by accident. */
+function goBack() {
+  if (ui.panelKind && ui.panelKind !== 'end') ui.closePanel()
+  else if (!room) return false
+  else if (performance.now() < leaving) location.href = '/'
+  else {
+    leaving = performance.now() + 4000
+    ui.toast('Volte de novo para sair da sala.')
+  }
+  return true
 }
 
 /** The panels of the puzzles: closing one of them gives the turn to whoever was watching. */
@@ -534,7 +552,8 @@ function outdated(scenario: string, plot: Plot) {
     return false
   }
   connection?.stop()
-  if (sessionStorage.getItem(key)) ui.message('Saiu uma versão nova do jogo', 'Feche esta aba e abra o link de novo.')
+  if (inApp) ui.message('Saiu uma versão nova do jogo', 'Atualize o aplicativo para continuar.')
+  else if (sessionStorage.getItem(key)) ui.message('Saiu uma versão nova do jogo', 'Feche esta aba e abra o link de novo.')
   else {
     sessionStorage.setItem(key, '1')
     location.reload()
@@ -2633,4 +2652,5 @@ function frame(now: number) {
 requestAnimationFrame(frame)
 
 ui.home(invited())
+if (inApp) void attend(goBack)
 const loaded = load()

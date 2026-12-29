@@ -4,6 +4,11 @@ import type { Incoming } from './types'
 const api: string = import.meta.env.VITE_API ?? ''
 const socket = api ? api.replace(/^http/, 'ws') : `${location.protocol === 'https:' ? 'wss' : 'ws'}://${location.host}`
 
+/** The code of the room in a link, or in what the person typed. Empty when there is none. */
+export function roomIn(text: string) {
+  return (/\/s\/([a-z]{5})\b/i.exec(text) ?? /^\s*([a-z]{5})\s*$/i.exec(text))?.[1].toUpperCase() ?? ''
+}
+
 export async function createRoom(): Promise<string> {
   const res = await fetch(`${api}/api/rooms`, { method: 'POST' })
   if (!res.ok) throw new Error('O servidor está cheio. Tente de novo daqui a pouco.')

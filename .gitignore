@@ -4,5 +4,6 @@ server/desconfia
 .DS_Store
 .env*
 web/dist-published/
+web/dist-app/
 web/.wrangler/
 !web/.env.published

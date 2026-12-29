@@ -30,9 +30,9 @@ body {
   html, body, #view, #ui { height: 100lvh; }
   #ui { bottom: auto; }
 }
-/* For the same reason, it does not bring the last field above the keyboard: the invitation goes up by itself. */
+/* For the same reason, it does not bring the last field above the keyboard: the invitation goes up by itself. The app on Android already brings it. */
 @media ((display-mode: fullscreen) or (display-mode: standalone)) and (pointer: coarse) and (orientation: landscape) and (max-height: 500px) {
-  .home:has(.code:focus) .sheet { transform: translateY(-66lvh) rotate(-1deg); }
+  body:not([data-app]) .home:has(.code:focus) .sheet { transform: translateY(-66lvh) rotate(-1deg); }
 }
 h1, h2, h3, p, ul, ol, dl, dd { margin: 0; padding: 0; }
 ul, ol { list-style: none; }

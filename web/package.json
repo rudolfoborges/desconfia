@@ -7,15 +7,21 @@
     "dev": "vite",
     "build": "tsc --noEmit && vite build",
     "typecheck": "tsc --noEmit",
+    "android": "tsc --noEmit && vite build --mode published --outDir dist-app --sourcemap false && cap sync android && cd android && ./gradlew assembleDebug",
     "deploy": "tsc --noEmit && vite build --mode published --outDir dist-published && node --env-file-if-exists=\"$HOME/.claude.env\" ../tools/source-maps.mjs && npx --yes wrangler@4 deploy"
   },
   "dependencies": {
+    "@capacitor/app": "^9.0.3",
+    "@capacitor/core": "^9.2.1",
+    "@capacitor/share": "^9.0.3",
     "@fontsource-variable/bricolage-grotesque": "^6.0.0",
     "@fontsource/rakkas": "^6.0.0",
     "@sentry/browser": "^11.29.0",
     "three": "^0.188.0"
   },
   "devDependencies": {
+    "@capacitor/android": "^9.2.1",
+    "@capacitor/cli": "^9.2.1",
     "@types/node": "^26.6.12",
     "@types/three": "^0.188.0",
     "typescript": "^7.1.2",

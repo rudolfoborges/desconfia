@@ -1,4 +1,5 @@
 import { hold, isTouch } from './input'
+import { canShare, share as send } from './app'
 import { image } from './assets'
 import { characterOf, characters } from './characters'
 import { button, el } from './dom'
@@ -14,7 +15,7 @@ import type { Place } from './scenarios'
 import { tornNames, tornPiece } from './torn'
 import { toyCards, type PanelText, type ToyCard } from './toys'
 import type { End, House, Kind, MeetingState, PlayerState, Puzzle, PuzzleState, Show, Tally, Thing, ThingState, Toy, Venues, Wires } from './types'
-import { plays } from './net'
+import { plays, roomIn } from './net'
 import { venues } from './venues'
 
 /** What the killer mumbles while the house loads. */
@@ -55,11 +56,6 @@ function icon(path: string) {
   p.setAttribute('d', path)
   svg.append(p)
   return svg
-}
-
-/** The code of the room in a link, or in what the person typed. Empty when there is none. */
-export function roomIn(text: string) {
-  return (/\/s\/([a-z]{5})\b/i.exec(text) ?? /^\s*([a-z]{5})\s*$/i.exec(text))?.[1].toUpperCase() ?? ''
 }
 
 const share = 'M12 1l5 5-2 2-1.7-1.7V15h-2.6V6.3L9 8 7 6zM4 10h4v2.6H6.6V20h10.8v-7.4H16V10h4v12.6H4z'
@@ -577,8 +573,8 @@ export class Ui {
     const shown = el('output', 'link', link.replace(/^https?:\/\//, ''))
     const copy = button('Convidar', 'quiet', async () => {
       try {
-        if (isTouch && navigator.share) {
-          await navigator.share({ title: '(Des)Confia', text: 'Vem jogar comigo. Alguém morre à meia-noite:', url: link })
+        if (isTouch && canShare()) {
+          await send({ title: '(Des)Confia', text: 'Vem jogar comigo. Alguém morre à meia-noite:', url: link })
           return
         }
         await navigator.clipboard.writeText(link)
