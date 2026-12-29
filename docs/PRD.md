@@ -519,6 +519,17 @@ A novidade é a onda. O chão inclina, e tudo o que não está preso escorrega p
 - **Não pode enjoar quem joga.** A vista inclina pouco, e o botão das ondinhas, ou a tecla O, deixa a tela reta. Quem pede menos movimento no aparelho já entra com ela ligada. O empurrão continua igual para todos.
 - **Não pesa no celular.** O que inclina é a vista e o mar lá fora. Os móveis não se mexem. Só rolam a melancia do salão, a bola do convés e o barril do porão, de enfeite.
 
+### A luz do navio
+
+Pedida por RB em 29/12/2026, para ir ao ar junto com a da mansão e a do hotel. Os detalhes são proposta, à espera de RB ver:
+
+![Convés, cabine, buffet, casa de máquinas e convés no apagão, com a luz de antes e com a nova](cruise-look.jpg)
+
+- **A lua balança.** Cada escotilha joga um círculo de lua no chão, e ele escorrega quando o navio inclina. Não aparece onde um móvel ficaria na frente.
+- **Água acesa.** A piscina clareia a madeira em volta, e o mar entra azul pelas vigias da casa de máquinas, também no apagão.
+- **Piso.** O salão e o convés têm só o brilho borrado de cera: nem o convés parece molhado. O carpete das cabines e a ponte de comando não brilham. Poça, só na casa de máquinas.
+- **Quanto pesa.** Medido no Mac do RB, em 1280 × 720: até 8 milésimos de segundo por quadro, contra 2 a 3 antes.
+
 ### O que muda no navio
 
 - **Esconderijos:** armários das cabines, embaixo dos beliches, botes cobertos de lona, baú de coletes, cortina do palco e um barril no porão.
@@ -735,7 +746,7 @@ Até o hospital, o jogo não desenhava sombra nem reflexo: a luz só clareava. E
 - **A sombra dele chega antes.** Ela cresce na parede, enorme, antes de ele virar o corredor. Assusta, avisa para onde fugir e faz rir quando aparece o dono, magrelo e de botinha.
 - **O escuro não esconde o jogo.** Achado, porta e esconderijo continuam com brilho próprio, para ninguém perder tempo por causa da tela do celular.
 - **Quanto pesa.** Medido no jogo, no Mac do RB, em 28/12/2026, já com os 20 móveis: na resolução de um celular, um quadro leva 6 milésimos de segundo, contra 3 da mansão. Em tela cheia no Mac, leva de 12 a 15, contra 4 a 8. O limite para 60 quadros por segundo é 16. Os móveis quase não mudaram a conta: metade do custo é o reflexo. O Mac não prova o celular, então falta medir nos aparelhos do grupo.
-- **O jogo se defende.** Se os quadros caírem abaixo de 45 por segundo durante uns 6 segundos, ele tira um efeito por vez, sem perguntar: a sombra das pessoas, depois o reflexo e, por fim, todas as sombras. No nível mais simples, o hospital custa quase o mesmo que um cenário sem esses efeitos e continua escuro. O celular já começa sem a sombra das pessoas. Desde 29/12/2026, a [mansão](#a-luz-da-mansão) e o [hotel](#a-luz-do-hotel) têm uma versão própria desses efeitos, ainda fora do ar.
+- **O jogo se defende.** Se os quadros caírem abaixo de 45 por segundo durante uns 6 segundos, ele tira um efeito por vez, sem perguntar: a sombra das pessoas, depois o reflexo e, por fim, todas as sombras. No nível mais simples, o hospital custa quase o mesmo que um cenário sem esses efeitos e continua escuro. O celular já começa sem a sombra das pessoas. Desde 29/12/2026, a [mansão](#a-luz-da-mansão), o [hotel](#a-luz-do-hotel) e o [navio](#a-luz-do-navio) têm uma versão própria desses efeitos, ainda fora do ar.
 
 ### Orçamento do hospital
 

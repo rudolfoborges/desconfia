@@ -9,6 +9,7 @@ import { island } from './cruise-island'
 import { fishbowl, Ocean, porthole } from './cruise-sea'
 import { backDoor, E, N, S, sign, W } from './decor'
 import { flame } from './furniture'
+import { embers } from './glow'
 import type { HouseView } from './house'
 import { ball, box, color, paint, part, tube } from './models'
 import { fishOnThePhone, flagBriefs, rubberDuck, teeth, wig } from './mischief'
@@ -21,6 +22,7 @@ import { surface } from './surfaces'
 
 const WIDE = 4.5 // of a cabin
 const FROM = 4.5 // where the cabins start
+const SEA = 0x1c7484 // the light that comes through water
 
 const cabinStart = (n: number) => FROM + ((n - 1) % 4) * WIDE
 
@@ -162,12 +164,16 @@ function openDeck(view: HouseView, ocean: Ocean) {
   const swimmer = duck()
   ocean.loose(2, swimmer, 14, 0.3, 5, 7, 1, false)
   view.belongs('pool', swimmer)
+  const glimmer = embers(view, 2, 14.1, 6, { tint: SEA, w: 9.4, d: 7.4 })
+  glimmer.userData.moves = true
+  view.belongs('pool', glimmer)
 }
 
 function below(view: HouseView, ocean: Ocean) {
   const pipe = paint(0xb0603a)
   view.add(-1, part(tube(0.09, 0.09, 12.6, 7), pipe, [10.5, 2.9, 1.4], [0, 0, Math.PI / 2]), part(tube(0.07, 0.07, 12.6, 6), pipe, [6, 2.8, 6.5], [Math.PI / 2, 0, 0]), part(tube(0.06, 0.06, 12.4, 6), pipe, [23.5, 2.9, 9.2], [0, 0, Math.PI / 2]))
   for (const [x, z, turn, tint] of [[4.17, 9.6, W, 0xe0702c], [16, 12.83, S, 0x8c6bb0], [22, 12.83, S, 0xeab13c], [29.83, 9.6, E, 0xb23350]]) fishbowl(view, -1, x, z, turn, tint)
+  for (const [x, z] of [[5.2, 9.6], [16, 11.8], [22, 11.8], [28.8, 9.6]]) embers(view, -1, x, z, { tint: SEA, w: 3, d: 3 })
   backDoor(view, -1, 4.2, 2, W, 0x4a4656)
   sign(view, -1, 'Motor: 1.\nReserva: rezar.', 14.6, 2.3, 0.18, N, 1, 0.42)
   sign(view, -1, 'Carga', 17.18, 2.45, 7.4, W, 0.7, 0.24)
@@ -194,6 +200,16 @@ export const cruise: Scenery = {
   inside: 'no navio',
   soup: 'a sopa do dia (de ontem)',
   music: 'music-cruise',
+  gloomy: {
+    lamp: 0xffc488, glare: 2.8, cone: [1.45, 0.7], back: 0xb8e6d8, sky: 0xaebfe0, ground: 0x66605e, day: [0.42, 2], torch: [1, 0.45],
+    fog: 0x10202c, beyond: 0x0a1620, density: 0.04, shine: { [-1]: 'wet', 0: 'waxed', 1: 'waxed', 2: 'waxed' },
+    // The cabins have a carpet, and the bridge is dry.
+    only: {
+      1: [{ x1: 0, z1: 0, x2: FROM, z2: 12 }, { x1: 22.5, z1: 0, x2: 30, z2: 12 }],
+      2: [{ x1: 0, z1: 0, x2: 2, z2: 12 }, { x1: 2, z1: 0, x2: 8, z2: 3 }, { x1: 2, z1: 9, x2: 8, z2: 12 }, { x1: 8, z1: 0, x2: 30, z2: 12 }],
+    },
+    wax: [0.5, 0.8], sparks: true,
+  },
   plots: { overboard, karaoke, cheese, island, rehearsal },
   dress(view) {
     ocean = new Ocean(view)

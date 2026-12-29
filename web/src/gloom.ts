@@ -31,10 +31,12 @@ export interface Dusk {
   density: number
   /** How each floor reflects: with puddles, or all of it, like waxed wood. Without either, it does not. */
   shine: Record<number, 'wet' | 'waxed'>
-  /** The part of a floor that reflects, when the rest of it is carpet. */
-  only?: Record<number, Rect>
+  /** The parts of a floor that reflect, when the rest of it is carpet. */
+  only?: Record<number, Rect[]>
   /** How much of the shine the wax has, with the power out and on. All of it, when missing. */
   wax?: [out: number, on: number]
+  /** There are many small lights, such as stars. Without more blur, the wax turns each one into a bunch of dots. */
+  sparks?: boolean
 }
 
 /** What each level still has. A level takes everything of the ones below it. */
@@ -45,7 +47,7 @@ const PATIENCE = 90 // frames
 
 const film = {
   name: 'Wet',
-  uniforms: { wax: { value: 0 }, color: { value: null }, tDiffuse: { value: null }, textureMatrix: { value: null }, eye: { value: new THREE.Vector3() }, texel: { value: 1 / 200 }, spots: { value: null } },
+  uniforms: { wax: { value: 0 }, soft: { value: 0 }, color: { value: null }, tDiffuse: { value: null }, textureMatrix: { value: null }, eye: { value: new THREE.Vector3() }, texel: { value: 1 / 200 }, spots: { value: null } },
   vertexShader: `
     uniform mat4 textureMatrix; varying vec4 vUv; varying vec3 vPos;
     void main() {
@@ -56,7 +58,7 @@ const film = {
     }`,
   // Puddles come from the noise, and it reflects more the flatter you look at it. Wax has no puddles: only a blurred shine, that is almost nothing right under the eyes. Sharper or stronger than this, wood looks wet.
   fragmentShader: `
-    uniform sampler2D tDiffuse; uniform sampler2D spots; uniform float wax; uniform vec3 eye; uniform float texel; varying vec4 vUv; varying vec3 vPos;
+    uniform sampler2D tDiffuse; uniform sampler2D spots; uniform float wax; uniform float soft; uniform vec3 eye; uniform float texel; varying vec4 vUv; varying vec3 vPos;
     void main() {
       vec2 p = vPos.xz;
       float pool = smoothstep(0.47, 0.6, texture2D(spots, p * 0.05).r * 0.65 + texture2D(spots, p * 0.15 + 0.3).r * 0.35);
@@ -73,7 +75,7 @@ const film = {
         c = vec3(0.0);
         for (int i = 0; i < 12; i++) {
           float turn = float(i) * 2.4;
-          c += texture2D(tDiffuse, vUv.xy / vUv.w + vec2(cos(turn), 1.8 * sin(turn)) * texel * 2.2 * sqrt(float(i) + 0.5)).rgb;
+          c += texture2D(tDiffuse, vUv.xy / vUv.w + vec2(cos(turn), 1.8 * sin(turn)) * texel * 2.2 * sqrt(float(i) + 0.5), soft).rgb;
         }
         c *= vec3(1.0, 0.86, 0.7) / 12.0;
         a = wax * (0.06 + 0.6 * pow(1.0 - v.y / d, 2.0)) * (0.65 + 0.35 * texture2D(spots, p * 0.09).g);
@@ -112,12 +114,16 @@ function noise(size = 128, cell = 8) {
   return t
 }
 
-/** A plane with the size of a floor, or of a part of it, open where the stairs and the lift come from below. */
-function surfaceOf(house: House, f: number, r: Rect) {
+/** A plane with these parts of a floor, open where the stairs and the lift come from below. */
+function surfaceOf(house: House, f: number, parts: Rect[]) {
   const loop = (q: Rect) => [[q.x1, q.z1], [q.x2, q.z1], [q.x2, q.z2], [q.x1, q.z2]].map(([x, z]) => new THREE.Vector2(x, -z))
-  const shape = new THREE.Shape(loop(r))
-  for (const s of [...house.stairs.filter((s) => s.f === f - 1), ...shaftOf(house, f - 1)]) if (s.z2 > r.z1 && s.z1 < r.z2) shape.holes.push(new THREE.Path(loop(s)))
-  return new THREE.ShapeGeometry(shape)
+  const holes = [...house.stairs.filter((s) => s.f === f - 1), ...shaftOf(house, f - 1)]
+  const shapes = parts.map((r) => {
+    const shape = new THREE.Shape(loop(r))
+    for (const h of holes) if (h.x1 >= r.x1 && h.x2 <= r.x2 && h.z1 >= r.z1 && h.z2 <= r.z2) shape.holes.push(new THREE.Path(loop(h)))
+    return shape
+  })
+  return new THREE.ShapeGeometry(shapes)
 }
 
 /** The walls alone, that nobody sees: they stop the light behind the killer from getting to the next room. */
@@ -163,7 +169,7 @@ export class Gloom {
     this.back = new THREE.SpotLight(dusk.back, 0, 14, 0.85, 0.45, 1.2)
     renderer.shadowMap.enabled = true
     renderer.shadowMap.type = THREE.PCFShadowMap
-    for (const l of house.floors) this.grounds.set(l.f, surfaceOf(house, l.f, dusk.only?.[l.f] ?? l))
+    for (const l of house.floors) this.grounds.set(l.f, surfaceOf(house, l.f, dusk.only?.[l.f] ?? [l]))
     this.wet = new Reflector(this.grounds.get(0)!, { shader: film, textureWidth: 64, textureHeight: 64, multisample: 0, clipBias: 0.003 })
     this.wet.rotation.x = -Math.PI / 2
     this.wet.frustumCulled = false
@@ -176,6 +182,12 @@ export class Gloom {
     m.transparent = true
     m.depthWrite = false
     m.uniforms.spots.value = noise()
+    if (dusk.sparks) {
+      const { texture } = this.wet.getRenderTarget()
+      texture.generateMipmaps = true
+      texture.minFilter = THREE.LinearMipmapLinearFilter
+      m.uniforms.soft.value = 2.5
+    }
     this.back.castShadow = true
     this.back.shadow.mapSize.setScalar(512)
     this.back.shadow.bias = -0.003
@@ -259,7 +271,7 @@ export class Gloom {
         f.traverse((o) => {
           if (!(o instanceof THREE.Mesh)) return
           o.receiveShadow = true
-          o.castShadow = casts && (o.material as THREE.Material).blending !== THREE.AdditiveBlending // light has no shadow
+          o.castShadow = casts && !(o.material instanceof THREE.MeshBasicMaterial && o.material.transparent) // light has no shadow
         })
       }
       this.drawing = on

@@ -139,7 +139,7 @@ export const hotel: Scenery = {
     lamp: 0xffbe78, glare: 2.9, cone: [1.45, 0.7], back: 0xffb878, sky: 0xaebbe2, ground: 0x6e564c, day: [0.42, 2.1], torch: [1, 0.45],
     fog: 0x141b2a, beyond: 0x0d131f, density: 0.04, shine: { [-1]: 'wet', 0: 'waxed', 1: 'waxed', 2: 'waxed' },
     // The corridors of the bedrooms have a carpet.
-    only: { 1: { x1: 0, z1: 4.2, x2: 26, z2: 10 }, 2: { x1: 0, z1: 4.2, x2: 26, z2: 10 } },
+    only: { 1: [{ x1: 0, z1: 4.2, x2: 26, z2: 10 }], 2: [{ x1: 0, z1: 4.2, x2: 26, z2: 10 }] },
     wax: [0.35, 0.75], // the brass of the lift would be drawn on the floor
   },
   plots: { checkout, snow: yeti, wedding: wedding, inspector: inspector },

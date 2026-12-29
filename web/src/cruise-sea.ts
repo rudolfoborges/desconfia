@@ -1,4 +1,5 @@
 import * as THREE from 'three'
+import { roundBeam, roundPatch } from './glow'
 import type { HouseView } from './house'
 import { ball, box, color, paint, part } from './models'
 import type { Swell } from './wave'
@@ -111,10 +112,13 @@ export class Ocean {
   private outside = new THREE.Group()
   private water: THREE.Mesh<THREE.PlaneGeometry>
   private glass = views()
+  /** The moon on the floor, one for each view. */
+  private beams?: ReturnType<typeof roundBeam>[]
   private rollers: Roller[] = []
   private clock = 0
 
   constructor(private view: HouseView) {
+    if (view.gloom) this.beams = this.glass.map(roundBeam)
     const geo = new THREE.PlaneGeometry(CELL * CELLS, CELL * CELLS, CELLS, CELLS).rotateX(-Math.PI / 2)
     this.water = new THREE.Mesh(geo, new THREE.MeshLambertMaterial({ color: 0x1f5f80, emissive: 0x123a58, emissiveIntensity: 0.6, flatShading: true, fog: false }))
     this.outside.add(sky(), stars(), this.water)
@@ -125,6 +129,11 @@ export class Ocean {
   /** The view for a wall: 1 looks to +z, -1 to -z and 0 along the ship. */
   through(side: number) {
     return this.glass.find((g) => g.side === side)!.material
+  }
+
+  /** What the moon draws on the floor through a porthole of that side. */
+  beam(side: number) {
+    return this.beams && roundPatch(this.beams[this.glass.findIndex((g) => g.side === side)])
   }
 
   /** Something loose, that goes from one side of the ship to the other. */
@@ -141,6 +150,7 @@ export class Ocean {
     Object.assign(tide, { time: t, angle: swell.angle, eye: eye.z })
     const lean = swell.angle * 1.9
     this.glass.forEach(({ side, map }, i) => (map.offset.y = -side * lean + Math.sin(t * 0.8 + i) * 0.018))
+    this.beams?.forEach(({ map }, i) => (map!.offset.y = -this.glass[i].side * swell.angle * 2.4 + Math.sin(t * 0.8 + i) * 0.02))
     this.outside.visible = this.view.sees(DECK)
     if (this.outside.visible) {
       this.outside.position.copy(eye)
@@ -183,6 +193,14 @@ export function porthole(ocean: Ocean, view: HouseView, f: number, x: number, z:
   const uv = glass.attributes.uv
   for (let i = 0; i < uv.count; i++) uv.setY(i, 0.5 + (uv.getY(i) - 0.5) * 0.45)
   const brass = paint(color.mustard, 0.12)
+  // The furniture would be in the way of the moon.
+  const [mx, mz] = [x + 0.15 * Math.cos(turn) + 1.55 * Math.sin(turn), z - 0.15 * Math.sin(turn) + 1.55 * Math.cos(turn)]
+  const covered = view.house.boxes.some((b) => b.f === f && b.y < 1 && mx > b.x1 - 0.4 && mx < b.x2 + 0.4 && mz > b.z1 - 0.4 && mz < b.z2 + 0.4)
+  const beam = covered ? undefined : ocean.beam(side)
+  if (beam) {
+    beam.position.y = -g.position.y
+    g.add(beam)
+  }
   g.add(part(glass, ocean.through(side), [0, 0, 0.02]), part(new THREE.TorusGeometry(size + 0.03, 0.06, 5, 16), brass, [0, 0, 0.02]))
   for (let i = 0; i < 6; i++) g.add(part(ball(0.025), paint(color.iron), [Math.cos(i * 1.047) * (size + 0.04), Math.sin(i * 1.047) * (size + 0.04), 0.07]))
   if (open) {

@@ -35,7 +35,9 @@ const moon = (tint: Moon) => moons.get(tint) ?? moons.set(tint, {
   dust: shine(tint[1], (u, v) => 0.045 * band(0.14, 0.86, 0.12, u) * v),
 }).get(tint)!
 
-let coals: THREE.Material | undefined
+const COALS = 0xff7a2a
+const spots = new Map<number, THREE.Material>()
+const spot = (tint: number) => spots.get(tint) ?? spots.set(tint, shine(tint, (u, v) => 0.32 * (1 - smooth(0, 0.48, Math.hypot(u - 0.5, v - 0.5))))).get(tint)!
 
 /** Four corners: the two of the top, and the two of the bottom. */
 function sheet(corners: number[]) {
@@ -59,9 +61,16 @@ export function moonlight(view: HouseView, f: number, x: number, z: number, turn
   view.add(f, g)
 }
 
-/** What a fire draws on the floor in front of it. Takes the middle of the light. */
-export function embers(view: HouseView, f: number, x: number, z: number) {
-  if (!view.gloom) return
-  coals ??= shine(0xff7a2a, (u, v) => 0.32 * (1 - smooth(0, 0.48, Math.hypot(u - 0.5, v - 0.5))))
-  view.add(f, part(new THREE.PlaneGeometry(3.4, 3.8), coals, [x, 0.022, z], [-Math.PI / 2, 0, 0]))
+/** What a fire, or water with a light in it, draws on the floor around it. Takes the middle of the light. */
+export function embers(view: HouseView, f: number, x: number, z: number, { tint = COALS, w = 3.4, d = 3.8 } = {}) {
+  const g = new THREE.Group()
+  if (view.gloom) g.add(part(new THREE.PlaneGeometry(w, d), spot(tint), [x, 0.022, z], [-Math.PI / 2, 0, 0]))
+  view.add(f, g)
+  return g
 }
+
+/** The moon through a porthole. Whoever has it moves the map, and the light slides on the floor. */
+export const roundBeam = () => shine(0x8fc4ff, (u, v) => 0.2 * (1 - smooth(0.16, 0.25, Math.hypot(u - 0.5, v - 0.5))))
+
+/** Where the light of a porthole falls, with the wall behind it and room to slide. Its middle is at [0.15, 1.55]. */
+export const roundPatch = (material: THREE.Material) => part(sheet([-0.75, 0.03, 0.2, 1.05, 0.03, 0.2, -0.75, 0.03, 2.9, 1.05, 0.03, 2.9]), material)
