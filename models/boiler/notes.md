@@ -1,39 +1,34 @@
-# Caldeira: notas do modelo
+# Caldeira
 
-Feito no Tripo com **Smart Mesh P2** em 26/12/2026, a partir de `reference.png` (frente) e `side.png`. Sem esqueleto.
+As pálpebras pesadas e o corpo inclinado preservam a expressão sonolenta. As cintas de cobre, os rebites de latão e as brasas se destacam contra o ferro azulado. A textura de cor traz as grelhas traseiras, o desgaste e os reflexos do metal. O fogo é pintado, sem emissão de luz.
 
 ## Arquivos
 
-| Arquivo | O que é |
+| Arquivo | Uso |
 | --- | --- |
-| `boiler.glb` | **o que vai para o jogo** |
-| `preview.png` | frente, três quartos, lado e costas |
-| `p2-tripo/boiler.glb` | como o Tripo exportou; só para referência |
+| `boiler.glb` | Modelo estático da mansão e do hotel, também em `web/public/models/` |
+| `preview.png` | Frente, três quartos, lado e costas |
+| `reference.png`, `side.png` | Referências originais de frente e de lado |
+| `p2-tripo/boiler.glb` | Exportação original do Tripo |
 
-## `boiler.glb`
+## Medidas e malha
 
 | Item | Valor |
 | --- | --- |
-| Tamanho | 112.888 bytes (110 KB) |
-| Malha | 1.246 triângulos, 1 nó, 1 material |
-| Textura | 1 JPEG embutido, 1024 × 1024, só cor |
-| Medidas | 1,98 × 1,50 × 2,40 m; base em y = 0 |
-| Orientação | Y para cima, frente em +Z |
-| Extensões | nenhuma |
+| Tamanho | 148.524 bytes (145,0 KiB) |
+| Malha | 1.390 triângulos, um nó `boiler`, um material |
+| Textura | Um JPEG embutido de 1024 × 1024 pixels, só cor |
+| Medidas externas | 1,976 × 2,40 × 1,50 m (largura × altura × profundidade) |
+| Orientação | Y para cima, frente em +Z, centro em x = z = 0, base em y = 0 |
+| Atributos | Posição, normal e UV, sem extensões |
 
-O centro da peça está em x = z = 0. Um nó só, `boiler`. Medidas em largura × fundura × altura.
+A placa entre os olhos e a boca continua lisa e de cor uniforme. A face plana está em z = 0,75 m, de x = −0,2955 a 0,3158 m e de y = 1,0353 a 1,5336 m. O ponto de apoio permanece livre.
 
-- **Lugar do ponteiro:** placa lisa entre os olhos e a boca, com x de -0,30 a 0,30 e y de 1,03 a 1,53, plana em **z = 0,75**. Um disco de raio 0,27 em (0, 1,30, 0,78) foi testado em imagem e cabe.
-- **Tocos de cano:** um de cada lado, em x = ±0,88 e z = -0,10, com o topo perto de y = 1,64. O cano do código sobe daí até o teto, com raio 0,10, a partir de y = 1,56. Testado em imagem.
-- **Boca:** abertura com y de 0,53 a 0,85 e x de -0,42 a 0,36. As brasas são pintadas na textura e não brilham sozinhas. O fundo fica em z entre 0,54 e 0,62.
+Os canos verticais de `web/src/furniture.ts` têm raio de 0,10 m e sobem de y = 1,56 m até 3,20 m, em x = ±0,88 m e z = −0,10 m. Os encaixes originais permanecem acima das duas abraçadeiras novas.
 
-Do código sai tudo, menos os dois canos verticais e o ponteiro do enredo. O cotovelo horizontal dos canos também sai.
+## Origem e ajustes
 
-## Ajustes feitos sem crédito
-
-- A placa do ponteiro foi feita por script, com a cor do corpo.
-- Os tocos foram levados para o lugar dos canos do código.
-- As duas vistas foram esticadas por script para a proporção pedida, antes de ir para o Tripo.
+O modelo original veio do Smart Mesh P2 do Tripo em 26/12/2026. A primeira versão usou referências ajustadas à proporção da peça, com correções posteriores na placa e nos canos. A revisão no Blender manteve as posições dos 1.246 triângulos do modelo em uso, refez o mapeamento UV e a textura e acrescentou 144 triângulos nas abraçadeiras. Sem novos créditos.
 
 ## Créditos e tarefas do Tripo
 
