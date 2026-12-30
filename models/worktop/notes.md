@@ -1,38 +1,38 @@
-# Bancada da cozinha: notas do modelo
+# Bancada da cozinha e o ladrão de linguiça
 
-Feito no Tripo com **Smart Mesh P2** em 26/12/2026, a partir de `reference.png` (frente) e `side.png`. Sem esqueleto.
+O gatinho de lenço xadrez agarrou a última linguiça e perdeu o chão. A gaveta continua torta. Nas laterais, só sobrou a espinha do peixe.
+
+A bancada é estática na mansão, no hotel e no navio. O gato e as linguiças fazem parte da malha. O tampo de pedra rosada tem veios, a madeira tem filetes dourados e os puxadores têm molduras em losango.
 
 ## Arquivos
 
-| Arquivo | O que é |
+| Arquivo | Uso |
 | --- | --- |
-| `worktop.glb` | **o que vai para o jogo** |
-| `preview.png` | frente, três quartos, lado e costas |
-| `p2-tripo/worktop.glb` | como o Tripo exportou; só para referência |
+| `worktop.glb` | Modelo do jogo, também em `web/public/models/` |
+| `preview.png` | Frente, três quartos, lado e costas |
+| `reference.png` e `side.png` | Referências de frente e de lado |
+| `p2-tripo/worktop.glb` | Exportação original do Tripo |
 
-## `worktop.glb`
+## Medidas e malha
 
 | Item | Valor |
 | --- | --- |
-| Tamanho | 58.204 bytes (57 KB) |
-| Malha | 524 triângulos, 1 nó, 1 material |
-| Textura | 1 JPEG embutido, 512 × 512, só cor |
-| Medidas | 2,60 × 1,00 × 0,90 m no tampo; um puxador passa 3 cm na frente; base em y = 0 |
-| Orientação | Y para cima, frente em +Z |
-| Extensões | nenhuma |
+| Tamanho | 175.184 bytes (171,1 KiB) |
+| Malha | 1.600 triângulos, um nó `worktop`, um material |
+| Textura | Um JPEG embutido de 512 × 512 pixels, só cor |
+| Medidas externas | 2,60 × 0,90 × 1,037 m com os puxadores (largura × altura × profundidade) |
+| Orientação | Y para cima, frente em +Z, tampo centrado em x = z = 0, base em y = 0 |
+| Atributos | Posição, normal e UV, sem extensões |
 
-O centro da peça está em x = z = 0. Um nó só, `worktop`. Medidas em largura × fundura × altura.
+O tampo de 2,60 × 1,00 m fica plano e livre em y = 0,90 m. O ponto de apoio foi preservado. Os puxadores vão de z = −0,506 m a z = 0,531 m. Os detalhes novos ficam abaixo da pedra e dentro desses limites.
 
-- **Tampo:** pedra plana em y = 0,90, livre de ponta a ponta.
-- **Gavetas:** seis de cada lado. Uma da frente está torta, com uma linguiça pendurada.
-- **Frente:** o puxador da gaveta torta chega a z = 0,531.
+O jogo ajusta largura e profundidade. Na mansão, os tampos medem 2,40 × 0,70 m e 2,80 × 1,00 m. No hotel e no navio, medem 2,60 × 1,00 m.
 
-Do código sai o móvel. A fruteira e a folha ficam.
+## Origem e acabamento
 
-## Ajustes feitos sem crédito
+O Tripo gerou o modelo sem esqueleto com Smart Mesh P2 em 26/12/2026. As duas referências foram ajustadas à proporção pedida antes da geração. A primeira revisão reconstruiu o corpo, o tampo e as gavetas em blocos e manteve a linguiça do Tripo.
 
-- O corpo, o tampo e as gavetas foram refeitos em blocos por script, com a madeira e a pedra da textura do Tripo. A linguiça é a do Tripo.
-- As duas vistas foram esticadas por script para a proporção pedida, antes de ir para o Tripo.
+A revisão no Blender preservou os 524 triângulos da versão anterior e acrescentou o gato e os acabamentos. O jogo usa apenas a textura de cor e o sombreado facetado. A revisão local não gastou créditos.
 
 ## Créditos e tarefas do Tripo
 
