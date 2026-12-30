@@ -13,7 +13,6 @@ export const flame = new THREE.MeshLambertMaterial({ color: color.mustard, emiss
 const wood = () => paint(color.wood)
 const dark = () => paint(color.woodDark)
 const light = () => paint(color.woodLight)
-const gold = () => paint(color.mustard, 0.15)
 const bone = () => paint(color.bone)
 const hole = () => paint(0x160d1c)
 
@@ -173,11 +172,7 @@ export const makers: Record<string, Maker> = {
 
   sink: whole('sink'),
 
-  toilet(w, h, d, g) {
-    const white = paint(0xcfc5c4)
-    g.add(part(tube(0.24, 0.16, h - 0.04, 8), white, [0, h / 2, 0.08]), part(tube(0.26, 0.26, 0.05, 10), wood(), [0, h, 0.08]), part(box(w - 0.1, 0.5, 0.2), white, [0, h + 0.2, -d / 2 + 0.11]))
-    g.add(part(box(0.02, 1.4, 0.02), gold(), [0.24, h + 1.1, -d / 2 + 0.1]), part(ball(0.04, 0), gold(), [0.24, h + 0.4, -d / 2 + 0.1]))
-  },
+  toilet: whole('toilet'),
 
   'folding-screen'(w, h, _d, g) {
     const n = 3
