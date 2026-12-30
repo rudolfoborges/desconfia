@@ -180,17 +180,7 @@ export const makers: Record<string, Maker> = {
 
   armor: whole('armor'),
 
-  mannequins(w, h, d, g) {
-    const cloths = [color.wine, color.bottle, 0x3f3566, 0x8a6a2c]
-    cloths.forEach((c, i) => {
-      const x = -w / 2 + 0.28 + i * ((w - 0.56) / 3)
-      const z = i % 2 ? -d / 4 : d / 6
-      g.add(part(tube(0.03, 0.03, 0.8, 5), dark(), [x, 0.4, z]), part(tube(0.18, 0.18, 0.04, 8), dark(), [x, 0.02, z]), part(tube(0.15, 0.32, 0.8, 7), paint(c), [x, 0.78, z]), part(tube(0.19, 0.13, 0.4, 7), paint(c), [x, 1.36, z]))
-      if (i === 1) g.add(part(tube(0.12, 0.22, 0.24, 8), paint(color.bone, 0.3), [x, h - 0.02, z]))
-      else g.add(part(ball(0.06, 0), light(), [x, 1.62, z]))
-      if (i === 3) g.add(part(tube(0.24, 0.24, 0.03, 9), hole(), [x, h - 0.1, z]), part(tube(0.14, 0.15, 0.2, 8), hole(), [x, h, z]))
-    })
-  },
+  mannequins: whole('mannequins'),
 
   boxes(w, h, d, g) {
     const stack = piece('boxes')
