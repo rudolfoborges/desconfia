@@ -2,23 +2,14 @@
 
 29/12/2026 · o pacote, os textos e as imagens estão prontos, e o servidor e a página estão no ar. Nada foi enviado ao Google.
 
-O que o jogo precisa está feito. O que falta depende de RB: a conta, o contato e o envio.
+O que o jogo precisa está feito. O que falta depende de RB: a conta e o envio.
 
 ## O que falta decidir
 
 | Decisão | Recomendação |
 | --- | --- |
 | **Conta pessoal ou de empresa** | Empresa, se houver CNPJ. A pessoal só vai ao ar depois de um teste com 12 pessoas por 14 dias seguidos. A de empresa pula esse teste, mas pede um número D-U-N-S, grátis, que leva até 30 dias. Ela mostra na loja o nome, o endereço, o telefone e o e-mail da empresa; a pessoal mostra o nome, o país e o e-mail |
-| **E-mail de contato** | Decidido por RB em 29/12/2026: `contato@code04.dev`. O domínio ainda não recebe e-mail: falta ativar o Email Routing no Cloudflare |
-
-A política e os termos já trazem o endereço no código. **Publique a página só depois que um e-mail de teste chegar**, para ninguém escrever para uma caixa que não existe.
-
-**Ativar o e-mail**, no [painel do Cloudflare](https://dash.cloudflare.com/?to=/:account/email-service/routing), em Compute, Email Service, Email Routing:
-
-1. Em **Destination Addresses**, ponha o e-mail que vai receber as mensagens e confirme pelo link que chega nele. Esse endereço não aparece para ninguém.
-2. Escolha o domínio `code04.dev`. Se o painel pedir para criar os registros de e-mail, aceite: hoje o domínio não tem nenhum.
-3. Em **Routing Rules**, crie a regra: `contato`, *Send to an email*, para o endereço confirmado.
-4. Mande um e-mail de teste de outra conta para `contato@code04.dev`.
+| **E-mail de contato** | Decidido por RB em 29/12/2026: `contato@code04.com`, que já recebe e-mail. É o mesmo na política, nos termos e na página da loja |
 
 ## Passo a passo
 
