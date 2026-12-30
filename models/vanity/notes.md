@@ -1,39 +1,38 @@
-# Penteadeira: notas do modelo
+# Penteadeira
 
-Feito no Tripo com **Smart Mesh P2**, em 26/12/2026, a partir de `reference.png` (frente) e `side.png`. Sem esqueleto.
+A penteadeira conserva os pés tortos, o espelho oval e a gaveta entreaberta. Um leque de metal dourado e esmalte verde arremata a moldura. O mesmo desenho aparece na marchetaria da frente. A textura de cor traz os veios da madeira, o forro vinho, os filetes dourados e os reflexos pintados do vidro lilás.
 
 ## Arquivos
 
-| Arquivo | O que é |
+| Arquivo | Uso |
 | --- | --- |
-| `vanity.glb` | **o que vai para o jogo** |
-| `preview.png` | frente, três quartos, lado e costas |
-| `p2-tripo/vanity.glb` | como o Tripo exportou; só para referência |
+| `vanity.glb` | Modelo estático da mansão e do navio, também em `web/public/models/` |
+| `preview.png` | Frente, três quartos, lado e costas |
+| `reference.png`, `side.png` | Referências originais de frente e de lado |
+| `p2-tripo/vanity.glb` | Exportação original do Tripo |
 
-## `vanity.glb`
+## Medidas e malha
 
 | Item | Valor |
 | --- | --- |
-| Tamanho | 84.456 bytes (82 KB) |
-| Malha | 958 triângulos, 1 nó, 1 material |
-| Textura | 1 JPEG embutido, 512 × 512, só cor |
-| Medidas | 1,80 × 1,95 × 0,65 m, contando o espelho e a gaveta; base em y = 0, centro em x = z = 0 |
-| Orientação | Y para cima, frente em +Z |
-| Extensões | nenhuma |
+| Tamanho | 184.548 bytes (180,2 KiB) |
+| Malha | 1.721 triângulos, um nó `vanity`, um material |
+| Textura | Um JPEG embutido de 1024 × 1024 pixels, só cor |
+| Medidas externas | 1,80 × 1,95 × 0,65 m (largura × altura × profundidade) |
+| Orientação | Y para cima, frente em +Z, centro em x = z = 0, base em y = 0 |
+| Atributos | Posição, normal e UV, sem extensões |
 
-Um nó, `vanity`, com a origem no centro da base.
+## Encaixes
 
-- **Tampo:** y entre 0,77 e 0,80, livre com x de -0,85 a 0,85 e z de -0,15 a 0,10. No meio ele afunda para 0,77.
-- **Frascos:** cabem em x = -0,60, -0,45 e 0,55, com a base em y = 0,79 e z = 0. Testado em imagem.
-- **Espelho:** oval, com o centro em (0, 1,33), de x = -0,28 a 0,28 e y = 0,85 a 1,71. A face está em z = -0,248 e a moldura avança até z = -0,206.
-- **Rachaduras:** em z = -0,24, com o centro do desenho em y = 1,33, no lugar de 1,40. Testado em imagem, sem girar os riscos.
-- **Gaveta:** meio aberta, até z = 0,325.
+O tampo mantém o perfil original, com uma leve depressão no centro. A gaveta é fixa e o puxador chega a z = 0,325 m. O ponto de apoio permanece livre.
 
-## Ajustes feitos sem crédito
+O jogo desenha os três frascos e as rachaduras em `web/src/furniture.ts`. Os apoios dos frascos terminam em y = 0,79 m, em x = −0,60, −0,45 e 0,55 m, todos em z = 0. O vidro fica em z = −0,2483 m. O friso acompanha a abertura irregular da moldura e preserva a parte visível das rachaduras em z = −0,24 m.
 
-- O espelho veio sem vidro. Fiz a face lilás e um fundo escuro atrás.
-- Tirei duas peças soltas.
-- As duas vistas foram esticadas por script para a proporção pedida, antes de ir para o Tripo. `side.png` é a original.
+## Origem e ajustes
+
+O modelo original veio do Smart Mesh P2 do Tripo em 26/12/2026. As duas vistas foram ajustadas à proporção da peça antes do envio. A primeira versão recebeu o vidro lilás e o fundo escuro do espelho, e duas peças soltas foram removidas.
+
+A revisão no Blender partiu do modelo em uso, removeu uma face duplicada dentro da gaveta, refez o mapeamento UV e a textura e acrescentou os relevos da moldura e os apoios dos frascos. Sem novos créditos.
 
 ## Créditos e tarefas do Tripo
 
