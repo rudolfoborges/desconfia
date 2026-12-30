@@ -1,38 +1,36 @@
-# Cristaleira: notas do modelo
+# Cristaleira por um triz
 
-Feito no Tripo com **Smart Mesh P2** em 26/12/2026, a partir de `reference.png` (frente) e `side.png`. Sem esqueleto.
+A prateleira quebrou ao meio. Uma pilha torta de pratos segura o peso e alguém colou um curativo de coração na rachadura. Os dois pratos de retrato já estão suando, até o de monóculo.
+
+A cristaleira é estática na mansão, no hotel e no navio. Toda a louça faz parte da malha. A madeira tem veios, os frisos têm filetes dourados e o fundo azul-escuro destaca a porcelana na penumbra.
 
 ## Arquivos
 
-| Arquivo | O que é |
+| Arquivo | Uso |
 | --- | --- |
-| `china-cabinet.glb` | **o que vai para o jogo** |
-| `preview.png` | frente, três quartos, lado e costas |
-| `p2-tripo/china-cabinet.glb` | como o Tripo exportou; só para referência |
+| `china-cabinet.glb` | Modelo do jogo, também em `web/public/models/` |
+| `preview.png` | Frente, três quartos, lado e costas |
+| `reference.png` e `side.png` | Referências de frente e de lado |
+| `p2-tripo/china-cabinet.glb` | Exportação original do Tripo |
 
-## `china-cabinet.glb`
+## Medidas e malha
 
 | Item | Valor |
 | --- | --- |
-| Tamanho | 150.316 bytes (147 KB) |
-| Malha | 1.381 triângulos, 1 nó, 1 material |
-| Textura | 1 JPEG embutido, 1024 × 1024, só cor |
-| Medidas | 3,00 × 0,65 × 2,20 m; base em y = 0 |
-| Orientação | Y para cima, frente em +Z |
-| Extensões | nenhuma |
+| Tamanho | 198.228 bytes (193,6 KiB) |
+| Malha | 1.743 triângulos, um nó `china-cabinet`, um material |
+| Textura | Um JPEG embutido de 1024 × 1024 pixels, só cor |
+| Medidas | 3,00 × 2,20 × 0,65 m (largura × altura × profundidade) |
+| Orientação | Y para cima, frente em +Z, origem no centro da base em y = 0 |
+| Atributos | Posição, normal e UV, sem extensões |
 
-O centro da peça está em x = z = 0. Um nó só, `china-cabinet`. Medidas em largura × fundura × altura.
+As costas são planas em z = −0,325 m para encostar na parede. As aplicações nos puxadores e nas molduras ficam dentro das dimensões originais.
 
-- **Costas:** planas em z = -0,325, para encostar na parede.
-- **Piada:** a prateleira de cima quebrou no meio e quem a segura é uma pilha torta de pratos.
+## Origem e acabamento
 
-Do código sai tudo.
+O Tripo gerou a peça sem esqueleto com Smart Mesh P2 em 26/12/2026. As duas referências foram ajustadas à proporção pedida antes da geração. A primeira revisão fechou uma fresta entre as portas e a bancada central.
 
-## Ajustes feitos sem crédito
-
-- Uma fresta entre a bancada do meio e as portas foi fechada.
-- Ficou um risco claro e fino na segunda porta, perto da moldura. Só aparece de muito perto.
-- As duas vistas foram esticadas por script para a proporção pedida, antes de ir para o Tripo.
+A revisão no Blender refez as UVs e a pintura, acrescentou o curativo e os ornamentos e ajustou a altura dos pratos para que a pilha encoste nas duas metades da prateleira. O acabamento usa apenas a textura de cor e o sombreado facetado do jogo. A revisão local não gastou créditos.
 
 ## Créditos e tarefas do Tripo
 
