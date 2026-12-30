@@ -207,12 +207,6 @@ export const gadgets: Record<string, Maker> = {
       },
     }
   },
-
-  trunk(w, h, d, g) {
-    g.add(part(box(w, h * 0.65, d), wood(), [0, h * 0.325, 0]), part(new THREE.CylinderGeometry(d / 2, d / 2, w, 8, 1, false, 0, Math.PI), light(), [0, h * 0.62, 0], [0, 0, Math.PI / 2]))
-    for (const x of [-0.4, 0.4]) g.add(part(box(0.08, h * 0.68, d + 0.03), gold(), [x, h * 0.34, 0]))
-    return { update() {} }
-  },
 }
 
 /** A locked door. The hinge is at the corner, and the leaf opens away from the stair it shuts. */

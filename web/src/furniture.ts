@@ -176,6 +176,8 @@ export const makers: Record<string, Maker> = {
 
   'folding-screen': whole('folding-screen'),
 
+  trunk: whole('trunk'),
+
   armor: whole('armor'),
 
   mannequins(w, h, d, g) {
