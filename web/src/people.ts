@@ -54,7 +54,7 @@ export class People {
   sync(players: PlayerState[]) {
     for (const p of players) {
       let mate = this.mates.get(p.id)
-      if (mate && mate.state.character !== p.character) {
+      if (mate && (mate.state.character !== p.character || mate.state.name !== p.name)) { // the name goes away when somebody is blocked
         this.remove(p.id, mate)
         mate = undefined
       }

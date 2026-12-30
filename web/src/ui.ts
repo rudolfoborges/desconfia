@@ -1,4 +1,5 @@
 import { hold, isTouch } from './input'
+import { canShare, share as send } from './app'
 import { image } from './assets'
 import { characterOf, characters } from './characters'
 import { button, el } from './dom'
@@ -8,13 +9,14 @@ import { discCard, pianoCard, seatsCard, type DiscCard, type PianoCard, type Sea
 import { letterCard, lieNote, memoList, NotebookPanel, type CaseView } from './notebook'
 import { crownIcon, rankingList } from './ranking'
 import { gestureIcon, gestures } from './gestures'
+import { GroupCard } from './group'
 import { bracelets, type Crossing } from './hospital-airlock'
 import { illnesses } from './outbreak'
 import type { Place } from './scenarios'
 import { tornNames, tornPiece } from './torn'
 import { toyCards, type PanelText, type ToyCard } from './toys'
 import type { End, House, Kind, MeetingState, PlayerState, Puzzle, PuzzleState, Show, Tally, Thing, ThingState, Toy, Venues, Wires } from './types'
-import { plays } from './net'
+import { plays, roomIn } from './net'
 import { venues } from './venues'
 
 /** What the killer mumbles while the house loads. */
@@ -30,12 +32,19 @@ const welcome = 'Podem entrar. Limpem os pés.'
 /** The controls of each kind of device. */
 function controls() {
   const rows = isTouch
-    ? [['Polegar esquerdo', 'anda; passe do círculo para correr'], ['Polegar direito', 'olha em volta'], ['Botão grande', 'faz a ação; segure para a alavanca'], ['Largar', 'aparece quando você tem algo na mão'], ['Caderno', 'mostra as pistas e a votação'], ['Mapa', 'toque nele para ver a casa inteira']]
-    : [['W A S D', 'anda; Shift corre'], ['Mouse', 'olha em volta'], ['E ou clique', 'faz a ação; segure para a alavanca'], ['Q', 'aponta para o grupo'], ['B', 'larga o que está na mão'], ['L', 'veste o lençol, se você ganhar um'], ['C', 'abre o caderno de pistas e a votação'], ['1 a 4', 'mostra o que fazer em cada enigma'], ['M', 'abre o mapa da casa'], ['V', 'liga e desliga a sua voz'], ['N', 'liga e desliga a música']]
+    ? [['Polegar esquerdo', 'anda; passe do círculo para correr'], ['Polegar direito', 'olha em volta'], ['Botão grande', 'faz a ação; segure para a alavanca'], ['Largar', 'aparece quando você tem algo na mão'], ['Caderno', 'mostra as pistas e a votação'], ['Mapa', 'toque nele para ver a casa inteira, e para bloquear ou denunciar alguém']]
+    : [['W A S D', 'anda; Shift corre'], ['Mouse', 'olha em volta'], ['E ou clique', 'faz a ação; segure para a alavanca'], ['Q', 'aponta para o grupo'], ['B', 'larga o que está na mão'], ['L', 'veste o lençol, se você ganhar um'], ['C', 'abre o caderno de pistas e a votação'], ['1 a 4', 'mostra o que fazer em cada enigma'], ['M', 'abre o mapa da casa'], ['G', 'abre o grupo, para bloquear ou denunciar alguém'], ['V', 'liga e desliga a sua voz'], ['N', 'liga e desliga a música']]
   const list = el('dl', 'controls')
   for (const [key, what] of rows) list.append(el('dt', '', key), el('dd', '', what))
   list.append(el('dt', 'at-sea', isTouch ? 'Ondinhas' : 'O'), el('dd', 'at-sea', 'deixa a tela reta, se o balanço enjoar'))
   return list
+}
+
+/** The app opens it from inside, and the site drops the end of the address. */
+function page(name: string, text: string) {
+  const a = el('a', '', text)
+  a.href = `/${name}.html`
+  return a
 }
 
 const soupText = { '': '', thin: 'voz fina', head: 'cabeção', hiccup: 'com soluço' }
@@ -57,11 +66,6 @@ function icon(path: string) {
   return svg
 }
 
-/** The code of the room in a link, or in what the person typed. Empty when there is none. */
-export function roomIn(text: string) {
-  return (/\/s\/([a-z]{5})\b/i.exec(text) ?? /^\s*([a-z]{5})\s*$/i.exec(text))?.[1].toUpperCase() ?? ''
-}
-
 const share = 'M12 1l5 5-2 2-1.7-1.7V15h-2.6V6.3L9 8 7 6zM4 10h4v2.6H6.6V20h10.8v-7.4H16V10h4v12.6H4z'
 const corners = 'M3 9V3h6v3H6v3zm12-6h6v6h-3V6h-3zM6 15v3h3v3H3v-6zm15 0v6h-6v-3h3v-3z'
 const padlock = 'M6 10V8a6 6 0 0 1 12 0v2h2v12H4V10zm3 0h6V8a3 3 0 0 0-6 0z'
@@ -70,6 +74,7 @@ const speaker = 'M2 9v6h4l6 5V4L6 9zM14.5 8a5 5 0 0 1 0 8v-2.4a3 3 0 0 0 0-3.2zM
 const note = 'M8 4l13-3v14.5a3.6 3.6 0 1 1-2.6-3.5V6.7L10.6 8.5V19A3.6 3.6 0 1 1 8 15.5z'
 const waves = 'M1 7c3.5-4 7-4 11 0s7.5 4 11 0v3.5c-3.5 4-7 4-11 0s-7.5-4-11 0zm0 8c3.5-4 7-4 11 0s7.5 4 11 0v3.5c-3.5 4-7 4-11 0s-7.5-4-11 0z'
 const slash = 'M2.2 4.4l2-2L22 20l-2 2z'
+const dots = 'M2 9h5v5H2zm7.5 0h5v5h-5zM17 9h5v5h-5z'
 const eye = 'M12 5C6.5 5 2.6 9 1 12c1.6 3 5.5 7 11 7s9.4-4 11-7c-1.6-3-5.5-7-11-7zm0 3a4 4 0 1 1 0 8 4 4 0 0 1 0-8zm0 2.2a1.8 1.8 0 1 0 0 3.6 1.8 1.8 0 0 0 0-3.6z'
 
 /** The ghost sheet from the inside, stretched over the screen. The holes were cut in a hurry, and they meet in the middle, where the aim is. */
@@ -153,6 +158,10 @@ export interface UiActions {
   notebook(): void
   /** Opens or closes the map of the whole house. */
   map(): void
+  /** The panel to block or report somebody. */
+  group(): void
+  block(id: number, on: boolean): void
+  report(id: number, reason: string): void
   vote(code: string): void
   /** The clue that the letter of the chest will show to everybody. */
   letter(id: string): void
@@ -206,6 +215,7 @@ export class Ui {
   private discPanel?: DiscCard
   private pianoPanel?: PianoCard
   private toyPanel?: ToyCard
+  private groupPanel?: GroupCard
   /** How the person left the guests, to not do everything again at each visit. */
   private seating: number[] = []
   private mates = el('ul', 'mates')
@@ -266,7 +276,7 @@ export class Ui {
   private meeting: MeetingBar
   stick = el('div', 'stick')
   knob = el('div', 'knob')
-  panelKind: '' | 'read' | 'safe' | 'clock' | 'fuse-box' | 'chest' | 'notebook' | 'letter' | 'end' | 'paper' | 'bell' | 'countdown' | 'map' | 'seating' | 'gramophone' | 'piano' | Toy = ''
+  panelKind: '' | 'read' | 'safe' | 'clock' | 'fuse-box' | 'chest' | 'notebook' | 'letter' | 'end' | 'paper' | 'bell' | 'countdown' | 'map' | 'group' | 'seating' | 'gramophone' | 'piano' | Toy = ''
 
   constructor(root: HTMLElement, private actions: UiActions, private audio: { readonly muted: boolean; readonly noMusic: boolean }) {
     this.book = new NotebookPanel({ ...this.caseActions, close: () => this.closePanel() })
@@ -505,6 +515,7 @@ export class Ui {
     this.invitation(
       el('div', 'pitch', el('h1', 'title', '(Des)Confia'), el('p', 'lead', 'Alguém morre à ', el('span', '', 'meia-noite.'), ' Dá para evitar, se vocês pararem de rir.')),
       form,
+      el('p', 'small terms', 'Ao entrar, você diz que tem 13 anos ou mais e aceita os ', page('terms', 'termos de uso'), ' e a ', page('privacy', 'política de privacidade'), '.'),
       el('div', 'foot', el('p', 'small', 'A conversa é pelo jogo mesmo: ele vai pedir o microfone. Use fone de ouvido.')))
   }
 
@@ -577,8 +588,8 @@ export class Ui {
     const shown = el('output', 'link', link.replace(/^https?:\/\//, ''))
     const copy = button('Convidar', 'quiet', async () => {
       try {
-        if (isTouch && navigator.share) {
-          await navigator.share({ title: '(Des)Confia', text: 'Vem jogar comigo. Alguém morre à meia-noite:', url: link })
+        if (isTouch && canShare()) {
+          await send({ title: '(Des)Confia', text: 'Vem jogar comigo. Alguém morre à meia-noite:', url: link })
           return
         }
         await navigator.clipboard.writeText(link)
@@ -666,6 +677,16 @@ export class Ui {
       this.lobbyList.dataset.key = key
       this.lobbyList.replaceChildren(...players.map((p) => {
         const li = el('li', p.on ? '' : 'away', p.name, p.crown && crownIcon(), p.id === you && el('small', '', 'você'), p.id === host && el('small', '', 'escolhe e começa'), !p.on ? el('small', '', 'caiu') : p.reading && el('small', '', 'lendo o ranking'))
+        if (p.id !== you) {
+          const more = button('', 'more', () => {
+            this.actions.tap()
+            this.actions.group()
+          })
+          more.append(icon(dots))
+          more.title = `Bloquear ou denunciar ${p.name}`
+          more.setAttribute('aria-label', more.title)
+          li.append(more)
+        }
         li.style.setProperty('--tint', characterOf(p.character).tint)
         return li
       }))
@@ -801,7 +822,23 @@ export class Ui {
   }
 
   atlas() {
-    this.openPanel('map', this.map.card(this.closeButton('Fechar')))
+    this.openPanel('map', this.map.card(button('Bloquear ou denunciar', 'quiet', () => this.actions.group()), this.closeButton('Fechar')))
+  }
+
+  /** Who is in the room, to block or to report. */
+  group(players: PlayerState[], you: number) {
+    const { block, report, tap } = this.actions
+    this.groupPanel = new GroupCard({ block, report, tap }, this.closeButton('Fechar'))
+    this.groupPanel.update(players, you)
+    this.openPanel('group', this.groupPanel.card)
+  }
+
+  updateGroup(players: PlayerState[], you: number) {
+    this.groupPanel?.update(players, you)
+  }
+
+  reported(id: number) {
+    this.groupPanel?.reported(id)
   }
 
   /** How many puzzles there are, which ones are done and what is missing in each one. */
@@ -1109,7 +1146,8 @@ export class Ui {
     this.panelKind = ''
     this.discPanel?.stop()
     this.toyPanel?.stop?.()
-    this.clockFace = this.wiresCard = this.chestSlots = this.seatsPanel = this.discPanel = this.pianoPanel = this.toyPanel = undefined
+    this.groupPanel?.stop()
+    this.clockFace = this.wiresCard = this.chestSlots = this.seatsPanel = this.discPanel = this.pianoPanel = this.toyPanel = this.groupPanel = undefined
     this.mirror = undefined
     this.watching = false
     this.panel.classList.remove('on', 'watching')

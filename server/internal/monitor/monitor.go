@@ -81,16 +81,18 @@ func (h *handler) Handle(ctx context.Context, r slog.Record) error {
 	return h.Handler.Handle(ctx, r)
 }
 
-// event turns a line of the log into an error of Sentry: "error" is the text, "stack" gives way to the real stack, and the rest becomes tags. "room" has the same name as in web/src/main.ts, to find both sides of a match.
+// event turns a line of the log into an error of Sentry: "error" is the text, "stack" gives way to the real stack, "incident" keeps it apart from the others, and the rest becomes tags. "room" has the same name as in web/src/main.ts, to find both sides of a match.
 func event(attrs []slog.Attr, r slog.Record) *sentry.Event {
 	e := sentry.NewEvent()
 	e.Level = sentry.LevelError
-	what := r.Message
+	what, incident := r.Message, false
 	add := func(a slog.Attr) bool {
 		switch a.Key {
 		case "error":
 			what = a.Value.String()
 		case "stack":
+		case "incident":
+			incident = true
 		default:
 			e.Tags[a.Key] = a.Value.String()
 		}
@@ -100,6 +102,9 @@ func event(attrs []slog.Attr, r slog.Record) *sentry.Event {
 		add(a)
 	}
 	r.Attrs(add)
+	if incident { // each one is news, even when it looks like the last: Sentry only writes about a new issue
+		e.Fingerprint = []string{r.Message, e.Tags["room"], what}
+	}
 	e.Exception = []sentry.Exception{{Type: r.Message, Value: what, Stacktrace: stack()}}
 	return e
 }

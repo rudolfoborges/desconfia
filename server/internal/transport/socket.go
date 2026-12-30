@@ -79,12 +79,18 @@ func (a *api) connect(w http.ResponseWriter, req *http.Request) {
 		if err != nil {
 			return
 		}
-		if action.Kind == "signal" {
+		open := true
+		switch action.Kind {
+		case "signal":
 			var m signal
-			if json.Unmarshal(data, &m) != nil || !seat.Signal(ctx, m.To, m.Data) {
-				return
-			}
-		} else if !seat.Do(ctx, action) {
+			open = json.Unmarshal(data, &m) == nil && seat.Signal(ctx, m.To, m.Data)
+		case "report":
+			var m report
+			open = json.Unmarshal(data, &m) == nil && seat.Report(ctx, m.Who, m.Reason)
+		default:
+			open = seat.Do(ctx, action)
+		}
+		if !open {
 			return
 		}
 	}

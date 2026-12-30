@@ -49,6 +49,7 @@ Assim o jogo abre sem voz, porque o navegador só libera o microfone em `localho
 | Ver o que fazer em cada enigma | 1 a 4 | Tocar no nome do enigma |
 | Abrir o caderno de pistas e votar | C | Botão "Caderno" |
 | Ver o mapa da casa inteira | M | Tocar no mapa do canto |
+| Bloquear ou denunciar alguém | G | Abrir o mapa e tocar em "Bloquear ou denunciar" |
 | Ligar e desligar o microfone | V | Botão no alto da tela |
 | Ligar e desligar só a música | N | Botão da nota, no alto da tela |
 | Fechar um painel ou soltar o mouse | Esc | Botão do painel |
@@ -93,6 +94,32 @@ cd web && npm run typecheck
 ```
 
 O teste que usa o banco de verdade só roda com `TEST_DATABASE_URL`, que pode ser o banco do Docker.
+
+## Aplicativo para Android
+
+É a mesma página dentro de um aplicativo, montado com o [Capacitor](https://capacitorjs.com/docs). Ele usa a API que está no ar, então quem está no aplicativo e quem está no navegador jogam na mesma sala.
+
+Precisa de Node 24 ou mais novo e do Android Studio, com o SDK 37. A partir de `web`:
+
+```bash
+npm run android
+```
+
+O aplicativo sai em `web/android/app/build/outputs/apk/debug/app-debug.apk`. Com o celular no cabo e a depuração USB ligada, este comando instala, também a partir de `web`:
+
+```bash
+adb install -r android/app/build/outputs/apk/debug/app-debug.apk
+```
+
+**Para a loja**, o pacote sai assinado com a chave de `~/.desconfia`, que fica fora do projeto. Na primeira vez, `node tools/android-key.mjs`, na raiz, cria a chave. Depois, a partir de `web`:
+
+```bash
+npm run android:store
+```
+
+O passo a passo do Google Play, com os textos e as respostas dos formulários, está em [docs/LOJA.md](docs/LOJA.md).
+
+O link do convite ainda abre no navegador. Para abrir no aplicativo, no celular: Configurações, Apps, (Des)Confia, Abrir por padrão, Adicionar link.
 
 ## Publicar
 

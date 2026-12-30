@@ -4,6 +4,8 @@ import '@fontsource/rakkas/latin-400.css'
 import '@fontsource-variable/bricolage-grotesque'
 import './style.css'
 import * as THREE from 'three'
+import { attend, inApp } from './app'
+import { hideNicknames, isBlocked, openList, setBlocked } from './blocked'
 import { loadAll } from './assets'
 import { Sound } from './audio'
 import { colors, contents } from './bags'
@@ -38,7 +40,7 @@ import { sight } from './cruise-helm'
 import { silly, surprise } from './cruise-stash'
 import { HideMarks, Pointers, shelterName } from './marks'
 import { Meter } from './meter'
-import { Connection, countPlay, createRoom, voiceServers } from './net'
+import { Connection, countPlay, createRoom, roomIn, voiceServers } from './net'
 import type { CaseView } from './notebook'
 import { People } from './people'
 import { GRACE, Offer } from './offer'
@@ -52,7 +54,7 @@ import { camera, darken, draw, makeRoom, renderer, scene, squeeze, torch, warmUp
 import { toyCards } from './toys'
 import { statement } from './toys-ship'
 import type { GameEvent, House, Incoming, Notebook, PlayerState, Plot, Progress, Spot, State, Tally, Task, Thing, ThingState, Toy, Venues, Welcome } from './types'
-import { roomIn, Ui, type Shelter } from './ui'
+import { Ui, type Shelter } from './ui'
 import { Voice } from './voice'
 import { Swell } from './wave'
 
@@ -173,6 +175,7 @@ const burst = { kind: '', until: 0 }
 const sneak = new Sneak()
 const germs = new Germs()
 const voice = new Voice(sound, (to, data) => connection?.send({ t: 'signal', to, data }))
+voice.shut = isBlocked
 describe(() => ({
   room,
   scenario: world?.id ?? '',
@@ -180,11 +183,12 @@ describe(() => ({
   phase: state?.phase ?? '',
   people: state?.players.length ?? 0,
   touch: isTouch,
+  app: inApp,
   size: `${innerWidth}x${innerHeight}`,
   shapes: renderer.info.memory.geometries,
   minutes: Math.round(performance.now() / 60000),
 }))
-const input = new Input(renderer.domElement, { press, release, point, drop, sheet: wearSheet, close: () => ui.panelKind !== 'end' && ui.closePanel(), pick: (n) => (acting ? mime(n) : ui.pickPuzzle(n)), mute: toggleMic, music: toggleMusic, notebook: toggleNotebook, map: toggleMap, fill: fillScreen, steady: toggleSteady })
+const input = new Input(renderer.domElement, { press, release, point, drop, sheet: wearSheet, close: () => ui.panelKind !== 'end' && ui.closePanel(), pick: (n) => (acting ? mime(n) : ui.pickPuzzle(n)), mute: toggleMic, music: toggleMusic, notebook: toggleNotebook, map: toggleMap, group: toggleGroup, fill: fillScreen, steady: toggleSteady })
 const ui = new Ui(document.querySelector('#ui')!, {
   create: (name) => void enter(name, ''),
   join: (name, code) => void enter(name, code),
@@ -214,6 +218,12 @@ const ui = new Ui(document.querySelector('#ui')!, {
   ring: () => connection?.send({ t: 'ring' }),
   notebook: toggleNotebook,
   map: toggleMap,
+  group: toggleGroup,
+  block,
+  report: (id, reason) => {
+    block(id, true)
+    connection?.send({ t: 'report', who: id, reason })
+  },
   vote: (code) => connection?.send({ t: 'vote', code }),
   letter: (id) => connection?.send({ t: 'letter', id }),
   gather: () => connection?.send({ t: 'gather' }),
@@ -233,11 +243,27 @@ document.querySelector('#ui')!.append(folder.box)
 const full = new FullScreen(() => voice.status === 'asking', (on) => ui.setFull(on))
 
 document.body.toggleAttribute('data-by-icon', full.byIcon)
+document.body.toggleAttribute('data-app', inApp)
 
 /** The whole screen for the game, or how to get it where the browser does not let a page ask. */
 function fillScreen() {
   if (full.byIcon) ui.showInstall(invited())
   else full.enter()
+}
+
+/** Until when the back button leaves the room. */
+let leaving = 0
+
+/** The back button of Android closes what is open. With nothing open, it takes two to leave the room, because the gesture is easy to make by accident. */
+function goBack() {
+  if (ui.panelKind && ui.panelKind !== 'end') ui.closePanel()
+  else if (!room) return false
+  else if (performance.now() < leaving) location.href = '/'
+  else {
+    leaving = performance.now() + 4000
+    ui.toast('Volte de novo para sair da sala.')
+  }
+  return true
 }
 
 /** The panels of the puzzles: closing one of them gives the turn to whoever was watching. */
@@ -282,6 +308,7 @@ async function enter(name: string, code: string) {
     return
   }
   history.replaceState(null, '', `/s/${room}${location.search}`)
+  openList(room + location.search)
   connection?.stop()
   connection = new Connection(room, name, receive, (on) => ui.setOnline(on))
   void (navigator as { wakeLock?: { request(t: string): Promise<unknown> } }).wakeLock?.request('screen').catch(() => {})
@@ -328,6 +355,7 @@ function toggleSteady() {
 let queue: Incoming[] | undefined
 
 function receive(m: Incoming) {
+  hideNicknames(m)
   if (queue) queue.push(m)
   else handle(m)
 }
@@ -486,6 +514,9 @@ function handle(m: Incoming) {
     case 'ev':
       onEvent(m)
       break
+    case 'reported':
+      ui.reported(m.who)
+      break
     case 'signal':
       void voice.receive(m.from, m.data)
       break
@@ -534,7 +565,8 @@ function outdated(scenario: string, plot: Plot) {
     return false
   }
   connection?.stop()
-  if (sessionStorage.getItem(key)) ui.message('Saiu uma versão nova do jogo', 'Feche esta aba e abra o link de novo.')
+  if (inApp) ui.message('Saiu uma versão nova do jogo', 'Atualize o aplicativo para continuar.')
+  else if (sessionStorage.getItem(key)) ui.message('Saiu uma versão nova do jogo', 'Feche esta aba e abra o link de novo.')
   else {
     sessionStorage.setItem(key, '1')
     location.reload()
@@ -723,6 +755,20 @@ function toggleMap() {
   else if (playing() && !state?.meeting) openPanel(() => ui.atlas())
 }
 
+/** The group, in the lobby and in the match. From the map, it takes the place of the map. */
+function toggleGroup() {
+  if (ui.panelKind === 'group') return ui.closePanel()
+  if (ui.panelKind === 'map') ui.closePanel()
+  if (state?.phase === 'lobby' && !ui.panelKind) ui.group(state.players, you)
+  else if (playing() && !state?.meeting) openPanel(() => ui.group(state!.players, you))
+}
+
+/** It is only for this person: the server does not know, and nobody else is told. */
+function block(id: number, on: boolean) {
+  setBlocked(id, on)
+  voice.sort()
+}
+
 /** A book or a letter comes to the hand before it opens. */
 function takeAndRead(title: string, text: string, lie?: string) {
   const show = () => playing() && openPanel(() => ui.read(title, text, lie))
@@ -876,6 +922,7 @@ function onState(s: State) {
   }
   if (s.phase === 'lobby') ui.updateLobby(s.players, you, s.host, venues)
   if (s.phase === 'playing') sound.playMusic(s.dark ? 'music-danger' : (world?.look.music ?? null))
+  ui.updateGroup(s.players, you)
   people.sync(s.players)
   voice.sync(s.players.filter((p) => p.on && p.id !== you).map((p) => p.id))
 
@@ -2633,4 +2680,5 @@ function frame(now: number) {
 requestAnimationFrame(frame)
 
 ui.home(invited())
+if (inApp) void attend(goBack)
 const loaded = load()

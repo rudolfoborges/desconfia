@@ -75,6 +75,19 @@ func TestSameFailureWaits(t *testing.T) {
 	}
 }
 
+func TestEachIncidentIsAnIssue(t *testing.T) {
+	events := listen(t)
+	log := slog.With("room", "ABCDE")
+	log.Error("a player was reported", "incident", true, "error", "player 2: insult")
+	log.Error("a player was reported", "incident", true, "error", "player 3: insult")
+	if len(*events) != 2 {
+		t.Fatalf("%d events, want 2", len(*events))
+	}
+	if a, b := strings.Join((*events)[0].Fingerprint, "|"), strings.Join((*events)[1].Fingerprint, "|"); a == b || !strings.Contains(a, "ABCDE") {
+		t.Errorf("the two would be the same issue: %q and %q", a, b)
+	}
+}
+
 func explode(m map[string]int) { m["x"] = 1 }
 
 func TestGuardReportsARouteThatBroke(t *testing.T) {

@@ -9,7 +9,7 @@ import (
 
 // Conn is whoever is on the other side, the way the room sees them: network, robot or test.
 type Conn interface {
-	// Deliver hands over a message from game, or Moved, without waiting. It returns false when the person cannot keep up.
+	// Deliver hands over a message from game or from this package, without waiting. It returns false when the person cannot keep up.
 	Deliver(msg any) bool
 	Close()
 }

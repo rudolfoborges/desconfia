@@ -12,6 +12,7 @@ const assets = Object.fromEntries(['audio', 'img', 'models'].flatMap((dir) => {
 }))
 
 export default defineConfig(({ mode }) => ({
+  input: { index: 'index.html', privacy: 'privacy.html', terms: 'terms.html' },
   define: { __ASSETS__: JSON.stringify(assets) },
   build: {
     target: 'es2022',

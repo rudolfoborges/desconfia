@@ -273,12 +273,12 @@ export class HouseMap {
   }
 
   /** The panel with the whole house. */
-  card(close: HTMLElement) {
+  card(...buttons: HTMLElement[]) {
     const key = (cls: string, text: string) => el('li', cls, text)
     this.side.replaceChildren(
       el('h2', '', 'Mapa da casa'),
       el('ul', 'legend', key('me', 'Você'), key('jailed', 'Preso no armário'), key('hidden', 'Escondido'), key('shut', 'Porta trancada'), key('killer', 'O que o assassino vê')),
-      el('p', 'small', 'O assassino só aparece aqui depois que entra. Avisar antes seria educado demais.'), close)
+      el('p', 'small', 'O assassino só aparece aqui depois que entra. Avisar antes seria educado demais.'), ...buttons)
     return el('div', 'card atlas', this.large!.canvas, this.side)
   }
 
