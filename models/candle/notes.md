@@ -1,38 +1,36 @@
-# Vela: notas do modelo
+# Vela com medo de fogo
 
-Feito no Tripo com **Smart Mesh P2**, em 26/12/2026, a partir de `reference.png` (só a frente). Sem esqueleto.
+A vela olha para o próprio pavio com os dentes cerrados. A gota comprida de cera virou nariz. O castiçal torto ganhou esmalte azul-petróleo, filetes dourados e rubis pintados na textura.
+
+A peça é estática e aparece na mansão, no hotel, no navio e no hospital. O modelo inclui o pavio. O jogo desenha a chama separadamente.
 
 ## Arquivos
 
-| Arquivo | O que é |
+| Arquivo | Uso |
 | --- | --- |
-| `candle.glb` | **o que vai para o jogo** |
-| `preview.png` | quatro vistas |
-| `p2-tripo/candle.glb` | como o Tripo exportou, com textura de 2K; só para referência |
+| `candle.glb` | Modelo do jogo, também em `web/public/models/` |
+| `preview.png` | Frente, três quartos, lado e costas |
+| `reference.png` | Referência de frente |
+| `p2-tripo/candle.glb` | Exportação original do Tripo com textura de 2K |
 
-## `candle.glb`
+## Medidas e malha
 
 | Item | Valor |
 | --- | --- |
-| Tamanho | 66.508 bytes (65 KB) |
-| Malha | 650 triângulos, 1 nó, 1 material |
-| Textura | 1 JPEG embutido, 512 × 512, só cor |
-| Medidas | 0,16 × 0,34 × 0,15 m; base em y = 0, centro em x = z = 0 |
-| Orientação | Y para cima, frente em +Z |
-| Extensões | nenhuma |
+| Tamanho | 65.640 bytes (64,1 KiB) |
+| Malha | 650 triângulos, um nó `candle`, um material |
+| Textura | Um JPEG embutido de 512 × 512 pixels, só cor |
+| Medidas | 0,160 × 0,340 × 0,152 m (largura × altura × profundidade) |
+| Orientação | Y para cima, frente em +Z, origem no centro da base em y = 0 |
+| Atributos | Posição, normal e UV, sem extensões |
 
-Um nó, `candle`, com a origem no centro da base.
+A borda da cera chega a y = 0,324 m. O pavio sai da cera perto de y = 0,30 m e chega a y = 0,34 m. A chama de `furniture.ts` é um cone de raio 0,03 m e altura 0,10 m, com centro em (0,010, 0,375, 0) m. A base do cone envolve a ponta do pavio. A altura total com a chama é 0,425 m.
 
-- **Ponta do pavio: (0,010, 0,340, 0,001).** O pavio sai da cera em y = 0,30.
-- Chama testada em imagem: cone de 0,03 × 0,10 m com o centro em (0,010, 0,375, 0,001). O pavio aparece um pouco por baixo.
-- A borda da cera chega a y = 0,324, acima do pé do pavio: uma chama menor pode sumir atrás dela.
+## Origem e acabamento
 
-`p2-tripo/candle.glb` exige `EXT_meshopt_compression` e `KHR_mesh_quantization`, e a frente dele está em +X.
+O Tripo gerou o modelo sem esqueleto em 26/12/2026. A frente da exportação original está em +X e o arquivo exige `EXT_meshopt_compression` e `KHR_mesh_quantization`. A primeira revisão reduziu a largura e a profundidade em 13% em relação à altura e removeu uma peça solta sem área.
 
-## Ajustes feitos sem crédito
-
-- Largura e profundidade reduzidas em 13% em relação à altura, para dar os 0,16 m pedidos.
-- Tirei uma peça solta sem área.
+A revisão no Blender refez as UVs e a pintura, mantendo a posição dos 650 triângulos, inclusive o pé do castiçal e o pavio. Os dois ajustes foram feitos sem gastar créditos.
 
 ## Créditos e tarefas do Tripo
 
