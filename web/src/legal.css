@@ -1,0 +1,23 @@
+/* The pages of privacy and terms: the paper of the invitation, to read from top to bottom. */
+@import '@fontsource-variable/bricolage-grotesque/index.css';
+@import '@fontsource/rakkas/index.css';
+
+* { box-sizing: border-box; }
+html { background: #1d1426; }
+body { margin: 0; padding: clamp(14px, 4vw, 48px); color: #2a1a2e; font: 400 17px/1.55 'Bricolage Grotesque Variable', system-ui, sans-serif; }
+main { max-width: 740px; margin: 0 auto; padding: clamp(24px, 5vw, 56px); background: #f1e6cf; clip-path: polygon(0 9px, 34% 0, 71% 6px, 100% 1px, calc(100% - 5px) 48%, 100% calc(100% - 12px), 62% 100%, 27% calc(100% - 7px), 4px 100%, 3px 40%); }
+h1 { margin: 14px 0 4px; font: 400 clamp(36px, 7vw, 54px)/1 Rakkas, serif; text-wrap: balance; }
+h2 { margin: 34px 0 6px; font: 400 28px/1.1 Rakkas, serif; }
+p, ul { margin: 0 0 12px; }
+ul { padding-left: 1.2em; }
+li { margin-bottom: 7px; }
+a { color: #8f2340; font-weight: 650; }
+a:focus-visible { outline: 3px solid #2a1a2e; outline-offset: 2px; }
+.back { display: inline-block; padding: 10px 0; }
+.date { color: #5d4a58; }
+.gist { padding: 14px 18px; background: #e2d5b0; }
+.gist ul { margin: 0; }
+.gist li:last-child { margin: 0; }
+table { width: 100%; margin: 0 0 14px; border-collapse: collapse; font-size: 16px; line-height: 1.4; }
+th, td { padding: 9px 12px 9px 0; border-bottom: 1px solid rgb(42 26 46 / 0.25); text-align: left; vertical-align: top; }
+th { width: 32%; font-weight: 650; }

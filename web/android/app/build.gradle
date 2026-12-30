@@ -7,13 +7,18 @@ def junitVersion = rootProject.ext.junitVersion
 def androidxJunitVersion = rootProject.ext.androidxJunitVersion
 def androidxEspressoCoreVersion = rootProject.ext.androidxEspressoCoreVersion
 
+// The key that signs what goes to Google Play, made by tools/android-key.mjs. Without it, the package comes out unsigned.
+def uploadKey = new Properties()
+def uploadFile = new File(System.getProperty('user.home'), '.desconfia/upload.properties')
+if (uploadFile.exists()) uploadFile.withInputStream { uploadKey.load(it) }
+
 android {
     namespace = "dev.code04.desconfia"
     compileSdk = rootProject.ext.compileSdkVersion
     defaultConfig {
         applicationId "dev.code04.desconfia"
         minSdkVersion rootProject.ext.minSdkVersion
-        versionCode 1
+        versionCode 1 // Google Play only takes a version with a higher number than the last one
         versionName "1.0"
         testInstrumentationRunner "androidx.test.runner.AndroidJUnitRunner"
         aaptOptions {
@@ -22,8 +27,19 @@ android {
             ignoreAssetsPattern = '!.svn:!.git:!.ds_store:!*.scc:.*:!CVS:!thumbs.db:!picasa.ini:!*~'
         }
     }
+    signingConfigs {
+        upload {
+            if (uploadFile.exists()) {
+                storeFile = file(uploadKey.storeFile)
+                storePassword = uploadKey.storePassword
+                keyAlias = uploadKey.keyAlias
+                keyPassword = uploadKey.keyPassword
+            }
+        }
+    }
     buildTypes {
         release {
+            signingConfig = uploadFile.exists() ? signingConfigs.upload : null
             minifyEnabled true
             proguardFiles getDefaultProguardFile('proguard-android-optimize.txt'), 'proguard-rules.pro'
         }

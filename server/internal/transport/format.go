@@ -41,6 +41,13 @@ type signal struct {
 	Data string `json:"data"`
 }
 
+// report is a complaint about somebody in the room, and Reported is the answer.
+type report struct {
+	T      string `json:"t"`
+	Who    int    `json:"who"`
+	Reason string `json:"reason,omitempty"`
+}
+
 // scenario still carries the puzzles and the crime, for pages opened before the plots existed. New ones use plot.
 type scenario struct {
 	ID        string     `json:"id"`
@@ -633,6 +640,8 @@ func encode(msg any) ([]byte, error) {
 		return json.Marshal(endOf(m))
 	case rooms.Signal:
 		return json.Marshal(signal{T: "signal", From: m.From, Data: m.Data})
+	case rooms.Reported:
+		return json.Marshal(report{T: "reported", Who: m.Who})
 	case rooms.Moved:
 		return []byte(`{"t":"moved"}`), nil
 	}

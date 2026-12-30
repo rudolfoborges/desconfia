@@ -472,6 +472,8 @@ export type Incoming =
   | { t: 'spin'; turn: number }
   | { t: 'note'; id: string; who?: string }
   | { t: 'signal'; from: number; data: string }
+  /** The report about this person was written down. */
+  | { t: 'reported'; who: number }
   | { t: 'full' }
   | { t: 'gone' }
   | { t: 'moved' }

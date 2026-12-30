@@ -48,6 +48,8 @@ export class Voice {
   private hush = 0.004
   private over = 0
   private samples = new Float32Array(512)
+  /** Says who was blocked: none of the two hears the other. */
+  shut: (id: number) => boolean = () => false
 
   constructor(private sound: Sound, private send: (to: number, data: string) => void) {}
 
@@ -93,7 +95,7 @@ export class Voice {
     const line = c.pc.addTransceiver('audio', { direction: 'sendrecv' })
     // The person may leave, or the connection to the server may drop, in the middle of each wait.
     const over = () => this.calls.get(id) !== c
-    if (this.mic) await line.sender.replaceTrack(this.mic)
+    if (this.mic && !this.shut(id)) await line.sender.replaceTrack(this.mic)
     if (over()) return
     try {
       await c.pc.setLocalDescription()
@@ -128,7 +130,7 @@ export class Voice {
     await c.pc.setRemoteDescription({ type: 'offer', sdp: m.sdp })
     const [line] = c.pc.getTransceivers()
     line.direction = 'sendrecv'
-    if (this.mic) await line.sender.replaceTrack(this.mic)
+    if (this.mic && !this.shut(from)) await line.sender.replaceTrack(this.mic)
     await c.pc.setLocalDescription()
     this.tell(from, { k: 'answer', call: c.id, sdp: c.pc.localDescription!.sdp })
   }
@@ -154,8 +156,13 @@ export class Voice {
   }
 
   /** Puts the microphone in a connection that already exists. Nobody waits for the answer: if the connection is made again halfway, the browser never answers, and the button of the microphone would be stuck. */
-  private lend(c: Call) {
-    c.pc.getTransceivers()[0]?.sender.replaceTrack(this.mic!).catch((e) => failed('voice', e))
+  private lend(id: number, c: Call) {
+    c.pc.getTransceivers()[0]?.sender.replaceTrack(this.shut(id) ? null : this.mic!).catch((e) => failed('voice', e))
+  }
+
+  /** Somebody was blocked or unblocked in the middle of the conversation. */
+  sort() {
+    if (this.mic) for (const [id, c] of this.calls) this.lend(id, c)
   }
 
   private drop(id: number) {
@@ -203,7 +210,7 @@ export class Voice {
         this.ownMeter.fftSize = 512
         out.ctx.createMediaStreamSource(stream).connect(this.ownMeter)
       }
-      for (const c of this.calls.values()) this.lend(c)
+      this.sort()
       this.status = 'on'
       localStorage.setItem(WANTED, '1')
       return
@@ -301,7 +308,7 @@ export class Voice {
     for (const [id, c] of this.calls) {
       const p = players.find((p) => p.id === id)
       if (!c.ear || !p) continue
-      if (this.power(c.ear.meter) > LOUD) c.heard = now
+      if (!this.shut(id) && this.power(c.ear.meter) > LOUD) c.heard = now
       this.pitch(c, !inMatch ? 1 : p.soup === 'thin' ? 1.75 : this.gas(p))
       this.echo(c, inMatch && carries(p.ill, 'echo'))
       anyone ||= this.talking(id)
@@ -316,7 +323,7 @@ export class Voice {
         if (p.hide || self?.hide) cut = Math.min(cut, 1800)
         if (p.closet || self?.closet) cut = 750
       }
-      if (deaf) gain = 0
+      if (deaf || this.shut(id)) gain = 0
       const { currentTime } = c.ear.gain.context
       c.ear.gain.gain.setTargetAtTime(gain, currentTime, 0.12)
       c.ear.pan.pan.setTargetAtTime(pan, currentTime, 0.12)

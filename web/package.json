@@ -8,6 +8,7 @@
     "build": "tsc --noEmit && vite build",
     "typecheck": "tsc --noEmit",
     "android": "tsc --noEmit && vite build --mode published --outDir dist-app --sourcemap false && cap sync android && cd android && ./gradlew assembleDebug",
+    "android:store": "tsc --noEmit && vite build --mode published --outDir dist-app --sourcemap false && cap sync android && cd android && ./gradlew bundleRelease assembleRelease",
     "deploy": "tsc --noEmit && vite build --mode published --outDir dist-published && node --env-file-if-exists=\"$HOME/.claude.env\" ../tools/source-maps.mjs && npx --yes wrangler@4 deploy"
   },
   "dependencies": {

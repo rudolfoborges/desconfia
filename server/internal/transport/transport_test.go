@@ -184,6 +184,17 @@ func TestVoiceSignalsReachOnlyTheOther(t *testing.T) {
 	})
 }
 
+func TestReportAnswersWhoSentIt(t *testing.T) {
+	url, code := newServer(t)
+	a, b := dial(t, url, code, "a", token("a")), dial(t, url, code, "b", token("b"))
+	a.wait("welcome", kind("welcome"))
+	other := b.wait("welcome", kind("welcome"))["you"]
+	a.send(map[string]any{"t": "report", "who": other, "reason": "insult"})
+	if m := a.wait("the answer", kind("reported")); m["who"] != other {
+		t.Errorf("the answer is about %v; want %v", m["who"], other)
+	}
+}
+
 // The published page lives at another address, and only that one can use the API there.
 func TestOnlyKnownPagesUseTheAPI(t *testing.T) {
 	srv := httptest.NewServer(NewHandler(rooms.NewHub(game.Default, nil), Options{WebDir: t.TempDir(), Origins: []string{"game.example.com"}}))

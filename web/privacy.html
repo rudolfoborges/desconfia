@@ -1,0 +1,68 @@
+<!doctype html>
+<html lang="pt-BR">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="theme-color" content="#1d1426" />
+    <meta name="description" content="O que o (Des)Confia guarda, para quê e por quanto tempo." />
+    <title>Política de privacidade · (Des)Confia</title>
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <link rel="stylesheet" href="/src/legal.css" />
+  </head>
+  <body>
+    <main>
+      <a class="back" href="/" onclick="if (history.length > 1) { history.back(); return false }">Voltar para o jogo</a>
+      <h1>Política de privacidade</h1>
+      <p class="date">Vale desde 29 de dezembro de 2026, para o site desconfia.code04.dev e o aplicativo (Des)Confia.</p>
+
+      <div class="gist">
+        <ul>
+          <li>Não há cadastro: o jogo não pede nome completo, e-mail nem telefone.</li>
+          <li>A conversa por voz não é gravada e não passa pelo nosso servidor.</li>
+          <li>Não há anúncios, e nenhum dado é vendido.</li>
+        </ul>
+      </div>
+
+      <h2>O que o jogo usa</h2>
+      <table>
+        <tr><th>Apelido e personagem</th><td>Aparecem para quem está na sala. Escolha um apelido que não diga quem você é, se preferir.</td></tr>
+        <tr><th>A partida</th><td>Onde cada pessoa está, o que já foi resolvido, votos e pontos. Fica no servidor enquanto a sala existe.</td></tr>
+        <tr><th>Um código do aparelho</th><td>Sorteado para cada sala, devolve o seu lugar quando a conexão cai. Não diz quem você é.</td></tr>
+        <tr><th>Histórias já jogadas</th><td>O aparelho conta quantas vezes jogou cada uma e manda ao entrar, para o grupo receber uma nova.</td></tr>
+        <tr><th>Microfone</th><td>Só com a sua permissão, e dá para jogar sem ele. Serve para a conversa e para o jogo perceber quem faz barulho no esconderijo. Essa medida é feita no seu aparelho, e o servidor só fica sabendo que houve barulho.</td></tr>
+        <tr><th>Endereço de rede (IP)</th><td>Toda conexão com a internet mostra esse número a quem está do outro lado. Veja abaixo quem o recebe.</td></tr>
+        <tr><th>Erros do jogo</th><td>Quando algo quebra, recebemos o erro com o código da sala, o cenário, a fase da partida, o tamanho da tela, o navegador, o sistema e a cidade aproximada da conexão. Apelido e papel secreto não vão junto.</td></tr>
+        <tr><th>Denúncias</th><td>O motivo, o código da sala e o número da pessoa denunciada. O apelido e a conversa não vão junto.</td></tr>
+      </table>
+
+      <h2>A conversa por voz</h2>
+      <p>A voz vai direto do seu aparelho para o das outras pessoas da sala, criptografada. O nosso servidor só apresenta um aparelho ao outro. Para essa ligação direta existir, os aparelhos trocam os endereços de rede. Por isso, entre em salas de quem você conhece.</p>
+
+      <h2>Quem mais recebe dados</h2>
+      <p>Estas empresas fazem o jogo funcionar e podem guardar dados fora do Brasil:</p>
+      <ul>
+        <li><b>Cloudflare</b>, que entrega a página e ajuda os aparelhos a se encontrarem para a voz. Recebe o endereço de rede.</li>
+        <li><b>Railway</b>, onde ficam o servidor e as salas. Recebe o endereço de rede.</li>
+        <li><b>Sentry</b>, que recebe os erros e as denúncias.</li>
+      </ul>
+      <p>Se você instalou o aplicativo por uma loja, ela também trata dados do jeito dela.</p>
+
+      <h2>Por quanto tempo</h2>
+      <ul>
+        <li><b>A sala</b> é apagada 10 minutos depois que a última pessoa sai. Se o servidor for atualizado nesse intervalo, ela fica guardada até a primeira atualização feita depois de um dia.</li>
+        <li><b>Erros e denúncias</b> somem em até 30 dias.</li>
+        <li><b>No seu aparelho</b> ficam o apelido, as preferências, as histórias jogadas, quem você bloqueou e os códigos das salas. Para apagar, limpe os dados do site no navegador ou desinstale o aplicativo.</li>
+      </ul>
+
+      <h2>Idade</h2>
+      <p>O (Des)Confia é para quem tem 13 anos ou mais. Se uma criança mais nova usou o jogo, fale com a gente, e apagamos o que houver dela.</p>
+
+      <h2>Os seus direitos</h2>
+      <p>A Lei Geral de Proteção de Dados (LGPD) garante que você saiba o que guardamos de você e peça para corrigir ou apagar. Usamos os dados da partida para o jogo funcionar, e os de erros e denúncias para manter o jogo seguro e consertar o que quebra. Como não há cadastro, conte o código da sala e quando jogou, para a gente encontrar.</p>
+
+      <h2>Contato e mudanças</h2>
+      <p>Fale com a gente pela <a href="https://github.com/rudolfoborges/desconfia/issues">página de contato do projeto</a>. Ela é pública: não escreva dados pessoais ali. Se esta política mudar, a data do começo muda junto.</p>
+      <p>Leia também os <a href="/terms.html">termos de uso</a>.</p>
+    </main>
+  </body>
+</html>

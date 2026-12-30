@@ -1,0 +1,12 @@
+[
+  {
+    "relation": ["delegate_permission/common.handle_all_urls"],
+    "target": {
+      "namespace": "android_app",
+      "package_name": "dev.code04.desconfia",
+      "sha256_cert_fingerprints": [
+        "DC:D0:66:32:D0:E1:A7:D2:45:55:A9:8D:C1:A7:36:1C:73:51:2B:0D:7D:81:71:74:92:7B:73:1D:53:10:BA:19"
+      ]
+    }
+  }
+]

@@ -120,6 +120,7 @@ type table struct {
 	phase   game.Phase
 	started time.Time
 	broken  map[string]bool // failures already in the log
+	reports map[[2]int]bool // who has already reported whom
 }
 
 // guard keeps a failure of the rules inside this room. All the rooms live in the same program, and one would take the others down.

@@ -113,6 +113,7 @@ input::placeholder { color: #6b5a62; }
 .error:empty { display: none; }
 
 /* The loading takes the place of the note at the foot, so that the paper keeps its size. */
+.terms a { color: var(--wine); font-weight: 650; }
 .foot { display: grid; align-items: center; min-height: 42px; }
 .foot > * { grid-area: 1 / 1; }
 .foot:has(.loading) .small { visibility: hidden; }
@@ -132,6 +133,7 @@ input::placeholder { color: #6b5a62; }
   display: flex;
   flex-direction: column;
   justify-content: safe center;
+  isolation: isolate; /* the button that stays at the bottom does not go over the panels */
   gap: clamp(10px, 3vh, 22px);
   padding: 16px 80px 16px calc(var(--edge) + 12px);
   background: linear-gradient(90deg, rgb(29 20 38 / 0.94) 70%, transparent);
@@ -173,6 +175,9 @@ input::placeholder { color: #6b5a62; }
 .people li { padding: 6px 14px; background: var(--dusk); clip-path: var(--facet); }
 .people li::before, .mates li::before { content: ''; width: 12px; height: 12px; background: var(--tint); clip-path: polygon(50% 0, 100% 40%, 78% 100%, 18% 92%, 0 34%); }
 .away { opacity: 0.6; }
+.people .more { min-height: 0; margin: -6px -14px -6px -6px; padding: 9px 14px 9px 8px; background: none; clip-path: none; line-height: 0; }
+.people .more:hover { background: #452c54; }
+.more svg { width: 16px; height: 16px; fill: var(--soft); }
 .controls { display: grid; grid-template-columns: auto 1fr; gap: 3px 14px; font-size: 15px; }
 .controls dt { font-weight: 650; color: var(--mustard); }
 
@@ -457,6 +462,21 @@ kbd { font: 700 15px/1 var(--body); padding: 7px 10px; background: var(--mustard
 .card .primary:disabled { background: #6a5a55; }
 .paper { width: 460px; display: grid; gap: 12px; background: var(--bone); color: var(--ink); font-size: 18px; }
 .paper button { justify-self: start; color: var(--bone); }
+/* The group: who is in the room, to block or to report */
+.group { width: 560px; display: grid; gap: 12px; }
+.group-head { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+.group-list { display: grid; gap: 6px; }
+.group-list li { display: grid; grid-template-columns: 44px minmax(0, 1fr) auto auto; align-items: center; gap: 8px 10px; }
+.group-list img { display: block; width: 44px; height: 44px; background: var(--tint); clip-path: var(--facet); }
+.group-list span { display: grid; line-height: 1.2; }
+.group-list b { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 17px; }
+.group-list .blocked img { filter: grayscale(1) brightness(0.6); }
+.group-list button { min-width: 112px; padding-inline: 14px; }
+.group-list button:disabled { opacity: 0.55; cursor: default; }
+.reasons { display: flex; flex-wrap: wrap; gap: 8px; }
+.card .reasons [aria-pressed='true'] { background: var(--bone); color: var(--ink); }
+.group .status:empty { display: none; }
+.group .status { color: var(--mustard); font-weight: 600; }
 .noted { display: flex; align-items: center; gap: 14px; }
 .noted small { font-size: 15px; font-weight: 600; color: inherit; opacity: 0.75; }
 /* Memos: papers that scroll without taking the panel along */

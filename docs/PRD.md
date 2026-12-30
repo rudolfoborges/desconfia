@@ -861,7 +861,7 @@ O jogo roda no navegador e a API é em Go, que combina bem com muitas salas pequ
 
 **Tela cheia.** No celular, o jogo ocupa a tela toda ao entrar. Quem sair volta por um botão no canto, que só aparece fora da tela cheia. O pedido do microfone derruba a tela cheia, então o próximo toque a devolve. No iPhone, página nenhuma tira a barra do navegador: só o jogo aberto pelo ícone da Tela de Início ocupa a tela toda. Lá, o botão "Tela cheia" explica em três passos como criar o ícone. O link do WhatsApp continua abrindo no navegador, então quem usa o ícone entra pelo código da sala ou cola o link do convite.
 
-**Aplicativo.** A página continua sendo a porta de entrada: quem recebe o convite toca no link e joga, sem instalar nada. O aplicativo é para quem quiser, com o mesmo jogo e as mesmas salas. O de Android está em teste. Nele, o botão de voltar fecha o que estiver aberto e só sai da sala no segundo toque, porque o gesto é fácil de fazer sem querer (proposta).
+**Aplicativo.** A página continua sendo a porta de entrada: quem recebe o convite toca no link e joga, sem instalar nada. O aplicativo é para quem quiser, com o mesmo jogo e as mesmas salas. O de Android está em teste, e o que falta para ir ao Google Play está em [LOJA.md](LOJA.md). Nele, o botão de voltar fecha o que estiver aberto e só sai da sala no segundo toque, porque o gesto é fácil de fazer sem querer (proposta).
 
 **A entrada é um convite.** RB achou a primeira tela simples demais, com o formulário em um canto. Agora ela é um convite de papel no meio do hall, com o assassino espiando por cima, os seis personagens em volta e o apelido escrito na linha da assinatura. Com a tela em pé, a cena é outra, feita para esse formato (proposta).
 
@@ -873,6 +873,15 @@ O jogo roda no navegador e a API é em Go, que combina bem com muitas salas pequ
 - **Dá para desligar só a música e seguir ouvindo as pessoas.** Foi pedido de quem jogou. As falas do mordomo e os efeitos continuam, porque avisam do perigo. Outro botão desliga tudo. O aparelho lembra a escolha, e a sala de espera também mostra os botões.
 - A voz fica mais baixa com a distância, mas nunca some, porque o grupo precisa se chamar de um lado ao outro da casa. De dentro do armário, ela sai abafada.
 - O navegador só libera o microfone em endereço seguro (https), então a voz depende de o jogo estar no ar. Algumas redes também bloqueiam a ligação direta e pedem um servidor de apoio (TURN).
+
+**Bloquear e denunciar.** O Google Play exige os dois em jogo com conversa, e eles valem também para a página. Os detalhes abaixo são proposta:
+
+- No saguão, os pontinhos ao lado do apelido abrem o grupo. Na partida, é pelo mapa ou pela tecla G.
+- **Bloquear** corta a voz nos dois sentidos e troca o apelido por "Pessoa 2", ou o número que ela tiver. Só quem bloqueou percebe, e vale para aquela sala, porque não há cadastro.
+- **Denunciar** também bloqueia. A pessoa escolhe um motivo, e RB recebe um e-mail com o motivo, o código da sala e o número de quem foi denunciado, sem o apelido.
+- Quem criou a sala ainda não consegue tirar alguém dela.
+
+**Termos, privacidade e idade.** Ao entrar, a pessoa diz que tem 13 anos ou mais e aceita os termos e a política de privacidade, que abrem ali mesmo. Os 13 anos são proposta: abaixo disso, a loja pede as regras de jogo para crianças.
 
 **3D em primeira pessoa.** O corredor escuro e a lanterna dão mais medo, e ver o boneco desajeitado dos outros dá a risada. O visual é low-poly, com formas simples. Como o 3D dá mais trabalho que o 2D, o protótipo começa com paredes e móveis feitos de blocos. Os modelos definitivos vêm do Tripo Studio, com esqueleto nos personagens para animar: primeiro o assassino, depois os personagens de quem joga.
 

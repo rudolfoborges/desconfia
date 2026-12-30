@@ -5,6 +5,7 @@ import '@fontsource-variable/bricolage-grotesque'
 import './style.css'
 import * as THREE from 'three'
 import { attend, inApp } from './app'
+import { hideNicknames, isBlocked, openList, setBlocked } from './blocked'
 import { loadAll } from './assets'
 import { Sound } from './audio'
 import { colors, contents } from './bags'
@@ -174,6 +175,7 @@ const burst = { kind: '', until: 0 }
 const sneak = new Sneak()
 const germs = new Germs()
 const voice = new Voice(sound, (to, data) => connection?.send({ t: 'signal', to, data }))
+voice.shut = isBlocked
 describe(() => ({
   room,
   scenario: world?.id ?? '',
@@ -186,7 +188,7 @@ describe(() => ({
   shapes: renderer.info.memory.geometries,
   minutes: Math.round(performance.now() / 60000),
 }))
-const input = new Input(renderer.domElement, { press, release, point, drop, sheet: wearSheet, close: () => ui.panelKind !== 'end' && ui.closePanel(), pick: (n) => (acting ? mime(n) : ui.pickPuzzle(n)), mute: toggleMic, music: toggleMusic, notebook: toggleNotebook, map: toggleMap, fill: fillScreen, steady: toggleSteady })
+const input = new Input(renderer.domElement, { press, release, point, drop, sheet: wearSheet, close: () => ui.panelKind !== 'end' && ui.closePanel(), pick: (n) => (acting ? mime(n) : ui.pickPuzzle(n)), mute: toggleMic, music: toggleMusic, notebook: toggleNotebook, map: toggleMap, group: toggleGroup, fill: fillScreen, steady: toggleSteady })
 const ui = new Ui(document.querySelector('#ui')!, {
   create: (name) => void enter(name, ''),
   join: (name, code) => void enter(name, code),
@@ -216,6 +218,12 @@ const ui = new Ui(document.querySelector('#ui')!, {
   ring: () => connection?.send({ t: 'ring' }),
   notebook: toggleNotebook,
   map: toggleMap,
+  group: toggleGroup,
+  block,
+  report: (id, reason) => {
+    block(id, true)
+    connection?.send({ t: 'report', who: id, reason })
+  },
   vote: (code) => connection?.send({ t: 'vote', code }),
   letter: (id) => connection?.send({ t: 'letter', id }),
   gather: () => connection?.send({ t: 'gather' }),
@@ -300,6 +308,7 @@ async function enter(name: string, code: string) {
     return
   }
   history.replaceState(null, '', `/s/${room}${location.search}`)
+  openList(room + location.search)
   connection?.stop()
   connection = new Connection(room, name, receive, (on) => ui.setOnline(on))
   void (navigator as { wakeLock?: { request(t: string): Promise<unknown> } }).wakeLock?.request('screen').catch(() => {})
@@ -346,6 +355,7 @@ function toggleSteady() {
 let queue: Incoming[] | undefined
 
 function receive(m: Incoming) {
+  hideNicknames(m)
   if (queue) queue.push(m)
   else handle(m)
 }
@@ -503,6 +513,9 @@ function handle(m: Incoming) {
       break
     case 'ev':
       onEvent(m)
+      break
+    case 'reported':
+      ui.reported(m.who)
       break
     case 'signal':
       void voice.receive(m.from, m.data)
@@ -742,6 +755,20 @@ function toggleMap() {
   else if (playing() && !state?.meeting) openPanel(() => ui.atlas())
 }
 
+/** The group, in the lobby and in the match. From the map, it takes the place of the map. */
+function toggleGroup() {
+  if (ui.panelKind === 'group') return ui.closePanel()
+  if (ui.panelKind === 'map') ui.closePanel()
+  if (state?.phase === 'lobby' && !ui.panelKind) ui.group(state.players, you)
+  else if (playing() && !state?.meeting) openPanel(() => ui.group(state!.players, you))
+}
+
+/** It is only for this person: the server does not know, and nobody else is told. */
+function block(id: number, on: boolean) {
+  setBlocked(id, on)
+  voice.sort()
+}
+
 /** A book or a letter comes to the hand before it opens. */
 function takeAndRead(title: string, text: string, lie?: string) {
   const show = () => playing() && openPanel(() => ui.read(title, text, lie))
@@ -895,6 +922,7 @@ function onState(s: State) {
   }
   if (s.phase === 'lobby') ui.updateLobby(s.players, you, s.host, venues)
   if (s.phase === 'playing') sound.playMusic(s.dark ? 'music-danger' : (world?.look.music ?? null))
+  ui.updateGroup(s.players, you)
   people.sync(s.players)
   voice.sync(s.players.filter((p) => p.on && p.id !== you).map((p) => p.id))
 

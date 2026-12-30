@@ -17,6 +17,8 @@ export interface Actions {
   music(): void
   steady(): void
   map(): void
+  /** Opens or closes the panel of the group. */
+  group(): void
   fill(): void
   /** Opens or closes the notebook. */
   notebook(): void
@@ -127,6 +129,7 @@ export class Input {
     if (e.code === 'KeyN' && down && !e.repeat) this.actions.music()
     if (e.code === 'KeyO' && down && !e.repeat) this.actions.steady()
     if (e.code === 'KeyM' && down && !e.repeat) this.actions.map()
+    if (e.code === 'KeyG' && down && !e.repeat && !e.metaKey && !e.ctrlKey) this.actions.group()
     if (e.code === 'KeyF' && down && !e.repeat && !e.metaKey && !e.ctrlKey) this.actions.fill()
     if (e.code === 'KeyC' && down && !e.repeat) this.actions.notebook()
     if (!this.enabled) {

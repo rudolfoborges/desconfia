@@ -41,6 +41,7 @@ func TestMessageFormat(t *testing.T) {
 		`{"t":"tune","notes":["cow","duck"]}`:                                                                  game.Tune{Notes: []string{"cow", "duck"}},
 		`{"t":"progress","puzzles":[],"doors":[],"pot":["duck"],"strewn":[{"id":"crown","f":-1,"x":1,"z":2}]}`: game.Progress{Puzzles: []game.PuzzleState{}, Doors: []string{}, Pot: []string{"duck"}, Strewn: []game.Strewn{{ID: "crown", F: -1, X: 1, Z: 2}}},
 		`{"t":"moved"}`:            rooms.Moved{},
+		`{"t":"reported","who":2}`: rooms.Reported{Who: 2},
 		`{"t":"smell","level":-1}`: game.Smell{Level: -1},
 		`{"t":"spin","turn":3}`:    game.Spin{Turn: 3},
 		`{"t":"torn","title":"Pedaço","text":"Bordas","left":-1,"right":4}`: game.Torn{Title: "Pedaço", Text: "Bordas", Left: -1, Right: 4},
