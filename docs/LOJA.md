@@ -1,6 +1,6 @@
 # (Des)Confia no Google Play
 
-29/12/2026 · o pacote, os textos e as imagens estão prontos. Nada foi enviado.
+29/12/2026 · o pacote, os textos e as imagens estão prontos, e o servidor e a página estão no ar. Nada foi enviado ao Google.
 
 O que o jogo precisa está feito. O que falta depende de RB: a conta, o contato e o envio.
 
@@ -11,12 +11,12 @@ O que o jogo precisa está feito. O que falta depende de RB: a conta, o contato 
 | **Conta pessoal ou de empresa** | Empresa, se houver CNPJ. A pessoal só vai ao ar depois de um teste com 12 pessoas por 14 dias seguidos. A de empresa pula esse teste, mas pede um número D-U-N-S, grátis, que leva até 30 dias. Ela mostra na loja o nome, o endereço, o telefone e o e-mail da empresa; a pessoal mostra o nome, o país e o e-mail |
 | **E-mail de contato** | Um endereço só para isso, como `contato@code04.dev`. Hoje o domínio não recebe e-mail; o Email Routing do Cloudflare resolve de graça. Enquanto isso, a política e os termos apontam para as Issues do GitHub |
 
-Decidido o e-mail, troque o link de contato em `web/privacy.html` e em `web/terms.html`.
+Decidido o e-mail, troque o link de contato em `web/privacy.html` e em `web/terms.html`, publique a página e monte o pacote de novo.
 
 ## Passo a passo
 
 1. **Guardar a chave.** Ela fica em `~/.desconfia`, fora do projeto. Copie a pasta para um lugar seguro e nunca a ponha no repositório. Se ela se perder, o Play Console aceita outra.
-2. **Publicar o servidor e a página**, nesta ordem, com os comandos do [README](../README.md#publicar). A loja abre a política de privacidade pelo endereço, e o servidor precisa conhecer a denúncia.
+2. **Publicar o servidor e a página.** Feito em 29/12/2026. Se a política ou os termos mudarem, publique a página de novo, com o comando do [README](../README.md#publicar), antes de enviar o pacote.
 3. **Criar a conta** em <https://play.google.com/console>. Custa US$ 25, uma vez só, e pede documento.
 4. **Criar o app:** nome (Des)Confia, português do Brasil, jogo, grátis. Um app grátis não pode virar pago depois.
 5. **Preencher a página e os formulários** com os textos e as respostas abaixo.
