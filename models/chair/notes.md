@@ -1,38 +1,34 @@
-# Cadeira: notas do modelo
+# Cadeira de jantar
 
-Feito no Tripo com **Smart Mesh P2**, em 26/12/2026, a partir de `reference.png` (frente) e `side.png`. Sem esqueleto.
+As três travessas tortas, os rebites e o assento vinho vêm da primeira cadeira. A folha dourada no alto do encosto acompanha a marchetaria da mesa. Os veios da madeira, os reflexos do metal, os botões e a costura do veludo ficam na textura de cor.
 
 ## Arquivos
 
-| Arquivo | O que é |
+| Arquivo | Uso |
 | --- | --- |
-| `chair.glb` | **o que vai para o jogo** |
-| `preview.png` | frente, três quartos, lado e costas |
-| `p2-tripo/chair.glb` | como o Tripo exportou; só para referência |
+| `chair.glb` | Modelo estático da mansão e do hotel, também em `web/public/models/` |
+| `preview.png` | Frente, três quartos, lado e costas |
+| `reference.png`, `side.png` | Referências originais de frente e de lado |
+| `p2-tripo/chair.glb` | Exportação original do Tripo |
 
-## `chair.glb`
+## Medidas e malha
 
 | Item | Valor |
 | --- | --- |
-| Tamanho | 51.192 bytes (50 KB) |
-| Malha | 250 triângulos, 1 nó, 1 material |
-| Textura | 1 JPEG embutido, 512 × 512, só cor |
-| Medidas | 0,46 × 1,09 × 0,46 m; base em y = 0, centro em x = z = 0 |
-| Orientação | Y para cima, frente em +Z |
-| Extensões | nenhuma |
+| Tamanho | 51.016 bytes (49,8 KiB) |
+| Malha | 248 triângulos, um nó `chair`, um material |
+| Textura | Um JPEG embutido de 512 × 512 pixels, só cor |
+| Medidas externas | 0,46 × 1,09 × 0,46 m (largura × altura × profundidade) |
+| Orientação | Y para cima, frente em +Z, centro em x = z = 0, base em y = 0 |
+| Atributos | Posição, normal e UV, sem extensões |
 
-Um nó, `chair`, com a origem no centro da base.
+O jogo usa oito cópias ao redor da mesa de jantar, com a mesma geometria e o mesmo material. Juntas somam 1.984 triângulos. O centro de cada cadeira fica 0,18 m para dentro da borda da mesa.
 
-- **Almofada:** y entre 0,43 e 0,46.
-- **Encosto:** atrás, em z = -0,20.
-- **Em volta da mesa:** a frente é +Z. Para o encosto cair onde está hoje, ponha o centro da cadeira a uns 0,18 m para dentro da borda da mesa. No lado +z da mesa, gire `Math.PI` (não testado).
-- As oito cópias podem dividir a mesma geometria e o mesmo material.
+O encosto recua na altura do tampo para deixar pelo menos 3 mm de folga nas oito posições de `web/src/furniture.ts`. A almofada conserva a geometria original, com o topo em y = 0,465 m. O ponto de apoio e a vista do esconderijo a 0,50 m de altura permanecem livres.
 
-## Ajustes feitos sem crédito
+## Origem e ajustes
 
-- A malha foi de 438 para 250 triângulos, com a textura refeita sobre a malha nova.
-- A madeira foi clareada.
-- As duas vistas foram esticadas por script para a proporção pedida, antes de ir para o Tripo. `side.png` é a original.
+O modelo original veio do Smart Mesh P2 do Tripo em 26/12/2026. As duas vistas foram ajustadas por script antes do envio. A primeira versão do jogo passou de 438 para 250 triângulos. A revisão no Blender partiu dessa versão e refez o perfil do encosto, o mapeamento UV e a textura, sem gastar novos créditos.
 
 ## Créditos e tarefas do Tripo
 
