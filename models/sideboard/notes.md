@@ -1,34 +1,32 @@
-# Aparador: notas do modelo
+# Aparador ladrão de meias
 
-Feito por script em 26/12/2026, a partir da mesa (`models/table/table.glb`). **Não gastou crédito**, e por isso não tem referência nem original do Tripo.
+A gaveta de bigode flagrou a vizinha mastigando uma meia listrada. O pé esquerdo já calçou a outra. As duas gavetas são fixas. O mesmo modelo aparece na mansão, no hotel, no navio e no hospital.
 
 ## Arquivos
 
-| Arquivo | O que é |
+| Arquivo | Uso |
 | --- | --- |
-| `sideboard.glb` | **o que vai para o jogo** |
-| `preview.png` | frente, três quartos, lado e costas |
+| `sideboard.glb` | Modelo do jogo, também em `web/public/models/` |
+| `preview.png` | Frente, três quartos, lado e costas |
 
-## `sideboard.glb`
+## Medidas e malha
 
 | Item | Valor |
 | --- | --- |
-| Tamanho | 42.076 bytes (41 KB) |
-| Malha | 360 triângulos, 1 nó, 1 material |
-| Textura | 1 JPEG embutido, 512 × 512, só cor |
-| Medidas | 1,20 × 0,50 × 0,90 m no tampo; a meia passa 4,5 cm na frente; base em y = 0 |
-| Orientação | Y para cima, frente em +Z |
-| Extensões | nenhuma |
+| Tamanho | 153.792 bytes (150,2 KiB) |
+| Malha | 1.738 triângulos, um nó `sideboard`, um material |
+| Textura | Um JPEG embutido de 512 × 512 pixels, só cor |
+| Medidas | 1,20 × 0,90 × 0,50 m no corpo (largura × altura × profundidade) |
+| Profundidade total | 0,545 m com a gaveta entreaberta, o puxador e a meia |
+| Orientação | Y para cima, frente em +Z, origem no centro da base em y = 0 |
+| Atributos | Posição, normal e UV, sem extensões |
 
-O centro da peça está em x = z = 0. Um nó só, `sideboard`. Medidas em largura × fundura × altura.
+O tampo plano em y = 0,90 m mantém a superfície original de x = −0,588 a 0,589 m e z = −0,25 a 0,239 m. A frente chega a z = 0,295 m. O ponto de apoio continua livre.
 
-- **Tampo:** plano em y = 0,90, livre, com x de -0,588 a 0,589 e z de -0,25 a 0,239.
-- **Piada:** a gaveta da direita não fecha, por causa de uma meia listrada. A meia chega a z = 0,295.
+O jogo desenha a vela separadamente. A planta do hospital reserva 1,60 m de largura e o jogo usa o modelo sem esticar. Nessa ocorrência, o centro da vela já fica 5,1 cm além da borda plana do tampo.
 
-Do código sai o móvel. A vela da ponta fica.
+## Origem e acabamento
 
-## Como foi feito
+A versão de 26/12/2026 foi feita por script a partir de `models/table/table.glb`, com as pernas afinadas e o corpo, as gavetas, os puxadores e a meia modelados para a peça. Não há referência nem original do Tripo.
 
-- As pernas são as da mesa, mais finas.
-- O tampo, o corpo e as gavetas são blocos novos, com trechos lisos da textura dela.
-- A meia e os puxadores foram feitos por script.
+A revisão no Blender manteve o tampo, a inclinação da gaveta direita e as pernas tortas. Os puxadores viraram narizes. Os veios da madeira, o brilho dos filetes dourados, as listras e as costuras do remendo estão na textura de cor. Nenhuma das versões gastou créditos.
