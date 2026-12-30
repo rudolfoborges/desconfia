@@ -188,19 +188,7 @@ export const makers: Record<string, Maker> = {
     g.add(stack)
   },
 
-  'wine-cellar'(w, h, d, g) {
-    g.add(part(box(w, 0.06, d), wood(), [0, h - 0.03, 0]), part(box(w, h, 0.04), dark(), [0, h / 2, 0]))
-    const rows = 4
-    for (let i = 0; i <= rows; i++) g.add(part(box(w, 0.05, d), wood(), [0, 0.05 + i * ((h - 0.1) / rows), 0]))
-    for (let x = -w / 2; x <= w / 2 + 0.01; x += w / Math.ceil(w / 1.3)) g.add(part(box(0.06, h, d), wood(), [x, h / 2, 0]))
-    const colors = [paint(color.bottle), paint(0x4a1f33), paint(0x3a3552)]
-    for (let r = 0; r < rows; r++) {
-      for (let x = -w / 2 + 0.22; x < w / 2 - 0.15; x += 0.27) {
-        if (rand() < 0.25) continue
-        for (const z of [-1, 1]) g.add(part(tube(0.055, 0.075, 0.22, 6), colors[Math.floor(rand() * 3)], [x, 0.2 + r * ((h - 0.1) / rows), z * (d / 2 - 0.1)], [z * Math.PI / 2, 0, 0]))
-      }
-    }
-  },
+  'wine-cellar': whole('wine-cellar'),
 
   boiler(_w, _h, _d, g) {
     g.add(piece('boiler'))
