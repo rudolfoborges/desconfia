@@ -193,11 +193,9 @@ export const makers: Record<string, Maker> = {
   },
 
   boxes(w, h, d, g) {
-    const card = [light(), wood(), paint(0x6a5640)]
-    const base = h * 0.55
-    g.add(part(box(w * 0.56, base, d * 0.9), card[0], [-w * 0.2, base / 2, 0]), part(box(w * 0.4, base * 0.8, d * 0.7), card[1], [w * 0.28, base * 0.4, d * 0.1], [0, 0.12, 0]))
-    g.add(part(box(w * 0.42, h - base, d * 0.6), card[2], [-w * 0.18, base + (h - base) / 2, 0.05], [0, -0.2, 0]), part(box(w * 0.3, 0.3, d * 0.4), card[0], [w * 0.28, base * 0.8 + 0.15, 0], [0, 0.4, 0]))
-    g.add(part(box(0.06, base + 0.02, d * 0.92), paint(color.mustard), [-w * 0.2, base / 2, 0]), part(ball(0.2), paint(0x58b7a4), [w * 0.3, base * 0.8 + 0.48, 0.1]))
+    const stack = piece('boxes')
+    stack.scale.set(w / 2, h / 1.6, d / 1.6)
+    g.add(stack)
   },
 
   'wine-cellar'(w, h, d, g) {
