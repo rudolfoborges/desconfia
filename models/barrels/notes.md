@@ -1,38 +1,36 @@
-# Barris: notas do modelo
+# Barris do sommelier clandestino
 
-Feito no Tripo com **Smart Mesh P2**, só a malha, em 26/12/2026, a partir de `reference.png` (frente) e `side.png`. Sem esqueleto.
+O ratinho de smoking e gravata-borboleta aproveitou a rachadura para provar a safra de canudinho. As tampas dos dois barris menores têm medalhões com uvas. A madeira ganhou veios, os aros são de ferro azulado e os filetes e rebites têm brilho dourado pintado na textura.
+
+O conjunto é estático e aparece na mansão, no hotel, no navio e no hospital.
 
 ## Arquivos
 
-| Arquivo | O que é |
+| Arquivo | Uso |
 | --- | --- |
-| `barrels.glb` | **o que vai para o jogo** |
-| `preview.png` | frente, três quartos, lado e costas |
-| `p2-tripo/barrels.glb` | como o Tripo exportou; só para referência |
+| `barrels.glb` | Modelo do jogo, também em `web/public/models/` |
+| `preview.png` | Frente, três quartos, lado e costas |
+| `reference.png` e `side.png` | Referências de frente e de lado |
+| `p2-tripo/barrels.glb` | Exportação original do Tripo |
 
-## `barrels.glb`
+## Medidas e malha
 
 | Item | Valor |
 | --- | --- |
-| Tamanho | 75.548 bytes (74 KB) |
-| Malha | 900 triângulos, 1 nó, 1 material |
-| Textura | 1 JPEG embutido, 512 × 512, só cor |
-| Medidas | 1,45 × 1,20 × 0,99 m; base em y = 0 |
-| Orientação | Y para cima, frente em +Z |
-| Extensões | nenhuma |
+| Tamanho | 145.408 bytes (142 KiB) |
+| Malha | 1.772 triângulos, um nó `barrels`, um material |
+| Textura | Um JPEG embutido de 512 × 512 pixels, só cor |
+| Medidas externas | 1,451 × 0,990 × 1,195 m (largura × altura × profundidade) |
+| Orientação | Y para cima, frente em +Z, origem no centro da base da planta em y = 0 |
+| Atributos | Posição, normal e UV, sem extensões |
 
-A origem é o centro do item na planta, não o do barril grande. O remendo da frente chega a z = 0,645, uns 10 cm além da medida pedida. Um nó só, `barrels`. Medidas em largura × fundura × altura.
+A caixa da planta mede 1,40 × 1,10 × 1,10 m. A malha mantém os limites originais, inclusive o remendo que chega a z = 0,645 m. A revisão no Blender preservou os 900 triângulos da versão anterior e acrescentou os detalhes externos sem gastar créditos.
 
-- **Barril grande:** aberto, com centro em (0,03, 0,12), raio 0,48 e altura 0,99. A boca tem raio livre de 0,30. Por dentro é escuro, com o fundo em y = 0,38.
-- **Barris pequenos:** fechados, com raio 0,24. Um em (-0,46, -0,31), com altura 0,66, e outro em (0,50, -0,26), com altura 0,77.
+O barril grande fica aberto, com centro em (0,03, 0,12), raio de 0,48 m, boca com raio livre de 0,30 m e fundo escuro em y = 0,38 m. A câmera do esconderijo fica em y = 1,08 m, 9 cm acima da borda mais alta. Os dois barris menores ficam fechados e têm raio de 0,24 m. Os centros estão em (−0,46, −0,31) e (0,50, −0,26).
 
-Do código sai tudo.
+## Origem
 
-## Ajustes feitos sem crédito
-
-- O Tripo entregou só a malha. A pintura inteira foi feita por script.
-- As bordas abertas foram fechadas, e o barril da direita girou 50° para esconder um lado que veio aberto.
-- As duas vistas foram esticadas por script para a proporção pedida, antes de ir para o Tripo.
+O Tripo gerou a malha sem esqueleto em 26/12/2026 a partir das duas vistas ajustadas à proporção do pedido. A primeira revisão fechou as bordas abertas, girou o barril da direita em 50° e aplicou a pintura por script.
 
 ## Créditos e tarefas do Tripo
 
