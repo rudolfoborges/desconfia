@@ -1,36 +1,29 @@
-# Mesa de jantar: notas do modelo
+# Mesa de jantar com marchetaria
 
-Feito por script em 26/12/2026, a partir da mesa (`models/table/table.glb`). **Não gastou crédito**, e por isso não tem referência nem original do Tripo.
+As três tábuas de nogueira têm veios compridos e folhas douradas nos cantos. Um tijolo calça uma das pernas tortas. Sete livros fazem o papel de outra perna, com lombadas em relevo, folhas amareladas e uma fita vermelha entre as páginas.
 
 ## Arquivos
 
-| Arquivo | O que é |
+| Arquivo | Uso |
 | --- | --- |
-| `dining-table.glb` | **o que vai para o jogo** |
-| `preview.png` | frente, três quartos, lado e costas |
+| `dining-table.glb` | Modelo da mansão e do hotel, também em `web/public/models/` |
+| `preview.png` | Frente, três quartos, lado e costas |
 
-## `dining-table.glb`
+## Medidas e malha
 
 | Item | Valor |
 | --- | --- |
-| Tamanho | 52.484 bytes (51 KB) |
-| Malha | 536 triângulos, 1 nó, 1 material |
-| Textura | 1 JPEG embutido, 512 × 512, só cor |
-| Medidas | 4,60 × 1,60 × 0,80 m; base em y = 0 |
-| Orientação | Y para cima, frente em +Z |
-| Extensões | nenhuma |
+| Tamanho | 132.924 bytes (129,8 KiB) |
+| Malha | 1.298 triângulos, um nó `dining-table`, um material |
+| Textura | Um JPEG embutido de 512 × 512 pixels, só cor |
+| Medidas externas | 4,60 × 0,80 × 1,60 m (largura × altura × profundidade) |
+| Orientação | Y para cima, frente em +Z, centro em x = z = 0, base em y = 0 |
+| Atributos | Posição, normal e UV, sem extensões |
 
-O centro da peça está em x = z = 0. Um nó só, `dining-table`. Medidas em largura × fundura × altura.
+O tampo plano em y = 0,80 m conserva o ponto de apoio. O jogo acrescenta a passadeira, as velas, os pratos e as oito cadeiras. A mesa é estática.
 
-- **Tampo:** plano em y = 0,80, livre, em três tábuas compridas.
-- **Vão embaixo:** livre até o saiote, em y = 0,632.
-- **Pernas:** quatro nos cantos, com |x| acima de 1,98, e uma no meio, atrás, com x de -0,10 a 0,16.
-- **Piada:** no meio da frente, no lugar da perna, há uma pilha de livros, com x de -0,21 a 0,25 e z de 0,41 a 0,78. Não encosta nas cadeiras de x = ±0,6, testado em imagem com caixas de 0,45.
+A borda inferior do saiote está em y = 0,632 m. A câmera do esconderijo fica em y = 0,50 m na mansão e no hotel. A pilha de livros da frente e a perna central traseira deixam espaço para as cadeiras dos dois lados.
 
-Do código sai a mesa. Passadeira, velas, pratos e cadeiras ficam.
+## Origem
 
-## Como foi feito
-
-- As pernas e o tijolo são os da mesa, um pouco mais grossos.
-- O tampo e o saiote são blocos novos, com trechos lisos da textura dela. Nada foi esticado.
-- Os livros foram feitos por script.
+A primeira versão foi feita por script em 26/12/2026 a partir de `models/table/table.glb`. O acabamento foi feito no Blender sobre a mesa de jantar existente. A geometria do tampo plano, das pernas, do saiote e do tijolo foi preservada. Os veios, os reflexos e a douração fazem parte da textura de cor. Sem geração paga, referência ou original do Tripo.
