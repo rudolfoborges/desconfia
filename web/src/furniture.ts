@@ -174,13 +174,7 @@ export const makers: Record<string, Maker> = {
 
   toilet: whole('toilet'),
 
-  'folding-screen'(w, h, _d, g) {
-    const n = 3
-    for (let i = 0; i < n; i++) {
-      const x = -w / 2 + (w / n) * (i + 0.5)
-      g.add(part(box(w / n, h, 0.04), wood(), [x, h / 2, 0], [0, i % 2 ? 0.12 : -0.12, 0]), part(box(w / n - 0.14, h - 0.24, 0.05), paint(0x6d8a6e), [x, h / 2, 0], [0, i % 2 ? 0.12 : -0.12, 0]))
-    }
-  },
+  'folding-screen': whole('folding-screen'),
 
   armor: whole('armor'),
 
