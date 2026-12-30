@@ -4,18 +4,16 @@
 
 O que o jogo precisa está feito. O que falta depende de RB: a conta e o envio.
 
-## O que falta decidir
+## O que já foi decidido
 
-| Decisão | Recomendação |
-| --- | --- |
-| **Conta pessoal ou de empresa** | Empresa, se houver CNPJ. A pessoal só vai ao ar depois de um teste com 12 pessoas por 14 dias seguidos. A de empresa pula esse teste, mas pede um número D-U-N-S, grátis, que leva até 30 dias. Ela mostra na loja o nome, o endereço, o telefone e o e-mail da empresa; a pessoal mostra o nome, o país e o e-mail |
-| **E-mail de contato** | Decidido por RB em 29/12/2026: `contato@code04.com`, que já recebe e-mail. É o mesmo na política, nos termos e na página da loja |
+- **Conta pessoal.** RB não tem CNPJ. A loja mostra o nome, o país e o e-mail de RB, e o aplicativo só vai ao ar depois do teste fechado, com 12 pessoas inscritas por 14 dias seguidos.
+- **E-mail de contato:** `contato@code04.com`, na política, nos termos e na página da loja.
 
 ## Passo a passo
 
 1. **Guardar a chave.** Ela fica em `~/.desconfia`, fora do projeto. Copie a pasta para um lugar seguro e nunca a ponha no repositório. Se ela se perder, o Play Console aceita outra.
 2. **Publicar o servidor e a página.** Feito em 29/12/2026. Se a política ou os termos mudarem, publique a página de novo, com o comando do [README](../README.md#publicar), antes de enviar o pacote.
-3. **Criar a conta** em <https://play.google.com/console>. Custa US$ 25, uma vez só, e pede documento.
+3. **Criar a conta** em <https://play.google.com/console>. Escolha a conta pessoal. Custa US$ 25, uma vez só, e pede um documento e a confirmação em um celular Android.
 4. **Criar o app:** nome (Des)Confia, português do Brasil, jogo, grátis. Um app grátis não pode virar pago depois.
 5. **Preencher a página e os formulários** com os textos e as respostas abaixo.
 6. **Enviar o pacote** para o teste interno, que libera para até 100 pessoas sem esperar os 14 dias. A partir de `web`:
@@ -26,7 +24,20 @@ O que o jogo precisa está feito. O que falta depende de RB: a conta e o envio.
 
    O arquivo sai em `web/android/app/build/outputs/bundle/release/app-release.aab`.
 7. **Fazer o convite abrir no aplicativo.** Quem instala pela loja recebe o app com a assinatura do Google. No Play Console, em Integridade do app, copie o SHA-256 da chave de assinatura, some a `web/public/.well-known/assetlinks.json` e publique a página de novo.
-8. **Teste fechado**, se a conta for pessoal: 12 pessoas inscritas por 14 dias seguidos. Depois, pedir o acesso à produção.
+8. **Teste fechado.** Chame umas 15 pessoas, porque quem sai antes dos 14 dias deixa de contar. Cada uma precisa de um celular ou tablet Android e de uma conta Google, e quem tem iPhone não conta. Ponha o e-mail delas na lista do teste e mande o link que o Play Console der, com o convite abaixo.
+9. **Pedir a produção.** Depois dos 14 dias, o Play Console libera o pedido e pergunta o que as pessoas acharam e o que mudou. Anote os retornos durante o teste.
+
+**Convite para o teste:**
+
+```text
+Oi! O (Des)Confia vai para a loja do Google, e preciso de gente com Android para testar por duas semanas.
+
+1. Abra este link com a sua conta Google e aceite participar: LINK
+2. Instale o jogo pela loja.
+3. Não saia do teste antes de 14 dias, senão a contagem perde você.
+
+Joguem quando quiserem e me contem o que quebrou, o que confundiu e o que fez rir.
+```
 
 Cada envio novo pede um `versionCode` maior, em `web/android/app/build.gradle`.
 
