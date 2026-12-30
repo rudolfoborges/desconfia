@@ -1,41 +1,40 @@
-# Sofá: notas do modelo
+# Sofá de leitura pesada
 
-Feito no Tripo com **Smart Mesh P2**, em 26/12/2026, a partir de `reference.png` (frente) e `side.png`. Sem esqueleto.
+O sofá da mansão também aparece no hotel, no navio e no hospital. A revisão no Blender manteve a estrutura torta, os braços enrolados e os dois assentos afundados. A almofada de óculos cochila enquanto três livros fazem força no lugar do pé da frente, à direita de quem olha.
 
 ## Arquivos
 
-| Arquivo | O que é |
+| Arquivo | Uso |
 | --- | --- |
-| `sofa.glb` | **o que vai para o jogo** |
-| `preview.png` | frente, três quartos, lado e costas |
-| `p2-tripo/sofa.glb` | como o Tripo exportou; só para referência |
+| `sofa.glb` | Modelo estático do jogo, também em `web/public/models/` |
+| `preview.png` | Frente, três quartos, lado e costas |
+| `reference.png` e `side.png` | Referências de frente e de lado |
+| `p2-tripo/sofa.glb` | Exportação original do Tripo |
 
-## `sofa.glb`
+## Medidas e malha
 
 | Item | Valor |
 | --- | --- |
-| Tamanho | 120.232 bytes (117 KB) |
-| Malha | 1.162 triângulos, 1 nó, 1 material |
-| Textura | 1 JPEG embutido, 1024 × 1024, só cor |
-| Medidas | 2,00 × 0,85 × 0,90 m; base em y = 0, centro em x = z = 0 |
-| Orientação | Y para cima, frente em +Z |
-| Extensões | nenhuma |
+| Tamanho | 196.652 bytes (192,0 KiB) |
+| Malha | 1.668 triângulos, um nó `sofa`, um material |
+| Textura | Um JPEG embutido de 1.024 × 1.024 pixels, só cor |
+| Medidas | 2,00 × 0,85 × 0,90 m (largura × altura × profundidade) |
+| Orientação | Y para cima, frente em +Z, origem no centro da base em y = 0 |
+| Atributos | Posição, normal e UV, sem extensões |
 
-Um nó, `sofa`, com a origem no centro da base.
+O assento fica entre 0,39 e 0,49 m. Os braços chegam a 0,74 m. O encosto chega a 0,85 m, com 13 cm livres até a altura da câmera de 0,98 m. A almofada fica abaixo do encosto. O vão central continua livre para a vista baixa de 0,24 m. O jogo usa a peça inteira, sem esticar.
 
-- **Assento:** y de 0,39 a 0,48; no meio, uns 0,46.
-- **Encosto:** topo entre y = 0,81 e 0,85, em z de -0,40 a -0,30. A cabeça de quem se esconde atrás, com os olhos em y = 0,98, aparece por cima (testado em imagem).
-- **Braços:** até y = 0,72.
-- **Pilha de livros:** no canto da frente, à direita de quem olha (+x, +z).
+## Acabamento no Blender
 
-## Ajustes feitos sem crédito
+O veludo vinho tem costuras, botões e dois remendos xadrez. Os veios da madeira, o dourado e os brilhos estão na textura de cor. Os livros de lombadas expressivas e a almofada com borlas fazem parte da mesma malha. A revisão não gastou créditos.
 
-- Fechei a fresta atrás do assento e as pontas da travessa de cima, que vieram abertas.
-- As duas vistas foram esticadas por script para a proporção pedida, antes de ir para o Tripo. `side.png` é a original.
+## Modelo de origem
+
+O Tripo gerou a base com Smart Mesh P2 em 26/12/2026, sem esqueleto. As duas vistas foram ajustadas à proporção pedida antes da geração. A primeira revisão fechou a fresta atrás do assento e as pontas da travessa superior.
 
 ## Créditos e tarefas do Tripo
 
-Estimativa de **110 créditos** (P2, 100; textura, 10), pela tabela da skill. O Tripo não mostra o saldo por MCP. Uma tentativa, com limite pedido de 1.150 faces.
+Estimativa de **110 créditos** (100 do P2 e 10 da textura), pela tabela da skill. O Tripo não mostra o saldo por MCP. Uma tentativa, com limite pedido de 1.150 faces.
 
 | Etapa | ID |
 | --- | --- |
