@@ -1,36 +1,33 @@
-# Despensa: notas do modelo
+# Despensa e a grande fuga das torradas
 
-Feito por script em 26/12/2026, a partir do armário (`models/wardrobe/wardrobe.glb`). **Não gastou crédito**, e por isso não tem referência nem original do Tripo.
+Uma torrada sua manteiga. A outra, de máscara e boina, já abriu caminho pelas grades. A gaveta torta morde uma baguete e deixa escapar algumas migalhas.
+
+A despensa é um esconderijo na mansão, no hotel e no navio. As portas, as grades e as torradas são fixas. A madeira verde tem veios e frisos dourados. As espigas de trigo nos painéis creme e o brasão de cozinha nas laterais distinguem a despensa do armário.
 
 ## Arquivos
 
-| Arquivo | O que é |
+| Arquivo | Uso |
 | --- | --- |
-| `larder.glb` | **o que vai para o jogo** |
-| `preview.png` | frente, três quartos, lado e costas |
+| `larder.glb` | Modelo do jogo, também em `web/public/models/` |
+| `preview.png` | Frente, três quartos, lado e costas |
 
-## `larder.glb`
+## Medidas e malha
 
 | Item | Valor |
 | --- | --- |
-| Tamanho | 37.580 bytes (37 KB) |
-| Malha | 502 triângulos, 1 nó, 1 material |
-| Textura | 1 JPEG embutido, 512 × 512, só cor |
-| Medidas | 1,45 × 1,25 × 2,30 m; um pão passa 6 cm na frente; base em y = 0 |
-| Orientação | Y para cima, frente em +Z |
-| Extensões | nenhuma |
+| Tamanho | 185.424 bytes (181,1 KiB) |
+| Malha | 1.757 triângulos, um nó `larder`, um material |
+| Textura | Um JPEG embutido de 512 × 512 pixels, só cor |
+| Medidas externas | 1,45 × 2,30 × 1,307 m com a baguete (largura × altura × profundidade) |
+| Orientação | Y para cima, frente em +Z, corpo centrado em x = z = 0, base em y = 0 |
+| Atributos | Posição, normal e UV, sem extensões |
 
-O centro da peça está em x = z = 0. Um nó só, `larder`. Medidas em largura × fundura × altura.
+O corpo tem 1,25 m de profundidade. A baguete chega a z = 0,682 m. O topo continua plano em y = 2,30 m, com o ponto de apoio livre.
 
-- **Frente:** as portas são fixas e ficam perto de z = 0,59. O pão chega a z = 0,682.
-- **Topo:** plano em y = 2,30, livre.
-- **Janelas:** uma em cada porta, com barras em pé e fundo escuro, de y = 1,32 a 1,975.
-- **Para não confundir com o armário:** é verde e creme, com cornija reta e uma gaveta embaixo. O armário não tem nada disso.
-- **Piada:** a gaveta está torta porque morde um pão.
+O jogo ajusta a largura e a profundidade de 1,45 × 1,25 m na mansão para 1,25 × 1,15 m no hotel e no navio. Nos três cenários, a câmera do esconderijo fica a 1,45 m do chão e avança 0,10 m na direção do olhar. A vista permanece livre.
 
-Do código sai tudo. As três garrafas de cima são opcionais: cabem no topo.
+## Origem e acabamento
 
-## Como foi feito
+A primeira versão foi feita por script em 26/12/2026. Usou apenas o desenho da madeira do armário (`models/wardrobe/wardrobe.glb`). A despensa não tem referência nem exportação própria do Tripo.
 
-- Do armário veio só o desenho da madeira, repintado de verde, creme e cor de pão em uma textura nova de 512. As portas dele não foram aproveitadas.
-- O corpo, as portas, a gaveta e o pão são blocos novos.
+A revisão no Blender preservou o corpo, o topo, as portas, a gaveta e o volume da baguete. O acabamento usa a textura de cor e o sombreado facetado do jogo. Nenhuma das duas versões gastou créditos.
